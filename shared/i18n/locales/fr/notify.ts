@@ -26,6 +26,7 @@ export default {
     reportAsk: 'Cet envoi te semble anormal ?',
     reportAskBy: 'Tu ne connais pas {name} ?',
     report: 'Signaler cet envoi',
+    data: 'Ce que l’application fait de tes données',
   },
   // To the super-admins, at 70 % of a cap of the emails (ticket 129).
   capWarning: {

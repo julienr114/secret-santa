@@ -4,7 +4,36 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 ## Ouvertes
 
-Aucune.
+### Q-045 — Supprimer son compte quand on organise seul·e, et quand on tient une liste avec d'autres (ticket 131)
+
+- **Pour** : Julien
+- **Ce qui bloque** : rien. J'ai pris la lecture la plus prudente (A ci-dessous).
+- **Ce qu'on a trouvé** : `CompteDonnees` dit « Mon adresse et mes listes sont effacées. Dans les événements, il reste mon prénom, sans rien d'autre. » ; rien sur un événement dont je suis le seul organisateur, ni sur une liste que je tiens avec quelqu'un d'autre.
+- **Les choix** :
+  - A. Un événement que j'organise seul·e, avec d'autres dedans, **empêche la suppression** (la page le dit : « Passe l'organisation à quelqu'un d'autre d'abord ») ; un événement où je suis seul·e est laissé, réduit à mon prénom. Mes listes sont effacées, **y compris celles que je tiens avec d'autres** ; celles où je suis seulement co-teneur perdent mon nom.
+  - B. Rendre l'événement à son plus ancien membre, et la liste à son co-teneur « Gérer » : plus doux, mais ça donne à quelqu'un ce qu'il n'a pas demandé.
+- **Ce que je ferais** : A, simple à expliquer. Si une liste partagée doit survivre, B pour les listes seulement.
+
+### Q-046 — Mentions légales : qui est l'éditeur, par son nom ? (ticket 131)
+
+- **Pour** : Julien
+- **Ce qui bloque** : la page `/mentions-legales` (404 tant que l'adresse de contact n'est pas configurée, comme « Tes données, en clair »). Aucune maquette ni règle ne la dessine ; j'ai écrit un brouillon : « édité à titre personnel et sans but lucratif par Julien », contact, Cloudflare (hébergement), Resend (emails).
+- **Ce qu'on a trouvé** : README 22.26 : « Mentions légales, publiques, liées en bas de la page de présentation et de chaque email ». Je n'écris pas ton nom de famille ni ton adresse postale sans ton accord.
+- **Les choix** :
+  - A. Rester anonyme auprès du public : l'identité est donnée à l'hébergeur, la page dit « édité à titre personnel par Julien » (le droit français le permet à un particulier non professionnel, à confirmer par toi).
+  - B. Ajouter ton nom complet (et une adresse de contact postale ou un service de domiciliation).
+- **Ce que je ferais** : A tant qu'il n'y a ni argent ni activité professionnelle ; à faire relire avec le reste. Le lien « Mentions légales » est déjà en bas de « Tes données, en clair » ; pas encore en bas de la page de présentation (ticket 125).
+
+### Q-047 — « Qui verra ce que j'écris » sur les écrans sans maquette retouchée, et un mot sur les enfants avant d'ouvrir une liste (ticket 131)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. J'ai laissé ces écrans comme leurs maquettes.
+- **Ce qu'on a trouvé** : README 22.26 liste les maquettes retouchées (`Connexion`, `ConnexionCreer`, `Rejoindre`, `PersonneNouvelle`, `GroupePersonne`, `EnvoiAjouterEmail`, `ListeTeneurs`, `Pistes*`, `ListePartager`) ; celles de la fiche d'une personne (`ListePersonne`, `ListePersonneCompte`, `ProcheNaissance`…), des goûts de « Moi » et de « Mon compte » (`Compte`) n'ont aucune ligne. Et `V3ListeQuiOuvrir` dit seulement « Toute personne qui a le lien pourra voir ta liste et cocher un cadeau, sans compte. » : rien sur les prénoms, âges et tailles d'enfants.
+- **Les choix** :
+  - A. Ne rien ajouter : la règle 23.3 s'applique aux champs où l'on écrit la donnée de quelqu'un d'autre (déjà couverts) ; pour la fiche d'un enfant, la phrase vit sur la page publique.
+  - B. Dessiner une ligne sous « Date de naissance », « Taille », « Pointure » et les goûts : « Ceux qui voient la liste où il figure. » ; et dans `V3ListeQuiOuvrir` : « Elle montre aussi les prénoms, âges et tailles. » quand la liste a un enfant.
+- **Ce que je ferais** : B pour la confirmation d'ouverture seulement (une conséquence avant un geste qu'on ne rattrape pas) ; le reste en A. L'âge plutôt que la date de naissance est déjà fait : un visiteur ne reçoit jamais la date (`server/http/lists.ts`).
+
 
 ## Réponses
 

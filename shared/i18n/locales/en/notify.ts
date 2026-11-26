@@ -24,6 +24,7 @@ export default {
     reportAsk: 'Does this email seem wrong?',
     reportAskBy: 'Don’t know {name}?',
     report: 'Report this email',
+    data: 'What the app does with your data',
   },
   capWarning: {
     subject: {

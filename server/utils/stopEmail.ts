@@ -175,6 +175,11 @@ export type Foot = {
   report?: { link: string; by: string | null };
   /** The first email to this address: who gave it, and what is known. */
   first?: { by: string | null };
+  /**
+   * « Ce que l'application fait de tes données »: the public page, given
+   * only once it is published (ticket 131).
+   */
+  data?: string;
 };
 
 /**
@@ -198,6 +203,7 @@ export const withFoot = (email: Email, foot: Foot, locale: Locale): Email => {
     ? translate(locale, 'notify.foot.reportAskBy', { name: foot.report.by })
     : translate(locale, 'notify.foot.reportAsk');
   const report = translate(locale, 'notify.foot.report');
+  const dataLabel = translate(locale, 'notify.foot.data');
   const small = 'margin:0 0 8px;font-size:13px;color:#6b5a7a';
   const a = (href: string, label: string) =>
     `<a href="${escapeHtml(href)}">${escapeHtml(label)}</a>`;
@@ -211,6 +217,7 @@ export const withFoot = (email: Email, foot: Foot, locale: Locale): Email => {
       `${stopAsk} ${stop}`,
       foot.stop,
       ...(foot.report ? [`${reportAsk} ${report}`, foot.report.link] : []),
+      ...(foot.data ? [dataLabel, foot.data] : []),
     ].join('\n'),
     html: [
       email.html,
@@ -223,6 +230,9 @@ export const withFoot = (email: Email, foot: Foot, locale: Locale): Email => {
         ? [
             `<p style="${small}">${escapeHtml(reportAsk)} ${a(foot.report.link, report)}</p>`,
           ]
+        : []),
+      ...(foot.data
+        ? [`<p style="${small}">${a(foot.data, dataLabel)}</p>`]
         : []),
       '</div>',
     ].join(''),

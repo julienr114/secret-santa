@@ -100,6 +100,30 @@ describe('withFoot', () => {
   });
 });
 
+describe('withFoot and the page of the data', () => {
+  const email = { subject: 'S', text: 'Bonjour', html: '<p>Bonjour</p>' };
+  it('links « Ce que l’application fait de tes données » only once the page exists', () => {
+    const without = withFoot(
+      email,
+      { stop: 'https://app.test/arreter/t' },
+      'fr',
+    );
+    expect(without.text).not.toContain('confidentialite');
+    const published = withFoot(
+      email,
+      {
+        stop: 'https://app.test/arreter/t',
+        data: 'https://app.test/confidentialite',
+      },
+      'fr',
+    );
+    expect(published.text).toContain(
+      'Ce que l’application fait de tes données',
+    );
+    expect(published.html).toContain('href="https://app.test/confidentialite"');
+  });
+});
+
 describe('a signed link after a change of key (Q-043)', () => {
   it('is read with the key in use, else with the one before', async () => {
     const old = await signStop('lea@example.com', 'ancienne');

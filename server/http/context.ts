@@ -30,6 +30,8 @@ export type Secrets = {
   /** The VAPID keys of the app (ticket 124), empty when not set. */
   vapidPublicKey: string;
   vapidPrivateKey: string;
+  /** Where to write about one's data (ticket 131); empty until it exists. */
+  contactEmail: string;
 };
 
 /**
@@ -56,6 +58,7 @@ export const secretsOf = (event?: H3Event): Secrets => {
     resendWebhookSecret: String(config.resendWebhookSecret ?? ''),
     vapidPublicKey: String(config.public.vapidPublicKey ?? ''),
     vapidPrivateKey: String(config.vapidPrivateKey ?? ''),
+    contactEmail: String(config.public.contactEmail ?? ''),
   };
 };
 

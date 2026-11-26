@@ -8,7 +8,7 @@ Le responsable : Julien, qui fait et héberge l'application. L'adresse de contac
 
 | Traitement | À quoi il sert | Les données | Qui les voit | Combien de temps |
 |---|---|---|---|---|
-| Les comptes (`accounts`, `sessions`) | Se connecter, retrouver ses événements et ses listes | Adresse email, prénom, icône, langue, choix des emails, date de dernière visite | La personne ; les organisateurs de ses événements (adresse, prénom) ; le super-admin (adresse, événements, dernière visite) | Trois ans sans visite, puis suppression après un email qui prévient |
+| Les comptes (`accounts`, `sessions`) | Se connecter, retrouver ses événements et ses listes | Adresse email, prénom, icône, langue, choix des emails, date de dernière visite | La personne ; les organisateurs de ses événements (adresse, prénom) ; le super-admin (adresse, événements, dernière visite) | Trois ans sans visite, puis suppression après un email qui prévient (fait, ticket 131) |
 | La connexion (`login_links`, `login_codes`) | Envoyer un lien ou un code | Empreinte du lien ou du code, empreinte de l'adresse IP (pour limiter les essais) | Personne | Un quart d'heure d'usage ; à purger |
 | Les événements et leurs membres (`parties`, `persons`, `party_organisers`) | Organiser une fête, un Secret Santa | Prénom, nom s'il faut distinguer deux homonymes, adresse si on la donne, icône, langue | Les membres de l'événement ; l'adresse, les organisateurs | Tant que l'événement existe |
 | Le tirage (`participations`, `assignments`, `draw_answers`) | Dire à chacun à qui il offre | Le lien personnel et le receveur, **chiffrés** avec la clé du serveur | La personne seule ; l'organisateur en dernier recours, un résultat à la fois, inscrit au journal | Des anciens Secret Santa, il ne reste que ce qui sert à la règle « pas la même personne » |
@@ -19,6 +19,31 @@ Le responsable : Julien, qui fait et héberge l'application. L'adresse de contac
 | Les notifications du téléphone (`push_subscriptions`) | Prévenir de ce qui presse | L'adresse de l'appareil chez son service de notifications, ses clés | Personne ; le message passe chiffré par le service du téléphone (Apple, Google, Mozilla), qui ne peut pas le lire | Jusqu'à ce que l'appareil se désabonne ou que son service l'oublie |
 | Les compteurs (`app_counters`) | Rester sous les plafonds de l'offre gratuite | Des nombres par jour, sans personne | Le super-admin | À décider |
 | Les journaux de sécurité et de modération (ticket 132) | Comprendre un abus | À venir avec le ticket 132 | Le super-admin | Un an (CNIL : six mois à un an) |
+
+## Les demandes
+
+### Un compte
+
+« Télécharger mes données » et « Supprimer mon compte » sont dans « Mon compte » > « Mes données » (ticket 131). Le fichier contient le profil, mes proches, mes événements (mon prénom, mes pistes), mes listes, ce que j'ai coché et ce que je suis ; jamais un résultat de tirage, un lien personnel ni ce qu'un autre compte a écrit. La suppression efface l'adresse, les listes, les coches, les appareils et les nouveautés ; dans les événements, il reste le prénom, sans adresse, nom ni icône. Elle est refusée tant que la personne est la seule à organiser un événement où d'autres participent (Q-045).
+
+### Une personne sans compte (retrait sur demande)
+
+Quelqu'un dont l'adresse a été saisie par un autre (une fiche d'événement, un proche, une invitation) écrit à l'adresse de contact. Marche à suivre, sous un mois :
+
+1. Retrouver l'adresse dans la base : `pnpm wrangler d1 execute secret-santa --remote --command "SELECT id, party_id, first_name FROM persons WHERE lower(email) = 'adresse@exemple.fr'"` (et `family_members`, `gift_list_givers`, `gift_list_invites` de la même façon).
+2. La retirer, en gardant le prénom, comme le fait la suppression d'un compte :
+   - `UPDATE persons SET email = NULL, last_name = NULL, avatar_emoji = NULL, avatar_color = NULL WHERE lower(email) = 'adresse@exemple.fr'`
+   - `UPDATE family_members SET email = NULL, linked_account_id = NULL WHERE lower(email) = 'adresse@exemple.fr'`
+   - `UPDATE gift_list_givers SET email = NULL WHERE lower(email) = 'adresse@exemple.fr'`
+   - `DELETE FROM gift_list_invites WHERE lower(email) = 'adresse@exemple.fr'`
+3. Si la personne ne veut plus d'emails, le lien « Ne plus recevoir d'emails » d'un de ses emails, ou l'empreinte de son adresse dans `email_blocks`, suffit : jamais l'adresse en clair.
+4. Répondre à la personne, et noter la demande (date, ce qui a été fait) hors du dépôt.
+
+Ces commandes touchent la production : elles sont lancées par Julien, jamais par l'assistant de code.
+
+### La purge
+
+Tous les matins, un compte (hors super-admin) sans visite depuis trois ans reçoit un email, puis est supprimé trente jours plus tard s'il n'est pas revenu (`server/plugins/purge.ts`). Sans le service d'email, rien n'est prévenu, donc rien n'est supprimé.
 
 ## Où sont les données
 

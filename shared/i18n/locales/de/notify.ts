@@ -25,6 +25,7 @@ export default {
     reportAsk: 'Kommt dir diese E-Mail seltsam vor?',
     reportAskBy: 'Du kennst {name} nicht?',
     report: 'Diese E-Mail melden',
+    data: 'Was die App mit deinen Daten macht',
   },
   capWarning: {
     subject: {

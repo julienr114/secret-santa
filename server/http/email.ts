@@ -138,7 +138,7 @@ const footed = async (
   emails: OutgoingEmail[],
   login: boolean,
 ) => {
-  const { dataKey: secret, printKey } = secretsOf(event);
+  const { dataKey: secret, printKey, contactEmail } = secretsOf(event);
   const printed = await Promise.all(
     emails.map(async (email) => ({
       email,
@@ -178,6 +178,9 @@ const footed = async (
           stop: appUrl(event, `/arreter/${token}`),
           report,
           first: seen.has(print) ? undefined : { by: email.by ?? null },
+          // The page « Tes données, en clair » exists only with the contact
+          // address (ticket 131).
+          data: contactEmail ? appUrl(event, '/confidentialite') : undefined,
         },
         email.locale ?? 'fr',
       );

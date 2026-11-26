@@ -141,6 +141,12 @@ const onLogout = () =>
             to="/compte/me-prevenir"
             data-testid="account-notify"
           />
+          <!-- Ticket 131 (CompteDonnees). -->
+          <UiListItem
+            :title="t('data.title')"
+            to="/compte/donnees"
+            data-testid="account-data"
+          />
         </UiList>
 
         <UiList

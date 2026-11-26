@@ -4,8 +4,7 @@ La production est à `0053_v3_push_subscriptions` (publiées par Julien le 25 no
 
 | Ordre | Migration | Ticket | Ce qu'elle change |
 |---|---|---|---|
-
-Aucune pour l'instant.
+| 1 | `0054_v3_inactive_warned` | 131 | Une colonne `accounts.inactive_warned_at` : le jour où l'email « ton compte sera supprimé » est parti. Sans elle, la purge planifiée échoue. |
 
 À faire encore, depuis `0051` : deux réglages chez le fournisseur d'email, pour que les rejets et les plaintes bloquent l'adresse :
 

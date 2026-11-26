@@ -2,6 +2,8 @@ import type fr from '../fr/errors';
 import type { Dict } from '../../types';
 
 export default {
+  last_organiser:
+    'You are the only person organising an event with other people in it. Hand the organising over to someone first.',
   unknown: 'Ouch, something got stuck. Try again in a moment.',
   year_over: 'This year is over: nothing changes in it any more.',
   secret_santa_drawn:

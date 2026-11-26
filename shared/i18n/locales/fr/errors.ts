@@ -1,5 +1,7 @@
 // Messages for API failure reasons (statusMessage of createError).
 export default {
+  last_organiser:
+    'Tu es la seule personne à organiser un événement où d’autres participent. Passe l’organisation à quelqu’un d’autre d’abord.',
   unknown: 'Aïe, quelque chose a coincé. Réessaie dans un instant.',
   year_over: 'Cette année est finie : on n’y change plus rien.',
   secret_santa_drawn: 'Ce Secret Santa est tiré : il ne se supprime plus.',

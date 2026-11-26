@@ -142,6 +142,10 @@ L'accueil (ticket 103) : l'en-tête d'une carte ouvre la fête (`/e/[fête]`), r
 | Le lien de connexion | `/login/[jeton]` | — | |
 | Mon compte | `/compte` | Accueil | Prénom, nom, langue des emails, icône |
 | Me prévenir (ticket 121) | `/compte/me-prevenir` | Mon compte | « Par email » : un résumé le matin, tout de suite, aucun ; aussi ouverte par « Choisir ce qui me prévient », en bas de « Quoi de neuf ». « Ce que je suis » (`#suivis`, ticket 122), où mènent les emails d'une liste suivie |
+| Mes données (ticket 131) | `/compte/donnees` | Mon compte | Télécharger mes données (un fichier), les emails (→ Me prévenir), « Supprimer mon compte » ; « Ce que l'application sait de moi » et « Écris à Julien » seulement avec l'adresse de contact configurée |
+| Supprimer mon compte (ticket 131) | `/compte/donnees/supprimer` | Mes données | Ce qui est effacé, le mot à écrire ; après : la connexion |
+| Tes données, en clair (ticket 131) | `/confidentialite` | Mes données ; publique | **404 tant que l'adresse de contact n'est pas configurée.** Ce que l'application sait et qui le voit ; mène à Mes données et à Mentions légales |
+| Mentions légales (ticket 131) | `/mentions-legales` | Tes données, en clair ; publique | **404 tant que l'adresse de contact n'est pas configurée** |
 | Les événements passés | `/evenements-passes` | Accueil | |
 | (ancienne adresse) | `/tirages-passes` | mène aux Événements passés (`pastPathOf`) | |
 | (ancienne adresse) | `/listes` | mène à l'accueil (`listsPathOf`, ticket 114) | |

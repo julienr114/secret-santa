@@ -1,0 +1,61 @@
+import { dbOf, type D1Binding } from '#server/database/client';
+import {
+  deleteAccount,
+  inactiveAccounts,
+  markInactiveWarned,
+} from '#server/database/personalData';
+import { appUrl, nowIso, secretsOf } from '#server/http/context';
+import { sendEmails } from '#server/http/email';
+import { buildInactiveEmail } from '#server/utils/inactiveEmail';
+import { inactiveBefore, purgeStage } from '#server/utils/personalData';
+import { localeOf } from '#shared/i18n';
+
+// Every morning (cron in wrangler.toml; ticket 131, README 22.26): an
+// account nobody has opened for three years gets an email, then is
+// deleted thirty days later, unless it was opened again. Without the
+// email service nothing is warned, so nothing is deleted. A run handles a
+// few accounts; the others wait for the next morning.
+const GAME_CRON = '*/15 * * * *';
+const PER_RUN = 20;
+
+export default defineNitroPlugin((nitroApp) => {
+  nitroApp.hooks.hook('cloudflare:scheduled', async ({ env, controller }) => {
+    if (controller?.cron === GAME_CRON) return;
+    const d1 = (env as { DB?: D1Binding }).DB;
+    if (!d1 || !secretsOf().resendApiKey) return;
+    const db = dbOf(d1);
+    const now = nowIso();
+    const due = await inactiveAccounts(db, inactiveBefore(now), PER_RUN).catch(
+      () => [],
+    );
+    // One account after the other: the free plan limits parallel requests.
+    await due
+      .reduce<Promise<void>>(
+        (done, account) =>
+          done.then(async () => {
+            const stage = purgeStage(account, now);
+            if (stage === 'delete') {
+              await deleteAccount(db, account);
+            } else if (stage === 'warn') {
+              const sent = await sendEmails(
+                undefined,
+                [
+                  {
+                    ...buildInactiveEmail(
+                      appUrl(undefined, '/'),
+                      localeOf(account.language),
+                    ),
+                    to: account.email,
+                    locale: localeOf(account.language),
+                  },
+                ],
+                { db, login: true },
+              );
+              if (sent.ok) await markInactiveWarned(db, account.id, now);
+            }
+          }),
+        Promise.resolve(),
+      )
+      .catch(() => undefined);
+  });
+});

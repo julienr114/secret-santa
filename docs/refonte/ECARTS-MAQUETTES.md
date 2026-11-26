@@ -423,3 +423,5 @@ Règle : une ligne s'ajoute ici dès qu'un écran codé s'écarte d'une maquette
 | Maquette | Ce que fait le code | Décidé par |
 |---|---|---|
 | `Connexion`, `ConnexionCreer` | La ligne « Ton adresse sert à te connecter… » est là, sans le lien « Tes données, en clair » : la page n'est pas publiée tant que l'adresse de contact n'existe pas. | Julien (pas de page sans l'adresse) |
+| `CompteDonnees` | « Ce que l'application sait de moi », « Une question ? Écris à Julien » et la ligne de la CNIL n'apparaissent que si l'adresse de contact est dans la configuration (`NUXT_PUBLIC_CONTACT_EMAIL`) : sans elle, ni la page publique ni son lien. « Télécharger mes données » enregistre le fichier tout de suite et le dit par un message. | Julien (pas de page sans l'adresse) |
+| `CompteDonnees` | « Supprimer mon compte » mène à une page (aucune maquette ne la dessine) : ce qui est effacé, ce qui reste, le mot à écrire, un bouton rouge qui ne s'allume qu'une fois le mot écrit. Un événement que j'organise seul·e, avec d'autres dedans, empêche la suppression : la page le dit. | Seul |

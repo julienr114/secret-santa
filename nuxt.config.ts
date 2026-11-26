@@ -79,7 +79,15 @@ export default defineNuxtConfig({
     emailFrom: 'Under the Tree <gardien@under-the-tree.party>',
     // 30 days; each session is also a row that can be revoked.
     session: { maxAge: 60 * 60 * 24 * 30, cookie: { sameSite: 'lax' } },
-    public: { baseUrl: '', vapidPublicKey: '' },
+    public: {
+      baseUrl: '',
+      vapidPublicKey: '',
+      // Where to write about one's data (ticket 131): empty until the
+      // address exists (`bonjour@under-the-tree.party` is planned). Without
+      // it, « Tes données, en clair » and « Mentions légales » answer 404,
+      // and no screen offers to write to Julien.
+      contactEmail: '',
+    },
   },
   css: ['~/assets/css/main.css'],
   // Outfit for the titles, DM Sans for the text (README 23.5), with the

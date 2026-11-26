@@ -453,6 +453,9 @@ export const accounts = sqliteTable('accounts', {
     .default('summary'),
   // The day (« 2026-11-24 ») of the last morning summary.
   summarySentOn: text('summary_sent_on'),
+  // The day the email « Sans visite depuis trois ans » went out (ticket
+  // 131): the account is deleted a month later, if nobody came back.
+  inactiveWarnedAt: text('inactive_warned_at'),
 });
 
 // The super-admin's emergency switches (docs/spec/v3/administration.md,

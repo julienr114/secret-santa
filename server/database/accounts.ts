@@ -72,6 +72,7 @@ export const createAccount = async (
     firstLineNoteSeen: false,
     emailNews: 'summary',
     summarySentOn: null,
+    inactiveWarnedAt: null,
   };
   await db.insert(accounts).values(account);
   return account;

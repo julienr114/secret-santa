@@ -2,6 +2,8 @@ import type fr from '../fr/errors';
 import type { Dict } from '../../types';
 
 export default {
+  last_organiser:
+    'Du organisierst als einzige Person ein Event, an dem andere teilnehmen. Übergib die Organisation zuerst an jemand anderen.',
   unknown: 'Autsch, da hat etwas gehakt. Versuch es gleich noch einmal.',
   year_over: 'Dieses Jahr ist vorbei: Daran ändert sich nichts mehr.',
   secret_santa_drawn:

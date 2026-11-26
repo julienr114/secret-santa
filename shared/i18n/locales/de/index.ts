@@ -15,6 +15,7 @@ import home from './home';
 import lines from './lines';
 import news from './news';
 import phone from './phone';
+import data from './data';
 
 export default {
   common,
@@ -34,4 +35,5 @@ export default {
   lines,
   news,
   phone,
+  data,
 };

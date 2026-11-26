@@ -4,16 +4,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 ## Ouvertes
 
-### Q-042 — Après le tirage, ceux qui ne reçoivent pas d'emails, et un envoi qui a échoué : que dit le bloc du suivi ? (ticket 169)
-
-- **Pour** : la conception
-- **Ce qui bloque** : rien. C'est codé comme A et C.
-- **Ce qu'on a trouvé** : la spec (« Au tirage, l'application prévient chacun ») ne dit pas où compter, dans « À faire maintenant », quelqu'un qui a une adresse mais ne reçoit pas d'emails (adresse qui a refusé, compte réglé sur « Aucun email ») : la maquette `Suivi` n'a que « sans adresse email ». Elle ne dessine pas non plus le bloc « Les emails ne sont pas partis ».
-- **Les choix** :
-  - A. Les compter dans « sans adresse email » : eux aussi reçoivent leur lien à la main ; sous leur prénom, « Ne reçoit pas d'emails ».
-  - B. Un chiffre de plus, « ne reçoit pas d'emails ».
-  - C. L'envoi échoué : « À faire maintenant », « Les emails ne sont pas partis », les trois chiffres (« à prévenir », « pas encore ouvert », « a découvert »), « Renvoyer les emails » ; quand les emails sont suspendus, l'avis d'`EnvoiSuspendu` à la place du bouton.
-- **Ce que je ferais** : A et C, codés ainsi.
+Aucune.
 
 ## Réponses
 
@@ -41,6 +32,19 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
   - C. On les perd (`--perdre-refus`), et les liens des anciens emails ne marchent plus : la personne refuse de nouveau depuis le prochain email.
 - **Ce que je ferais** : A pour les empreintes (un refus ne se perd jamais, et la fuite de la clé ne dit que « cette adresse a refusé »), et B pour les liens signés, le temps que les anciens emails ne servent plus (trois mois). Rien de cela n'est codé : le script recalcule les empreintes connues et s'arrête devant les autres.
 - **Réponse de Julien (25 novembre 2026)** : d'accord, A et B. Codé dans le ticket 171 : `NUXT_PRINT_KEY` (posé à l'ancienne clé au changement) et `NUXT_DATA_KEY_PREVIOUS` (trois mois, pour les liens signés) ; README 15 et 16.
+
+### Q-042 — Après le tirage, ceux qui ne reçoivent pas d'emails, et un envoi qui a échoué : que dit le bloc du suivi ? (ticket 169)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. C'est codé comme A et C.
+- **Ce qu'on a trouvé** : la spec (« Au tirage, l'application prévient chacun ») ne dit pas où compter, dans « À faire maintenant », quelqu'un qui a une adresse mais ne reçoit pas d'emails (adresse qui a refusé, compte réglé sur « Aucun email ») : la maquette `Suivi` n'a que « sans adresse email ». Elle ne dessine pas non plus le bloc « Les emails ne sont pas partis ».
+- **Les choix** :
+  - A. Les compter dans « sans adresse email » : eux aussi reçoivent leur lien à la main ; sous leur prénom, « Ne reçoit pas d'emails ».
+  - B. Un chiffre de plus, « ne reçoit pas d'emails ».
+  - C. L'envoi échoué : « À faire maintenant », « Les emails ne sont pas partis », les trois chiffres (« à prévenir », « pas encore ouvert », « a découvert »), « Renvoyer les emails » ; quand les emails sont suspendus, l'avis d'`EnvoiSuspendu` à la place du bouton.
+- **Ce que je ferais** : A et C, codés ainsi.
+- **Réponse de la conception (25 novembre 2026)** : A et C, comme codé. Une précision sur A, pour que le chiffre ne mente pas : la tuile dit « sans adresse email » quand tous ceux qu'elle compte n'ont pas d'adresse, et **« à prévenir à la main »** dès que l'un d'eux a une adresse mais ne reçoit pas d'emails. Sous le prénom : « Pas d'adresse email » ou « Ne reçoit pas d'emails ». Le titre (« Partage son lien à Rose ») et le bouton ne changent pas. La spec est à jour (`secret-santa.md`, « Au tirage, l'application prévient chacun »). Le bloc de l'envoi échoué n'est pas dessiné : tes textes de C font foi.
+
 
 ### Q-041 — Les notifications du téléphone : chaque nouveauté, ou ce qui presse ? (ticket 124)
 

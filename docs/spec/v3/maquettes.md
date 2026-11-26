@@ -105,10 +105,12 @@ Le canevas : https://claude.ai/artifact/6XYdmH9di9ctyAZxzLD9Ns, page « V3 · L'
 | `RejoindreFerme` | Ce que voit celui qui ouvre le lien d’une fête complète | 105 |
 | `PistesDemander`, `PistesResultatVide`, `PistesResultatDemande`, `PistesEmail` | « Lui demander des idées », anonyme : la question, le résultat sans rien d’écrit, la demande envoyée, l’email reçu (les noms de fichiers sont restés) | 107 |
 | `ListeTeneurs`, `ListeTeneursNiveau`, `ListeInvitation` | « Aider à écrire » ou « Gérer la liste » : seul celui qui gère choisit qui la voit | 106 |
-| `AdminSignalement`, `ListePartageSuspendu`, `ModerationEmail` | Un signalement arrête le lien public d’une liste, pas sa présence dans ses fêtes | 132 |
+| `AdminSignalement`, `V3ListeLienArreteRepliee` et `V3ListeLienArrete` (remplacent `ListePartageSuspendu` : la barre dit « Lien public arrêté », « Pourquoi ? » la déroule), `ModerationEmail` | Un signalement arrête le lien public d’une liste, pas sa présence dans ses fêtes | 132 |
 | `ListeCocherPourMoi`, `ListeCocherPourDepart`, `ListeCocherPourChoix`, `ListeCocherPourLigne`, `ListeCocherPour`, `ListeCocherPourAutre` | Cocher pour quelqu’un, dans l’ordre du parcours : je coche (à mon nom), « Tu l’offres › » ouvre « Qui l’offre ? », je touche Mamie, enregistré, à plusieurs, quelqu’un d’autre ; fait sur `main`, sans ticket | — |
 | `PersonnaliserMessage` | Personnaliser le message d’un envoi de Secret Santa. Ne sert plus aux listes : « Le message qui accompagne le lien » disparaît (ticket 139) | 106 |
 | `ConfirmerTirage`, `Suivi`, `Envoi` | Au tirage, l’application prévient chacun : la ligne « Chacun reçoit son lien par email » avant, ce qui est parti après, et « Le lien de Rose » pour qui n’a pas d’adresse | 169 |
+| `AssistantAutoriser`, `CompteAssistants` | Brancher un assistant : trois permissions (« Lire », « Modifier », « Cocher pour moi »), ce qu’il ne fera jamais ; « Mes assistants », ce qu’il a fait depuis 30 jours | 133 |
+| `V3ListeSuivre`, `V3ListeSuivreChoisir` | Suivre une liste : une seule cloche à côté du titre ; touchée, « Me prévenir des nouvelles idées », toute la liste ou des personnes (remplacent `ListeSuivre`) | 177 |
 | `MenuAvatarOuvert`, `APropos` | Le menu de l’avatar a une entrée « À propos », qui mène à « Qui a fait ça » (textes validés le 25 novembre 2026) | 126 |
 
 ## Les maquettes d'avant, passées à la V3

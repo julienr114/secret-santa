@@ -387,3 +387,17 @@ Maquette : `V3OffreAilleurs`. Une ligne en bas de l'accueil.
 - Une liste qui cesse d'être publique en disparaît (Q-003) : pas de liste fermée gardée pour mémoire.
 - Ouvrir un lien sans rien cocher ne laisse aucune trace.
 - Il n'y a pas de rubrique « Reçues par un lien ».
+
+## Suivre une liste
+
+Julien, 25 novembre 2026 : une seule cloche, à côté du titre de la liste. Elle remplace la phrase « Tu suis les nouvelles idées… », le bouton « Ne plus suivre » et la cloche à côté de chaque prénom, qui faisaient trois fois la même chose. Maquettes : `V3ListeSuivre`, `V3ListeSuivreChoisir`.
+
+- **Où** : sur toute liste que je peux ouvrir sans la tenir. À droite du titre, un rond de 44 px.
+- **Ce qu'elle dit** : grise et vide quand je ne suis rien ; rouge et pleine dès que je suis quelque chose, toute la liste ou une seule personne. Aucun texte à côté.
+- **La toucher** ouvre le panneau « Me prévenir des nouvelles idées » : des cases à cocher, « Toute la liste » en premier, puis chaque personne de la liste, dans son ordre. Chaque case s'applique tout de suite ; pas de bouton pour valider.
+  - « Toute la liste » cochée : tout est suivi, y compris quelqu'un qu'on ajoutera plus tard ; les cases des personnes sont cochées aussi.
+  - Décocher une personne décoche « Toute la liste » et garde les autres.
+- **Une liste à une seule personne, ou sans personne** (un mariage) : pas de panneau. La cloche s'allume ou s'éteint, et un message en bas le dit : « On te préviendra des nouvelles idées. », « Tu ne suis plus cette liste. »
+- **Arrivé par mon tirage, la liste filtrée sur une personne, et je ne suis encore rien** : toucher la cloche suit cette personne tout de suite, et le panneau s'ouvre avec sa case cochée. C'est pour elle que je cherche.
+- **Sans compte**, sur une liste ouverte à tous : la cloche mène à la connexion, puis au panneau.
+- **Ce qui ne change pas** : ce qu'on reçoit quand on suit, et la liste de ce que je suis dans « Me prévenir », avec « Ne plus suivre ».

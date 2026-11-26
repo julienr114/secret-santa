@@ -573,14 +573,14 @@ export default {
     holder: 'La liste de {name}',
     holderOn: '{date} · la liste de {name}',
     youHold: 'Tu tiens cette liste : tu vois qui offre quoi.',
-    // Ticket 122 (ListeSuivre): the bells, and where I am.
+    // Ticket 177 (V3ListeSuivre): the bell of the title and its panel.
     follow: {
-      person: 'Suivre {name}',
-      unfollowPerson: 'Ne plus suivre {name}',
-      list: 'Suivre toute la liste',
-      unfollowList: 'Ne plus suivre',
-      followingList: 'Tu suis les nouvelles idées de toute la liste.',
-      followingPeople: 'Tu suis les nouvelles idées pour {names}.',
+      bell: 'Suivre cette liste',
+      bellOn: 'Ce que tu suis sur cette liste',
+      title: 'Me prévenir des nouvelles idées',
+      wholeList: 'Toute la liste',
+      on: 'On te préviendra des nouvelles idées.',
+      off: 'Tu ne suis plus cette liste.',
     },
     openDoc: 'Modifier ma liste',
     giving: 'Tu l’offres',

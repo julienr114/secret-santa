@@ -1,10 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { apiLogin, hydrated } from './helpers';
 
-// « Suivre » (ticket 122, ListeSuivre): on a list I may open without
-// holding it, a bell at the end of each person's name and « Suivre toute
-// la liste » under its word; « Me prévenir » lists what I follow, with
-// « Ne plus suivre ». Without an account, a bell asks for an address.
+// « Suivre » (tickets 122, 177, V3ListeSuivre): on a list I may open
+// without holding it, one bell at the right of the title opens a panel
+// (« Toute la liste », then each person); « Me prévenir » lists what I
+// follow, with « Ne plus suivre ». Without an account, the bell asks for
+// an address.
 test.describe.configure({ mode: 'serial' });
 
 const HOLDER = 'follow-holder@example.com';
@@ -39,37 +40,40 @@ test.beforeAll(async ({ playwright, baseURL }) => {
   await api.dispose();
 });
 
-const bell = (page: Page, name: string) =>
-  page
-    .getByTestId('visitor-person')
-    .filter({ has: page.getByRole('heading', { name }) })
-    .getByTestId('follow-bell');
+const bell = (page: Page) => page.getByTestId('follow-bell');
 
-test('a bell follows one person, and the line says so', async ({ page }) => {
+test('the bell of the title opens the choices, each one applies at once', async ({
+  page,
+}) => {
   await apiLogin(page.request, READER);
   await page.goto(`/l/${state.token}`);
   await hydrated(page);
-  const leo = bell(page, 'Léo');
-  await expect(leo).toHaveAttribute('aria-pressed', 'false');
-  await expect(leo).toHaveAccessibleName('Suivre Léo');
-  await leo.click();
-  await expect(leo).toHaveAttribute('aria-pressed', 'true');
-  await expect(leo).toHaveAccessibleName('Ne plus suivre Léo');
-  await expect(bell(page, 'Zoé')).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.getByTestId('follow-state')).toContainText(
-    'Tu suis les nouvelles idées pour Léo.',
+  await expect(bell(page)).toHaveCount(1);
+  await expect(bell(page)).toHaveAttribute('aria-pressed', 'false');
+  await expect(bell(page)).toHaveAccessibleName('Suivre cette liste');
+  await expect(page.getByTestId('follow-state')).toHaveCount(0);
+  await bell(page).click();
+  const sheet = page.getByTestId('follow-sheet');
+  await expect(sheet).toBeVisible();
+  await sheet.getByTestId('follow-person').first().check();
+  await expect(bell(page)).toHaveAttribute('aria-pressed', 'true');
+  // Behind the open panel, the bell is hidden from the accessibility tree.
+  await expect(bell(page)).toHaveAttribute(
+    'aria-label',
+    'Ce que tu suis sur cette liste',
   );
+  await expect(sheet.getByTestId('follow-all')).not.toBeChecked();
   // Kept: read again, still followed.
   await page.reload();
   await hydrated(page);
-  await expect(bell(page, 'Léo')).toHaveAttribute('aria-pressed', 'true');
-  // The whole list: every bell full, and « Ne plus suivre ».
-  await page.getByTestId('follow-list').click();
-  await expect(bell(page, 'Zoé')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId('follow-state')).toContainText(
-    'Tu suis les nouvelles idées de toute la liste.',
-  );
-  await expect(page.getByTestId('follow-list')).toHaveText('Ne plus suivre');
+  await expect(bell(page)).toHaveAttribute('aria-pressed', 'true');
+  // The whole list ticks everyone; leaving a person leaves the whole list.
+  await bell(page).click();
+  await sheet.getByTestId('follow-all').check();
+  await expect(sheet.getByTestId('follow-person').last()).toBeChecked();
+  await sheet.getByTestId('follow-person').last().uncheck();
+  await expect(sheet.getByTestId('follow-all')).not.toBeChecked();
+  await expect(sheet.getByTestId('follow-person').first()).toBeChecked();
 });
 
 test('« Me prévenir » lists what I follow, and stops it', async ({ page }) => {
@@ -78,14 +82,14 @@ test('« Me prévenir » lists what I follow, and stops it', async ({ page }) =>
   await hydrated(page);
   const following = page.getByTestId('following');
   await expect(following).toContainText('Noël à suivre');
-  await expect(following).toContainText('Toute la liste');
+  await expect(following).toContainText('Léo');
   await following
     .getByRole('button', { name: 'Ne plus suivre Noël à suivre' })
     .click();
   await expect(following).toHaveCount(0);
   await page.goto(`/l/${state.token}`);
   await hydrated(page);
-  await expect(bell(page, 'Léo')).toHaveAttribute('aria-pressed', 'false');
+  await expect(bell(page)).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('who holds the list has no bell', async ({ page }) => {
@@ -94,15 +98,14 @@ test('who holds the list has no bell', async ({ page }) => {
   await hydrated(page);
   await expect(page.getByTestId('visitor-person').first()).toBeVisible();
   await expect(page.getByTestId('follow-bell')).toHaveCount(0);
-  await expect(page.getByTestId('follow-state')).toHaveCount(0);
 });
 
-test('without an account, a bell asks for an address to follow', async ({
+test('without an account, the bell asks for an address to follow', async ({
   page,
 }) => {
   await page.goto(`/l/${state.token}`);
   await hydrated(page);
-  await bell(page, 'Zoé').click();
+  await bell(page).click();
   await expect(page).toHaveURL(/\/connexion\?suivre=/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Ton adresse email, pour suivre',

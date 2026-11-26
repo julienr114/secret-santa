@@ -114,3 +114,51 @@ export const toggledFollow = (
     people: people.filter((id) => next.includes(id)),
   };
 };
+
+/** What the bell of the title does when touched (ticket 177, ListeSuivre). */
+export type BellTouch = {
+  /** What to save at once, if anything. */
+  save: FollowChoice | null;
+  /** Whether the panel of choices opens. */
+  panel: boolean;
+  /** The message at the bottom, for a list without a panel. */
+  message: 'on' | 'off' | null;
+};
+
+/**
+ * What the one bell of a list does. A list with one person or none has
+ * no panel: the bell switches the whole list and says so. Arrived by my
+ * draw, on a person, following nothing: that person is followed at once
+ * and the panel opens with their box ticked. Otherwise the panel opens.
+ * @param state - Where I am.
+ * @param context - The people of the list in their order, and the one the
+ *   list is filtered on, if any.
+ * @param context.people - The ids of the people of the list.
+ * @param context.focus - The person the list is filtered on.
+ * @returns What to save, whether to open the panel, what to say.
+ */
+export const bellTouch = (
+  state: FollowState,
+  context: { people: readonly string[]; focus: string | null },
+): BellTouch => {
+  if (context.people.length <= 1) {
+    const stop = state.kind !== 'none';
+    return {
+      save: { list: !stop, people: [] },
+      panel: false,
+      message: stop ? 'off' : 'on',
+    };
+  }
+  if (
+    state.kind === 'none' &&
+    context.focus !== null &&
+    context.people.includes(context.focus)
+  ) {
+    return {
+      save: { list: false, people: [context.focus] },
+      panel: true,
+      message: null,
+    };
+  }
+  return { save: null, panel: true, message: null };
+};

@@ -1,11 +1,12 @@
 <script setup lang="ts">
-// The bell of a person of a list I do not hold (ticket 122, ListeSuivre):
-// empty, I do not follow them; full and red, I do. 44 px to touch, said
-// as « Suivre Léo » or « Ne plus suivre Léo » with its state.
+// The bell of a list, at the right of its title (ticket 177,
+// V3ListeSuivre): empty and grey, I follow nothing; full and red, I follow
+// something. A round of 44 px to touch, said as « Suivre cette liste » or
+// « Ce que tu suis sur cette liste ».
 defineProps<{
-  /** Whether I follow them. */
+  /** Whether I follow something on the list. */
   on: boolean;
-  /** « Suivre Léo », or « Ne plus suivre Léo ». */
+  /** Its name, for those who do not see it. */
   label: string;
 }>();
 defineEmits<{ toggle: [] }>();
@@ -14,8 +15,10 @@ defineEmits<{ toggle: [] }>();
 <template>
   <button
     type="button"
-    class="-mr-2.5 flex size-11 shrink-0 items-center justify-center"
-    :class="on ? 'text-primary' : 'text-muted'"
+    class="flex size-11 shrink-0 items-center justify-center rounded-full bg-default"
+    :class="
+      on ? 'text-primary ring-1 ring-primary' : 'text-muted ring-1 ring-default'
+    "
     :aria-pressed="on"
     :aria-label="label"
     data-testid="follow-bell"

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { followState, followersToTell, toggledFollow } from './follows';
+import {
+  bellTouch,
+  followState,
+  followersToTell,
+  toggledFollow,
+} from './follows';
 
 const context = {
   holders: new Set(['camille']),
@@ -112,5 +117,43 @@ describe('toggledFollow', () => {
         people,
       ),
     ).toEqual({ list: false, people: ['leo', 'camille'] });
+  });
+});
+
+describe('bellTouch', () => {
+  const people = ['leo', 'zoe'];
+
+  it('switches a list with one person or none, and says so', () => {
+    expect(
+      bellTouch({ kind: 'none' }, { people: ['leo'], focus: null }),
+    ).toEqual({
+      save: { list: true, people: [] },
+      panel: false,
+      message: 'on',
+    });
+    expect(bellTouch({ kind: 'list' }, { people: [], focus: null })).toEqual({
+      save: { list: false, people: [] },
+      panel: false,
+      message: 'off',
+    });
+  });
+
+  it('opens the panel on a list of several people', () => {
+    expect(bellTouch({ kind: 'none' }, { people, focus: null })).toEqual({
+      save: null,
+      panel: true,
+      message: null,
+    });
+    expect(
+      bellTouch({ kind: 'list' }, { people, focus: 'leo' }).save,
+    ).toBeNull();
+  });
+
+  it('follows the person of my draw at once, and opens the panel', () => {
+    expect(bellTouch({ kind: 'none' }, { people, focus: 'zoe' })).toEqual({
+      save: { list: false, people: ['zoe'] },
+      panel: true,
+      message: null,
+    });
   });
 });

@@ -16,7 +16,12 @@ import { keys } from '~/composables/queries/keys';
 import { usePartyQuery } from '~/composables/queries/useParty';
 import { partyEmoji } from '#shared/utils/categories';
 import { LIST_EDITING } from '~/composables/useListEditing';
-import { toggledFollow, type FollowState } from '#server/utils/follows';
+import {
+  bellTouch,
+  toggledFollow,
+  type FollowChoice,
+  type FollowState,
+} from '#server/utils/follows';
 
 // A list by its link (README 22.19, maquettes ListeVisiteur,
 // ListeVisiteurMes, ListePlusieursLigne): readable without an account.
@@ -256,13 +261,14 @@ onMounted(async () => {
   router.replace({ query: {} });
 });
 
-// « Suivre » (ticket 122, ListeSuivre): a bell at the end of each
-// person's name, and under the word of the list where I am, with
-// « Suivre toute la liste ». Those who hold it have none. Without an
-// account, a bell asks for an address first (`/connexion`), and the
-// follow is set on coming back (`?suivre=`).
+// « Suivre » (ticket 177, V3ListeSuivre, V3ListeSuivreChoisir): one bell
+// at the right of the title. It opens the panel of choices; a list with
+// one person or none has none, the bell switches and says so. Those who
+// hold the list have no bell. Without an account, the bell asks for an
+// address first (`/connexion`), and what was touched happens on coming
+// back (`?suivre=`).
 const followSave = useFollowMutation(token);
-/** Whether the bells are there: not for those who hold the list. */
+/** Whether the bell is there: not for those who hold the list. */
 const canFollow = computed(
   () =>
     Boolean(doc.value) &&
@@ -275,54 +281,61 @@ const followState = computed<FollowState>(
 const followPeople = computed(() =>
   (doc.value?.people ?? []).map((person) => person.id),
 );
+const followSheet = ref(false);
 /**
  * Whether I follow a person.
- * @param person - The person on the list.
+ * @param id - The person on the list.
  * @returns True when I do, or follow the whole list.
  */
-const followsPerson = (person: PersonLine) =>
+const followsPerson = (id: string) =>
   followState.value.kind === 'list' ||
   (followState.value.kind === 'people' &&
-    followState.value.listPersonIds.includes(person.id));
-/** The names of the people I follow: « Léo et Zoé ». */
-const followedNames = computed(() =>
-  new Intl.ListFormat(locale.value, { type: 'conjunction' }).format(
-    (doc.value?.people ?? [])
-      .filter((person) => followsPerson(person))
-      .map((person) => person.member.firstName),
-  ),
+    followState.value.listPersonIds.includes(id));
+const followPanel = computed(() =>
+  (doc.value?.people ?? []).map((person) => ({
+    id: person.id,
+    name: person.member.firstName,
+  })),
 );
 /**
- * A bell touched: the list, or a person.
- * @param touched - The list, or the person on it.
- * @returns Nothing.
+ * Saves what I follow.
+ * @param choice - The list, or these people.
+ * @param message - What to say once saved, if anything.
  */
-const onFollow = (
-  touched: { kind: 'list' } | { kind: 'person'; listPersonId: string },
-) => {
+const saveFollow = (
+  choice: FollowChoice,
+  message: 'on' | 'off' | null = null,
+) =>
+  followSave.mutate(choice, {
+    onSuccess: () => {
+      if (message) toast.done(t(`lists.visitor.follow.${message}`));
+    },
+    onError: (error) => toast.failed(errorMessage(error)),
+  });
+/** The bell touched. */
+const onBell = () => {
   if (!loggedIn.value) {
-    return navigateTo(
-      `/l/${token.value}/connexion?suivre=${encodeURIComponent(
-        touched.kind === 'list' ? 'liste' : touched.listPersonId,
-      )}`,
-    );
+    return navigateTo(`/l/${token.value}/connexion?suivre=liste`);
   }
-  followSave.mutate(
-    toggledFollow(followState.value, touched, followPeople.value),
-    { onError: (error) => toast.failed(errorMessage(error)) },
-  );
+  const touch = bellTouch(followState.value, {
+    people: followPeople.value,
+    focus: filterOn.value?.id ?? null,
+  });
+  if (touch.save) saveFollow(touch.save, touch.message);
+  followSheet.value = touch.panel;
 };
-// Back from the login link: what was touched is followed.
+/**
+ * A box of the panel touched: the whole list, or a person.
+ * @param touched - The list, or the person on it.
+ */
+const onBox = (
+  touched: { kind: 'list' } | { kind: 'person'; listPersonId: string },
+) => saveFollow(toggledFollow(followState.value, touched, followPeople.value));
+// Back from the login link: the bell is touched again.
 onMounted(async () => {
-  const waiting = route.query.suivre;
-  if (typeof waiting !== 'string' || !loggedIn.value) return;
+  if (typeof route.query.suivre !== 'string' || !loggedIn.value) return;
   await query.suspense();
-  const person = doc.value?.people.find((one) => one.id === waiting);
-  if (waiting === 'liste' && followState.value.kind !== 'list') {
-    onFollow({ kind: 'list' });
-  } else if (person && !followsPerson(person)) {
-    onFollow({ kind: 'person', listPersonId: person.id });
-  }
+  if (canFollow.value) onBell();
   const { suivre: _done, ...rest } = route.query;
   void router.replace({ query: rest });
 });
@@ -438,9 +451,25 @@ const writes = (person: PersonLine) =>
       <ListsAnonymousBar v-if="doc.mode" :token="token" :mode="doc.mode" />
       <div class="flex flex-col gap-2">
         <ListsTile :icon="doc.list.icon" size="lg" />
-        <h1 class="font-display text-[36px] leading-[1.1] font-bold">
-          {{ doc.list.title }}
-        </h1>
+        <div class="flex items-center gap-3">
+          <h1
+            class="min-w-0 grow font-display text-[36px] leading-[1.1] font-bold"
+          >
+            {{ doc.list.title }}
+          </h1>
+          <ListsFollowBell
+            v-if="canFollow"
+            :on="followState.kind !== 'none'"
+            :label="
+              t(
+                followState.kind !== 'none'
+                  ? 'lists.visitor.follow.bellOn'
+                  : 'lists.visitor.follow.bell',
+              )
+            "
+            @toggle="onBell"
+          />
+        </div>
         <p
           v-if="dateLine"
           class="text-[15px] text-toned"
@@ -455,46 +484,6 @@ const writes = (person: PersonLine) =>
         >
           {{ noteText }}
         </p>
-        <!-- Where I am, and the bell of the whole list (ticket 122). -->
-        <div
-          v-if="canFollow"
-          class="flex flex-wrap items-center gap-x-2 gap-y-1"
-          data-testid="follow-state"
-        >
-          <p
-            v-if="followState.kind !== 'none'"
-            class="flex items-center gap-2 text-sm leading-[1.45] text-toned"
-          >
-            <UIcon
-              name="i-lucide-bell-ring"
-              class="size-5 shrink-0 text-primary"
-            />
-            {{
-              followState.kind === 'list'
-                ? t('lists.visitor.follow.followingList')
-                : t('lists.visitor.follow.followingPeople', {
-                    names: followedNames,
-                  })
-            }}
-          </p>
-          <UButton
-            size="sm"
-            color="neutral"
-            variant="outline"
-            :icon="
-              followState.kind === 'list'
-                ? 'i-lucide-bell-off'
-                : 'i-lucide-bell'
-            "
-            :label="
-              followState.kind === 'list'
-                ? t('lists.visitor.follow.unfollowList')
-                : t('lists.visitor.follow.list')
-            "
-            data-testid="follow-list"
-            @click="onFollow({ kind: 'list' })"
-          />
-        </div>
         <p
           v-if="doc.holds"
           class="text-sm text-toned"
@@ -544,20 +533,6 @@ const writes = (person: PersonLine) =>
               {{ details(person) }}
             </p>
           </div>
-          <ListsFollowBell
-            v-if="canFollow && !writes(person)"
-            class="ml-auto"
-            :on="followsPerson(person)"
-            :label="
-              t(
-                followsPerson(person)
-                  ? 'lists.visitor.follow.unfollowPerson'
-                  : 'lists.visitor.follow.person',
-                { name: person.member.firstName },
-              )
-            "
-            @toggle="onFollow({ kind: 'person', listPersonId: person.id })"
-          />
         </header>
         <ListsPersonTastes v-if="!doc.single" :member="person.member" />
         <TransitionGroup
@@ -703,6 +678,15 @@ const writes = (person: PersonLine) =>
       :idea="joining.idea"
       :for-name="joining.forName"
       :anonymous-mode="doc?.mode?.anonymous ?? false"
+    />
+    <ListsFollowSheet
+      v-if="canFollow && loggedIn"
+      v-model:open="followSheet"
+      :people="followPanel"
+      :all="followState.kind === 'list'"
+      :following="followsPerson"
+      @list="onBox({ kind: 'list' })"
+      @person="(id) => onBox({ kind: 'person', listPersonId: id })"
     />
   </ListsScreen>
 </template>

@@ -250,6 +250,6 @@ L'onglet « Listes » a disparu de la barre du bas (ticket 103), sa page aussi (
 | Ton adresse, pour cocher | `/l/[jeton]/connexion?cocher=` | La liste, par son lien | |
 | Ne plus recevoir d'emails (ticket 130) | `/arreter/[jeton]` | — (le lien en bas d'un email, sans session) | La question, puis « C'est noté » et « Annuler » |
 | Signaler cet envoi (ticket 130) | `/signaler/[jeton]` | — (le lien en bas d'un email d'organisateur) | |
-| Ton adresse, pour suivre (ticket 122) | `/l/[jeton]/connexion?suivre=` | La liste, par son lien | Le lien reçu ramène à la liste, et la personne (ou toute la liste) est suivie |
+| Ton adresse, pour suivre (ticket 122) | `/l/[jeton]/connexion?suivre=` | La liste, par son lien | Le lien reçu ramène à la liste, et le panneau « Me prévenir des nouvelles idées » s'ouvre (ou la liste est suivie, si elle n'a qu'une personne) |
 
 Une liste d'une année passée (ticket 119), par son document comme par son lien, a un bandeau en haut : « Liste de Noël 2025 » · « Une année passée ». Son bouton « Noël 2026 », quand une liste de cette année en a été reprise et que j'ai le droit de l'ouvrir, mène à celle-ci : son document (`/listes/[id]`) si je la tiens, sinon son lien (`/l/[jeton]`).

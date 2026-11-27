@@ -2,6 +2,7 @@
 import { tabOf, type Tab } from '#shared/utils/navigation';
 import { staleNotifications } from '#shared/utils/notifications';
 import { useNewsCountQuery } from '~/composables/queries/useNews';
+import { useAdminBadgeQuery } from '~/composables/queries/useAdmin';
 
 // The bar at the bottom of every screen of someone logged in
 // (docs/spec/v3/accueil-et-creation.md): « Accueil », « Créer », « Quoi de
@@ -71,10 +72,16 @@ const links = computed(() => ({
   },
 }));
 const isSuper = computed(() => user.value?.role === 'super_admin');
+// The badge of « Admin »: what waits for a decision (ticket 127).
+const adminBadge = useAdminBadgeQuery(isSuper);
+const waiting = computed(() => adminBadge.data.value?.count ?? 0);
 /** The tabs after « Créer ». */
 const after = computed<Tab[]>(() =>
   isSuper.value ? ['news', 'admin'] : ['news'],
 );
+/** The count on a tab's icon: the news not seen, what waits in « Admin ». */
+const badgeOf = (tab: Tab) =>
+  tab === 'news' ? unseen.value : tab === 'admin' ? waiting.value : 0;
 const TAB =
   'flex h-full w-full flex-col items-center justify-center gap-0.5 text-xs';
 </script>
@@ -129,16 +136,21 @@ const TAB =
           <span class="relative flex">
             <UIcon :name="links[tab].icon" class="size-5" />
             <span
-              v-if="tab === 'news' && unseen > 0"
+              v-if="badgeOf(tab) > 0"
               class="absolute -top-1.25 left-3.25 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-coral-500 px-1.25 text-[11px] font-bold text-white tabular-nums ring-2 ring-default"
               aria-hidden="true"
-              data-testid="news-count"
-              >{{ unseen }}</span
+              :data-testid="`${tab}-count`"
+              >{{ badgeOf(tab) }}</span
             >
           </span>
           {{ links[tab].label
-          }}<span v-if="tab === 'news' && unseen > 0" class="sr-only"
-            >, {{ t('news.count', { count: unseen }) }}</span
+          }}<span v-if="badgeOf(tab) > 0" class="sr-only"
+            >,
+            {{
+              t(tab === 'admin' ? 'common.tabs.adminCount' : 'news.count', {
+                count: badgeOf(tab),
+              })
+            }}</span
           >
         </NuxtLink>
       </li>

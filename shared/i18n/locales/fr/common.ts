@@ -33,6 +33,7 @@ export default {
     create: 'Créer',
     news: 'Quoi de neuf',
     admin: 'Admin',
+    adminCount: '{count} à traiter',
     label: 'Sections',
   },
   create: {

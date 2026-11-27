@@ -1,8 +1,10 @@
 import type { Gauge } from '#server/utils/spend';
+import type { JobName, JobState, Period } from '#server/utils/dashboard';
 import type { GroupOverview } from '#server/utils/overview';
 import type { PublicGroup } from '#server/database/groups';
 import type { Avatar } from '#server/utils/avatars';
 import type { AdminAccount } from '#server/database/quota';
+import type { MaybeRefOrGetter } from 'vue';
 import { keys } from './keys';
 import { api, useApiMutation, useApiQuery } from './useApi';
 
@@ -86,7 +88,12 @@ export const useUpdateAccountMutation = () =>
 export const useSwitchMutation = () =>
   useApiMutation<{ ok: true }, Partial<AppSwitches>>(
     (body) => api('/api/admin/switches', { method: 'PATCH', body }),
-    () => [keys.adminAccounts(), keys.newSecretSanta(), keys.emailsPaused()],
+    () => [
+      keys.adminAccounts(),
+      keys.adminDashboards(),
+      keys.newSecretSanta(),
+      keys.emailsPaused(),
+    ],
   );
 
 /** Every group of the app. */
@@ -94,4 +101,57 @@ export const useAllGroupsQuery = () =>
   useApiQuery<{ groups: AdminGroupRow[] }>(
     () => keys.adminGroups(),
     () => '/api/admin/groups',
+  );
+
+/** The dashboard of the super-admin (ticket 127, V3Admin). */
+export type AdminDashboard = {
+  period: Period;
+  figures: {
+    accounts: { total: number; fresh: number; active: number };
+    events: { total: number; fresh: number; running: number };
+    lists: { total: number; fresh: number; shared: number };
+    emails: { total: number; fresh: number };
+  };
+  waiting: { openReports: number; latestReportAt: string | null };
+  badge: number;
+  watch: {
+    atLimit: number;
+    fullParties: number;
+    rateLimited: number;
+    loginFailed: number;
+    emailsRejected: number;
+    serverErrors: number;
+    assistantCalls: number;
+    refused: number;
+    reportedSends: number;
+  };
+  caps: {
+    emailsDay: Gauge;
+    emailsMonth: Gauge;
+    requestsDay: Gauge | null;
+    spendMonth: { gauge: Gauge; asOf: string } | null;
+  };
+  switches: AppSwitches;
+  jobs: {
+    name: JobName;
+    state: JobState;
+    ranAt: string | null;
+    done: number | null;
+  }[];
+  version: { commit: string; at: string } | null;
+};
+
+/** The dashboard, for a period. */
+export const useAdminDashboardQuery = (period: MaybeRefOrGetter<Period>) =>
+  useApiQuery<AdminDashboard>(
+    () => keys.adminDashboard(toValue(period)),
+    () => `/api/admin/dashboard?periode=${toValue(period)}`,
+  );
+
+/** What waits for a decision, for the badge of the « Admin » tab. */
+export const useAdminBadgeQuery = (enabled: MaybeRefOrGetter<boolean>) =>
+  useApiQuery<{ count: number }>(
+    () => keys.adminBadge(),
+    () => '/api/admin/badge',
+    enabled,
   );

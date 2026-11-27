@@ -7,6 +7,7 @@ import {
 import { forgetModeration } from '#server/database/reports';
 import { appUrl, nowIso, secretsOf } from '#server/http/context';
 import { sendEmails } from '#server/http/email';
+import { tracked } from '#server/http/jobs';
 import { buildInactiveEmail } from '#server/utils/inactiveEmail';
 import { inactiveBefore, purgeStage } from '#server/utils/personalData';
 import { moderationKeptSince } from '#server/utils/reports';
@@ -26,41 +27,48 @@ export default defineNitroPlugin((nitroApp) => {
     const d1 = (env as { DB?: D1Binding }).DB;
     if (!d1) return;
     const db = dbOf(d1);
-    const now = nowIso();
-    // The journal of moderation is kept a year (ticket 132), email or not.
-    await forgetModeration(db, moderationKeptSince(now)).catch(() => undefined);
-    if (!secretsOf().resendApiKey) return;
-    const due = await inactiveAccounts(db, inactiveBefore(now), PER_RUN).catch(
-      () => [],
-    );
-    // One account after the other: the free plan limits parallel requests.
-    await due
-      .reduce<Promise<void>>(
-        (done, account) =>
-          done.then(async () => {
-            const stage = purgeStage(account, now);
-            if (stage === 'delete') {
-              await deleteAccount(db, account);
-            } else if (stage === 'warn') {
-              const sent = await sendEmails(
-                undefined,
-                [
-                  {
-                    ...buildInactiveEmail(
-                      appUrl(undefined, '/'),
-                      localeOf(account.language),
-                    ),
-                    to: account.email,
-                    locale: localeOf(account.language),
-                  },
-                ],
-                { db, login: true },
-              );
-              if (sent.ok) await markInactiveWarned(db, account.id, now);
-            }
-          }),
-        Promise.resolve(),
-      )
-      .catch(() => undefined);
+    await tracked(db, 'purge', async () => {
+      const now = nowIso();
+      // The journal of moderation is kept a year (ticket 132), email or not.
+      await forgetModeration(db, moderationKeptSince(now)).catch(
+        () => undefined,
+      );
+      if (!secretsOf().resendApiKey) return;
+      const due = await inactiveAccounts(
+        db,
+        inactiveBefore(now),
+        PER_RUN,
+      ).catch(() => []);
+      // One account after the other: the free plan limits parallel requests.
+      await due
+        .reduce<Promise<void>>(
+          (done, account) =>
+            done.then(async () => {
+              const stage = purgeStage(account, now);
+              if (stage === 'delete') {
+                await deleteAccount(db, account);
+              } else if (stage === 'warn') {
+                const sent = await sendEmails(
+                  undefined,
+                  [
+                    {
+                      ...buildInactiveEmail(
+                        appUrl(undefined, '/'),
+                        localeOf(account.language),
+                      ),
+                      to: account.email,
+                      locale: localeOf(account.language),
+                    },
+                  ],
+                  { db, login: true },
+                );
+                if (sent.ok) await markInactiveWarned(db, account.id, now);
+              }
+            }),
+          Promise.resolve(),
+        )
+        .catch(() => undefined);
+      return due.length;
+    });
   });
 });

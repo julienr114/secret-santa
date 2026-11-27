@@ -1,9 +1,29 @@
+import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
 import { appendFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { defineNuxtConfig } from 'nuxt/config';
 import tailwindcss from '@tailwindcss/vite';
+
+// The version put online (ticket 127, V3Admin): the commit of the build and
+// its time, written when the app is built for the deployment. A tree with
+// changes not committed says so with a « + ».
+const buildOf = (): { commit: string; at: string } => {
+  const git = (args: string) =>
+    execSync(`git ${args}`, { stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString()
+      .trim();
+  try {
+    const dirty = git('status --porcelain --untracked-files=no') ? '+' : '';
+    return {
+      commit: `${git('rev-parse --short HEAD')}${dirty}`,
+      at: new Date().toISOString(),
+    };
+  } catch {
+    return { commit: '', at: new Date().toISOString() };
+  }
+};
 
 // Personal pages and their API (README 8.1): never cached, never indexed,
 // and the token in the URL never leaks through a Referer header.
@@ -76,17 +96,27 @@ export default defineNuxtConfig({
     // app's VAPID key; its public half is in `public`. Without them, no
     // phone can subscribe and nothing is sent.
     vapidPrivateKey: '',
+    // The dashboard of the super-admin (ticket 127, Q-039): the requests of
+    // the day and the spend of the month are read at Cloudflare, with a token
+    // in read-only (secret NUXT_CLOUDFLARE_API_TOKEN), for the account named
+    // in NUXT_CLOUDFLARE_ACCOUNT_ID. The spend is worked out from the prices
+    // of NUXT_SPEND_PRICES, a JSON text, base, perMillionRequests, cap and
+    // asOf (the day they were read). Without all of them, no gauge.
+    cloudflareApiToken: '',
+    cloudflareAccountId: '',
+    spendPrices: '',
     emailFrom: 'Under the Tree <gardien@under-the-tree.party>',
     // 30 days; each session is also a row that can be revoked.
     session: { maxAge: 60 * 60 * 24 * 30, cookie: { sameSite: 'lax' } },
     public: {
       baseUrl: '',
       vapidPublicKey: '',
-      // Where to write about one's data (ticket 131): empty until the
-      // address exists (`bonjour@under-the-tree.party` is planned). Without
-      // it, « Tes données, en clair » and « Mentions légales » answer 404,
+      // Where to write about one's data (ticket 131): set in wrangler.toml
+      // (`contact@under-the-tree.party`). Without it, « Tes données, en clair » and « Mentions légales » answer 404,
       // and no screen offers to write to Julien.
       contactEmail: '',
+      // The version online, written at the build (ticket 127).
+      build: buildOf(),
       // « À propos » (ticket 126): the profiles and the page of donations,
       // empty until Julien gives them; a block without its address is not
       // shown. GitHub is the profile, never the repository (README 22.24).

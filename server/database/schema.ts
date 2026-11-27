@@ -11,6 +11,7 @@ import { GUESS_MODES } from '../utils/guesses';
 import { PARTY_CATEGORIES } from '../../shared/utils/categories';
 import { EMAIL_NEWS, NEWS_KINDS, NEWS_TARGETS } from '../../shared/utils/news';
 import { COUNTER_NAMES } from '../utils/spend';
+import { JOBS } from '../utils/dashboard';
 
 // Data model from README section 10, in the shape of the V3
 // (docs/spec/v3/modele.md): a party (the group of before), its years, the
@@ -483,6 +484,25 @@ export const appCounters = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.day, t.name] })],
 );
+
+// The last run of each scheduled task, for « Ce qui tourne tout seul »
+// (ticket 127, V3Admin): when, whether it ended well, and what it did in
+// a few words (« 34 emails »). One row per task, written over at each run.
+export const jobRuns = sqliteTable('job_runs', {
+  name: text('name', { enum: JOBS }).primaryKey(),
+  ranAt: text('ran_at').notNull(),
+  ok: integer('ok', { mode: 'boolean' }).notNull(),
+  // A number the task did, for its line (« 34 » emails); null if none.
+  done: integer('done'),
+});
+
+// What is read outside, kept for an hour (ticket 127): the requests of
+// Cloudflare, which the dashboard shows without asking at each opening.
+export const appCache = sqliteTable('app_cache', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+  readAt: text('read_at').notNull(),
+});
 
 // « Ne plus recevoir d'emails » (ticket 130, README 22.25): the addresses
 // that receive nothing, by their print (with the pepper of the server),

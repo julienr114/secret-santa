@@ -32,6 +32,10 @@ export type Secrets = {
   vapidPrivateKey: string;
   /** Where to write about one's data (ticket 131); empty until it exists. */
   contactEmail: string;
+  /** The reading of Cloudflare's analytics (ticket 127); empty until set. */
+  cloudflareApiToken: string;
+  cloudflareAccountId: string;
+  spendPrices: string;
 };
 
 /**
@@ -59,6 +63,9 @@ export const secretsOf = (event?: H3Event): Secrets => {
     vapidPublicKey: String(config.public.vapidPublicKey ?? ''),
     vapidPrivateKey: String(config.vapidPrivateKey ?? ''),
     contactEmail: String(config.public.contactEmail ?? ''),
+    cloudflareApiToken: String(config.cloudflareApiToken ?? ''),
+    cloudflareAccountId: String(config.cloudflareAccountId ?? ''),
+    spendPrices: String(config.spendPrices ?? ''),
   };
 };
 

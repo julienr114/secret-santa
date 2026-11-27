@@ -36,6 +36,7 @@ export default {
     create: 'Erstellen',
     news: 'Neuigkeiten',
     admin: 'Admin',
+    adminCount: '{count} zu bearbeiten',
     label: 'Bereiche',
   },
   create: {

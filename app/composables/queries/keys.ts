@@ -5,6 +5,10 @@ export const keys = {
   homeParties: () => ['home', 'parties'] as const,
   adminAccounts: () => ['admin', 'accounts'] as const,
   adminGroups: () => ['admin', 'groups'] as const,
+  // The dashboard (ticket 127), one read per period; the badge of the tab.
+  adminDashboards: () => ['admin', 'dashboard'] as const,
+  adminDashboard: (period: string) => ['admin', 'dashboard', period] as const,
+  adminBadge: () => ['admin', 'badge'] as const,
   group: (slug: string) => ['group', slug] as const,
   dashboard: (slug: string) => ['group', slug, 'dashboard'] as const,
   // The page of a party (V3, ticket 104), under its group's key.

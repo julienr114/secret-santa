@@ -453,3 +453,13 @@ Règle : une ligne s'ajoute ici dès qu'un écran codé s'écarte d'une maquette
 | `AssistantAutoriser` | Un champ « Son nom », prérempli « Mon assistant », remplace la phrase « « Mon assistant » demande à accéder… » : sans OAuth, personne ne demande, c'est la personne qui branche (Q-051). « Ce qu'il lit part chez son éditeur » est le cadre « caution » du design system. | Seul |
 | `AssistantAutoriser` | « Autoriser » ne redirige pas vers l'assistant : il montre la clé, une seule fois, avec l'adresse à copier, et « Terminé » (Q-051). | Seul |
 | `CompteAssistants` | « Brancher un assistant » est un bouton vers l'écran ci-dessus, et le texte dit de coller l'adresse et la clé, au lieu de « Il te ramènera ici pour autoriser » (Q-051). La phrase du bas dit « Pour corriger, passe par la liste » : on ne promet pas de défaire (spec). Les lectures et les appels refusés sont aussi notés. | Seul |
+
+## « Qui a fait ça, et pourquoi ? » (ticket 126)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `APropos` | La phrase « un tirage que même l'organisateur ne peut pas regarder » devient « un tirage que la personne qui organise ne regarde pas, sauf en dernier recours » : l'organisateur peut regarder un résultat à la fois (README 8.7), et aucun écran ne dit « même l'organisateur ne voit pas » sans cette précision (ticket 131). Tournure neutre aussi (Q-053). | Seul |
+| `APropos` | Un bloc dont l'adresse manque dans la configuration n'est pas montré : « Mon métier » garde son texte mais perd « Tu as un projet ? Parlons-en. » et les deux boutons tant qu'aucun profil n'est donné ; « Un café ? » disparaît sans adresse de dons ; « Écris-moi » sans adresse de contact. | Le ticket |
+| `APropos` | L'icône de Julien est le rond d'un avatar (🎅 sur fond ciel), de 80 px, comme la maquette ; pas de photo. | Julien, le 25 novembre 2026 |
+| `MenuAvatarOuvert` | « À propos » est une ligne du menu, avec l'icône Lucide `info`, entre « Langue » et « Se déconnecter ». | Seul |
+

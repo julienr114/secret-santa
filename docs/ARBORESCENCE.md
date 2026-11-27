@@ -147,6 +147,7 @@ L'accueil (ticket 103) : l'en-tête d'une carte ouvre la fête (`/e/[fête]`), r
 | Brancher un assistant (ticket 133) | `/compte/assistants/brancher` | Mes assistants | Les trois permissions, ce qu'il ne pourra jamais faire, « Autoriser » (la clé, montrée une fois) ou « Refuser » ; « Tes données, en clair » avec l'adresse de contact |
 | L'assistant (ticket 133) | `/mcp` | — | Pas une page : le point d'entrée MCP, par une clé `Bearer`, jamais le cookie de session. Les outils de `docs/spec/v3/assistant.md`, aucun autre |
 | Supprimer mon compte (ticket 131) | `/compte/donnees/supprimer` | Mes données | Ce qui est effacé, le mot à écrire ; après : la connexion |
+| Qui a fait ça, et pourquoi ? (ticket 126) | `/a-propos` | Le menu de l'avatar ; publique | Sans compte. Chaque bloc dont l'adresse manque dans la configuration n'est pas montré : « Mon métier » (LinkedIn, GitHub), « Un café ? », « Écris-moi » |
 | Les règles d'usage (ticket 132) | `/regles-d-usage` | Signaler ; la création de compte ; publique | **404 tant que l'adresse de contact n'est pas configurée** (`/.well-known/security.txt` aussi) |
 | Tes données, en clair (ticket 131) | `/confidentialite` | Mes données ; publique | **404 tant que l'adresse de contact n'est pas configurée.** Ce que l'application sait et qui le voit ; mène à Mes données et à Mentions légales |
 | Mentions légales (ticket 131) | `/mentions-legales` | Tes données, en clair ; publique | **404 tant que l'adresse de contact n'est pas configurée** |

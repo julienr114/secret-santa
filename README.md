@@ -2103,7 +2103,7 @@ Décidé par Julien le 19 novembre 2026. Pas encore codé : lot 32 de `docs/refo
 
 ### 22.24 Décidé : « Qui a fait ça, et pourquoi ? », et le café (19 novembre 2026)
 
-Décidé par Julien le 19 novembre 2026. Pas encore codé : lot 33 de `docs/refonte/PLAN.md`. Maquette : `APropos`.
+Décidé par Julien le 19 novembre 2026. **Fait le 27 novembre 2026** (ticket 126) : la page `/a-propos` et l'entrée « À propos » du menu de l'avatar ; les adresses de LinkedIn, de GitHub (le profil, jamais le dépôt) et du café sont dans la configuration (`NUXT_PUBLIC_LINKEDIN_URL`, `NUXT_PUBLIC_GITHUB_URL`, `NUXT_PUBLIC_COFFEE_URL`), et un bloc sans adresse n'est pas montré. Reste : le lien en bas de la page de présentation (ticket 125). Maquette : `APropos`.
 
 - Une page publique, `/a-propos`, où Julien se présente et dit pourquoi il a fait l'application. On y arrive par « Qui a fait ça, et pourquoi ? », en bas de la page de présentation, et par le menu.
 - **Les textes de la maquette sont un brouillon**, écrit à partir de ce que ce README sait de lui (deux familles, des tricheurs, la page de listes qu'il tenait à la main). Julien les réécrit avant qu'on les code.

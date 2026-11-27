@@ -4,6 +4,17 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 ## Ouvertes
 
+### Q-053 — « Pourquoi j'ai fait ça » : la phrase sur le tirage contredit la règle de l'accès de dernier recours (ticket 126)
+
+- **Pour** : la conception, puis Julien
+- **Ce qui bloque** : rien. La page est faite avec la lecture ci-dessous.
+- **Ce qu'on a trouvé** : la maquette `APropos`, dont Julien a validé les textes le 25 novembre 2026, dit « Il me fallait un tirage que même l'organisateur ne peut pas regarder ». Le ticket 131 et le README 22.26 interdisent « même l'organisateur ne voit pas » sans la précision de l'accès de dernier recours (un résultat à la fois, lu par tous dans le journal). Les deux décisions sont de Julien.
+- **Les choix** :
+  - A. « Un tirage que la personne qui organise ne regarde pas, sauf en dernier recours, et un journal où tout se voit. » (ce que fait le code)
+  - B. Garder la phrase de la maquette telle quelle.
+- **Ce que je ferais** : A : la page publique ne promet pas ce que l'application ne tient pas, et la phrase reste courte.
+- **Adresses à donner** : LinkedIn, GitHub (le profil) et le café sont dans la configuration (`NUXT_PUBLIC_LINKEDIN_URL`, `NUXT_PUBLIC_GITHUB_URL`, `NUXT_PUBLIC_COFFEE_URL`), vides pour l'instant : les blocs n'apparaissent qu'avec elles.
+
 ### Q-051 — Brancher un assistant sans l'espace KV de Cloudflare : par une clé à coller, en attendant l'autorisation OAuth (ticket 133)
 
 - **Pour** : Julien

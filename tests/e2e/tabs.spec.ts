@@ -41,11 +41,13 @@ test('the bar, « Créer » and the menu of the account', async ({ page }) => {
     'page',
   );
 
-  // The menu, on one's icon: the account first, the language, log out.
+  // The menu, on one's icon: the account first, the language, « À propos »
+  // (ticket 126), log out.
   await page.getByRole('button', { name: 'Mon compte', exact: true }).click();
   await expect(page.getByRole('menuitem')).toHaveText([
     new RegExp(`^Mon compte.*${MEMBER}`),
     /^Langue/,
+    'À propos',
     'Se déconnecter',
   ]);
 });

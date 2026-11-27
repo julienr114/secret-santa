@@ -2074,7 +2074,7 @@ Dans « Mon compte » (`NotifReglage`).
 
 ### 22.23 Décidé : la page de présentation (19 novembre 2026)
 
-Décidé par Julien le 19 novembre 2026. Pas encore codé : lot 32 de `docs/refonte/PLAN.md`, **à faire en dernier**, quand tout ce qu'elle présente existe (lots 23 bis à 31). Maquette : `Landing`.
+Décidé par Julien le 19 novembre 2026. **Codée le 27 novembre 2026** (ticket 125), avec la page de connexion revue (`Connexion`, `ConnexionCreer` : une flèche vers cette page, plus de cadre blanc, une ligne « Pas de mot de passe : tu reçois un lien valable 15 minutes. », les pages publiques en pied). Maquettes : `Landing`, `LandingDesktop`. Les captures de l'écran large sont de vrais écrans de la V3 pris sur les données d'essai (`pnpm landing:captures`, `public/landing/`).
 
 **L'idée.** Celui qui arrive sur `/` sans session ne voit plus seulement le logo et la connexion : il voit ce que fait l'application. La page se lit d'un trait sur un téléphone, de haut en bas.
 

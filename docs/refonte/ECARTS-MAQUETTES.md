@@ -480,3 +480,17 @@ Règle : une ligne s'ajoute ici dès qu'un écran codé s'écarte d'une maquette
 | `V3QuoiDeNeufEffacer` | Le panneau « Effacer » (rouge, 96 px) est un vrai bouton, sous la ligne : il se montre quand on glisse la ligne, ou quand le bouton reçoit le focus au clavier. Il porte une icône Lucide de corbeille. Un lecteur d'écran le lit « Effacer : » et le texte de la ligne. | Seul |
 | `V3QuoiDeNeuf` | Le rond de réglages est une icône Lucide de curseurs (`sliders-horizontal`), nommée « Me prévenir ». « Tout effacer » disparaît quand la liste est vide. | Seul |
 | `V3QuoiDeNeufEffacer` | La ligne « supprimé » garde son point rouge jusqu'à ce qu'on l'efface : il n'y a rien à ouvrir pour l'éteindre, et la règle dit qu'un point ne s'éteint pas en ouvrant « Quoi de neuf » (Q-056). | Seul |
+
+## La page de présentation et la connexion (ticket 125)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `LandingDesktop` | Les captures sont de vrais écrans de la V3 pris par `scripts/landing-captures.ts` sur les données d'essai, à 390 px, en trois langues, et non les maquettes réduites. L'écran du palmarès est celui de « Devine qui » (`/admin/…/palmares`), vert, plus un second écran du même récit : la maquette montre un écran rouge. | Seul |
+| `LandingDesktop` | Le bloc « Un tirage vraiment secret » montre la page d'un événement (« Le Secret Santa », « Tu l'organises »), pas l'enveloppe à ouvrir : la capture ne clique jamais « Découvrir » (`CLAUDE.md`). Le premier téléphone du haut montre l'accueil d'un compte. | Seul |
+| `Landing` | L'encadré « Tu as reçu un lien personnel ? » n'est pas un lien (la maquette pointe vers `#aide`, qui n'existe pas) : il dit seulement quoi faire. | Seul |
+| `Landing`, `Connexion`, `ConnexionCreer` | Les liens « Tes données, en clair », « Les règles d'usage » et « Mentions légales » du pied, et celui du bloc « Tes données », ne s'affichent qu'avec l'adresse de contact de la configuration : sans elle, leurs pages répondent 404. « Qui a fait ça » est toujours là. | Seul |
+| `Landing` | Les icônes de « Et aussi » (téléphone, cloche, clé, historique, langues) sont des icônes Lucide choisies : la maquette ne les nomme pas. Le pied met les trois langues en mots, comme la maquette ; la langue en cours est en gras. | Seul |
+| `ConnexionCreer` | La phrase « En créant ton compte, tu acceptes les règles d'usage » (ticket 132) reste sous le bouton : la maquette ne la dessine pas, mais le ticket 132 la demande. Les astérisques des champs sont retirés, comme sur la maquette. | Seul |
+| `Connexion` | Le titre « Under the Tree » passe à 26 px quand l'onglet « Créer un compte » est ouvert, comme sur `ConnexionCreer`. | Seul |
+| `V3FeteRejoindre` | La même forme de formulaire que la connexion (sans cadre, champ et bouton de 56 px, une ligne sous l'adresse) vaut pour l'invitation à un Secret Santa, qui partage le composant. | Seul |
+

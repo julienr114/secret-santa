@@ -64,6 +64,9 @@ new_sqlite_classes = ["ListRoom"]
 
 [vars]
 NUXT_PUBLIC_BASE_URL = "https://under-the-tree.party"
+# The contact address (ticket 131). Once set, « Tes données, en clair » and
+# « Mentions légales » are published; empty, they answer 404.
+NUXT_PUBLIC_CONTACT_EMAIL = "contact@under-the-tree.party"
 # The public half of the app's VAPID key (ticket 124): phones subscribe to
 # notifications with it. Its secret half is the secret
 # NUXT_VAPID_PRIVATE_KEY. Never change the pair: subscribed phones would

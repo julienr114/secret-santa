@@ -4,7 +4,25 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 ## Ouvertes
 
-Aucune.
+### Q-054 — Le plafond à 70 % arrive encore par email, pas dans « Quoi de neuf » (ticket 127)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Une case du ticket reste ouverte.
+- **Ce qu'on a trouvé** : le ticket dit qu'un plafond à 70 % « arrive dans Quoi de neuf du super-admin, comme une nouveauté qui presse ». Aujourd'hui (ticket 129) le super-admin est prévenu par un email (`warnSuperAdmins`, `server/http/email.ts`). Une nouveauté de « Quoi de neuf » a une cible (un Secret Santa, une liste, un événement…), des lignes écrites pour ces cibles et un classement par événement ; la cible « l'administration » n'existe pas. La pastille de l'onglet « Admin » ne compte, elle, que les signalements, comme le demande la spec.
+- **Les choix** :
+  - A. Garder l'email, et ajouter plus tard une cible « administration » à « Quoi de neuf » avec un ticket à part.
+  - B. Ajouter tout de suite la cible « administration » (une sorte de nouveauté urgente, sa ligne en trois langues, son lien vers `/admin#plafonds`) et retirer l'email.
+- **Ce que je ferais** : A pour Noël 2026 : l'email prévient déjà, et B touche au cœur de « Quoi de neuf » (ticket 120).
+
+### Q-055 — Les jauges « Requêtes » et « Dépense » : ce qu'elles comptent, sans jeton pour les essayer (ticket 127)
+
+- **Pour** : Julien
+- **Ce qui bloque** : rien. Sans le jeton de Cloudflare, ni l'une ni l'autre ne s'affiche.
+- **Ce qu'on a trouvé** : la lecture se fait par l'analytique GraphQL de Cloudflare (`workersInvocationsAdaptive`, les requêtes du Worker), au plus une fois par heure, gardée en base. **Je n'ai pas pu l'essayer contre l'API réelle** : seuls le calcul et la lecture d'une réponse sont testés, sur une réponse écrite à la main. Trois choix sont faits seuls : le plafond des requêtes est de 100 000 par jour (la maquette `V3Admin`, la limite du plan gratuit) ; la dépense est `base + requêtes du mois / 1 000 000 × prix du million`, avec ces prix et le plafond dans `NUXT_SPEND_PRICES` (rien n'est deviné : sans les quatre valeurs, pas de jauge) ; la monnaie affichée est le dollar. Cette dépense ne compte que les requêtes : ni le temps de calcul, ni la base de données (D1).
+- **Les choix** :
+  - A. Garder ce calcul, et le comparer à la facture de Cloudflare dès que le jeton existe.
+  - B. Ne pas montrer de dépense : seulement les requêtes, et la ligne vers le tableau de bord de Cloudflare pour le reste.
+- **Ce que je ferais** : A, en le disant sur l'écran (« Prix relevés le… », déjà là), et B si l'écart avec la facture est grand.
 
 ## Réponses
 

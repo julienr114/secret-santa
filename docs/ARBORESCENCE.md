@@ -161,7 +161,7 @@ L'accueil (ticket 103) : l'en-tête d'une carte ouvre la fête (`/e/[fête]`), r
 
 | Écran | Adresse | Parent | Panneaux |
 |---|---|---|---|
-| Administration | `/admin` | Accueil | « Suspendre les nouveaux Secret Santa » |
+| Administration (ticket 127) | `/admin` | Accueil | Les quatre interrupteurs d'urgence. Les tuiles : « comptes » mène à `/admin/comptes`, « événements » à `/admin/groupes`, « emails envoyés » descend aux plafonds, « listes » ne mène nulle part ; la période (7 jours, 30 jours, 12 mois) change la ligne sous les tuiles |
 | Toutes les fêtes | `/admin/groupes` | Administration | |
 | Nouveau groupe | `/admin/groupes/nouveau` | Tous les groupes (super-admin), sinon Accueil | |
 | Envois signalés (ticket 130) | `/admin/envois-signales` | Administration | Par événement, avec « Couper ses emails » |

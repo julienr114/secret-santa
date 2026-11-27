@@ -463,3 +463,13 @@ Règle : une ligne s'ajoute ici dès qu'un écran codé s'écarte d'une maquette
 | `APropos` | L'icône de Julien est le rond d'un avatar (🎅 sur fond ciel), de 80 px, comme la maquette ; pas de photo. | Julien, le 25 novembre 2026 |
 | `MenuAvatarOuvert` | « À propos » est une ligne du menu, avec l'icône Lucide `info`, entre « Langue » et « Se déconnecter ». | Seul |
 
+## Le tableau de bord du super-admin (ticket 127)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `V3Admin` | La phrase « Une pastille : quelque chose attend ta décision. Un chiffre : à regarder de temps en temps. » sous « À traiter et à surveiller » n'y est pas : elle explique comment l'écran marche (`CLAUDE.md`, « le moins de phrases possible »). La phrase de la période (« Le grand chiffre compte depuis le début… ») y reste : elle dit ce que les chiffres comptent. | Seul |
+| `V3Admin` | « Version en ligne » est une ligne de « Ce qui tourne tout seul », comme la maquette, et non un bloc à part comme le dit le ticket : le ticket parle de sept blocs, la maquette en dessine six. | Seul |
+| `V3Admin` | Les heures s'écrivent comme le navigateur les écrit (« 08:02 »), pas « 8 h 02 ». « Le plus récent : il y a 2 h » vient de `Intl.RelativeTimeFormat`. | Seul |
+| `V3Admin` | Le bloc « Comptes inactifs » (la purge du ticket 131) s'ajoute aux trois tâches de la maquette ; les quatre interrupteurs d'urgence (les assistants s'ajoutent aux trois de la maquette) gardent leurs lignes. | Seul |
+| `V3Admin` | Sans le jeton de Cloudflare, les jauges « Requêtes, aujourd'hui » et « Dépense, ce mois » ne sont pas montrées ; la ligne « Requêtes et dépense » qui mène à Cloudflare reste. | Julien, le 25 novembre 2026 (Q-039) |
+

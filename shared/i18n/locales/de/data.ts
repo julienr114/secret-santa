@@ -43,59 +43,56 @@ export default {
   privacy: {
     title: 'Deine Daten, im Klartext',
     intro:
-      'Under the Tree dient dazu, ein Wichteln zu organisieren (jede Person beschenkt eine ausgeloste Person) und Wunschlisten zu teilen. Ich bin Julien: Ich habe die App gemacht und hoste sie selbst. Keine Werbung, keine Tracker, nichts wird verkauft. Diese Seite sagt, was die App über dich speichert und wer es lesen kann. Du brauchst kein Konto, um sie zu lesen.',
-    knows: 'Was die App speichert, und wer es lesen kann',
+      'Under the Tree dient dazu, ein Wichteln zu organisieren und Wunschlisten zu teilen. Ich habe die App allein gemacht und hoste sie. Keine Werbung, keine Tracker, nichts wird verkauft. Hier steht, was die App über dich speichert.',
+    knows: 'Was sie speichert, und wer es sieht',
     rows: {
       name: {
         title: 'Dein Vorname und dein Icon',
-        text: 'Die anderen Mitglieder der Veranstaltungen, in denen du bist, und die Personen, die eine Wunschliste öffnen, auf der du stehst.',
+        text: 'Die anderen Mitglieder deiner Veranstaltungen.',
       },
       email: {
         title: 'Deine E-Mail-Adresse',
-        text: 'Die Personen, die eine Veranstaltung organisieren, der du beitrittst. Sie dient dazu, dir deinen Anmeldelink und Wichtiges für dich zu schicken.',
+        text: 'Die Personen, die die Veranstaltungen organisieren, denen du beitrittst. Sie dient zur Anmeldung.',
       },
       draw: {
-        title: 'Die Person, die du beschenkst',
-        text: 'Nur du. Wer organisiert, sieht es nicht. Wenn wirklich etwas schiefgeht, kann diese Person ein einziges Ergebnis auf einmal ansehen: Alle Mitglieder lesen es dann im Protokoll der Veranstaltung, mit dem betroffenen Vornamen. Sie kann auch allen die ganze Auslosung zeigen, und das Protokoll sagt auch das.',
+        title: 'Wen du beschenkst',
+        text: 'Nur du. Nicht einmal die Person, die organisiert: Als letzte Möglichkeit kann sie ein Ergebnis nach dem anderen ansehen, und alle Mitglieder lesen es dann im Protokoll.',
       },
       list: {
-        title: 'Deine Wunschliste und deine Vorlieben',
-        text: 'Nur die Personen, die du unter „Wer sieht deine Liste?“ gewählt hast: die Mitglieder einer Veranstaltung oder nur die Person, die dich gezogen hat. Wenn du die Liste für alle öffnest, kann jede Person mit dem Link sie lesen.',
+        title: 'Deine Wunschliste',
+        text: 'Nur die Personen, die du wählst. Öffnest du sie für alle, jede Person mit dem Link.',
       },
       ticks: {
-        title: 'Was du auf der Liste von jemandem abhakst',
-        text: 'Die Personen, die diese Liste führen, sehen deinen Vornamen oder „Anonym“, wenn du das lieber möchtest.',
+        title: 'Was du auf den Listen anderer abhakst',
+        text: 'Dein Vorname ist für die Person sichtbar, die die Liste führt, außer du wählst „Anonym“.',
       },
       journal: {
         title: 'Das Protokoll einer Veranstaltung',
-        text: 'Alle Mitglieder können es lesen. Es sagt, wer seine Auslosung entdeckt hat und wann. Es sagt nie, wer wen gezogen hat.',
+        text: 'Von allen Mitgliedern lesbar: wer seine Auslosung entdeckt hat, und wann. Nie, wer wen gezogen hat.',
       },
     },
-    never:
-      'Ich frage nie nach einem Passwort, einer Telefonnummer oder deinem Standort.',
-    plainly: 'Was dich stören könnte',
-    key: 'Die Ergebnisse der Auslosung sind verschlüsselt, aber der Schlüssel liegt auf dem Server, den ich nutze. Technisch könnte ich sie also lesen. Ich verspreche, es nie zu tun.',
-    admin:
-      'Weil ich die App betreibe, sehe ich die Liste der Konten: die E-Mail-Adresse, die Veranstaltungen und das Datum des letzten Besuchs.',
-    added: 'Wenn dich jemand hinzugefügt hat, ohne zu fragen',
+    never: 'Nie ein Passwort, eine Telefonnummer oder ein Standort.',
+    plainly: 'Meine Rolle',
+    key: 'Ich betreibe den Server. Die Ergebnisse der Auslosungen sind verschlüsselt, aber der Schlüssel liegt auf diesem Server: Ich könnte sie lesen. Ich tue es nicht. Ich sehe auch die Liste der Konten: Adresse, Veranstaltungen, letzter Besuch.',
+    added: 'Wenn dich jemand hinzugefügt hat',
     addedText:
-      'Jemand kann deinen Vornamen oder deine Adresse eingegeben haben, um dich einzuladen. Dann sagt dir die erste E-Mail, wer es war und warum. Du kannst alle E-Mails von Under the Tree mit einem Tipp ablehnen und mich bitten, deinen Vornamen und deine Adresse zu löschen.',
+      'Die erste E-Mail sagt dir, wer es war und warum. Du kannst alle unsere E-Mails mit einem Tipp ablehnen und mich bitten, deinen Vornamen und deine Adresse zu löschen.',
     children: 'Kinder',
     childrenText:
-      'Eine Wunschliste kann Vornamen, Alter und Größen eines Kindes enthalten. Nur die Mitglieder der Veranstaltungen, in denen die Liste vorkommt, sehen sie. Ist die Liste für alle offen, sieht sie jede Person mit dem Link: Wer die Liste führt, kann den Link ändern oder schließen. Suchmaschinen lesen keine Listen.',
-    where: 'Wo deine Daten liegen',
+      'Eine Liste kann Vornamen, Alter und Größen eines Kindes enthalten. Nur die Mitglieder der betroffenen Veranstaltungen sehen sie, oder jede Person mit dem Link, wenn die Liste für alle offen ist. Dieser Link lässt sich ändern oder schließen. Suchmaschinen lesen keine Listen.',
+    where: 'Wo die Daten liegen',
     whereText:
-      'Bei zwei Diensten und sonst nirgends: Cloudflare, das die App betreibt und ihre Datenbank speichert, und Resend, das die E-Mails verschickt.',
+      'Bei Cloudflare (die App und ihre Datenbank) und bei Resend (die E-Mails). Sonst nirgends.',
     whereNotify:
-      'Wenn du Benachrichtigungen auf deinem Telefon einschaltest, transportiert sie der Dienst deines Telefons (Apple, Google oder Mozilla). Er sieht nur eine verschlüsselte Nachricht, die er nicht lesen kann.',
+      'Bei Benachrichtigungen transportiert der Dienst deines Telefons (Apple, Google oder Mozilla) eine verschlüsselte Nachricht, die er nicht lesen kann.',
     howLong: 'Wie lange',
     howLongText:
-      'Ein Konto, in dem sich drei Jahre lang niemand angemeldet hat, wird gelöscht, nach einer E-Mail, die dich warnt. Von früheren Wichteln behalte ich nur, was verhindert, dass du Jahr für Jahr dieselbe Person ziehst.',
+      'Drei Jahre ohne Anmeldung: Dein Konto wird gelöscht, nach einer E-Mail zur Warnung. Von einem früheren Wichteln behalte ich nur, was verhindert, dass du dieselbe Person nochmal ziehst.',
     rights: 'Deine Rechte',
     rightsText:
-      'Unter „Mein Konto“ kannst du jederzeit deine Daten herunterladen, dein Konto löschen oder E-Mails ablehnen. Für alles andere: {link}. Ich antworte innerhalb eines Monats.',
+      'Unter „Mein Konto“ lädst du deine Daten herunter, löschst dein Konto oder lehnst E-Mails ab. Alles andere: {link}, ich antworte innerhalb eines Monats.',
     rightsLink: 'schreib mir',
-    cnil: 'Wenn dir meine Antwort nicht genügt, kannst du dich an die CNIL wenden, die französische Behörde für den Schutz personenbezogener Daten: {link}.',
+    cnil: 'Wenn dir meine Antwort nicht genügt, kannst du dich an die CNIL wenden, die französische Datenschutzbehörde: {link}.',
     open: '„Meine Daten“ öffnen',
     legal: 'Impressum',
   },

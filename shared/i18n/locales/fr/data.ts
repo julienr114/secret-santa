@@ -40,59 +40,56 @@ export default {
   privacy: {
     title: 'Tes données, en clair',
     intro:
-      'Under the Tree sert à organiser un Secret Santa (chacun offre un cadeau à une personne tirée au sort) et à partager des listes de cadeaux. C’est moi, Julien, qui l’ai fait et qui l’héberge : pas de publicité, pas de traceur, rien n’est revendu. Cette page dit ce que l’application garde sur toi et qui peut le lire. Il n’y a pas besoin de compte pour la lire.',
-    knows: 'Ce que l’application garde, et qui peut le lire',
+      'Under the Tree sert à organiser un Secret Santa et à partager des listes de cadeaux. Je l’ai fait seul et je l’héberge. Pas de publicité, pas de traceur, rien n’est revendu. Voici ce que l’application garde sur toi.',
+    knows: 'Ce qu’elle garde, et qui le voit',
     rows: {
       name: {
         title: 'Ton prénom et ton icône',
-        text: 'Les autres membres des événements où tu es, et les personnes qui ouvrent une liste de cadeaux où tu figures.',
+        text: 'Les autres membres de tes événements.',
       },
       email: {
         title: 'Ton adresse email',
-        text: 'Les personnes qui organisent un événement où tu entres. Elle sert à t’envoyer ton lien de connexion et ce qui te concerne.',
+        text: 'Les personnes qui organisent les événements que tu rejoins. Elle sert à te connecter.',
       },
       draw: {
-        title: 'La personne à qui tu offres',
-        text: 'Toi seul. La personne qui organise ne le voit pas. En cas de vrai problème, elle peut regarder un seul résultat à la fois : tous les membres le lisent alors dans le journal de l’événement, avec le prénom concerné. Elle peut aussi montrer le tirage à tout le monde, et le journal le dit aussi.',
+        title: 'À qui tu offres',
+        text: 'Toi seul. Pas même la personne qui organise : en dernier recours, elle peut regarder un résultat à la fois, et tous les membres le lisent alors dans le journal.',
       },
       list: {
-        title: 'Ta liste de cadeaux et tes goûts',
-        text: 'Seulement les personnes que tu as choisies dans « Qui voit ta liste ? » : les membres d’un événement, ou juste la personne qui t’a tiré au sort. Si tu ouvres ta liste à tout le monde, toute personne qui a le lien peut la lire.',
+        title: 'Ta liste de cadeaux',
+        text: 'Seulement les personnes que tu choisis. Si tu l’ouvres à tout le monde, quiconque a le lien.',
       },
       ticks: {
-        title: 'Ce que tu coches sur la liste de quelqu’un',
-        text: 'Les personnes qui tiennent cette liste voient ton prénom, ou « Anonyme » si tu préfères.',
+        title: 'Ce que tu coches chez les autres',
+        text: 'Ton prénom est visible de la personne qui tient la liste, sauf si tu choisis « Anonyme ».',
       },
       journal: {
         title: 'Le journal d’un événement',
-        text: 'Tous les membres peuvent le lire. Il dit qui a découvert son tirage, et quand. Il ne dit jamais qui a tiré qui.',
+        text: 'Lu par tous les membres : qui a découvert son tirage, et quand. Jamais qui a tiré qui.',
       },
     },
-    never:
-      'Je ne demande jamais de mot de passe, de numéro de téléphone ni ta position.',
-    plainly: 'Ce qui peut gêner',
-    key: 'Les résultats du tirage sont chiffrés, mais la clé est sur le serveur que j’utilise. Techniquement, je pourrais donc les lire. Je m’engage à ne jamais le faire.',
-    admin:
-      'Comme je gère l’application, je vois la liste des comptes : l’adresse email, les événements et la date de la dernière visite.',
-    added: 'Si quelqu’un t’a ajouté sans te demander',
+    never: 'Jamais de mot de passe, de numéro de téléphone ni de position.',
+    plainly: 'Mon rôle',
+    key: 'Je gère le serveur. Les résultats des tirages sont chiffrés, mais la clé est sur ce serveur : je pourrais donc les lire. Je ne le fais pas. Je vois aussi la liste des comptes : adresse, événements, dernière visite.',
+    added: 'Si quelqu’un t’a ajouté',
     addedText:
-      'Quelqu’un peut avoir saisi ton prénom ou ton adresse pour t’inviter. Dans ce cas, le premier email que tu reçois dit qui l’a fait et pourquoi. Tu peux refuser tous les emails d’Under the Tree d’un seul geste, et me demander d’effacer ton prénom et ton adresse.',
+      'Le premier email te dit qui, et pourquoi. Tu peux refuser tous nos emails d’un geste, et me demander d’effacer ton prénom et ton adresse.',
     children: 'Les enfants',
     childrenText:
-      'Une liste de cadeaux peut contenir le prénom, l’âge et les tailles d’un enfant. Seuls les membres des événements où la liste apparaît les voient. Si la liste est ouverte à tout le monde, toute personne qui a le lien les voit : la personne qui la tient peut changer ce lien ou le fermer. Les moteurs de recherche ne lisent pas les listes.',
-    where: 'Où sont tes données',
+      'Une liste peut contenir le prénom, l’âge et les tailles d’un enfant. Seuls les membres des événements concernés les voient, ou quiconque a le lien si la liste est ouverte à tous. Ce lien se change ou se ferme. Les moteurs de recherche ne lisent pas les listes.',
+    where: 'Où sont les données',
     whereText:
-      'Chez deux services, et nulle part ailleurs : Cloudflare, qui fait tourner l’application et garde sa base de données, et Resend, qui envoie les emails.',
+      'Chez Cloudflare (l’application et sa base) et chez Resend (les emails). Nulle part ailleurs.',
     whereNotify:
-      'Si tu actives les notifications sur ton téléphone, c’est le service de ton téléphone (Apple, Google ou Mozilla) qui les transporte. Il ne voit qu’un message chiffré, qu’il ne peut pas lire.',
+      'Avec les notifications, le service de ton téléphone (Apple, Google ou Mozilla) transporte un message chiffré qu’il ne peut pas lire.',
     howLong: 'Combien de temps',
     howLongText:
-      'Un compte où personne ne s’est connecté depuis trois ans est supprimé, après un email qui te prévient. Des anciens Secret Santa, je ne garde que de quoi éviter de retomber sur la même personne d’une année à l’autre.',
+      'Trois ans sans te connecter : ton compte est supprimé, après un email pour te prévenir. D’un ancien Secret Santa, je garde seulement de quoi éviter de te redonner la même personne.',
     rights: 'Tes droits',
     rightsText:
-      'Depuis « Mon compte », tu peux à tout moment télécharger tes données, supprimer ton compte ou refuser les emails. Pour toute autre demande, {link} : je réponds sous un mois.',
+      'Dans « Mon compte », tu télécharges tes données, tu supprimes ton compte ou tu refuses les emails. Autre chose : {link}, je réponds sous un mois.',
     rightsLink: 'écris-moi',
-    cnil: 'Si ma réponse ne te convient pas, tu peux t’adresser à la CNIL, l’autorité française qui protège les données personnelles : {link}.',
+    cnil: 'Si ma réponse ne te convient pas, tu peux saisir la CNIL, l’autorité française des données personnelles : {link}.',
     open: 'Ouvrir « Mes données »',
     legal: 'Mentions légales',
   },

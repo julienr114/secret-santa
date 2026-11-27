@@ -36,7 +36,6 @@ const cnil = computed(() => around(t('data.privacy.cnil', { link: '\u0000' })));
     <section class="flex flex-col gap-2">
       <UiSectionTitle>{{ t('data.privacy.plainly') }}</UiSectionTitle>
       <p class="text-[15px] leading-[1.5]">{{ t('data.privacy.key') }}</p>
-      <p class="text-[15px] leading-[1.5]">{{ t('data.privacy.admin') }}</p>
     </section>
     <section class="flex flex-col gap-2">
       <UiSectionTitle>{{ t('data.privacy.added') }}</UiSectionTitle>

@@ -43,58 +43,56 @@ export default {
   privacy: {
     title: 'Your data, in plain words',
     intro:
-      'Under the Tree is for running a Secret Santa (everyone gives a gift to a person drawn at random) and for sharing gift lists. I’m Julien: I made it and I host it. No ads, no trackers, nothing is sold. This page says what the app keeps about you and who can read it. You don’t need an account to read it.',
-    knows: 'What the app keeps, and who can read it',
+      'Under the Tree is for running a Secret Santa and sharing gift lists. I made it alone and I host it. No ads, no trackers, nothing is sold. Here is what the app keeps about you.',
+    knows: 'What it keeps, and who sees it',
     rows: {
       name: {
         title: 'Your first name and your icon',
-        text: 'The other members of the events you’re in, and the people who open a gift list you appear on.',
+        text: 'The other members of your events.',
       },
       email: {
         title: 'Your email address',
-        text: 'The people who organise an event you join. It is used to send you your login link and what concerns you.',
+        text: 'The people who organise the events you join. It is used to log you in.',
       },
       draw: {
-        title: 'The person you give to',
-        text: 'Only you. The person organising can’t see it. If something really goes wrong, they can look at one result at a time: every member then reads it in the event’s journal, with the first name concerned. They can also show the whole draw to everyone, and the journal says that too.',
+        title: 'Who you give to',
+        text: 'Only you. Not even the person organising: as a last resort they can look at one result at a time, and every member then reads it in the journal.',
       },
       list: {
-        title: 'Your gift list and your tastes',
-        text: 'Only the people you picked in “Who sees your list?”: the members of an event, or just the person who drew you. If you open your list to everyone, anyone with the link can read it.',
+        title: 'Your gift list',
+        text: 'Only the people you choose. If you open it to everyone, anyone with the link.',
       },
       ticks: {
-        title: 'What you tick on someone’s list',
-        text: 'The people who hold that list see your first name, or “Anonymous” if you prefer.',
+        title: 'What you tick on other people’s lists',
+        text: 'Your first name is visible to the person who holds the list, unless you choose “Anonymous”.',
       },
       journal: {
         title: 'An event’s journal',
-        text: 'All members can read it. It says who found out their draw, and when. It never says who drew whom.',
+        text: 'Read by all members: who found out their draw, and when. Never who drew whom.',
       },
     },
-    never: 'I never ask for a password, a phone number or your location.',
-    plainly: 'What may bother you',
-    key: 'The draw results are encrypted, but the key is on the server I use. Technically, I could read them. I promise never to.',
-    admin:
-      'Since I run the app, I can see the list of accounts: the email address, the events and the date of the last visit.',
-    added: 'If someone added you without asking',
+    never: 'Never a password, a phone number or a location.',
+    plainly: 'My role',
+    key: 'I run the server. The draw results are encrypted, but the key is on that server: I could read them. I don’t. I also see the list of accounts: address, events, last visit.',
+    added: 'If someone added you',
     addedText:
-      'Someone may have typed your first name or address to invite you. In that case, the first email you get says who did it and why. You can refuse all of Under the Tree’s emails in one tap, and ask me to erase your first name and address.',
+      'The first email tells you who, and why. You can refuse all our emails in one tap, and ask me to erase your first name and address.',
     children: 'Children',
     childrenText:
-      'A gift list can hold a child’s first name, age and sizes. Only the members of the events the list appears in can see them. If the list is open to everyone, anyone with the link can: the person who holds it can change that link or close it. Search engines don’t read lists.',
-    where: 'Where your data is',
+      'A list can hold a child’s first name, age and sizes. Only the members of the events concerned see them, or anyone with the link if the list is open to everyone. That link can be changed or closed. Search engines don’t read lists.',
+    where: 'Where the data is',
     whereText:
-      'With two services, and nowhere else: Cloudflare, which runs the app and keeps its database, and Resend, which sends the emails.',
+      'With Cloudflare (the app and its database) and Resend (the emails). Nowhere else.',
     whereNotify:
-      'If you turn on notifications on your phone, your phone’s own service (Apple, Google or Mozilla) carries them. It only sees an encrypted message it can’t read.',
+      'With notifications, your phone’s service (Apple, Google or Mozilla) carries an encrypted message it can’t read.',
     howLong: 'For how long',
     howLongText:
-      'An account nobody has logged in to for three years is deleted, after an email that warns you. Of past Secret Santas, I only keep what stops you drawing the same person year after year.',
+      'Three years without logging in: your account is deleted, after an email to warn you. Of a past Secret Santa, I only keep what stops you drawing the same person again.',
     rights: 'Your rights',
     rightsText:
-      'From “My account” you can at any time download your data, delete your account or refuse emails. For anything else, {link}: I answer within a month.',
+      'In “My account” you download your data, delete your account or refuse emails. Anything else: {link}, I answer within a month.',
     rightsLink: 'write to me',
-    cnil: 'If my answer doesn’t suit you, you can contact the CNIL, the French authority that protects personal data: {link}.',
+    cnil: 'If my answer doesn’t suit you, you can contact the CNIL, the French personal-data authority: {link}.',
     open: 'Open “My data”',
     legal: 'Legal notice',
   },

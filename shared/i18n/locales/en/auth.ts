@@ -111,17 +111,7 @@ export default {
     disabledDone: 'Account disabled',
     restored: 'Account restored',
     access: 'Access',
-    loadOk: '{count} of about {max} events covered by the free plans.',
     title: 'Administration',
-    reserved: 'For super-admins only',
-    capacity: 'Capacity',
-    capacityCount: {
-      one: '{count} event out of about {max}',
-      other: '{count} events out of about {max}',
-    },
-    capacityHint:
-      'Beyond that, the free plans are no longer enough (3,000 emails a month).',
-    seeAll: 'See everything',
     groupsShort: 'Events',
     disabledCount: { one: '{count} disabled', other: '{count} disabled' },
     activeDraws: {
@@ -143,6 +133,72 @@ export default {
       preparing: 'Secret Santa to prepare',
       drawn: 'Secret Santa drawn',
     },
+    usage: 'Who uses it',
+    tiles: {
+      accounts: { one: 'account', other: 'accounts' },
+      events: { one: 'event', other: 'events' },
+      lists: { one: 'list', other: 'lists' },
+      emails: { one: 'email sent', other: 'emails sent' },
+    },
+    tilesLine: {
+      accounts: {
+        one: '+{fresh} · {n} active',
+        other: '+{fresh} · {n} active',
+      },
+      events: {
+        one: '+{fresh} · {n} Secret Santa in progress',
+        other: '+{fresh} · {n} Secret Santas in progress',
+      },
+      lists: { one: '+{fresh} · {n} shared', other: '+{fresh} · {n} shared' },
+      emails: '+{fresh}',
+    },
+    period: 'Period',
+    periods: { '7d': '7 days', '30d': '30 days', '12m': '12 months' },
+    periodHint: {
+      '7d': 'The big number counts since the start. The line below, the last 7 days.',
+      '30d':
+        'The big number counts since the start. The line below, the last 30 days.',
+      '12m':
+        'The big number counts since the start. The line below, the last 12 months.',
+    },
+    reportsLatest: 'The latest: {ago}',
+    tasks: 'What runs by itself',
+    jobs: {
+      morning_summary: 'Morning summary',
+      reminders: 'Reminders before the day',
+      guesses: 'Guess who',
+      purge: 'Inactive accounts',
+    },
+    jobUnits: {
+      morning_summary: { one: '{n} email', other: '{n} emails' },
+      reminders: { one: '{n} event', other: '{n} events' },
+      guesses: { one: '{n} game', other: '{n} games' },
+      purge: { one: '{n} account', other: '{n} accounts' },
+    },
+    jobLine: {
+      ok: {
+        today: 'Ran today at {time}',
+        yesterday: 'Ran yesterday at {time}',
+      },
+      late: 'Late: last ran on {date} at {time}',
+      failed: {
+        today: 'Failed today at {time}',
+        yesterday: 'Failed yesterday at {time}',
+        earlier: 'Failed on {date} at {time}',
+      },
+      never: 'Has not run yet',
+    },
+    version: 'Version online',
+    deployed: {
+      today: '{commit} · deployed today at {time}',
+      yesterday: '{commit} · deployed yesterday at {time}',
+      earlier: '{commit} · deployed on {date} at {time}',
+    },
+    tools: 'Tools',
+    requestsDay: 'Requests, today',
+    spendMonth: 'Spend, this month',
+    gaugeLabel: '{name}: {percent}% of the cap',
+    spendAsOf: 'Prices read on {date}.',
     watch: 'To handle and to watch',
     atLimitCount: 'Accounts at their Secret Santa limit',
     fullParties: 'Events with 30 members',
@@ -180,7 +236,7 @@ export default {
     emailsDay: 'Emails, today',
     emailsMonth: 'Emails, this month',
     capValue: '{used} of {cap}',
-    capsHint: 'At 70% of a cap, an email warns you.',
+    capsHint: 'At 70% of a cap, you are warned.',
     members: { one: '{count} member', other: '{count} members' },
     draw: {
       preparing: 'to prepare',

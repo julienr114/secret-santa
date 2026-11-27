@@ -25,7 +25,7 @@ test('super-admin creates a group with its guardian', async ({ page }) => {
     .getByTestId('tab-bar')
     .getByRole('link', { name: 'Admin' })
     .click();
-  await page.getByRole('link', { name: /^Événements \d/ }).click();
+  await page.getByTestId('tile-events').click();
   await page
     .getByRole('link', { name: /^Créer un événement pour quelqu’un/ })
     .click();

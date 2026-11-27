@@ -90,6 +90,9 @@ test('the report reaches the super-admin, who stops the public link', async ({
   await page.goto('/admin');
   await hydrated(page);
   await expect(page.getByTestId('watch-reports')).toBeVisible();
+  // The badge of the « Admin » tab counts what waits for a decision
+  // (ticket 127): the one report, and nothing else.
+  await expect(page.getByTestId('admin-count')).toHaveText('1');
   await page.getByTestId('watch-reports').click();
   await expect(page).toHaveURL(/\/admin\/signalements$/);
   const line = page
@@ -118,6 +121,11 @@ test('the report reaches the super-admin, who stops the public link', async ({
       .getByTestId('report-line')
       .filter({ hasText: 'Noël à signaler' }),
   ).toContainText('Lien arrêté');
+  // Decided: nothing waits any more, the badge is gone.
+  await page.goto('/admin');
+  await hydrated(page);
+  await expect(page.getByTestId('tab-bar')).toBeVisible();
+  await expect(page.getByTestId('admin-count')).toHaveCount(0);
 });
 
 test('the address no longer opens the list for a stranger', async ({

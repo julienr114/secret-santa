@@ -114,17 +114,7 @@ export default {
     disabledDone: 'Konto deaktiviert',
     restored: 'Konto reaktiviert',
     access: 'Zugang',
-    loadOk: '{count} von etwa {max} Events, die die Gratisangebote abdecken.',
     title: 'Verwaltung',
-    reserved: 'Nur für Super-Admins',
-    capacity: 'Kapazität',
-    capacityCount: {
-      one: '{count} Event von etwa {max}',
-      other: '{count} Events von etwa {max}',
-    },
-    capacityHint:
-      'Darüber reichen die kostenlosen Angebote nicht mehr (3.000 E-Mails im Monat).',
-    seeAll: 'Alles ansehen',
     groupsShort: 'Events',
     disabledCount: { one: '{count} deaktiviert', other: '{count} deaktiviert' },
     activeDraws: {
@@ -146,6 +136,69 @@ export default {
       preparing: 'Wichteln in Vorbereitung',
       drawn: 'Wichteln ausgelost',
     },
+    usage: 'Wer es nutzt',
+    tiles: {
+      accounts: { one: 'Konto', other: 'Konten' },
+      events: { one: 'Event', other: 'Events' },
+      lists: { one: 'Liste', other: 'Listen' },
+      emails: { one: 'E-Mail gesendet', other: 'E-Mails gesendet' },
+    },
+    tilesLine: {
+      accounts: { one: '+{fresh} · {n} aktiv', other: '+{fresh} · {n} aktiv' },
+      events: {
+        one: '+{fresh} · {n} laufendes Wichteln',
+        other: '+{fresh} · {n} laufende Wichteln',
+      },
+      lists: { one: '+{fresh} · {n} geteilt', other: '+{fresh} · {n} geteilt' },
+      emails: '+{fresh}',
+    },
+    period: 'Zeitraum',
+    periods: { '7d': '7 Tage', '30d': '30 Tage', '12m': '12 Monate' },
+    periodHint: {
+      '7d': 'Die große Zahl zählt seit dem Start. Die Zeile darunter, die letzten 7 Tage.',
+      '30d':
+        'Die große Zahl zählt seit dem Start. Die Zeile darunter, die letzten 30 Tage.',
+      '12m':
+        'Die große Zahl zählt seit dem Start. Die Zeile darunter, die letzten 12 Monate.',
+    },
+    reportsLatest: 'Die neueste: {ago}',
+    tasks: 'Was von selbst läuft',
+    jobs: {
+      morning_summary: 'Morgenübersicht',
+      reminders: 'Erinnerungen vor dem Tag',
+      guesses: 'Rate mal',
+      purge: 'Inaktive Konten',
+    },
+    jobUnits: {
+      morning_summary: { one: '{n} E-Mail', other: '{n} E-Mails' },
+      reminders: { one: '{n} Event', other: '{n} Events' },
+      guesses: { one: '{n} Spiel', other: '{n} Spiele' },
+      purge: { one: '{n} Konto', other: '{n} Konten' },
+    },
+    jobLine: {
+      ok: {
+        today: 'Lief heute um {time}',
+        yesterday: 'Lief gestern um {time}',
+      },
+      late: 'Verspätet: zuletzt am {date} um {time}',
+      failed: {
+        today: 'Fehlgeschlagen heute um {time}',
+        yesterday: 'Fehlgeschlagen gestern um {time}',
+        earlier: 'Fehlgeschlagen am {date} um {time}',
+      },
+      never: 'Noch nicht gelaufen',
+    },
+    version: 'Online-Version',
+    deployed: {
+      today: '{commit} · heute um {time} veröffentlicht',
+      yesterday: '{commit} · gestern um {time} veröffentlicht',
+      earlier: '{commit} · am {date} um {time} veröffentlicht',
+    },
+    tools: 'Werkzeuge',
+    requestsDay: 'Anfragen, heute',
+    spendMonth: 'Kosten, dieser Monat',
+    gaugeLabel: '{name}: {percent} % der Obergrenze',
+    spendAsOf: 'Preise gelesen am {date}.',
     watch: 'Zu erledigen und im Blick',
     atLimitCount: 'Konten am Limit für Wichteln',
     fullParties: 'Events mit 30 Mitgliedern',
@@ -183,7 +236,7 @@ export default {
     emailsDay: 'E-Mails, heute',
     emailsMonth: 'E-Mails, diesen Monat',
     capValue: '{used} von {cap}',
-    capsHint: 'Bei 70 % einer Obergrenze warnt dich eine E-Mail.',
+    capsHint: 'Bei 70 % einer Obergrenze wirst du gewarnt.',
     members: { one: '{count} Mitglied', other: '{count} Mitglieder' },
     draw: {
       preparing: 'in Vorbereitung',

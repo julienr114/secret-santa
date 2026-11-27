@@ -18,6 +18,7 @@ definePageMeta({ middleware: 'admin', layout: 'admin' });
 const { t, tk, locale } = useT();
 const errorMessage = useErrorMessage();
 const toast = useMessages();
+const contact = useContact();
 useHead({ title: () => `${t('auth.account.title')} — ${t('common.appName')}` });
 const screen = computed(() => ({ back: '/' }));
 
@@ -147,6 +148,19 @@ const onLogout = () =>
             to="/compte/donnees"
             data-testid="account-data"
           />
+          <!-- The public pages, only once their address is configured. -->
+          <template v-if="contact">
+            <UiListItem
+              :title="t('moderation.usage.title')"
+              to="/regles-d-usage"
+              data-testid="account-rules"
+            />
+            <UiListItem
+              :title="t('data.legal.title')"
+              to="/mentions-legales"
+              data-testid="account-legal"
+            />
+          </template>
         </UiList>
 
         <UiList

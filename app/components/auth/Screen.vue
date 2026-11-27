@@ -16,9 +16,13 @@ useHead({ title: () => t('common.appName') });
       class="grid h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center px-3 pt-[env(safe-area-inset-top)]"
     >
       <div />
-      <p class="font-display text-lg font-bold text-primary">
+      <NuxtLink
+        to="/"
+        class="flex min-h-11 items-center font-display text-lg font-bold text-primary"
+        data-testid="auth-home"
+      >
         ✦ {{ t('common.appName') }}
-      </p>
+      </NuxtLink>
       <AppMenu v-if="loggedIn" class="justify-self-end" />
       <LanguageSwitch v-else class="justify-self-end" @change="setLocale" />
     </header>

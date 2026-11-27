@@ -4,15 +4,44 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 ## Ouvertes
 
-### Q-045 — Supprimer son compte quand on organise seul·e, et quand on tient une liste avec d'autres (ticket 131)
+### Q-051 — Brancher un assistant sans l'espace KV de Cloudflare : par une clé à coller, en attendant l'autorisation OAuth (ticket 133)
 
 - **Pour** : Julien
-- **Ce qui bloque** : rien. J'ai pris la lecture la plus prudente (A ci-dessous).
-- **Ce qu'on a trouvé** : `CompteDonnees` dit « Mon adresse et mes listes sont effacées. Dans les événements, il reste mon prénom, sans rien d'autre. » ; rien sur un événement dont je suis le seul organisateur, ni sur une liste que je tiens avec quelqu'un d'autre.
+- **Ce qui bloque** : l'autorisation par redirection (`@cloudflare/workers-oauth-provider`) demande un espace KV que personne n'a créé. En attendant, rien d'autre n'est bloqué : `/mcp` marche, avec une clé.
+- **Ce qu'on a trouvé** : le ticket 133 et `docs/spec/v3/assistant.md` décrivent « Autoriser » comme une redirection depuis l'assistant. Sans KV, l'application ne peut pas être un serveur d'autorisation OAuth. Le code fait donc : « Mes assistants » → « Brancher un assistant » (l'écran `AssistantAutoriser`, ses trois permissions, « Autoriser », « Refuser ») → une clé `utt_…` montrée une seule fois, à coller dans l'assistant avec l'adresse `/mcp`. Un jeton par assistant, gardé sous forme d'empreinte, retiré d'un geste. Je n'ai pas vérifié quels assistants acceptent une clé collée à la main plutôt qu'OAuth.
 - **Les choix** :
-  - A. Un événement que j'organise seul·e, avec d'autres dedans, **empêche la suppression** (la page le dit : « Passe l'organisation à quelqu'un d'autre d'abord ») ; un événement où je suis seul·e est laissé, réduit à mon prénom. Mes listes sont effacées, **y compris celles que je tiens avec d'autres** ; celles où je suis seulement co-teneur perdent mon nom.
-  - B. Rendre l'événement à son plus ancien membre, et la liste à son co-teneur « Gérer » : plus doux, mais ça donne à quelqu'un ce qu'il n'a pas demandé.
-- **Ce que je ferais** : A, simple à expliquer. Si une liste partagée doit survivre, B pour les listes seulement.
+  - A. Garder la clé à coller pour Noël 2026, et créer l'espace KV pour brancher l'OAuth ensuite (les outils, les permissions et les plafonds ne changent pas ; seul le moyen d'obtenir le jeton change).
+  - B. Créer le KV tout de suite (`pnpm wrangler kv namespace create OAUTH_KV`), et faire l'OAuth avant d'ouvrir « Brancher un assistant ».
+- **Ce que je ferais** : A : la clé suffit pour essayer, et l'OAuth se brancher sans toucher au reste.
+
+### Q-052 — Une idée n'a pas de « note » : que fait `add_line` du champ note de la spec ? (ticket 133)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. La spec dit que `add_line` prend, pour une idée, « un lien et une note ». Une idée n'a que son texte, son lien et ses étoiles (`gift_list_ideas`) : la note n'existe que sur une coche (le mot d'un cadeau à plusieurs).
+- **Ce qu'on a trouvé** : `docs/spec/v3/assistant.md`, « Modifier » ; `server/database/schema.ts`, `giftListIdeas`.
+- **Les choix** :
+  - A. `add_line` et `update_line` prennent le texte et le lien, sans note : c'est ce qui est codé.
+  - B. Ajouter une note à l'idée : une colonne, un champ sur l'écran, une règle de qui la voit.
+- **Ce que je ferais** : A ; et retirer « une note » de la spec.
+
+## Réponses
+
+### Note — Les textes des données et des règles d'usage sont relus (tickets 131, 132)
+
+- **Julien, 27 novembre 2026** : il a relu tous les textes (« Tes données, en clair », les mentions légales, les règles d'usage, l'email de modération) : c'est bon. Le dire dans le compte rendu des tickets 131 et 132 (« relus par Julien »), sans écrire qu'ils sont « conformes ». L'adresse de contact existe et Julien l'a testée : un email envoyé arrive bien (Q-050). Rien n'empêche plus de fermer ces deux tickets.
+
+
+### Q-050 — Sans adresse de contact, que dit l'email de modération pour contester ? (ticket 132)
+
+- **Pour** : Julien
+- **Ce qui bloque** : rien, tant que l'adresse n'existe pas : aucun signalement ne doit être traité avant.
+- **Ce qu'on a trouvé** : l'email de modération (`ModerationEmail`) dit « réponds à cet email » et la barre de la liste a « Contester » et « Les règles d'usage ». Sans adresse de contact, l'email n'a aucun endroit où répondre, et la page des règles d'usage (404) n'existe pas.
+- **Les choix** :
+  - A. Sans adresse : l'email dit la raison, la règle et ce qui change, mais ni « réponds à cet email » ni le lien des règles ; la barre cache « Les règles d'usage » et « Contester ».
+  - B. Refuser de prendre une décision tant que l'adresse n'existe pas.
+- **Ce que je ferais** : A, et **ne publier la fonction qu'avec l'adresse** : un signalement sans réponse possible n'est pas acceptable. La conception peut vouloir B.
+- **Réponse de Julien (27 novembre 2026)** : l'adresse de contact est créée : `contact@under-the-tree.party` (déjà dans `wrangler.toml`, `NUXT_PUBLIC_CONTACT_EMAIL`). La question ne se pose plus : l'email de modération dit « réponds à cet email », la barre a « Les règles d'usage » et « Contester ». Garder A comme filet si l'adresse n'est pas configurée (en local, en test).
+
 
 ### Q-046 — Mentions légales : qui est l'éditeur, par son nom ? (ticket 131)
 
@@ -23,6 +52,20 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
   - A. Rester anonyme auprès du public : l'identité est donnée à l'hébergeur, la page dit « édité à titre personnel par Julien » (le droit français le permet à un particulier non professionnel, à confirmer par toi).
   - B. Ajouter ton nom complet (et une adresse de contact postale ou un service de domiciliation).
 - **Ce que je ferais** : A tant qu'il n'y a ni argent ni activité professionnelle ; à faire relire avec le reste. Le lien « Mentions légales » est déjà en bas de « Tes données, en clair » ; pas encore en bas de la page de présentation (ticket 125).
+- **Réponse de Julien (27 novembre 2026)** : A. Il reste anonyme auprès du public ; son identité est connue de l'hébergeur. La page dit « édité à titre personnel par Julien », sans nom de famille ni adresse postale.
+
+
+### Q-045 — Supprimer son compte quand on organise seul·e, et quand on tient une liste avec d'autres (ticket 131)
+
+- **Pour** : Julien
+- **Ce qui bloque** : rien. J'ai pris la lecture la plus prudente (A ci-dessous).
+- **Ce qu'on a trouvé** : `CompteDonnees` dit « Mon adresse et mes listes sont effacées. Dans les événements, il reste mon prénom, sans rien d'autre. » ; rien sur un événement dont je suis le seul organisateur, ni sur une liste que je tiens avec quelqu'un d'autre.
+- **Les choix** :
+  - A. Un événement que j'organise seul·e, avec d'autres dedans, **empêche la suppression** (la page le dit : « Passe l'organisation à quelqu'un d'autre d'abord ») ; un événement où je suis seul·e est laissé, réduit à mon prénom. Mes listes sont effacées, **y compris celles que je tiens avec d'autres** ; celles où je suis seulement co-teneur perdent mon nom.
+  - B. Rendre l'événement à son plus ancien membre, et la liste à son co-teneur « Gérer » : plus doux, mais ça donne à quelqu'un ce qu'il n'a pas demandé.
+- **Ce que je ferais** : A, simple à expliquer. Si une liste partagée doit survivre, B pour les listes seulement.
+- **Réponse de Julien (27 novembre 2026)** : A, comme codé. Un événement que j'organise seul, avec d'autres dedans, empêche la suppression (« Passe l'organisation à quelqu'un d'autre d'abord ») ; mes listes sont effacées, y compris celles que je tiens avec d'autres.
+
 
 ### Q-047 — « Qui verra ce que j'écris » sur les écrans sans maquette retouchée, et un mot sur les enfants avant d'ouvrir une liste (ticket 131)
 
@@ -33,9 +76,32 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
   - A. Ne rien ajouter : la règle 23.3 s'applique aux champs où l'on écrit la donnée de quelqu'un d'autre (déjà couverts) ; pour la fiche d'un enfant, la phrase vit sur la page publique.
   - B. Dessiner une ligne sous « Date de naissance », « Taille », « Pointure » et les goûts : « Ceux qui voient la liste où il figure. » ; et dans `V3ListeQuiOuvrir` : « Elle montre aussi les prénoms, âges et tailles. » quand la liste a un enfant.
 - **Ce que je ferais** : B pour la confirmation d'ouverture seulement (une conséquence avant un geste qu'on ne rattrape pas) ; le reste en A. L'âge plutôt que la date de naissance est déjà fait : un visiteur ne reçoit jamais la date (`server/http/lists.ts`).
+- **Réponse de la conception (26 novembre 2026)** : B pour la confirmation d'ouverture seulement, A pour le reste. Dans `V3ListeQuiOuvrir`, quand la liste a une personne qui n'est pas un compte (un enfant, un proche) : « Toute personne qui a le lien pourra voir ta liste et cocher un cadeau, sans compte. Elle y verra aussi les prénoms, âges et tailles. » La maquette est à jour. Sans personne de ce genre, la phrase d'avant seule.
 
 
-## Réponses
+### Q-049 — « Signaler » une page d'événement : quelles décisions ? (ticket 132)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Lecture prise : B.
+- **Ce qu'on a trouvé** : le ticket nomme trois gestes : classer, arrêter le lien public d'une liste **ou couper l'envoi d'emails de l'événement**, suspendre le compte. Une page de participant ou `/rejoindre/…` est une page d'événement : il n'y a pas de lien public à arrêter.
+- **Les choix** :
+  - A. Pour une page d'événement, seulement « Classer » et « Suspendre le compte » de son créateur.
+  - B. Aussi « Couper les emails de cet événement » (le geste de `AdminSignalement` du ticket 130, déjà là).
+- **Ce que je ferais** : B. Pour une invitation à tenir une liste, la cible est la liste de celui qui invite (« Arrêter le lien public »).
+- **Réponse de la conception (26 novembre 2026)** : B, comme codé : « Classer », « Couper les emails de cet événement », « Suspendre le compte ». Pour une invitation à tenir une liste, la cible est la liste de celui qui invite.
+
+
+### Q-048 — « Signaler » : qui le voit, et sur quelles pages ? (ticket 132)
+
+- **Pour** : la conception, puis Julien
+- **Ce qui bloque** : rien. J'ai pris la lecture la plus simple (A).
+- **Ce qu'on a trouvé** : le ticket dit « en bas de toute page ouverte par un lien **sans être membre** » (une liste publique, une page de participant, une invitation) et laisse hors périmètre « signaler une liste qu'on voit comme membre d'un événement ». La page de la liste par son lien ne sait pas comment on y est arrivé (public, membre d'un événement, tirage) : elle ne distingue que « je la tiens » ou non.
+- **Les choix** :
+  - A. « Signaler » en bas de la liste par son lien pour toute personne qui ne la tient pas (un membre d'un événement le voit donc aussi), et sur `/p/…`, l'invitation à tenir une liste et `/rejoindre/…`.
+  - B. Faire dire à l'API comment on est arrivé, pour ne l'afficher qu'aux inconnus : un champ de plus dans le document d'une liste.
+- **Ce que je ferais** : A. Un membre qui signale n'est pas un mal, et B ajoute un champ pour rien.
+- **Réponse de la conception (26 novembre 2026)** : A, comme codé. Un membre qui signale n'est pas un mal. Julien n'a rien dit contre.
+
 
 ### Q-044 — « Chez deux prestataires, et nulle part ailleurs » : et les services de notifications des téléphones ? (ticket 131)
 

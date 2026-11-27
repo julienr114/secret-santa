@@ -425,3 +425,31 @@ Règle : une ligne s'ajoute ici dès qu'un écran codé s'écarte d'une maquette
 | `Connexion`, `ConnexionCreer` | La ligne « Ton adresse sert à te connecter… » est là, sans le lien « Tes données, en clair » : la page n'est pas publiée tant que l'adresse de contact n'existe pas. | Julien (pas de page sans l'adresse) |
 | `CompteDonnees` | « Ce que l'application sait de moi », « Une question ? Écris à Julien » et la ligne de la CNIL n'apparaissent que si l'adresse de contact est dans la configuration (`NUXT_PUBLIC_CONTACT_EMAIL`) : sans elle, ni la page publique ni son lien. « Télécharger mes données » enregistre le fichier tout de suite et le dit par un message. | Julien (pas de page sans l'adresse) |
 | `CompteDonnees` | « Supprimer mon compte » mène à une page (aucune maquette ne la dessine) : ce qui est effacé, ce qui reste, le mot à écrire, un bouton rouge qui ne s'allume qu'une fois le mot écrit. Un événement que j'organise seul·e, avec d'autres dedans, empêche la suppression : la page le dit. | Seul |
+
+## Ce que les gens publient : signaler, retirer, les règles d'usage (ticket 132)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `Signaler` | Le « Signaler » est une ligne discrète (drapeau, 13 px) au pied des pages ouvertes par un lien, pas un lien de la maquette ; il mène à la page `/signaler`. Le lien « Les règles d'usage » n'y est que si l'adresse de contact est configurée (la page est en 404 sans elle). | Julien (pas de page sans l'adresse) |
+| `Signaler`, `SignalerEnvoye` | Les motifs sont la liste de choix du design system (rangées blanches, rond de choix), pas des cartes à part ; le bouton « Envoyer le signalement » est le bouton plein du design system. | Seul |
+| `AdminSignalements` | Les signalements sont des listes du design system (« À traiter · 2 », « Traités ») ; la pastille « Nouveau » / « 2 signalements » est la valeur à droite de la ligne, comme les autres lignes d'administration. L'onglet « Admin » n'a pas de pastille avant le ticket 127 : la ligne « Signalements » de « À surveiller » porte le nombre. | Seul |
+| `AdminSignalement` | « Ce qui est signalé » dit seulement si une adresse a été laissée, jamais laquelle. Pour une page d'événement (une page de participant, `/rejoindre/…`) la décision « Arrêter le lien public » devient « Couper les emails de cet événement » (Q-049). Un signalement traité se rouvre avec « Revenir sur la décision ». | Seul |
+| `ModerationEmail` | Sans adresse de contact, l'email ne dit ni « réponds à cet email » ni où lire les règles d'usage (Q-050). Il part comme un email de connexion : sans le pied des autres emails. | Seul |
+| `V3ListeLienArreteRepliee`, `V3ListeLienArrete` | La barre est celle de la liste : sa phrase rouge « Lien public arrêté », « Pourquoi ? » à la place de « Modifier », la raison dans un cadre corail (les jetons `primary-tint` et `primary-ink`), « Tout le monde » grisé avec un cadenas. « Les règles d'usage » et « Contester » n'y sont que si l'adresse de contact est configurée. La ligne de « Quoi de neuf » (« Le lien public de « Noël » a été arrêté ») et l'email ouvrent la barre déroulée (`?pourquoi=1`). | Seul |
+| `Regles` | Les cinq règles de la maquette, plus une phrase sur les enfants (15 ans, décidé par Julien le 25 novembre 2026). La page est en 404 sans l'adresse de contact. | Julien (pas de page sans l'adresse) |
+| `CompteCreerRegles` | La phrase « En créant ton compte, tu acceptes les règles d'usage » n'apparaît que si l'adresse de contact est configurée. | Julien (pas de page sans l'adresse) |
+
+## Une icône devant chaque titre de « Tes données, en clair » et de « Mentions légales »
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `Confidentialite` | Chaque titre de section porte une petite icône Lucide (œil, serveur, ajout de personne, bébé, nuage, horloge, bouclier) ; la maquette n'en a pas. `UiSectionTitle` prend pour cela une propriété `icon`. Les sections sont aussi plus espacées que sur la maquette. « Mentions légales » (pas de maquette) suit le même principe : utilisateur, nuage, enveloppe, bouclier. « Les règles d'usage » (`Regles`) aussi : interdit, enveloppe, drapeau, âge, poignée de main, bulle. | Julien, le 27 novembre 2026 |
+
+## Brancher un assistant (ticket 133)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `AssistantAutoriser` | Trois permissions et non deux : « Cocher pour moi » est ajoutée, comme le dit `docs/spec/v3/assistant.md` (la maquette est d'avant). « Lire » reste cochée et grisée. | Seul (la spec) |
+| `AssistantAutoriser` | Un champ « Son nom », prérempli « Mon assistant », remplace la phrase « « Mon assistant » demande à accéder… » : sans OAuth, personne ne demande, c'est la personne qui branche (Q-051). « Ce qu'il lit part chez son éditeur » est le cadre « caution » du design system. | Seul |
+| `AssistantAutoriser` | « Autoriser » ne redirige pas vers l'assistant : il montre la clé, une seule fois, avec l'adresse à copier, et « Terminé » (Q-051). | Seul |
+| `CompteAssistants` | « Brancher un assistant » est un bouton vers l'écran ci-dessus, et le texte dit de coller l'adresse et la clé, au lieu de « Il te ramènera ici pour autoriser » (Q-051). La phrase du bas dit « Pour corriger, passe par la liste » : on ne promet pas de défaire (spec). Les lectures et les appels refusés sont aussi notés. | Seul |

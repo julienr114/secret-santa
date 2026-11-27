@@ -143,7 +143,11 @@ L'accueil (ticket 103) : l'en-tête d'une carte ouvre la fête (`/e/[fête]`), r
 | Mon compte | `/compte` | Accueil | Prénom, nom, langue des emails, icône |
 | Me prévenir (ticket 121) | `/compte/me-prevenir` | Mon compte | « Par email » : un résumé le matin, tout de suite, aucun ; aussi ouverte par « Choisir ce qui me prévient », en bas de « Quoi de neuf ». « Ce que je suis » (`#suivis`, ticket 122), où mènent les emails d'une liste suivie |
 | Mes données (ticket 131) | `/compte/donnees` | Mon compte | Télécharger mes données (un fichier), les emails (→ Me prévenir), « Supprimer mon compte » ; « Ce que l'application sait de moi » et « Écris à Julien » seulement avec l'adresse de contact configurée |
+| Mes assistants (ticket 133) | `/compte/assistants` | Mon compte | Les assistants branchés avec leurs permissions et « Débrancher », ce qu'ils ont fait depuis 30 jours, l'adresse `/mcp` à leur donner, « Brancher un assistant » |
+| Brancher un assistant (ticket 133) | `/compte/assistants/brancher` | Mes assistants | Les trois permissions, ce qu'il ne pourra jamais faire, « Autoriser » (la clé, montrée une fois) ou « Refuser » ; « Tes données, en clair » avec l'adresse de contact |
+| L'assistant (ticket 133) | `/mcp` | — | Pas une page : le point d'entrée MCP, par une clé `Bearer`, jamais le cookie de session. Les outils de `docs/spec/v3/assistant.md`, aucun autre |
 | Supprimer mon compte (ticket 131) | `/compte/donnees/supprimer` | Mes données | Ce qui est effacé, le mot à écrire ; après : la connexion |
+| Les règles d'usage (ticket 132) | `/regles-d-usage` | Signaler ; la création de compte ; publique | **404 tant que l'adresse de contact n'est pas configurée** (`/.well-known/security.txt` aussi) |
 | Tes données, en clair (ticket 131) | `/confidentialite` | Mes données ; publique | **404 tant que l'adresse de contact n'est pas configurée.** Ce que l'application sait et qui le voit ; mène à Mes données et à Mentions légales |
 | Mentions légales (ticket 131) | `/mentions-legales` | Tes données, en clair ; publique | **404 tant que l'adresse de contact n'est pas configurée** |
 | Les événements passés | `/evenements-passes` | Accueil | |
@@ -160,6 +164,8 @@ L'accueil (ticket 103) : l'en-tête d'une carte ouvre la fête (`/e/[fête]`), r
 | Toutes les fêtes | `/admin/groupes` | Administration | |
 | Nouveau groupe | `/admin/groupes/nouveau` | Tous les groupes (super-admin), sinon Accueil | |
 | Envois signalés (ticket 130) | `/admin/envois-signales` | Administration | Par événement, avec « Couper ses emails » |
+| Signalements (ticket 132) | `/admin/signalements` | Administration (la ligne « Signalements », avec son nombre) | Les signalements à traiter et traités |
+| Un signalement (ticket 132) | `/admin/signalements/[id]` | Signalements | Aucun : ce qui est signalé, la page, la décision (classer, arrêter le lien public, couper les emails, suspendre le compte), ou « Revenir sur la décision » |
 | Comptes | `/admin/comptes` | Administration ; les comptes désactivés : Comptes | |
 | Un compte | `/admin/comptes/[id]` | Comptes | Limite de Secret Santa, désactivation |
 | Guide de style | `/admin/guide-de-style` | Administration | |
@@ -254,6 +260,7 @@ L'onglet « Listes » a disparu de la barre du bas (ticket 103), sa page aussi (
 | Ton adresse, pour cocher | `/l/[jeton]/connexion?cocher=` | La liste, par son lien | |
 | Ne plus recevoir d'emails (ticket 130) | `/arreter/[jeton]` | — (le lien en bas d'un email, sans session) | La question, puis « C'est noté » et « Annuler » |
 | Signaler cet envoi (ticket 130) | `/signaler/[jeton]` | — (le lien en bas d'un email d'organisateur) | |
+| Signaler cette page (ticket 132) | `/signaler?via=[list\|invitation\|personal\|join]&token=` | La page d'où l'on vient (le « Signaler » en bas d'une liste par son lien, d'une page de participant, d'une invitation, de `/rejoindre/…`) ; sans compte | Aucun : une page, puis « Signalement reçu » |
 | Ton adresse, pour suivre (ticket 122) | `/l/[jeton]/connexion?suivre=` | La liste, par son lien | Le lien reçu ramène à la liste, et le panneau « Me prévenir des nouvelles idées » s'ouvre (ou la liste est suivie, si elle n'a qu'une personne) |
 
 Une liste d'une année passée (ticket 119), par son document comme par son lien, a un bandeau en haut : « Liste de Noël 2025 » · « Une année passée ». Son bouton « Noël 2026 », quand une liste de cette année en a été reprise et que j'ai le droit de l'ouvrir, mène à celle-ci : son document (`/listes/[id]`) si je la tiens, sinon son lien (`/l/[jeton]`).

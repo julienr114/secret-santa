@@ -464,7 +464,7 @@ export const accounts = sqliteTable('accounts', {
 // « Suspendre les emails » and « Suspendre les inscriptions » (ticket 129).
 export const appSwitches = sqliteTable('app_switches', {
   name: text('name', {
-    enum: ['new_secret_santas', 'emails', 'signups'],
+    enum: ['new_secret_santas', 'emails', 'signups', 'assistants'],
   }).primaryKey(),
   on: integer('on', { mode: 'boolean' }).notNull().default(false),
   updatedAt: text('updated_at').notNull(),
@@ -1108,6 +1108,57 @@ export const noteDismissals = sqliteTable(
   (t) => [uniqueIndex('note_dismissals_pair_idx').on(t.accountId, t.noteId)],
 );
 
+// The assistants plugged to an account (ticket 133, docs/spec/v3/assistant.md):
+// one token each, kept as a hash, and the two permissions that can be
+// taken away (« Lire » is always there). `revokedAt` set: unplugged.
+export const assistants = sqliteTable(
+  'assistants',
+  {
+    id: text('id').primaryKey(),
+    accountId: text('account_id')
+      .notNull()
+      .references(() => accounts.id),
+    name: text('name').notNull(),
+    tokenHash: text('token_hash').notNull(),
+    canWrite: integer('can_write', { mode: 'boolean' }).notNull(),
+    canClaim: integer('can_claim', { mode: 'boolean' }).notNull(),
+    createdAt: text('created_at').notNull(),
+    lastUsedAt: text('last_used_at'),
+    revokedAt: text('revoked_at'),
+  },
+  (t) => [
+    uniqueIndex('assistants_token_idx').on(t.tokenHash),
+    index('assistants_account_idx').on(t.accountId),
+  ],
+);
+
+// What an assistant did, shown for 30 days (« Mes assistants »): the
+// tool, a key and its words for the sentence, never a draw result.
+export const assistantCalls = sqliteTable(
+  'assistant_calls',
+  {
+    id: text('id').primaryKey(),
+    assistantId: text('assistant_id')
+      .notNull()
+      .references(() => assistants.id),
+    accountId: text('account_id')
+      .notNull()
+      .references(() => accounts.id),
+    tool: text('tool').notNull(),
+    kind: text('kind', { enum: ['read', 'write', 'claim'] }).notNull(),
+    // `ok`, or the code of the refusal.
+    code: text('code').notNull(),
+    // The sentence: its key and its words, as JSON.
+    what: text('what').notNull(),
+    at: text('at').notNull(),
+  },
+  (t) => [
+    index('assistant_calls_assistant_idx').on(t.assistantId, t.at),
+    index('assistant_calls_account_idx').on(t.accountId, t.at),
+  ],
+);
+
+export type AssistantRow = typeof assistants.$inferSelect;
 export type FamilyMemberRow = typeof familyMembers.$inferSelect;
 export type GiftListRow = typeof giftLists.$inferSelect;
 export type GiftListIdeaRow = typeof giftListIdeas.$inferSelect;

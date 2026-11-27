@@ -10,6 +10,7 @@ export const COUNTER_NAMES = [
   'rate_limited',
   'login_failed',
   'server_error',
+  'assistant_calls',
   'warned_emails_day',
   'warned_emails_month',
 ] as const;

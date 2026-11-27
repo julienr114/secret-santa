@@ -393,6 +393,13 @@
       "when": 1795710575122,
       "tag": "0055_v3_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "6",
+      "when": 1795772760206,
+      "tag": "0056_v3_assistants",
+      "breakpoints": true
     }
   ]
 }

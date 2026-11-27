@@ -2,6 +2,7 @@ import { countIdeas } from '#server/database/caps';
 import { requireRoom } from '#server/http/caps';
 import type { H3Event } from 'h3';
 import { eq } from 'drizzle-orm';
+import type { z } from 'zod';
 import type { Db } from '#server/database/client';
 import { deleteClaimsOfIdeas } from '#server/database/claims';
 import {
@@ -10,7 +11,11 @@ import {
   findIdea,
   findListPerson,
 } from '#server/database/lists';
-import { giftListIdeas, type GiftListRow } from '#server/database/schema';
+import {
+  giftListIdeas,
+  type GiftListIdeaRow,
+  type GiftListRow,
+} from '#server/database/schema';
 import { notFound } from '#server/http/errors';
 import { markKindSeen } from '#server/database/news';
 import { tellNewIdeas } from '#server/database/newsEvents';
@@ -28,23 +33,26 @@ import { ideaPatchSchema, newIdeaSchema } from '#server/utils/listSchemas';
 type May = (listPersonId: string) => boolean | Promise<boolean>;
 
 /**
- * A new idea for a person of the list, after another one or last. An
- * address in the text becomes its link; a line left empty is not kept.
- * @param event - The request.
+ * A new idea for a person of the list, after another one or last, from a
+ * body already read: the routes and the assistant (ticket 133) write
+ * through it. An address in the text becomes its link; a line left empty
+ * is not kept.
  * @param db - The database.
  * @param list - The list.
  * @param may - Who may write for whom.
  * @param by - The account that writes.
+ * @param body - The idea, from `newIdeaSchema`.
+ * @param dataKey - The key of the personal links, for the news.
  * @returns The id of the idea.
  */
-export const addIdea = async (
-  event: H3Event,
+export const createIdeaFor = async (
   db: Db,
   list: GiftListRow,
   may: May,
   by: string,
+  body: z.infer<typeof newIdeaSchema>,
+  dataKey: CryptoKey,
 ) => {
-  const body = await validatedBody(event, newIdeaSchema);
   if (
     !(await findListPerson(db, list.id, body.listPersonId)) ||
     !(await may(body.listPersonId))
@@ -69,15 +77,38 @@ export const addIdea = async (
   const now = nowIso();
   await tellNewIdeas(
     db,
-    {
-      listId: list.id,
-      listPersonId: body.listPersonId,
-      by,
-      dataKey: await dataKeyOf(event),
-    },
+    { listId: list.id, listPersonId: body.listPersonId, by, dataKey },
     now,
   );
   await markKindSeen(db, by, 'hint_request', now);
+  return id;
+};
+
+/**
+ * A new idea for a person of the list, from a request.
+ * @param event - The request.
+ * @param db - The database.
+ * @param list - The list.
+ * @param may - Who may write for whom.
+ * @param by - The account that writes.
+ * @returns The id of the idea.
+ */
+export const addIdea = async (
+  event: H3Event,
+  db: Db,
+  list: GiftListRow,
+  may: May,
+  by: string,
+) => {
+  const body = await validatedBody(event, newIdeaSchema);
+  const id = await createIdeaFor(
+    db,
+    list,
+    may,
+    by,
+    body,
+    await dataKeyOf(event),
+  );
   setResponseStatus(event, 201);
   return { id };
 };
@@ -93,22 +124,18 @@ const ideaOf = async (event: H3Event, db: Db, list: GiftListRow, may: May) => {
 };
 
 /**
- * An idea corrected by touching it, even once ticked; an address pasted
- * in it becomes its link.
- * @param event - The request.
+ * An idea corrected, from a body already read, even once ticked; an
+ * address pasted in it becomes its link.
  * @param db - The database.
- * @param list - The list.
- * @param may - Who may write for whom.
+ * @param idea - The idea.
+ * @param body - What changes, from `ideaPatchSchema`.
  * @returns Once saved.
  */
-export const changeIdea = async (
-  event: H3Event,
+export const changeIdeaFor = async (
   db: Db,
-  list: GiftListRow,
-  may: May,
+  idea: GiftListIdeaRow,
+  body: z.infer<typeof ideaPatchSchema>,
 ) => {
-  const idea = await ideaOf(event, db, list, may);
-  const body = await validatedBody(event, ideaPatchSchema);
   // Someone gives it: it stays an idea (ticket 152).
   if (body.title && (await claimedIdeas(db, [idea.id])).size > 0) {
     throw createError({ statusCode: 409, statusMessage: 'idea_claimed' });
@@ -132,7 +159,38 @@ export const changeIdea = async (
       ...(title ? { url: null, stars: 0 } : {}),
     })
     .where(eq(giftListIdeas.id, idea.id));
+};
+
+/**
+ * An idea corrected by touching it, from a request.
+ * @param event - The request.
+ * @param db - The database.
+ * @param list - The list.
+ * @param may - Who may write for whom.
+ * @returns Once saved.
+ */
+export const changeIdea = async (
+  event: H3Event,
+  db: Db,
+  list: GiftListRow,
+  may: May,
+) => {
+  const idea = await ideaOf(event, db, list, may);
+  await changeIdeaFor(db, idea, await validatedBody(event, ideaPatchSchema));
   return { ok: true };
+};
+
+/**
+ * An idea deleted, with who gave it.
+ * @param db - The database.
+ * @param idea - The idea.
+ * @returns Once deleted.
+ */
+export const dropIdeaFor = async (db: Db, idea: GiftListIdeaRow) => {
+  await db.batch([
+    ...deleteClaimsOfIdeas(db, [idea.id]),
+    db.delete(giftListIdeas).where(eq(giftListIdeas.id, idea.id)),
+  ]);
 };
 
 /**
@@ -151,9 +209,6 @@ export const dropIdea = async (
   may: May,
 ) => {
   const idea = await ideaOf(event, db, list, may);
-  await db.batch([
-    ...deleteClaimsOfIdeas(db, [idea.id]),
-    db.delete(giftListIdeas).where(eq(giftListIdeas.id, idea.id)),
-  ]);
+  await dropIdeaFor(db, idea);
   return { ok: true };
 };

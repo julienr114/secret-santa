@@ -40,7 +40,7 @@ export default {
   privacy: {
     title: 'Tes données, en clair',
     intro:
-      'Under the Tree est fait par une seule personne : moi, Julien. Je l’ai fait et je l’héberge, pour organiser un Secret Santa et partager des listes de cadeaux. Pas de publicité, pas de traceur, rien n’est revendu. Voici ce que l’application garde sur toi, et qui le voit.',
+      'Under the Tree sert à organiser un Secret Santa et à partager des listes de cadeaux. Il est fait par une seule personne : moi, Julien, pour m’amuser en tant que développeur et montrer ce que je sais faire. Le but n’est ni de gagner de l’argent ni de collecter des données : pas de publicité, pas de traceur, rien n’est revendu. Voici ce que l’application garde sur toi, et qui le voit.',
     knows: 'Ce qu’elle garde, et qui le voit',
     rows: {
       name: {

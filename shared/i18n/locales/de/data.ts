@@ -43,7 +43,7 @@ export default {
   privacy: {
     title: 'Deine Daten, im Klartext',
     intro:
-      'Under the Tree wird von einer einzigen Person gemacht: von mir, Julien. Ich habe die App gebaut und hoste sie, um ein Wichteln zu organisieren und Wunschlisten zu teilen. Keine Werbung, keine Tracker, nichts wird verkauft. Hier steht, was die App über dich speichert und wer es sieht.',
+      'Under the Tree dient dazu, ein Wichteln zu organisieren und Wunschlisten zu teilen. Die App wird von einer einzigen Person gemacht: von mir, Julien, aus Spaß als Entwickler und um zu zeigen, was ich kann. Das Ziel ist weder, Geld zu verdienen, noch, Daten zu sammeln: keine Werbung, keine Tracker, nichts wird verkauft. Hier steht, was die App über dich speichert und wer es sieht.',
     knows: 'Was sie speichert, und wer es sieht',
     rows: {
       name: {

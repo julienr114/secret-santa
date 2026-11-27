@@ -43,7 +43,7 @@ export default {
   privacy: {
     title: 'Your data, in plain words',
     intro:
-      'Under the Tree is made by one person: me, Julien. I made it and I host it, to run a Secret Santa and share gift lists. No ads, no trackers, nothing is sold. Here is what the app keeps about you, and who sees it.',
+      'Under the Tree is for running a Secret Santa and sharing gift lists. It is made by one person: me, Julien, for fun as a developer and to show what I can do. The aim is neither to make money nor to collect data: no ads, no trackers, nothing is sold. Here is what the app keeps about you, and who sees it.',
     knows: 'What it keeps, and who sees it',
     rows: {
       name: {

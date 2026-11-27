@@ -93,6 +93,9 @@ export default {
       'In “My account” you download your data, delete your account or refuse emails. Anything else: {link}, I answer within a month.',
     rightsLink: 'write to me',
     cnil: 'If my answer doesn’t suit you, you can contact the CNIL, the French personal-data authority: {link}.',
+    basis: 'On what basis',
+    basisText:
+      'The account, the lists and the draws: I process them because they are needed for the service you use (legal basis: performance of the service). Security, fighting abuse and the history that stops you drawing the same person again: that is my legitimate interest in keeping the app running.',
     open: 'Open “My data”',
     legal: 'Legal notice',
   },

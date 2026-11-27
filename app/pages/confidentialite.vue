@@ -97,6 +97,14 @@ const cnil = computed(() => around(t('data.privacy.cnil', { link: '\u0000' })));
             >{{ t('data.cnilLink') }}</a
           >{{ cnil[1] }}
         </p>
+      </section>
+      <section class="flex flex-col gap-3">
+        <UiSectionTitle icon="i-lucide-scale">{{
+          t('data.privacy.basis')
+        }}</UiSectionTitle>
+        <p class="text-[15px] leading-[1.5]">
+          {{ t('data.privacy.basisText') }}
+        </p>
         <NuxtLink to="/compte/donnees" class="font-bold text-primary">{{
           t('data.privacy.open')
         }}</NuxtLink>

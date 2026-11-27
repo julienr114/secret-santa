@@ -93,6 +93,9 @@ export default {
       'Unter „Mein Konto“ lädst du deine Daten herunter, löschst dein Konto oder lehnst E-Mails ab. Alles andere: {link}, ich antworte innerhalb eines Monats.',
     rightsLink: 'schreib mir',
     cnil: 'Wenn dir meine Antwort nicht genügt, kannst du dich an die CNIL wenden, die französische Datenschutzbehörde: {link}.',
+    basis: 'Auf welcher Grundlage',
+    basisText:
+      'Konto, Listen und Auslosungen: Ich verarbeite sie, weil sie für den Dienst nötig sind, den du nutzt (Rechtsgrundlage: Erfüllung des Dienstes). Sicherheit, Missbrauchsbekämpfung und der Verlauf, der verhindert, dass du dieselbe Person nochmal ziehst: Das ist mein berechtigtes Interesse, die App am Laufen zu halten.',
     open: '„Meine Daten“ öffnen',
     legal: 'Impressum',
   },

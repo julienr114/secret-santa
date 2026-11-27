@@ -90,6 +90,9 @@ export default {
       'Dans « Mon compte », tu télécharges tes données, tu supprimes ton compte ou tu refuses les emails. Autre chose : {link}, je réponds sous un mois.',
     rightsLink: 'écris-moi',
     cnil: 'Si ma réponse ne te convient pas, tu peux saisir la CNIL, l’autorité française des données personnelles : {link}.',
+    basis: 'Sur quelle base',
+    basisText:
+      'Le compte, les listes et les tirages : je les traite parce qu’ils sont nécessaires au service que tu utilises (base légale : l’exécution du service). La sécurité, la lutte contre les abus et l’historique qui évite de te redonner la même personne : c’est mon intérêt légitime à faire fonctionner l’application.',
     open: 'Ouvrir « Mes données »',
     legal: 'Mentions légales',
   },

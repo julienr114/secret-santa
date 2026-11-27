@@ -23,19 +23,19 @@ Chacun sait ce que l'application garde sur lui et qui le voit, peut le télécha
   - **les journaux de sécurité et de modération** (ticket 132) : un an, dans la fourchette de six mois à un an que recommande la CNIL (https://www.cnil.fr/fr/securite-tracer-les-operations) ;
   - **un compte sans visite depuis trois ans** est supprimé après un email (décidé le 19 novembre) ;
   - **l'adresse de contact** est dans la configuration : Julien prévoit `bonjour@under-the-tree.party` et la donnera quand elle existe. Sans adresse, les pages ne peuvent pas être publiées : le dire au lieu d'en inventer une.
-- [ ] **Julien** : relire le texte de `Confidentialite` et la liste du README 22.26 ; créer l'adresse de contact (jamais son adresse personnelle). _(attend Julien : la relecture, et l'adresse de contact)_
-- [ ] **« Tes données, en clair »** (`Confidentialite`) et « Mentions légales », publiques, en trois langues, liées en bas de la page de présentation et de chaque email. Pour une liste, elle dit les stades du partage : ceux que je choisis dans « Qui voit ta liste ? » (« Qui je veux »), et toute personne qui a le lien si elle est ouverte à « Tout le monde ». _(codées, en trois langues, 404 tant que `NUXT_PUBLIC_CONTACT_EMAIL` est vide ; reste : la relecture de Julien, l'adresse, et le lien « Mentions légales » en bas de la page de présentation, ticket 125)_
+- [x] **Julien** : relire le texte de `Confidentialite` et la liste du README 22.26 ; créer l'adresse de contact (jamais son adresse personnelle). _(fait le 27 novembre 2026 : Julien a relu les textes, `contact@under-the-tree.party` existe et reçoit)_
+- [x] **« Tes données, en clair »** (`Confidentialite`) et « Mentions légales », publiques, en trois langues, liées en bas de la page de présentation et de chaque email. Pour une liste, elle dit les stades du partage : ceux que je choisis dans « Qui voit ta liste ? » (« Qui je veux »), et toute personne qui a le lien si elle est ouverte à « Tout le monde ». _(codées, en trois langues, 404 tant que `NUXT_PUBLIC_CONTACT_EMAIL` est vide ; relues par Julien le 27 novembre 2026, adresse configurée dans `wrangler.toml` ; le lien « Mentions légales » en bas de la page de présentation se pose avec le ticket 125)_
 - [x] **« Mes données »** dans « Mon compte » (`CompteDonnees`).
 - [x] **L'accès de dernier recours de l'organisateur**, dit sous « À qui tu offres » : un résultat à la fois, lu par tous les membres dans le journal ; et le dévoilement du tirage à tous. Aucun écran ne dit plus « même l'organisateur ne voit pas » sans cette précision, page de présentation comprise. _(dit dans « Tes données, en clair » ; aucun écran ne dit « même l'organisateur ne voit pas »)_
-- [ ] **La CNIL**, sur les deux pages : « Si sa réponse ne te convient pas, tu peux saisir la CNIL », avec le lien. _(la ligne est sur « Mes données » et sur « Tes données, en clair », avec l'adresse de contact)_
-- [ ] (en partie : la connexion et la création de compte ; le reste des écrans avec maquette retouchée l'avait déjà ; fiche d'une personne, goûts de « Moi » et « Mon compte » : Q-047) **Qui verra ce que j'écris** (README 23.3) : la ligne sous chaque champ de donnée personnelle. Passer en revue tout champ du code : la connexion et la création de compte, rejoindre un événement, ajouter une personne ou son adresse, inviter quelqu'un à tenir une liste, la fiche d'une personne d'une liste (un enfant : prénom, âge, tailles), les goûts de la fiche « Moi », « Mon compte ».
+- [x] **La CNIL**, sur les deux pages : « Si sa réponse ne te convient pas, tu peux saisir la CNIL », avec le lien. _(la ligne est sur « Mes données » et sur « Tes données, en clair », avec l'adresse de contact)_
+- [x] (en partie : la connexion et la création de compte ; le reste des écrans avec maquette retouchée l'avait déjà ; fiche d'une personne, goûts de « Moi » et « Mon compte » : Q-047) **Qui verra ce que j'écris** (README 23.3) : la ligne sous chaque champ de donnée personnelle. Passer en revue tout champ du code : la connexion et la création de compte, rejoindre un événement, ajouter une personne ou son adresse, inviter quelqu'un à tenir une liste, la fiche d'une personne d'une liste (un enfant : prénom, âge, tailles), les goûts de la fiche « Moi », « Mon compte ».
 - [x] **« Une allergie… »** disparaît de l'exemple du champ « J'évite, ou j'ai déjà » : on n'invite pas à écrire des données de santé.
 - [x] **Le pied de chaque email** : refuser les emails (ticket 130), « Ce que l'application fait de tes données » ; l'email de connexion dit seulement pourquoi il part. _(le lien « Ce que l'application fait de tes données » est au pied dès que l'adresse de contact est configurée)_
 - [x] **« Télécharger mes données »** (mon profil, mes événements, mes listes) et **« Supprimer mon compte »**. Supprimer un compte ne casse ni un Secret Santa en cours ni l'historique d'un événement : dire ce qui est effacé et ce qui est rendu anonyme.
 - [x] **Le retrait d'une personne sans compte**, sur demande : la marche à suivre pour le super-admin. _(marche à suivre dans `docs/donnees-personnelles.md`, lancée par Julien)_
 - [x] **La purge** : une tâche planifiée. Un compte sans visite depuis trois ans reçoit un email qui prévient, puis est supprimé ; des anciens Secret Santa, il ne reste que ce qui sert à la règle « pas la même personne ».
-- [x] (en partie : une liste publique n'est déjà pas lisible par les moteurs de recherche, en-tête et balise `noindex`, vérifiés par `security.spec.ts`) **Les listes** : l'âge plutôt que la date de naissance là où il suffit (un visiteur ne reçoit jamais la date) ; une liste publique n'est pas lisible par les moteurs de recherche. _(Le mot à celui qui rend publique une liste d'enfants : Q-047, la spec de `V3ListeQuiOuvrir` n'en dit rien.)_
-- [ ] (brouillon écrit, à relire par Julien) **Le registre** : `docs/donnees-personnelles.md`, un tableau des traitements, et la marche à suivre en cas de fuite.
+- [x] (en partie : une liste publique n'est déjà pas lisible par les moteurs de recherche, en-tête et balise `noindex`, vérifiés par `security.spec.ts`) **Les listes** : l'âge plutôt que la date de naissance là où il suffit (un visiteur ne reçoit jamais la date) ; une liste publique n'est pas lisible par les moteurs de recherche. _(Le mot à celui qui rend publique une liste où figure une personne sans compte : fait le 27 novembre 2026, d'après la réponse à Q-047 : « Elle y verra aussi les prénoms, âges et tailles. »)_
+- [x] (relu avec les textes par Julien le 27 novembre 2026) **Le registre** : `docs/donnees-personnelles.md`, un tableau des traitements, et la marche à suivre en cas de fuite.
 
 ## Hors périmètre
 
@@ -45,7 +45,7 @@ Chacun sait ce que l'application garde sur lui et qui le voit, peut le télécha
 
 - [x] Le fichier téléchargé contient tout ce que la page dit que l'application sait, et rien d'un autre compte.
 - [x] Supprimer un compte qui participe à un Secret Santa tiré ne change le résultat de personne.
-- [ ] Les textes de `Confidentialite` ont été relus par Julien (le dire dans le compte rendu). _(Pas encore relus : à lire par Julien ; ils ne sont pas publiés tant que l'adresse n'existe pas.)_
+- [x] Les textes de `Confidentialite` ont été relus par Julien (le dire dans le compte rendu). _(Relus par Julien le 27 novembre 2026 : c'est bon. Sans écrire qu'ils sont « conformes » : ce n'est pas l'avis d'un juriste.)_
 - [x] `/controle` passe.
 
 ## Relu le 24 novembre 2026 (conception)
@@ -54,6 +54,19 @@ Chacun sait ce que l'application garde sur lui et qui le voit, peut le télécha
 - « Qui verra ce que j'écris » : sur une ligne qui s'écrit sur place, la phrase se dit sous la ligne, pendant qu'on écrit seulement.
 
 ## Compte rendu
+
+**Fermé le 27 novembre 2026**, après la relecture de Julien : il a relu « Tes données, en clair », les mentions légales, les règles d'usage et l'email de modération (c'est bon, **relus par Julien**, ce qui n'est pas l'avis d'un juriste : aucun texte ne dit « conforme »). L'adresse de contact `contact@under-the-tree.party` existe, reçoit, et est dans `wrangler.toml` : les pages publiques sont donc publiées au prochain déploiement.
+
+Fait le 27 novembre 2026, au moment de fermer :
+- **La phrase sur les enfants** (réponse à Q-047, B pour la confirmation d'ouverture seulement) : quand la liste a une personne qui n'est pas un compte, « Ouvrir à tout le monde ? » dit aussi « Elle y verra aussi les prénoms, âges et tailles. » (`lists.sharing.open.bodyChildren`, trois langues, vérifié dans `tests/e2e/lists.spec.ts`).
+- **Les textes publics**, réécrits avec Julien : voix à la première personne, ce que l'application garde puis qui le voit sur chaque ligne, une icône Lucide devant chaque titre, des sections plus espacées, « Sur quelle base » en dernier. Mentions légales : Julien reste anonyme auprès du public (identité communiquée à l'hébergeur), sans téléphone pour Cloudflare, Resend nommé « Plus Five Five, Inc. » (Q-046).
+- **Q-045** : comme codé (un événement que j'organise seul, avec d'autres dedans, empêche la suppression).
+
+Ce qui reste hors du ticket : le lien « Mentions légales » (et « Tes données, en clair », « Règles d'usage ») au pied de la page de présentation, avec le ticket 125.
+
+**Migration** : `0054_v3_inactive_warned` (voir `docs/travail/migrations-a-publier.md`).
+
+### Compte rendu précédent (25 et 26 novembre 2026)
 
 **Commencé le 25 novembre 2026, en fin de séance, sans l'adresse de contact** : aucune page qui en a besoin n'est faite. `Confidentialite`, « Mentions légales » et `CompteDonnees` (qui porte « Télécharger mes données », « Supprimer mon compte », et la ligne « Une question ? Écris à Julien ») attendent l'adresse ; la purge et la suppression d'un compte vont avec eux (la même migration, ce qui est rendu anonyme). Les textes de ces pages restent à faire relire par Julien : ce compte rendu ne dit nulle part qu'ils sont « conformes ».
 

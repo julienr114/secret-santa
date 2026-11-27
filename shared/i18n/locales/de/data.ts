@@ -105,7 +105,8 @@ export default {
     hostText:
       'Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA: die App und ihre Datenbank.',
     emails: 'E-Mail-Versand',
-    emailsText: 'Resend, Inc., USA: der Versand der E-Mails der App.',
+    emailsText:
+      'Resend (Plus Five Five, Inc.), USA: der Versand der E-Mails der App.',
     data: 'Personenbezogene Daten',
     dataText: 'Alles steht auf der Seite „Deine Daten, im Klartext“.',
   },

@@ -103,7 +103,7 @@ export default {
       'Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis : l’application et sa base de données.',
     emails: 'Envoi des emails',
     emailsText:
-      'Resend, Inc., États-Unis : l’envoi des emails de l’application.',
+      'Resend (Plus Five Five, Inc.), États-Unis : l’envoi des emails de l’application.',
     data: 'Données personnelles',
     dataText: 'Tout est dit sur la page « Tes données, en clair ».',
   },

@@ -3,6 +3,10 @@
 // link, a login link. A light top bar (the name of the app in the middle,
 // the language on the right, or the menu for someone logged in), then the
 // content in one column.
+defineProps<{
+  /** Where « Retour » leads, at the left of the bar: the login goes back to the presentation page. */
+  back?: string;
+}>();
 const { t, setLocale } = useT();
 const { loggedIn } = useUserSession();
 useHead({ title: () => t('common.appName') });
@@ -15,7 +19,17 @@ useHead({ title: () => t('common.appName') });
     <header
       class="grid h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center px-3 pt-[env(safe-area-inset-top)]"
     >
-      <div />
+      <div>
+        <NuxtLink
+          v-if="back"
+          :to="back"
+          class="-ml-1 flex size-11 items-center justify-center"
+          :aria-label="t('common.actions.back')"
+          data-testid="auth-back"
+        >
+          <UIcon name="i-lucide-chevron-left" class="size-6" />
+        </NuxtLink>
+      </div>
       <NuxtLink
         to="/"
         class="flex min-h-11 items-center font-display text-lg font-bold text-primary"

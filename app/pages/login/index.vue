@@ -21,5 +21,5 @@ useHead({
 </script>
 
 <template>
-  <HomeLanding :next="next" :mode="mode" :initial="prefill" />
+  <HomeLogin :next="next" :mode="mode" :initial="prefill" />
 </template>

@@ -17,13 +17,15 @@ const requestLink = async (api: APIRequestContext, email: string) => {
 test('an address that is not one is refused', async ({ page }) => {
   await page.goto('/login');
   await hydrated(page);
-  // Who sees the address (ticket 131, README 23.3).
-  await expect(page.getByTestId('email-who-sees')).toHaveText(
-    'Ton adresse sert à te connecter et à te prévenir. Les organisateurs des événements que tu rejoins la voient, personne d’autre.',
-  );
+  // One line under the address (ticket 125, Connexion): no password.
+  await expect(
+    page.getByText(
+      'Pas de mot de passe : tu reçois un lien valable 15 minutes.',
+    ),
+  ).toBeVisible();
   await page.getByLabel('Adresse email').fill('pas-une-adresse');
   await expect(
-    page.getByRole('button', { name: 'Recevoir un lien' }),
+    page.getByRole('button', { name: 'Recevoir mon lien' }),
   ).toBeDisabled();
   const invalid = await requestLink(page.request, 'pas-une-adresse');
   expect(invalid.status).toBe(400);
@@ -49,7 +51,7 @@ test('a declared super-admin logs in with a link, used by a gesture and only onc
   await page.goto('/login');
   await hydrated(page);
   await page.getByLabel('Adresse email').fill(` ${ADMIN_EMAIL.toUpperCase()} `);
-  await page.getByRole('button', { name: 'Recevoir un lien' }).click();
+  await page.getByRole('button', { name: 'Recevoir mon lien' }).click();
   const devLink = page.getByRole('link', { name: /Mode développement/ });
   await expect(devLink).toBeVisible();
   const href = (await devLink.getAttribute('href')) ?? '';
@@ -272,16 +274,79 @@ test('a client that asks too much reads why, and what to do', async ({
   );
 });
 
-test('without a session, the home page is the login', async ({ page }) => {
+test('without a session, the home page presents the application, and the login is at /login', async ({
+  page,
+}) => {
   await page.goto('/');
   await hydrated(page);
-  await expect(heading(page)).toHaveText('Under the Tree');
+  await expect(page.getByTestId('landing')).toBeVisible();
+  await expect(heading(page).filter({ visible: true })).toHaveText(
+    'Under the Tree',
+  );
+  await expect(page.getByTestId('landing-create')).toHaveAttribute(
+    'href',
+    '/login?mode=signup',
+  );
+  await expect(page.getByTestId('landing-login')).toHaveAttribute(
+    'href',
+    '/login',
+  );
+  await expect(page.getByTestId('landing-personal-link')).toContainText(
+    'Tu as reçu un lien personnel ?',
+  );
+  // The AI is there from the start, and the draw stays secret.
+  await expect(page.getByTestId('landing-ai')).toContainText(
+    'aucune IA ne saura qui offre à qui',
+  );
+  // No phone and no capture on a phone.
+  const capture = page
+    .getByTestId('landing-santa')
+    .locator('img[src^="/landing/"]');
+  await expect(capture).toHaveCount(1);
+  await expect(capture).toBeHidden();
+  // The way in: the login, with a way back to this page.
+  await page.getByTestId('landing-login').click();
+  await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByLabel('Adresse email')).toBeVisible();
-  // The old address of the login leads to the same page, and an admin
-  // page to /login.
+  await page.getByTestId('auth-back').click();
+  await expect(page).toHaveURL(/\/$/);
+  // An admin page leads to the login.
   await page.goto('/admin');
   await expect(page.getByLabel('Adresse email')).toBeVisible();
   await page.goto('/admin/comptes');
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByLabel('Adresse email')).toBeVisible();
+});
+
+test('the presentation page leads to the public pages and says no more than it has', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await hydrated(page);
+  const nav = page.getByTestId('public-nav');
+  // The contact address is in the configuration of the test server.
+  await expect(nav.getByRole('link')).toHaveCount(4);
+  await expect(
+    nav.getByRole('link', { name: 'Qui a fait ça' }),
+  ).toHaveAttribute('href', '/a-propos');
+  await expect(
+    nav.getByRole('link', { name: 'Tes données, en clair' }),
+  ).toHaveAttribute('href', '/confidentialite');
+  await expect(
+    nav.getByRole('link', { name: 'Les règles d’usage' }),
+  ).toHaveAttribute('href', '/regles-d-usage');
+  await expect(
+    nav.getByRole('link', { name: 'Mentions légales' }),
+  ).toHaveAttribute('href', '/mentions-legales');
+  // The login carries the same four, in its own order.
+  await page.goto('/login');
+  await expect(page.getByTestId('public-nav').getByRole('link')).toHaveCount(4);
+  // No promise of what is not there: no « Bientôt ».
+  await page.goto('/');
+  await expect(page.getByText('Bientôt')).toHaveCount(0);
+  // The language is changed at the foot, and kept.
+  await page.getByTestId('landing-languages').getByText('English').click();
+  await expect(page.getByTestId('landing-create')).toHaveText(
+    'Create an account',
+  );
 });

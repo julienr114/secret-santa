@@ -23,10 +23,10 @@ test.afterAll(async () => {
 test('a new address signs up, and does not reach the administration', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/login');
   await hydrated(page);
   await page.getByLabel('Adresse email').fill(NEWCOMER);
-  await page.getByRole('button', { name: 'Recevoir un lien' }).click();
+  await page.getByRole('button', { name: 'Recevoir mon lien' }).click();
   await page.getByRole('link', { name: /Mode développement/ }).click();
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await expect(heading(page)).toHaveText('Bonjour');

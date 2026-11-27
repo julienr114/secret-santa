@@ -292,14 +292,17 @@ const closed = computed(() => {
           />
         </form>
       </UiCard>
-      <UiCard v-else padding="lg">
+      <!-- No white card (V3FeteRejoindre, ticket 125): the field and the
+           button sit on the page, as on the login. -->
+      <section v-else class="flex flex-col pt-2">
         <AuthEmailLogin
           :next="`/rejoindre/${code}`"
           :intro="t('auth.invite.loginFirst')"
           :tabs="false"
         />
-      </UiCard>
+      </section>
       <UiReportLink via="join" :token="code" />
+      <HomePublicNav class="mt-auto pt-6" />
     </template>
   </AuthScreen>
 </template>

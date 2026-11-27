@@ -22,8 +22,12 @@ const props = withDefaults(
   }>(),
   { next: null, mode: 'login', initial: null, intro: undefined, tabs: true },
 );
-const emit = defineEmits<{ sent: [sent: boolean] }>();
+const emit = defineEmits<{
+  sent: [sent: boolean];
+  mode: [mode: 'login' | 'signup'];
+}>();
 const mode = ref(props.mode);
+watch(mode, (value) => emit('mode', value));
 const contact = useContact();
 const accept = computed(() =>
   around(t('moderation.signup.accept', { link: '\u0000' })),
@@ -69,7 +73,7 @@ const submitLabel = computed(() => {
   if (request.isPending.value) return t('auth.login.sending');
   if (mode.value === 'signup') return t('auth.login.signupSubmit');
   if (installed.value) return t('auth.login.submitCode');
-  return props.tabs ? t('auth.login.submit') : t('auth.login.submitMine');
+  return t('auth.login.submitMine');
 });
 const devLink = computed(() => request.data.value?.devLink);
 const onSubmit = () => {
@@ -152,7 +156,7 @@ const onAgain = () => {
     <p v-if="intro" class="text-[15px] leading-[1.45]">{{ intro }}</p>
     <div
       v-if="tabs"
-      class="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1"
+      class="grid grid-cols-2 gap-1 rounded-2xl bg-peach-100 p-1"
       role="tablist"
     >
       <button
@@ -161,11 +165,11 @@ const onAgain = () => {
         type="button"
         role="tab"
         :aria-selected="mode === item.value"
-        class="rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
+        class="h-10 rounded-[10px] px-3 text-[15px] transition-colors"
         :class="
           mode === item.value
-            ? 'bg-default text-default shadow-sm'
-            : 'text-toned'
+            ? 'bg-default font-bold text-default shadow-sm'
+            : 'font-semibold text-toned'
         "
         @click="mode = item.value"
       >
@@ -176,14 +180,21 @@ const onAgain = () => {
       v-if="mode === 'signup'"
       :label="t('adminGroup.personForm.firstNameLabel')"
       :help="t('auth.login.firstNameWhoSees')"
-      :ui="{ help: 'text-[13px] text-toned' }"
-      required
+      :ui="{
+        label: 'text-[15px] font-semibold',
+        help: 'text-[13px] text-toned',
+      }"
     >
-      <UInput v-model="firstName" autocomplete="given-name" class="w-full" />
+      <UInput
+        v-model="firstName"
+        autocomplete="given-name"
+        size="xl"
+        class="w-full"
+        :ui="{ base: 'h-14' }"
+      />
     </UFormField>
     <UFormField
       :label="t('auth.login.emailLabel')"
-      :required="tabs"
       :ui="{
         label: 'text-[15px] font-semibold',
         help: 'text-[13px] text-toned',
@@ -198,17 +209,11 @@ const onAgain = () => {
         :placeholder="t('auth.login.emailPlaceholder')"
         size="xl"
         class="w-full"
-        :ui="{ base: 'h-12' }"
+        :ui="{ base: 'h-14' }"
       />
-      <!-- Who sees the address (README 23.3, Connexion). -->
-      <template #help>
-        <span class="flex flex-col gap-1.5">
-          <span>{{ t('auth.login.emailHelp') }}</span>
-          <span data-testid="email-who-sees">{{
-            t('auth.login.emailWhoSees')
-          }}</span>
-        </span>
-      </template>
+      <!-- One line (Connexion, ticket 125): the address is the one place
+           the sentence on who sees it used to be. -->
+      <template #help>{{ t('auth.login.emailHelp') }}</template>
     </UFormField>
     <!-- A client that asks too much (maquette TropDeDemandes): what
          happened, then what to do. -->
@@ -230,7 +235,7 @@ const onAgain = () => {
       type="submit"
       block
       size="xl"
-      class="h-12 justify-center font-bold"
+      class="h-14 justify-center font-bold"
       :icon="mode === 'signup' ? 'i-lucide-user-plus' : 'i-lucide-mail'"
       :disabled="!valid || request.isPending.value"
       :loading="request.isPending.value"

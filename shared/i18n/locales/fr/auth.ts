@@ -5,12 +5,9 @@ export default {
     tooManyHelp:
       'Attends quelques minutes avant de réessayer. Si tu as déjà demandé un lien, regarde dans tes emails : il est valable 15 minutes.',
     emailLabel: 'Adresse email',
-    emailWhoSees:
-      'Ton adresse sert à te connecter et à te prévenir. Les organisateurs des événements que tu rejoins la voient, personne d’autre.',
     firstNameWhoSees: 'Celui que verront les autres dans tes Secret Santa.',
     emailHelp: 'Pas de mot de passe : tu reçois un lien valable 15 minutes.',
     emailInvalid: 'Cette adresse a l’air incomplète',
-    submit: 'Recevoir un lien de connexion',
     // The installed app (ticket 123).
     submitCode: 'Recevoir un code',
     sentTitle: 'Regarde ta boîte mail',
@@ -26,12 +23,6 @@ export default {
     submitMine: 'Recevoir mon lien',
     sending: 'Envoi du lien…',
     emailPlaceholder: 'toi@exemple.fr',
-  },
-  landing: {
-    tagline:
-      'Le Secret Santa en famille, entre amis ou entre collègues : chacun découvre en secret à qui il offre un cadeau.',
-    personalLink:
-      'Tu as reçu un lien personnel ? Ouvre-le directement : il fonctionne sans compte.',
   },
   home: {
     party: {

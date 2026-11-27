@@ -47,9 +47,7 @@ test('in a browser, nothing changes: the link of before', async ({ page }) => {
   await hydrated(page);
   await page.getByLabel('Adresse email').fill('code-browser@example.com');
   const asked = page.waitForResponse((r) => r.url().endsWith('/api/auth/link'));
-  await page
-    .getByRole('button', { name: 'Recevoir un lien de connexion' })
-    .click();
+  await page.getByRole('button', { name: 'Recevoir mon lien' }).click();
   const answer = await (await asked).json();
   expect(answer.devLink).toBeTruthy();
   expect(answer.devCode).toBeUndefined();

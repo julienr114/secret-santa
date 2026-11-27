@@ -53,7 +53,7 @@ export default {
       },
       draw: {
         title: 'À qui tu offres',
-        text: 'Vu par toi seul. Pas même la personne qui organise : en dernier recours, elle peut regarder un résultat à la fois, et tous les membres le lisent alors dans le journal.',
+        text: 'Vu par toi seul. Pas même la personne qui organise : en dernier recours, elle peut regarder un résultat à la fois. Le journal le dit alors à tous les membres, avec le prénom concerné, mais sans le résultat.',
       },
       list: {
         title: 'Ta liste de cadeaux',
@@ -79,7 +79,7 @@ export default {
       'Une liste peut contenir le prénom, l’âge et les tailles d’un enfant. Seuls les membres des événements concernés les voient, ou quiconque a le lien si la liste est ouverte à tous. Ce lien se change ou se ferme. Les moteurs de recherche ne lisent pas les listes.',
     where: 'Où sont les données',
     whereText:
-      'Chez Cloudflare (l’application et sa base) et chez Resend (les emails). Nulle part ailleurs.',
+      'Cloudflare héberge l’application et sa base de données, Resend envoie les emails. Ces deux sociétés sont américaines.',
     whereNotify:
       'Avec les notifications, le service de ton téléphone (Apple, Google ou Mozilla) transporte un message chiffré qu’il ne peut pas lire.',
     howLong: 'Combien de temps',

@@ -56,7 +56,7 @@ export default {
       },
       draw: {
         title: 'Who you give to',
-        text: 'Seen by you alone. Not even the person organising: as a last resort they can look at one result at a time, and every member then reads it in the journal.',
+        text: 'Seen by you alone. Not even the person organising: as a last resort they can look at one result at a time. The journal then tells every member, with the first name concerned, but without the result.',
       },
       list: {
         title: 'Your gift list',
@@ -82,7 +82,7 @@ export default {
       'A list can hold a child’s first name, age and sizes. Only the members of the events concerned see them, or anyone with the link if the list is open to everyone. That link can be changed or closed. Search engines don’t read lists.',
     where: 'Where the data is',
     whereText:
-      'With Cloudflare (the app and its database) and Resend (the emails). Nowhere else.',
+      'Cloudflare hosts the app and its database, Resend sends the emails. Both companies are American.',
     whereNotify:
       'With notifications, your phone’s service (Apple, Google or Mozilla) carries an encrypted message it can’t read.',
     howLong: 'For how long',

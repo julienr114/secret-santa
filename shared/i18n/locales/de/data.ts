@@ -56,7 +56,7 @@ export default {
       },
       draw: {
         title: 'Wen du beschenkst',
-        text: 'Gesehen nur von dir. Nicht einmal die Person, die organisiert: Als letzte Möglichkeit kann sie ein Ergebnis nach dem anderen ansehen, und alle Mitglieder lesen es dann im Protokoll.',
+        text: 'Gesehen nur von dir. Nicht einmal die Person, die organisiert: Als letzte Möglichkeit kann sie ein Ergebnis nach dem anderen ansehen. Das Protokoll sagt es dann allen Mitgliedern, mit dem betroffenen Vornamen, aber ohne das Ergebnis.',
       },
       list: {
         title: 'Deine Wunschliste',
@@ -82,7 +82,7 @@ export default {
       'Eine Liste kann Vornamen, Alter und Größen eines Kindes enthalten. Nur die Mitglieder der betroffenen Veranstaltungen sehen sie, oder jede Person mit dem Link, wenn die Liste für alle offen ist. Dieser Link lässt sich ändern oder schließen. Suchmaschinen lesen keine Listen.',
     where: 'Wo die Daten liegen',
     whereText:
-      'Bei Cloudflare (die App und ihre Datenbank) und bei Resend (die E-Mails). Sonst nirgends.',
+      'Cloudflare hostet die App und ihre Datenbank, Resend verschickt die E-Mails. Beide Unternehmen sind amerikanisch.',
     whereNotify:
       'Bei Benachrichtigungen transportiert der Dienst deines Telefons (Apple, Google oder Mozilla) eine verschlüsselte Nachricht, die er nicht lesen kann.',
     howLong: 'Wie lange',

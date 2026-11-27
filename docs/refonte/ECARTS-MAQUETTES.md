@@ -445,14 +445,14 @@ Règle : une ligne s'ajoute ici dès qu'un écran codé s'écarte d'une maquette
 |---|---|---|
 | `Confidentialite` | Chaque titre de section porte une petite icône Lucide (œil, serveur, ajout de personne, bébé, nuage, horloge, bouclier) ; la maquette n'en a pas. `UiSectionTitle` prend pour cela une propriété `icon`. Les sections sont aussi plus espacées que sur la maquette. « Mentions légales » (pas de maquette) suit le même principe : utilisateur, nuage, enveloppe, bouclier. « Les règles d'usage » (`Regles`) aussi : interdit, enveloppe, drapeau, âge, poignée de main, bulle. | Julien, le 27 novembre 2026 |
 
-## Brancher un assistant (ticket 133)
+## Brancher ton IA (ticket 133)
 
 | Maquette | Ce que fait le code | Décidé par |
 |---|---|---|
-| `AssistantAutoriser` | Trois permissions et non deux : « Cocher pour moi » est ajoutée, comme le dit `docs/spec/v3/assistant.md` (la maquette est d'avant). « Lire » reste cochée et grisée. | Seul (la spec) |
-| `AssistantAutoriser` | Un champ « Son nom », prérempli « Mon assistant », remplace la phrase « « Mon assistant » demande à accéder… » : sans OAuth, personne ne demande, c'est la personne qui branche (Q-051). « Ce qu'il lit part chez son éditeur » est le cadre « caution » du design system. | Seul |
-| `AssistantAutoriser` | « Autoriser » ne redirige pas vers l'assistant : il montre la clé, une seule fois, avec l'adresse à copier, et « Terminé » (Q-051). | Seul |
-| `CompteAssistants` | « Brancher un assistant » est un bouton vers l'écran ci-dessus, et le texte dit de coller l'adresse et la clé, au lieu de « Il te ramènera ici pour autoriser » (Q-051). La phrase du bas dit « Pour corriger, passe par la liste » : on ne promet pas de défaire (spec). Les lectures et les appels refusés sont aussi notés. | Seul |
+| `AssistantAutoriser` | Trois permissions et non deux : « Cocher pour moi » est ajoutée, comme le dit `docs/spec/v3/assistant.md`. « Lire » reste cochée et grisée. | Seul |
+| `AssistantAutoriser` | Une ligne de plus sous la phrase d'ouverture : « Tu reviendras sur {hôte}. » (l'hôte de l'adresse où l'IA enregistrée renvoie la personne, ou le nom d'application). C'est la seule défense contre une IA qui se donnerait un faux nom : la personne voit où elle sera renvoyée avant d'autoriser. Sans nom donné par l'IA, la phrase dit « Mon IA ». | Seul |
+| `AssistantAutoriser` | « Autoriser » et « Refuser » renvoient l'IA à son adresse, avec son code ou son refus : la personne retourne dans son IA, sans rien copier (Q-051, B). Une demande plus vieille d'un quart d'heure, ou déjà répondue, dit « Cette demande n'existe plus. Retourne dans ton IA et recommence. » | Seul |
+| `CompteAssistants` | Pour le super-admin seulement, un bouton « Essayer avec une clé » sous l'adresse, dans le cadre en pointillés du super-admin ; il mène à l'écran de la clé (les mêmes permissions, la clé montrée une fois). Les autres comptes n'ont que l'adresse à donner à leur IA. | Julien, le 27 novembre 2026 |
 
 ## « Qui a fait ça, et pourquoi ? » (ticket 126)
 

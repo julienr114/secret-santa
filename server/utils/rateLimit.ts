@@ -64,6 +64,9 @@ export const rateLimiterFor = (
   if (
     writes &&
     [
+      // Ticket 133: an AI registers, and trades its code for a token.
+      '/register',
+      '/token',
       '/api/auth/link',
       '/api/auth/confirm',
       // Ticket 123: the six digits of the installed app.

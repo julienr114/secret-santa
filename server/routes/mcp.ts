@@ -5,6 +5,7 @@ import { answer } from '#server/assistant/mcp';
 import { dataKeyOf, nowIso, secretsOf } from '#server/http/context';
 import { hashToken } from '#server/utils/crypto';
 import { bearerOf } from '#server/utils/assistant';
+import { challengeHeader } from '#server/utils/oauth';
 import {
   RATE_LIMITERS,
   withinRate,
@@ -17,7 +18,12 @@ import {
 // of every write (`server/middleware/origin.ts`) already refuses a
 // browser sending from another site.
 const unauthorised = (event: H3Event) => {
-  setResponseHeader(event, 'www-authenticate', 'Bearer realm="under-the-tree"');
+  // Tells the AI where to find out how to be authorised (RFC 9728).
+  setResponseHeader(
+    event,
+    'www-authenticate',
+    challengeHeader(secretsOf(event).baseUrl),
+  );
   return createError({ statusCode: 401, statusMessage: 'unauthorized' });
 };
 

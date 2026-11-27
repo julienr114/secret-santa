@@ -355,7 +355,7 @@ Règle : une ligne s'ajoute ici dès qu'un écran codé s'écarte d'une maquette
 | `NotifReglage` | La section « Sur ce téléphone » et « Installer l'application sur un autre téléphone » ne sont pas là : elles viennent avec le ticket 124. | Le ticket |
 | `NotifReglage` | « Ce qui presse » et sa phrase ne se montrent qu'avec « Un résumé le matin » : la phrase ne parle que de ce choix. Les trois choix sont la carte de `UiChoiceList`, la ligne choisie teintée. | Seul |
 | `Compte` | La maquette n'a pas de ligne vers « Me prévenir » : une carte d'une ligne, « Me prévenir », le choix à droite, entre « Mon profil » et « Mes appareils ». | Seul |
-| `V3QuoiDeNeuf` | « Choisir ce qui me prévient » avec la cloche, « Ce que tu as vu s'efface au bout de trente jours » dessous, sur la ligne, comme la maquette. | — |
+| `V3QuoiDeNeuf` | « Choisir ce qui me prévient » avec la cloche, « Ce que tu as vu s'efface au bout de trente jours » dessous, sur la ligne, comme la maquette. _(Remplacée le 27 novembre 2026 par le rond de réglages à côté du titre : ticket 178.)_ | — |
 | `NotifEmailResume` | Un bloc par événement, au nom de l'événement (« Famille Camille ») et non « Secret Santa de Famille Camille » (`accueil-et-creation.md`) ; son lien ouvre l'événement (« Ouvrir l'événement »), ou la liste pour une liste publique (« Ouvrir la liste »). Les liens « Ne plus recevoir d'emails » et « Ce que l'application fait de tes données » attendent les tickets 130 et 131. | Seul (la spec) |
 
 ## Suivre une liste, ou une personne (tickets 122 et 177)
@@ -473,3 +473,10 @@ Règle : une ligne s'ajoute ici dès qu'un écran codé s'écarte d'une maquette
 | `V3Admin` | Le bloc « Comptes inactifs » (la purge du ticket 131) s'ajoute aux trois tâches de la maquette ; les quatre interrupteurs d'urgence (les assistants s'ajoutent aux trois de la maquette) gardent leurs lignes. | Seul |
 | `V3Admin` | Sans le jeton de Cloudflare, les jauges « Requêtes, aujourd'hui » et « Dépense, ce mois » ne sont pas montrées ; la ligne « Requêtes et dépense » qui mène à Cloudflare reste. | Julien, le 25 novembre 2026 (Q-039) |
 
+## « Quoi de neuf » dans l'ordre d'arrivée (ticket 178)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `V3QuoiDeNeufEffacer` | Le panneau « Effacer » (rouge, 96 px) est un vrai bouton, sous la ligne : il se montre quand on glisse la ligne, ou quand le bouton reçoit le focus au clavier. Il porte une icône Lucide de corbeille. Un lecteur d'écran le lit « Effacer : » et le texte de la ligne. | Seul |
+| `V3QuoiDeNeuf` | Le rond de réglages est une icône Lucide de curseurs (`sliders-horizontal`), nommée « Me prévenir ». « Tout effacer » disparaît quand la liste est vide. | Seul |
+| `V3QuoiDeNeufEffacer` | La ligne « supprimé » garde son point rouge jusqu'à ce qu'on l'efface : il n'y a rien à ouvrir pour l'éteindre, et la règle dit qu'un point ne s'éteint pas en ouvrant « Quoi de neuf » (Q-056). | Seul |

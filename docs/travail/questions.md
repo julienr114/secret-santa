@@ -4,6 +4,16 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 ## Ouvertes
 
+### Q-056 — Une chose supprimée dans « Quoi de neuf » : ce qui presse, et le point qui reste (ticket 178)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Lecture prise ci-dessous.
+- **Ce qu'on a trouvé** : le ticket dit qu'un Secret Santa déjà tiré qui est supprimé presse (email tout de suite, notification). Or un Secret Santa tiré ne se supprime pas seul (`409 secret_santa_drawn`, ticket 108) : il ne part qu'avec son événement, par le super-admin. Et la ligne « supprimé » ne mène nulle part : le point rouge de « Un point s'éteint quand j'ouvre la chose » n'a rien à ouvrir.
+- **Les choix** :
+  - A. Garder le 409 : seul « L'événement a été supprimé » presse, quand un de ses Secret Santa était tiré (`party_deleted_drawn`) ; la ligne d'un Secret Santa supprimé avant le tirage ne presse pas. Le point de la ligne « supprimé » reste jusqu'à ce qu'on l'efface.
+  - B. Laisser supprimer un Secret Santa tiré (avec une confirmation) et faire presser sa ligne ; le point s'éteint à l'ouverture de « Quoi de neuf ».
+- **Ce que je ferais** : A, comme codé : rien ne change de la règle de suppression du ticket 108.
+
 ### Q-054 — Le plafond à 70 % arrive encore par email, pas dans « Quoi de neuf » (ticket 127)
 
 - **Pour** : la conception

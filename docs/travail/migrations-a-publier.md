@@ -8,6 +8,7 @@ La production est à `0053_v3_push_subscriptions` (publiées par Julien le 25 no
 | 2 | `0055_v3_reports` | 132 | Deux tables, `content_reports` (les signalements) et `moderation_log` (le journal de modération, un an), et trois colonnes de `gift_lists` (`public_stopped_at`, `public_stopped_reason`, `public_stopped_rule`) : le lien public arrêté par l'administrateur. Avant le code : sans elles, la page d'une liste échoue. |
 | 3 | `0056_v3_assistants` | 133 | Deux tables, `assistants` (un jeton par assistant, en empreinte, avec ses permissions) et `assistant_calls` (ce qu'il a fait, montré 30 jours). Avant le code : sans elles, « Mes assistants » et `/mcp` échouent. Pas d'espace KV pour l'instant (Q-051). |
 | 4 | `0057_v3_dashboard` | 127 | Deux tables, `job_runs` (le dernier passage de chaque tâche planifiée, pour « Ce qui tourne tout seul ») et `app_cache` (ce qui est lu chez Cloudflare, gardé une heure). Avant le code : sans elles, le tableau de bord et les tâches planifiées échouent à écrire leur trace. |
+| 5 | `0058_v3_news_cleared` | 178 | Une colonne `news.cleared_at` : quand une personne a effacé une nouveauté de « Quoi de neuf ». Avant le code : sans elle, la page « Quoi de neuf » échoue. |
 
 Fait par Julien (27 novembre 2026) : le webhook de Resend vers `https://under-the-tree.party/api/email/events` pour `email.bounced` et `email.complained`, et son secret dans `NUXT_RESEND_WEBHOOK_SECRET`.
 

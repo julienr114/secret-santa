@@ -29,6 +29,13 @@ database_name = "secret-santa"
 database_id = "1128fa3f-8afe-48ba-b550-f2fae582a685"
 migrations_dir = "server/database/migrations"
 
+# The KV space of the authorisation by redirection (OAuth) of the assistants
+# (ticket 133, Q-051). Created on 27 November 2026; nothing reads it yet:
+# an assistant is plugged by a key until the OAuth is built.
+[[kv_namespaces]]
+binding = "OAUTH_KV"
+id = "48d77500b78c4160b38ce7fc5f13a7e3"
+
 # Limiting how fast the public routes are called (lot 38 A, README 8),
 # per client address: a net against a script, counted roughly and per
 # Cloudflare location. `period` can only be 10 or 60 seconds.

@@ -2,7 +2,7 @@
 
 **Brouillon écrit par Claude Code le 25 novembre 2026 (ticket 131), à relire par Julien.** Ce n'est pas un avis juridique ; rien ici ne se dit « conforme ». Les durées sont celles que Julien a décidées (ticket 131, README 22.26).
 
-Le responsable : Julien, qui fait et héberge l'application. L'adresse de contact est dans la configuration : elle n'existe pas encore (`bonjour@under-the-tree.party` est prévue).
+Le responsable : Julien, qui fait et héberge l'application. L'adresse de contact est dans la configuration : `contact@under-the-tree.party` (Cloudflare Email Routing, qui transmet vers la boîte de Julien).
 
 ## Les traitements
 
@@ -18,7 +18,7 @@ Le responsable : Julien, qui fait et héberge l'application. L'adresse de contac
 | Les emails (`email_blocks`, `email_seen`, `email_reports`) | Ne jamais écrire à qui a refusé ; dire au premier email d'où vient l'adresse ; les envois signalés | Empreinte de l'adresse (jamais en clair), la raison, la date | Le super-admin (les signalements) | Le refus, tant qu'il tient (la CNIL recommande au moins trois ans) |
 | Les notifications du téléphone (`push_subscriptions`) | Prévenir de ce qui presse | L'adresse de l'appareil chez son service de notifications, ses clés | Personne ; le message passe chiffré par le service du téléphone (Apple, Google, Mozilla), qui ne peut pas le lire | Jusqu'à ce que l'appareil se désabonne ou que son service l'oublie |
 | Les compteurs (`app_counters`) | Rester sous les plafonds de l'offre gratuite | Des nombres par jour, sans personne | Le super-admin | À décider |
-| Les journaux de sécurité et de modération (ticket 132) | Comprendre un abus | À venir avec le ticket 132 | Le super-admin | Un an (CNIL : six mois à un an) |
+| Les signalements et le journal de modération (`content_reports`, `moderation_log`, ticket 132) | Traiter ce qu'un visiteur signale, dire pourquoi à l'auteur, garder la décision | Le motif, les mots libres, l'adresse pour répondre si elle est donnée (jamais le nom de qui signale), le nom de la page et son auteur, la décision, chaque ligne datée | Le super-admin ; l'auteur lit la raison, jamais qui a signalé | Un an après la décision (le journal : un an après chaque ligne) ; un signalement qui attend reste |
 
 ## Les demandes
 

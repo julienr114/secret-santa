@@ -292,7 +292,7 @@ export const TOOL_SPECS = {
 
   get_list: tool({
     description:
-      "One list in full: title, word, date; its people with their profile (first name, age, sizes, tastes); their lines in order, titles and ideas (id, text, link), and the state of each idea: free, taken, open_group or mine. No state on the part that is the account's own.",
+      "One list in full: title, word, date; its people with their profile (first name, age, sizes, tastes); their lines in order, titles and ideas (id, text, link, stars), and the state of each idea: free, taken, open_group or mine. No state on the part that is the account's own.",
     input: z.object({ listId: id }),
     run: async (ctx, { listId }) => {
       const { list } = await openList(ctx, listId);
@@ -523,7 +523,7 @@ export const TOOL_SPECS = {
 
   add_line: tool({
     description:
-      'Adds an idea (with an optional link) or a title to a person of a list the account holds, after a given line or at the end.',
+      'Adds an idea (with an optional link and 0 to 3 stars for how much it is wanted) or a title to a person of a list the account holds, after a given line or at the end.',
     input: z.object({
       listId: id,
       personId: id,
@@ -534,6 +534,7 @@ export const TOOL_SPECS = {
         .max(2000)
         .nullable()
         .optional(),
+      stars: z.number().int().min(0).max(3).optional(),
       after: id.nullable().optional(),
     }),
     run: async (ctx, args) => {
@@ -554,6 +555,9 @@ export const TOOL_SPECS = {
       if (args.kind === 'title') {
         const row = await findIdea(ctx.db, list.id, ideaId);
         if (row) await changeIdeaFor(ctx.db, row, { title: true });
+      } else if (args.stars) {
+        const row = await findIdea(ctx.db, list.id, ideaId);
+        if (row) await changeIdeaFor(ctx.db, row, { stars: args.stars });
       }
       return {
         data: { id: ideaId },
@@ -568,7 +572,7 @@ export const TOOL_SPECS = {
 
   update_line: tool({
     description:
-      'Changes the text and/or the link of a line of a list the account holds. Nothing else changes.',
+      'Changes the text, the link and/or the stars (0 to 3) of a line of a list the account holds. Nothing else changes.',
     input: z
       .object({
         listId: id,
@@ -579,10 +583,15 @@ export const TOOL_SPECS = {
           .max(2000)
           .nullable()
           .optional(),
+        stars: z.number().int().min(0).max(3).optional(),
       })
-      .refine((args) => args.text !== undefined || args.link !== undefined, {
-        message: 'text or link is needed',
-      }),
+      .refine(
+        (args) =>
+          args.text !== undefined ||
+          args.link !== undefined ||
+          args.stars !== undefined,
+        { message: 'text, link or stars is needed' },
+      ),
     run: async (ctx, args) => {
       const list = await heldList(ctx, args.listId);
       const idea = await findIdea(ctx.db, list.id, args.lineId);
@@ -590,6 +599,7 @@ export const TOOL_SPECS = {
       await changeIdeaFor(ctx.db, idea, {
         ...(args.text === undefined ? {} : { text: args.text }),
         ...(args.link === undefined ? {} : { url: args.link }),
+        ...(args.stars === undefined ? {} : { stars: args.stars }),
       });
       return {
         data: { ok: true },

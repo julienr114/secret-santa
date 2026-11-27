@@ -264,6 +264,40 @@ describe('writing', () => {
     ]);
   });
 
+  it('sets the stars of an idea, adding it and changing it, and shows them', async () => {
+    const { call } = await setup();
+    const added = await call('add_line', {
+      listId: 'la',
+      personId: 'lpl',
+      text: 'Une trottinette',
+      stars: 3,
+    });
+    const starsOf = async (id: string) => {
+      const doc = (await call('get_list', { listId: 'la' })).data;
+      const leo = doc.people.find(
+        (p: { firstName: string }) => p.firstName === 'Léo',
+      );
+      return leo.lines.find((l: { id: string }) => l.id === id).stars;
+    };
+    expect(await starsOf(added.data.id)).toBe(3);
+    await call('update_line', {
+      listId: 'la',
+      lineId: added.data.id,
+      stars: 1,
+    });
+    expect(await starsOf(added.data.id)).toBe(1);
+    // Stars alone are a change; four stars are not allowed.
+    expect(
+      (
+        await call('update_line', {
+          listId: 'la',
+          lineId: added.data.id,
+          stars: 4,
+        })
+      ).data.error,
+    ).toBeDefined();
+  });
+
   it('adds a title, changes a line, removes a free one, refuses a ticked one', async () => {
     const { call } = await setup();
     const title = await call('add_line', {

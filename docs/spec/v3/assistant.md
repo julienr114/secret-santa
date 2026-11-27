@@ -27,7 +27,7 @@ Un outil appelé sans sa permission répond `not_allowed`, sans rien faire.
 | `whoami` | rien | mon prénom, ma langue, les permissions données |
 | `list_my_lists` | rien | les listes que je tiens, de cette année et d'avant : identifiant, titre, date, où elle est partagée, les personnes (identifiant, prénom) |
 | `list_lists_shared_with_me` | rien | les listes des autres que je peux ouvrir **par un événement dont je suis membre** : identifiant, titre, l'événement, le prénom de qui la tient |
-| `get_list` | une liste | la liste entière : titre, mot, date ; ses personnes avec leur fiche (prénom, âge, tailles, goûts) ; pour chacune ses lignes dans l'ordre, titres et idées (identifiant, texte, lien, note) ; et **l'état de chaque idée** (ci-dessous) |
+| `get_list` | une liste | la liste entière : titre, mot, date ; ses personnes avec leur fiche (prénom, âge, tailles, goûts) ; pour chacune ses lignes dans l'ordre, titres et idées (identifiant, texte, lien, étoiles) ; et **l'état de chaque idée** (ci-dessous) |
 | `list_my_people` | rien | mes proches : identifiant, prénom, âge, tailles, « En ce moment », « J'évite, ou j'ai déjà » |
 | `list_my_events` | rien | mes événements : identifiant, nom, catégorie, date, les prénoms de leurs membres, si je l'organise ; leurs Secret Santa : nom, année, budget, et s'il est tiré ou non ; **si je l'organise**, combien participent et combien ont ouvert leur enveloppe |
 | `list_my_claims` | rien | ce que j'ai coché : la liste, la personne, l'idée |
@@ -42,8 +42,8 @@ Un outil appelé sans sa permission répond `not_allowed`, sans rien faire.
 
 | Outil | Ce qu'il demande | Ce qu'il fait | Ce qu'il refuse |
 |---|---|---|---|
-| `add_line` | une liste que je tiens, une personne, « idée » ou « titre », le texte, et pour une idée un lien et une note ; après quelle ligne la poser | ajoute la ligne, à la fin si rien n'est dit | une liste que je ne tiens pas ; les plafonds de la liste |
-| `update_line` | une ligne d'une liste que je tiens ; le texte, le lien, la note | change ces champs, rien d'autre | une ligne d'une liste que je ne tiens pas |
+| `add_line` | une liste que je tiens, une personne, « idée » ou « titre », le texte, et pour une idée un lien et ses étoiles (0 à 3) ; après quelle ligne la poser | ajoute la ligne, à la fin si rien n'est dit | une liste que je ne tiens pas ; les plafonds de la liste |
+| `update_line` | une ligne d'une liste que je tiens ; le texte, le lien, les étoiles | change ces champs, rien d'autre | une ligne d'une liste que je ne tiens pas |
 | `remove_line` | une ligne d'une liste que je tiens | la retire, **exactement comme l'application le ferait** pour moi, avec les mêmes refus | ce que l'application me refuserait |
 | `update_profile` | moi, ou un de mes proches ; « En ce moment », « J'évite, ou j'ai déjà », les tailles | change ces champs | le prénom, la date de naissance, l'adresse email, l'icône |
 
@@ -102,6 +102,6 @@ Une seule réponse par cas, la même pour tous les outils :
 
 ## Les écrans
 
-- **Autoriser** (`AssistantAutoriser`) : les trois permissions, « Ce qu'il ne pourra jamais faire », « Ce qu'il lit part chez son éditeur », « Autoriser », « Refuser », « Tes données, en clair ».
-- **« Mes assistants »**, une ligne de « Mon compte » qui ouvre sa page (`CompteAssistants`) : les assistants branchés avec leurs permissions, « Débrancher », ce qu'il a fait depuis 30 jours, et l'adresse à donner à l'assistant.
-- Aucune marque d'assistant dans les écrans : « ton assistant ».
+- **Autoriser** (`AssistantAutoriser`, « Brancher ton IA ? ») : les trois permissions, « Ce qu'il ne pourra jamais faire », « Ce qu'il lit part chez son éditeur », « Autoriser », « Refuser », « Tes données, en clair ».
+- **« Mes IA »**, une ligne de « Mon compte » qui ouvre sa page (`CompteAssistants`) : les assistants branchés avec leurs permissions, « Débrancher », ce qu'il a fait depuis 30 jours, et l'adresse à donner à l'assistant.
+- **Le mot, à l'écran : « IA »** (Julien, 27 novembre 2026), au féminin : « Brancher ton IA ? », « Mon IA », « Ce qu'elle ne pourra jamais faire », « Mes IA », « Brancher une IA ». Jamais le nom d'une marque. Dans le code et dans cette spec, « assistant » reste le nom technique.

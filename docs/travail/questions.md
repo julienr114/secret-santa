@@ -4,6 +4,10 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 ## Ouvertes
 
+Aucune.
+
+## Réponses
+
 ### Q-053 — « Pourquoi j'ai fait ça » : la phrase sur le tirage contredit la règle de l'accès de dernier recours (ticket 126)
 
 - **Pour** : la conception, puis Julien
@@ -14,16 +18,13 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
   - B. Garder la phrase de la maquette telle quelle.
 - **Ce que je ferais** : A : la page publique ne promet pas ce que l'application ne tient pas, et la phrase reste courte.
 - **Adresses à donner** : LinkedIn, GitHub (le profil) et le café sont dans la configuration (`NUXT_PUBLIC_LINKEDIN_URL`, `NUXT_PUBLIC_GITHUB_URL`, `NUXT_PUBLIC_COFFEE_URL`), vides pour l'instant : les blocs n'apparaissent qu'avec elles.
+- **Réponse de la conception (27 novembre 2026)** : A, la page ne promet pas plus que l'application. Une tournure un peu plus parlée, au choix du code : « Il me fallait un tirage que l'organisateur ne regarde pas, sauf en dernier recours, et alors tout le monde le sait. » Les adresses LinkedIn, GitHub et du café : Julien les donnera ; d'ici là, les blocs restent cachés.
 
-### Q-051 — Brancher un assistant sans l'espace KV de Cloudflare : par une clé à coller, en attendant l'autorisation OAuth (ticket 133)
 
-- **Pour** : Julien
-- **Ce qui bloque** : l'autorisation par redirection (`@cloudflare/workers-oauth-provider`) demande un espace KV que personne n'a créé. En attendant, rien d'autre n'est bloqué : `/mcp` marche, avec une clé.
-- **Ce qu'on a trouvé** : le ticket 133 et `docs/spec/v3/assistant.md` décrivent « Autoriser » comme une redirection depuis l'assistant. Sans KV, l'application ne peut pas être un serveur d'autorisation OAuth. Le code fait donc : « Mes assistants » → « Brancher un assistant » (l'écran `AssistantAutoriser`, ses trois permissions, « Autoriser », « Refuser ») → une clé `utt_…` montrée une seule fois, à coller dans l'assistant avec l'adresse `/mcp`. Un jeton par assistant, gardé sous forme d'empreinte, retiré d'un geste. Je n'ai pas vérifié quels assistants acceptent une clé collée à la main plutôt qu'OAuth.
-- **Les choix** :
-  - A. Garder la clé à coller pour Noël 2026, et créer l'espace KV pour brancher l'OAuth ensuite (les outils, les permissions et les plafonds ne changent pas ; seul le moyen d'obtenir le jeton change).
-  - B. Créer le KV tout de suite (`pnpm wrangler kv namespace create OAUTH_KV`), et faire l'OAuth avant d'ouvrir « Brancher un assistant ».
-- **Ce que je ferais** : A : la clé suffit pour essayer, et l'OAuth se brancher sans toucher au reste.
+### Note — À l'écran, on dit « IA », pas « assistant » (ticket 133)
+
+- **Julien, 27 novembre 2026** : partout où la personne lit le mot, « IA », au féminin : « Brancher ton IA ? », « Mon IA », « Ce qu'elle ne pourra jamais faire », « Ce qu'elle lit part chez son éditeur », « Tu peux la débrancher », « Mes IA » (la ligne de « Mon compte » et sa page), « Ce qu'elle a fait, ces 30 derniers jours », « Brancher une IA », « Dans ton IA, ajoute un connecteur… Elle te ramènera ici ». Les messages d'erreur et les textes de « Tes données, en clair » aussi. Dans le code, les noms de fichiers et les outils MCP, « assistant » reste. Maquettes `AssistantAutoriser`, `CompteAssistants`, `Landing` à jour ; `docs/spec/v3/assistant.md` aussi.
+
 
 ### Q-052 — Une idée n'a pas de « note » : que fait `add_line` du champ note de la spec ? (ticket 133)
 
@@ -34,8 +35,23 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
   - A. `add_line` et `update_line` prennent le texte et le lien, sans note : c'est ce qui est codé.
   - B. Ajouter une note à l'idée : une colonne, un champ sur l'écran, une règle de qui la voit.
 - **Ce que je ferais** : A ; et retirer « une note » de la spec.
+- **Réponse de la conception (27 novembre 2026)** : A, pas de note : une idée n'en a pas. Mais l'assistant peut poser les **étoiles**, puisque la personne le peut : `add_line` et `update_line` prennent le texte, le lien et les étoiles ; `get_list` les rend. La spec (`assistant.md`) est corrigée.
 
-## Réponses
+
+### Q-051 — Brancher un assistant sans l'espace KV de Cloudflare : par une clé à coller, en attendant l'autorisation OAuth (ticket 133)
+
+- **Pour** : Julien
+- **Ce qui bloque** : l'autorisation par redirection (`@cloudflare/workers-oauth-provider`) demande un espace KV que personne n'a créé. En attendant, rien d'autre n'est bloqué : `/mcp` marche, avec une clé.
+- **Ce qu'on a trouvé** : le ticket 133 et `docs/spec/v3/assistant.md` décrivent « Autoriser » comme une redirection depuis l'assistant. Sans KV, l'application ne peut pas être un serveur d'autorisation OAuth. Le code fait donc : « Mes assistants » → « Brancher un assistant » (l'écran `AssistantAutoriser`, ses trois permissions, « Autoriser », « Refuser ») → une clé `utt_…` montrée une seule fois, à coller dans l'assistant avec l'adresse `/mcp`. Un jeton par assistant, gardé sous forme d'empreinte, retiré d'un geste. Je n'ai pas vérifié quels assistants acceptent une clé collée à la main plutôt qu'OAuth.
+- **Les choix** :
+  - A. Garder la clé à coller pour Noël 2026, et créer l'espace KV pour brancher l'OAuth ensuite (les outils, les permissions et les plafonds ne changent pas ; seul le moyen d'obtenir le jeton change).
+  - B. Créer le KV tout de suite (`pnpm wrangler kv namespace create OAUTH_KV`), et faire l'OAuth avant d'ouvrir « Brancher un assistant ».
+- **Ce que je ferais** : A : la clé suffit pour essayer, et l'OAuth se brancher sans toucher au reste.
+- **Réponse de Julien (27 novembre 2026)** : B. L'espace KV existe (`OAUTH_KV`, dans `wrangler.toml`). L'autorisation OAuth se fait **avant** d'ouvrir « Brancher un assistant » aux comptes : on clique dans son assistant, on se connecte, on voit `AssistantAutoriser`, on autorise, sans rien recopier.
+  - **La clé à coller reste, pour le super-admin seulement**, pour essayer le serveur (avec Claude Code par exemple). Elle n'est pas proposée dans « Mes assistants » aux autres comptes.
+  - Pourquoi : chez Claude, une clé dans un en-tête est en bêta, saisie par le propriétaire d'une organisation et envoyée pour tous ses membres (https://www.claude.com/docs/connectors/building/authentication) ; certaines fenêtres d'ajout n'ont que les champs OAuth. OAuth est ce que les assistants attendent.
+  - Rien d'autre ne change : les outils, les permissions, les plafonds.
+
 
 ### Note — Les textes des données et des règles d'usage sont relus (tickets 131, 132)
 

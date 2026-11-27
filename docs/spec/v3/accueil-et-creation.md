@@ -97,23 +97,25 @@ Maquette : `V3AccueilJeu`. Il n'y a pas de grande carte en haut de l'accueil pou
 
 ## « Quoi de neuf »
 
-Maquette : `V3QuoiDeNeuf` (remplace `NotifCentre`).
+Maquettes : `V3QuoiDeNeuf`, `V3QuoiDeNeufEffacer` (Julien, 26 novembre 2026 ; remplacent le regroupement par événement).
 
-- **Une section par événement**, avec l'emoji de sa catégorie ; l'événement qui a la nouveauté la plus récente est en haut. Dans une section, du plus récent au plus ancien.
-- Une liste publique où j'ai coché, sans être membre de son événement, a sa section à elle, au nom de l'occasion.
-- Une ligne est en gras, avec un point rouge, tant que je n'ai pas ouvert ce qu'elle signale. C'est le même point que sur l'accueil : **il s'éteint quand j'ouvre la chose**, pas quand j'ouvre « Quoi de neuf ».
-- **Un point rouge a toujours sa ligne ici** (Julien, 23 novembre 2026). Le point d'une ligne de l'accueil ou d'un événement n'est pas calculé de son côté : il s'allume parce qu'une nouveauté pas encore vue vise cette chose. Pas de nouveauté, pas de point ; le texte de la ligne, lui, dit toujours l'état (« Ton enveloppe t'attend »).
-- **Une nouveauté pas encore vue ne s'efface pas.** Seules celles que j'ai vues partent au bout de trente jours.
-- Les nouveautés d'une liste qui est dans deux événements n'apparaissent qu'une fois, sous celui dont la date est la plus proche.
+- **Une seule liste, dans l'ordre d'arrivée**, la plus récente en haut. Plus de section par événement.
+- **Chaque ligne dit son événement** : à gauche, la tuile de l'événement (son emoji, 36 px) ; au-dessus du texte, le nom de l'événement en petit ; dessous, le moment (« Aujourd'hui, 9 h 12 », « Hier, 18 h 02 », « Lundi »). Une liste publique où j'ai coché, sans être membre de son événement, porte le nom de l'occasion et la tuile de sa catégorie.
+- Une ligne est en gras, avec un point rouge, tant que je n'ai pas ouvert ce qu'elle signale. **Il s'éteint quand j'ouvre la chose**, pas quand j'ouvre « Quoi de neuf ». Un point rouge de l'accueil a toujours sa ligne ici, tant que je ne l'ai pas effacée.
+- **À côté du titre** : « Tout effacer », puis un rond de réglages (une icône de curseurs, pas une cloche) qui ouvre « Me prévenir ». La ligne « Choisir ce qui me prévient » et la phrase des trente jours disparaissent.
+- **Effacer** : une ligne glissée vers la gauche montre « Effacer » ; « Tout effacer » vide la liste d'un coup, sans demander de confirmer, et un message en bas propose « Annuler » quelques secondes. **Effacer compte comme vu** : le point rouge de la même chose s'éteint aussi sur l'accueil. Ce qui est effacé ne revient pas. L'état, lui, reste dit ailleurs (la carte de l'événement dit toujours « Ton enveloppe t'attend »).
+- Sans effacer, une nouveauté vue part au bout de trente jours ; une nouveauté pas encore vue reste.
+- **Un Secret Santa, une liste ou un événement supprimé** : ses anciennes lignes partent, puisqu'elles mènent vers quelque chose qui n'existe plus. À la place, une seule ligne, sans flèche, en gras avec un point : « Le Secret Santa a été supprimé », « La liste a été supprimée », « L'événement a été supprimé ». Elle garde le nom et l'emoji d'avant la suppression. Seuls ceux qui avaient une ligne à son sujet la reçoivent ; celui qui a supprimé ne la reçoit pas.
+- **Un Secret Santa déjà tiré qui est supprimé** prévient aussi tout de suite hors de l'application (« ce qui presse ») : quelqu'un a peut-être déjà acheté un cadeau. Avant le tirage, la ligne suffit.
+- Les nouveautés d'une liste qui est dans deux événements n'apparaissent qu'une fois, avec celui dont la date est la plus proche.
 - Une demande d'idées est anonyme ici aussi : « Quelqu'un te demande des idées de cadeaux », jamais un prénom.
-- En bas, une ligne « Choisir ce qui me prévient » (elle n'apparaît qu'avec la page « Me prévenir », ticket 121) ; dessous, « Ce que tu as vu s'efface au bout de trente jours ». Pas de phrase d'introduction.
-- **Un mot de l'application** peut être posé en tête, au-dessus des sections : un texte court, dans la langue du compte, montré à ceux qu'il concerne, qui s'en va quand je l'ai fermé. Il sert le jour de la bascule (`migration.md`, « La bascule »).
+- **Un mot de l'application** peut être posé en tête, au-dessus de la liste : un texte court, dans la langue du compte, montré à ceux qu'il concerne, qui s'en va quand je l'ai fermé (`migration.md`, « La bascule »).
 
 ### Hors de l'application
 
 Les règles de ce qui prévient hors de l'application restent celles du README 22.22. La V3 y change trois choses :
 
-- **le résumé du matin** range ses nouveautés comme « Quoi de neuf » : un bloc par événement, au nom de l'événement ;
+- **le résumé du matin** reste rangé par événement : un email se lit d'un bloc, pas comme une liste qu'on fait défiler ;
 - **suivre une liste** est possible sur toute liste que je peux ouvrir sans la tenir ; je ne suis plus prévenu dès que je n'ai plus le droit de l'ouvrir ;
 - **aucun texte envoyé** (email, résumé, notification du téléphone) ne dit à qui j'offre ni qui me demande des idées.
 

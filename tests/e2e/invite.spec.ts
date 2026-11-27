@@ -183,10 +183,8 @@ test('someone with the link signs up to that Secret Santa, not to the other', as
   // The organiser reads it in « Quoi de neuf », with the Secret Santa.
   const organiser = await playwright.request.newContext({ baseURL });
   await apiLogin(organiser, ORGANIZER);
-  const { sections } = await (await organiser.get('/api/news')).json();
-  const news = sections
-    .flatMap((section: { news: unknown[] }) => section.news)
-    .find((line: { kind: string }) => line.kind === 'joined');
+  const { lines } = await (await organiser.get('/api/news')).json();
+  const news = lines.find((line: { kind: string }) => line.kind === 'joined');
   expect(news).toMatchObject({ name: 'Zoé', detail: 'Les adultes' });
   await organiser.dispose();
 

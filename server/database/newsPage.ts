@@ -15,18 +15,20 @@ import {
 } from './schema';
 import { loadYears, timelineOf } from './years';
 import { decrypt } from '#server/utils/crypto';
-import type { PartyCategory } from '#shared/utils/categories';
+import { partyEmoji, type PartyCategory } from '#shared/utils/categories';
 import { noteFor, type AppNote } from '#shared/utils/appNote';
 import {
   forgetBefore,
   listSection,
+  newsInOrder,
   newsSections,
   type NewsKind,
 } from '#shared/utils/news';
 
-// « Quoi de neuf » (ticket 120, V3QuoiDeNeuf): my news of the last thirty
-// days, a section per event, each with the place it opens. Reading the
-// page marks nothing as seen. Never a result of a draw, never who asks
+// « Quoi de neuf » (tickets 120 and 178, V3QuoiDeNeuf): my news, one list
+// in the order they came, each with its event and the place it opens; the
+// emails keep their sections by event. What I wiped is not there. Reading
+// the page marks nothing as seen. Never a result of a draw, never who asks
 // for ideas: the news do not hold them.
 
 /** How many news the page shows at most. */
@@ -35,8 +37,8 @@ const NEWS_MAX = 100;
 /** `inArray` with nothing in it still makes a valid query. */
 const anyOf = (ids: readonly string[]) => (ids.length === 0 ? [''] : [...ids]);
 
-/** A line of « Quoi de neuf ». */
-export type NewsLine = {
+/** A line of a section: a news and the place it opens. */
+export type SectionLine = {
   id: string;
   kind: NewsKind;
   count: number;
@@ -47,6 +49,16 @@ export type NewsLine = {
   to: string | null;
 };
 
+/** A line of « Quoi de neuf », with the event it is about. */
+export type NewsLine = SectionLine & {
+  event: {
+    title: string;
+    /** Never empty: the tile of a line always has its emoji. */
+    emoji: string;
+    category: PartyCategory | null;
+  };
+};
+
 /** A section of « Quoi de neuf »: an event, or a public list. */
 export type NewsSection = {
   key: string;
@@ -55,10 +67,10 @@ export type NewsSection = {
   slug: string | null;
   category: PartyCategory | null;
   emoji: string | null;
-  news: NewsLine[];
+  news: SectionLine[];
 };
 
-export type NewsPage = { sections: NewsSection[]; note: AppNote | null };
+export type NewsPage = { lines: NewsLine[]; note: AppNote | null };
 
 /**
  * « Quoi de neuf » for an account.
@@ -66,7 +78,7 @@ export type NewsPage = { sections: NewsSection[]; note: AppNote | null };
  * @param account - Me.
  * @param dataKey - The key of the personal links.
  * @param now - Now (ISO).
- * @returns The sections, and the word of the app.
+ * @returns The lines in the order they came, and the word of the app.
  */
 export const loadNewsPage = async (
   db: Db,
@@ -81,6 +93,8 @@ export const loadNewsPage = async (
       .where(
         and(
           eq(news.accountId, account.id),
+          // What I wiped does not come back (ticket 178).
+          isNull(news.clearedAt),
           // Not seen yet, or seen less than thirty days ago (ticket 142).
           or(isNull(news.seenAt), gte(news.seenAt, forgetBefore(now))),
         ),
@@ -97,7 +111,19 @@ export const loadNewsPage = async (
     dismissed.map((row) => row.noteId),
   );
   const sections = await newsSectionsOf(db, [account], rows, dataKey, now);
-  return { note, sections: sections.get(account.id) ?? [] };
+  const lines = (sections.get(account.id) ?? []).flatMap((section) => {
+    const event = {
+      title: section.title,
+      emoji:
+        (section.category
+          ? partyEmoji({ category: section.category, iconEmoji: section.emoji })
+          : section.emoji) ||
+        partyEmoji({ category: 'other', iconEmoji: null }),
+      category: section.category,
+    };
+    return section.news.map((line) => ({ ...line, event }));
+  });
+  return { note, lines: newsInOrder(lines) };
 };
 
 /**
@@ -247,6 +273,8 @@ export const newsSectionsOf = async (
       );
       /** Where a news goes: an event, or the list itself. */
       const sectionOf = (row: NewsRow): string => {
+        // A thing gone: its line is its own section, named as it was.
+        if (row.targetType === 'gone') return `gone:${row.id}`;
         if (row.targetType !== 'list') return row.partyId ?? '';
         const partyId = listSection(
           listEvents
@@ -281,6 +309,8 @@ export const newsSectionsOf = async (
               : null;
           case 'party':
             return party ? `/e/${party.slug}/membres` : null;
+          case 'gone':
+            return null;
           case 'list': {
             const list = lists.find((one) => one.id === row.targetId);
             if (!list) return null;
@@ -319,12 +349,15 @@ export const newsSectionsOf = async (
         newsSections(sectioned).map(({ section, news: lines }) => {
           const party = events.find((one) => one.id === section);
           const list = lists.find((one) => `list:${one.id}` === section);
+          const gone = rows.find((one) => `gone:${one.id}` === section);
           return {
             key: section,
-            title: party?.name ?? list?.title ?? '',
+            title: party?.name ?? list?.title ?? gone?.name ?? '',
             slug: party?.slug ?? null,
             category: party?.category ?? null,
-            emoji: party ? party.iconEmoji : (list?.iconEmoji ?? null),
+            emoji: party
+              ? party.iconEmoji
+              : (list?.iconEmoji ?? gone?.detail ?? null),
             news: lines.map(({ section: _section, ...line }) => line),
           };
         }),

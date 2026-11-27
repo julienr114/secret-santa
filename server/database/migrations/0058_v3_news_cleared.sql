@@ -1,0 +1,1 @@
+ALTER TABLE `news` ADD `cleared_at` text;

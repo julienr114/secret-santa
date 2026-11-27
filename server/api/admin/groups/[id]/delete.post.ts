@@ -1,4 +1,7 @@
 import { forgetEntries } from '#server/database/members';
+import { quietly, replaceByGone } from '#server/database/news';
+import { nowIso } from '#server/http/context';
+import { partyEmoji } from '#shared/utils/categories';
 import { z } from 'zod';
 import { eq, inArray } from 'drizzle-orm';
 import { useDb } from '#server/database/client';
@@ -29,7 +32,7 @@ import { validatedBody } from '#server/http/validate';
 const bodySchema = z.object({ confirm: z.string() });
 
 export default defineEventHandler(async (event) => {
-  await requireSuperAdmin(event);
+  const admin = await requireSuperAdmin(event);
   const id = getRouterParam(event, 'id') ?? '';
   const { confirm } = await validatedBody(event, bodySchema);
   const db = useDb(event);
@@ -42,6 +45,28 @@ export default defineEventHandler(async (event) => {
   if (confirm.trim() !== group.slug) {
     throw createError({ statusCode: 400, statusMessage: 'wrong_confirmation' });
   }
+  // Those who had news of it get one line saying it is gone, and at once
+  // when a Secret Santa of it was drawn: a gift may be bought (ticket 178).
+  const editions = await db
+    .select({ id: secretSantas.id, drawnAt: secretSantas.drawnAt })
+    .from(secretSantas)
+    .where(eq(secretSantas.partyId, id));
+  await quietly(() =>
+    replaceByGone(
+      db,
+      {
+        kind: editions.some((one) => one.drawnAt)
+          ? 'party_deleted_drawn'
+          : 'party_deleted',
+        targetIds: [id, ...editions.map((one) => one.id)],
+        partyId: id,
+        title: group.name,
+        emoji: partyEmoji(group),
+        by: admin.accountId,
+      },
+      nowIso(),
+    ),
+  );
   const editionIds = db
     .select({ id: secretSantas.id })
     .from(secretSantas)

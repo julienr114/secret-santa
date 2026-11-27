@@ -14,11 +14,11 @@ import { canDeleteList } from '#server/utils/lists';
 const querySchema = z.object({ sure: z.literal('1').optional() });
 
 export default defineEventHandler(async (event) => {
-  const { db, list } = await requireManagedList(event, 'deleteList');
+  const { db, list, user } = await requireManagedList(event, 'deleteList');
   const { sure } = await validatedQuery(event, querySchema);
   if (!canDeleteList(list, sure === '1')) {
     throw createError({ statusCode: 409, statusMessage: 'list_shared' });
   }
-  await deleteList(db, list.id);
+  await deleteList(db, list.id, user.accountId);
   return { ok: true };
 });

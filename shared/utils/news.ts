@@ -24,13 +24,22 @@ export const NEWS_KINDS = [
   'followed_person',
   // Ticket 132: the administrator stopped the public link of my list.
   'link_stopped',
+  // Ticket 178: a thing I had news of is gone; its old news went with it,
+  // this one line stays, with the name and the emoji it had.
+  'santa_deleted',
+  'list_deleted',
+  'party_deleted',
+  // An event deleted while a Secret Santa of it was drawn: someone may
+  // already have bought a gift, so it presses.
+  'party_deleted_drawn',
 ] as const;
 export type NewsKind = (typeof NEWS_KINDS)[number];
 
 /**
  * The place a news points at, and the gesture that makes it seen:
  * `santa`, my page of a Secret Santa; `follow`, the follow-up of one I
- * organise; `game`, « Devine qui »; `list`, a list; `party`, an event.
+ * organise; `game`, « Devine qui »; `list`, a list; `party`, an event;
+ * `gone`, a thing that no longer exists: nothing to open, nothing to see.
  */
 export const NEWS_TARGETS = [
   'santa',
@@ -38,6 +47,7 @@ export const NEWS_TARGETS = [
   'game',
   'list',
   'party',
+  'gone',
 ] as const;
 export type NewsTarget = (typeof NEWS_TARGETS)[number];
 
@@ -71,6 +81,10 @@ export const NEWS_SHAPE: Record<
   followed_ideas: { level: 'other', target: 'list' },
   followed_person: { level: 'other', target: 'list' },
   link_stopped: { level: 'urgent', target: 'list' },
+  santa_deleted: { level: 'other', target: 'gone' },
+  list_deleted: { level: 'other', target: 'gone' },
+  party_deleted: { level: 'other', target: 'gone' },
+  party_deleted_drawn: { level: 'urgent', target: 'gone' },
 };
 
 /**
@@ -109,7 +123,27 @@ export const NEWS_EMAIL: Record<NewsKind, 'news' | 'own' | 'never'> = {
   followed_person: 'news',
   // It has its own email, the one of moderation (ticket 132).
   link_stopped: 'never',
+  santa_deleted: 'news',
+  list_deleted: 'news',
+  party_deleted: 'news',
+  party_deleted_drawn: 'news',
 };
+
+/** The kinds that say a thing is gone: `name` is its title, `detail` its emoji. */
+export const GONE_KINDS = [
+  'santa_deleted',
+  'list_deleted',
+  'party_deleted',
+  'party_deleted_drawn',
+] as const satisfies readonly NewsKind[];
+
+/**
+ * Whether a news says that a thing is gone.
+ * @param kind - The kind.
+ * @returns True for the lines that open nothing.
+ */
+export const isGoneKind = (kind: NewsKind): boolean =>
+  (GONE_KINDS as readonly string[]).includes(kind);
 
 /** Thirty days after it was seen, a news is gone (README 22.22). */
 export const FORGET_DAYS = 30;
@@ -275,6 +309,16 @@ export const newsSections = <T>(
 };
 
 /**
+ * « Quoi de neuf » as one list (ticket 178, V3QuoiDeNeuf): the news in
+ * the order they came, the latest first.
+ * @param news - The news.
+ * @returns The same news, ordered.
+ */
+export const newsInOrder = <T extends { at: string }>(
+  news: readonly T[],
+): T[] => news.toSorted((a, b) => b.at.localeCompare(a.at));
+
+/**
  * The event a list's news go under (accueil-et-creation.md): of the
  * events of the list I am in, the one whose date is the nearest to come,
  * else the latest; null when I am in none (a public list where I ticked).
@@ -317,6 +361,10 @@ export const newsText = (
   };
   if (line.kind === 'new_ideas' && !line.name) {
     return { key: 'news.kind.new_ideasCount', params };
+  }
+  // The urgent one of an event says what the other says (ticket 178).
+  if (line.kind === 'party_deleted_drawn') {
+    return { key: 'news.kind.party_deleted', params };
   }
   // A list without people: its ideas are the list's (ticket 122).
   if (line.kind === 'followed_ideas' && !line.name) {

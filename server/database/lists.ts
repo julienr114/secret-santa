@@ -19,7 +19,7 @@ import {
   type FamilyMemberRow,
   type GiftListRow,
 } from './schema';
-import { deleteNewsOf } from './news';
+import { deleteNewsOf, quietly, replaceByGone } from './news';
 import { newId, nowIso } from '#server/http/context';
 import {
   createOwnParty,
@@ -642,9 +642,40 @@ export const updateList = (
     renameOwnParty(db, id, patch),
   ]);
 
-/** Deletes a list with its people and ideas, out of every party. */
-export const deleteList = (db: Db, id: string) =>
-  db.batch([
+/**
+ * Deletes a list with its people and ideas, out of every party. Those who
+ * had news of it get one line saying it was deleted, but who deleted it
+ * (ticket 178).
+ * @param db - The database.
+ * @param id - The list.
+ * @param by - The account that deletes it, if any.
+ * @returns Once deleted.
+ */
+export const deleteList = async (
+  db: Db,
+  id: string,
+  by: string | null = null,
+) => {
+  const [list] = await db
+    .select({ title: giftLists.title, iconEmoji: giftLists.iconEmoji })
+    .from(giftLists)
+    .where(eq(giftLists.id, id));
+  if (list) {
+    await quietly(() =>
+      replaceByGone(
+        db,
+        {
+          kind: 'list_deleted',
+          targetIds: [id],
+          title: list.title,
+          emoji: list.iconEmoji,
+          by,
+        },
+        nowIso(),
+      ),
+    );
+  }
+  return db.batch([
     ...deleteListPartyStatements(db, id),
     db.delete(giftClaims).where(eq(giftClaims.listId, id)),
     db.delete(giftGiverClaims).where(eq(giftGiverClaims.listId, id)),
@@ -659,6 +690,7 @@ export const deleteList = (db: Db, id: string) =>
     db.delete(giftListHolders).where(eq(giftListHolders.listId, id)),
     db.delete(giftLists).where(eq(giftLists.id, id)),
   ]);
+};
 
 /**
  * Adds a person of my family to a list, last, with their ideas of their

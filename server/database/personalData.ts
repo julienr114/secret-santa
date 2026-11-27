@@ -307,7 +307,7 @@ export const deleteAccount = async (
     .select({ id: giftLists.id })
     .from(giftLists)
     .where(eq(giftLists.accountId, me));
-  for (const list of owned) await deleteList(db, list.id);
+  for (const list of owned) await deleteList(db, list.id, me);
   const myGivers = db
     .select({ id: giftListGivers.id })
     .from(giftListGivers)

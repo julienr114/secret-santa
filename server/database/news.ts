@@ -7,6 +7,8 @@ import {
   isNotNull,
   isNull,
   lt,
+  or,
+  sql,
 } from 'drizzle-orm';
 import { KEPT_MAX } from '#shared/utils/notifications';
 import type { Db } from './client';
@@ -293,6 +295,149 @@ export const forgetNews = async (db: Db, now: string): Promise<void> => {
  */
 export const deleteNewsOf = (db: Db, targetIds: readonly string[]) =>
   db.delete(news).where(inArray(news.targetId, anyOf(targetIds)));
+
+/**
+ * Wipes news from « Quoi de neuf » (ticket 178): they do not come back,
+ * and wiping counts as seen, so the red dot of the same thing goes out.
+ * @param db - The database.
+ * @param accountId - Me.
+ * @param which - The news to wipe, or all of mine.
+ * @param which.ids - Some of my news.
+ * @param which.all - Every one still there.
+ * @param now - Now (ISO).
+ * @returns What was wiped, and which of it was not seen yet, so that
+ *   « Annuler » can put it back exactly.
+ */
+export const clearNews = async (
+  db: Db,
+  accountId: string,
+  which: { ids?: readonly string[]; all?: boolean },
+  now: string,
+): Promise<{ ids: string[]; unseen: string[] }> => {
+  const rows = await db
+    .select({ id: news.id, seenAt: news.seenAt })
+    .from(news)
+    .where(
+      and(
+        eq(news.accountId, accountId),
+        isNull(news.clearedAt),
+        which.all ? undefined : inArray(news.id, anyOf(which.ids ?? [])),
+      ),
+    );
+  if (rows.length === 0) return { ids: [], unseen: [] };
+  await db
+    .update(news)
+    .set({ clearedAt: now, seenAt: sql`coalesce(${news.seenAt}, ${now})` })
+    .where(
+      and(
+        eq(news.accountId, accountId),
+        inArray(
+          news.id,
+          rows.map((row) => row.id),
+        ),
+      ),
+    );
+  return {
+    ids: rows.map((row) => row.id),
+    unseen: rows.filter((row) => row.seenAt === null).map((row) => row.id),
+  };
+};
+
+/**
+ * Puts back news that were just wiped (« Annuler »): they show again, and
+ * those that were not seen go back to not seen.
+ * @param db - The database.
+ * @param accountId - Me.
+ * @param back - What to put back.
+ * @param back.ids - The news wiped.
+ * @param back.unseen - Those of them that were not seen.
+ * @returns Once done.
+ */
+export const unclearNews = async (
+  db: Db,
+  accountId: string,
+  back: { ids: readonly string[]; unseen: readonly string[] },
+): Promise<void> => {
+  await db
+    .update(news)
+    .set({ clearedAt: null })
+    .where(
+      and(eq(news.accountId, accountId), inArray(news.id, anyOf(back.ids))),
+    );
+  await db
+    .update(news)
+    .set({ seenAt: null })
+    .where(
+      and(
+        eq(news.accountId, accountId),
+        inArray(news.id, anyOf(back.unseen)),
+        inArray(news.id, anyOf(back.ids)),
+      ),
+    );
+};
+
+/**
+ * A thing is deleted (ticket 178): its news go for everyone, and those
+ * who had one (but not the one who deleted it) get one line instead, which
+ * keeps its title and its emoji. Written before the deletion, which
+ * forgets the news of the thing by its id.
+ * @param db - The database.
+ * @param gone - What went.
+ * @param gone.kind - « Supprimé », for a Secret Santa, a list, an event.
+ * @param gone.targetIds - The ids its news point at.
+ * @param gone.partyId - The event, when its news carry it.
+ * @param gone.title - What it was called.
+ * @param gone.emoji - Its emoji, if any.
+ * @param gone.by - The account that deleted it, if any.
+ * @param now - Now (ISO).
+ * @returns Once done.
+ */
+export const replaceByGone = async (
+  db: Db,
+  gone: {
+    kind: NewsKind;
+    targetIds: readonly string[];
+    partyId?: string;
+    title: string;
+    emoji: string | null;
+    by: string | null;
+  },
+  now: string,
+): Promise<void> => {
+  const about = or(
+    inArray(news.targetId, anyOf(gone.targetIds)),
+    gone.partyId ? eq(news.partyId, gone.partyId) : undefined,
+  );
+  const told = await db
+    .selectDistinct({ accountId: news.accountId })
+    .from(news)
+    // Who wiped theirs has no line to replace.
+    .where(and(about, isNull(news.clearedAt)));
+  const accountIds = told
+    .map((row) => row.accountId)
+    .filter((accountId) => accountId !== gone.by);
+  await db.batch([
+    db.delete(news).where(about),
+    ...accountIds.map((accountId) =>
+      db.insert(news).values({
+        id: newId(),
+        accountId,
+        kind: gone.kind,
+        level: NEWS_SHAPE[gone.kind].level,
+        targetType: 'gone',
+        // Its own id: forgetting the news of the thing must not take it.
+        targetId: `gone:${gone.targetIds[0] ?? ''}`,
+        partyId: null,
+        name: gone.title,
+        detail: gone.emoji,
+        count: 1,
+        mailable: true,
+        createdAt: now,
+        updatedAt: now,
+      }),
+    ),
+  ]);
+};
 
 /**
  * The accounts of these addresses.

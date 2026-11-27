@@ -1,14 +1,19 @@
 // „Was ist neu“ (ticket 120, V3QuoiDeNeuf). Never who asks for ideas.
 export default {
   count: { one: '{count} Neuigkeit', other: '{count} Neuigkeiten' },
-  forget: 'Was du gesehen hast, wird nach dreißig Tagen gelöscht',
+  clearAll: 'Alle löschen',
+  clear: 'Löschen',
+  clearLine: 'Löschen: {text}',
+  cleared: {
+    one: '{count} Neuigkeit gelöscht',
+    other: '{count} Neuigkeiten gelöscht',
+  },
   empty: 'Gerade nichts Neues.',
   today: 'Heute, {time}',
   yesterday: 'Gestern, {time}',
   close: 'Schließen',
   settings: {
     title: 'Mich benachrichtigen',
-    choose: 'Wählen, was mich benachrichtigt',
     byEmail: 'Per E-Mail',
     summary: 'Eine Zusammenfassung am Morgen',
     summaryHint: 'Eine einzige E-Mail mit dem, was du noch nicht gesehen hast.',
@@ -30,6 +35,9 @@ export default {
       'Dein Umschlag wartet, eine Einladung, jemand bittet dich um Geschenkideen: Mit der Zusammenfassung gehen diese E-Mails trotzdem sofort raus, außer du hast die Neuigkeit schon gesehen.',
   },
   kind: {
+    santa_deleted: 'Das Wichteln wurde gelöscht',
+    list_deleted: 'Die Liste wurde gelöscht',
+    party_deleted: 'Die Veranstaltung wurde gelöscht',
     envelope: 'Die Auslosung ist erfolgt: Dein Umschlag wartet',
     hint_request: 'Jemand bittet dich um Geschenkideen',
     list_invite: '{name} lädt dich ein, die Liste mitzuführen',

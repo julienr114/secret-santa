@@ -204,27 +204,23 @@ test('the draw: a news, a count, a dot; « Quoi de neuf » clears nothing, the e
 
   await page.getByRole('link', { name: /Quoi de neuf/ }).click();
   await expect(heading(page)).toHaveText('Quoi de neuf');
-  const section = page
-    .getByTestId('news-section')
-    .filter({ hasText: 'Famille Nouvelles' });
-  const envelope = section
+  // One list, each line with the name of its event (ticket 178).
+  const envelope = page
     .getByTestId('news-line')
     .filter({ hasText: 'Le tirage est fait : ton enveloppe t’attend' });
   await expect(envelope).toHaveCount(1);
+  await expect(envelope).toContainText('Famille Nouvelles');
   await expect(envelope.getByTestId('new-dot')).toHaveCount(1);
   await expect(
-    section
+    page
       .getByTestId('news-line')
       .filter({ hasText: 'Camille a ajouté des idées à sa liste' }),
   ).toHaveCount(1);
   await expect(
-    section
+    page
       .getByTestId('news-line')
       .filter({ hasText: 'Camille t’ajoute au Secret Santa' }),
   ).toHaveCount(1);
-  await expect(
-    page.getByText('Ce que tu as vu s’efface au bout de trente jours'),
-  ).toBeVisible();
   // Reading the page marks nothing.
   await page.reload();
   await hydrated(page);
@@ -296,4 +292,115 @@ test('opening the list clears its news and its dot, and marks its new idea in th
   await page.reload();
   await hydrated(page);
   await expect(page.getByTestId('news-count')).toHaveCount(0);
+});
+
+// Wiping and what a deleted thing leaves (ticket 178, V3QuoiDeNeuf,
+// V3QuoiDeNeufEffacer): a line has a button « Effacer », reached by the
+// keyboard or by sliding it; « Tout effacer » empties the page; both offer
+// « Annuler » at the bottom; what a deleted list had said becomes one line.
+const lines = (page: Page) => page.getByTestId('news-line');
+/** Hugo logs in once for these tests (a login link is asked at most so often). */
+const hugo = {} as { api?: APIRequestContext };
+test.beforeAll(async ({ playwright, baseURL }) => {
+  hugo.api = await playwright.request.newContext({ baseURL });
+  await apiLogin(hugo.api, HUGO);
+});
+test.afterAll(async () => {
+  await hugo.api?.dispose();
+});
+/** Opens « Quoi de neuf » as Hugo. */
+const openNews = async (page: Page) => {
+  await page.context().addCookies((await hugo.api!.storageState()).cookies);
+  await page.goto('/quoi-de-neuf');
+  await hydrated(page);
+};
+
+test('a line is wiped by its button, and put back by « Annuler »', async ({
+  page,
+}) => {
+  await openNews(page);
+  const before = await lines(page).count();
+  expect(before).toBeGreaterThan(1);
+  const first = lines(page).first();
+  const firstText = (await first.textContent()) ?? '';
+  // The same action for the keyboard and for a screen reader.
+  const button = first.getByRole('button', { name: /^Effacer : / });
+  await button.focus();
+  await button.click();
+  await expect(lines(page)).toHaveCount(before - 1);
+  await expect(page.getByText('1 nouveauté effacée').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Annuler' }).click();
+  await expect(lines(page)).toHaveCount(before);
+  await expect(lines(page).first()).toHaveText(firstText);
+});
+
+test('a line slid to the left shows « Effacer », which wipes it for good', async ({
+  page,
+}) => {
+  await openNews(page);
+  const before = await lines(page).count();
+  const line = lines(page).first();
+  const box = (await line.boundingBox())!;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + box.width - 40, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width - 160, y, { steps: 6 });
+  await page.mouse.up();
+  const clear = line.getByTestId('news-clear');
+  await expect(clear).toBeVisible();
+  await clear.click();
+  await expect(lines(page)).toHaveCount(before - 1);
+  // It does not come back.
+  await page.reload();
+  await hydrated(page);
+  await expect(lines(page)).toHaveCount(before - 1);
+});
+
+test('a deleted list leaves one line, with its name and emoji, and nothing to open', async ({
+  page,
+}) => {
+  await page.context().addCookies((await hugo.api!.storageState()).cookies);
+  // Camille adds an idea: Hugo has a news about the list; she deletes it.
+  await ok(
+    await camille().post(`/api/lists/${state.listId}/ideas`, {
+      data: { listPersonId: state.personId, text: 'Une lampe' },
+    }),
+  );
+  await openNews(page);
+  await expect(
+    lines(page).filter({ hasText: 'La liste a été supprimée' }),
+  ).toHaveCount(0);
+  await ok(await camille().delete(`/api/lists/${state.listId}?sure=1`));
+  await page.reload();
+  await hydrated(page);
+  const gone = lines(page).filter({ hasText: 'La liste a été supprimée' });
+  await expect(gone).toHaveCount(1);
+  // Its tile has its emoji, never empty.
+  await expect(gone.getByTestId('event-tile').locator('img')).toHaveCount(1);
+  await expect(gone.getByTestId('new-dot')).toHaveCount(1);
+  await expect(gone.locator('a')).toHaveCount(0);
+  // The lines about the list are gone with it.
+  await expect(
+    lines(page).filter({ hasText: 'ont été cochés|idées' }),
+  ).toHaveCount(0);
+  // Whoever deleted it has no line about it.
+  const mine = await ok(await camille().get('/api/news'));
+  expect(
+    mine.lines.filter((l: { kind: string }) => l.kind === 'list_deleted'),
+  ).toHaveLength(0);
+});
+
+test('« Tout effacer » empties the page and the count, and « Annuler » puts it back', async ({
+  page,
+}) => {
+  await openNews(page);
+  const before = await lines(page).count();
+  expect(before).toBeGreaterThan(0);
+  await page.getByTestId('news-clear-all').click();
+  await expect(lines(page)).toHaveCount(0);
+  await expect(page.getByText('Rien de neuf pour l’instant.')).toBeVisible();
+  await expect(page.getByTestId('news-count')).toHaveCount(0);
+  await expect(page.getByTestId('news-clear-all')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Annuler' }).click();
+  await expect(lines(page)).toHaveCount(before);
 });

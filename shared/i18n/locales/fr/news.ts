@@ -1,7 +1,13 @@
 // « Quoi de neuf » (ticket 120, V3QuoiDeNeuf). Never who asks for ideas.
 export default {
   count: { one: '{count} nouveauté', other: '{count} nouveautés' },
-  forget: 'Ce que tu as vu s’efface au bout de trente jours',
+  clearAll: 'Tout effacer',
+  clear: 'Effacer',
+  clearLine: 'Effacer : {text}',
+  cleared: {
+    one: '{count} nouveauté effacée',
+    other: '{count} nouveautés effacées',
+  },
   empty: 'Rien de neuf pour l’instant.',
   today: 'Aujourd’hui, {time}',
   yesterday: 'Hier, {time}',
@@ -9,7 +15,6 @@ export default {
   // « Me prévenir », in « Mon compte » (ticket 121, NotifReglage).
   settings: {
     title: 'Me prévenir',
-    choose: 'Choisir ce qui me prévient',
     byEmail: 'Par email',
     summary: 'Un résumé le matin',
     summaryHint: 'Un seul email, avec ce que tu n’as pas encore vu.',
@@ -31,6 +36,9 @@ export default {
       'Ton enveloppe t’attend, une invitation, quelqu’un te demande des idées : avec le résumé, ces emails-là partent quand même tout de suite, sauf si tu as déjà vu la nouveauté.',
   },
   kind: {
+    santa_deleted: 'Le Secret Santa a été supprimé',
+    list_deleted: 'La liste a été supprimée',
+    party_deleted: 'L’événement a été supprimé',
     envelope: 'Le tirage est fait : ton enveloppe t’attend',
     hint_request: 'Quelqu’un te demande des idées de cadeaux',
     list_invite: '{name} t’invite à tenir sa liste',

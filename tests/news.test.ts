@@ -6,11 +6,15 @@ import { loadHome } from '#server/database/homeParties';
 import {
   addNews,
   countUnseen,
+  clearNews,
   forgetNews,
   markKindSeen,
   markSeen,
   newsFor,
+  replaceByGone,
+  unclearNews,
 } from '#server/database/news';
+import { deleteList } from '#server/database/lists';
 import {
   tellAsked,
   tellGameOpen,
@@ -178,16 +182,12 @@ describe('writing news', () => {
       NOW,
     );
     const page = await loadNewsPage(db, await account('ah'), key, NOW);
-    expect(page.sections).toHaveLength(1);
-    expect(page.sections[0]).toMatchObject({
-      key: 'p1',
-      title: 'Famille Camille',
-      category: 'christmas',
-    });
-    expect(page.sections[0]?.news[0]).toMatchObject({
+    expect(page.lines).toHaveLength(1);
+    expect(page.lines[0]).toMatchObject({
       kind: 'envelope',
       seen: false,
       to: '/p/jeton-h1',
+      event: { title: 'Famille Camille', emoji: '🎄', category: 'christmas' },
     });
     expect(await countUnseen(db, 'ah')).toBe(1);
   });
@@ -332,9 +332,7 @@ describe('a red dot always has its line in « Quoi de neuf » (ticket 142)', () 
     const page = await loadNewsPage(ctx.db, hugo, ctx.key, LATER);
     return {
       dot: on === 'santa' ? santa.line.dot : Boolean(santa.game?.line.dot),
-      lines: page.sections
-        .flatMap((section) => section.news)
-        .filter((line) => !line.seen).length,
+      lines: page.lines.filter((line) => !line.seen).length,
       count: await countUnseen(ctx.db, 'ah'),
     };
   };
@@ -396,5 +394,200 @@ describe('a red dot always has its line in « Quoi de neuf » (ticket 142)', () 
     const ctx = await setup();
     await tellGameOpen(ctx.db, { secretSantaId: 's1', partyId: 'p1' }, NOW);
     expect(await countUnseen(ctx.db, 'ah')).toBe(0);
+  });
+});
+
+describe('« Quoi de neuf » as one list (ticket 178)', () => {
+  it('has the news in the order they came, each with its event', async () => {
+    const { db, key, account } = await setup();
+    await addNews(
+      db,
+      newsFor(['ah'], { kind: 'envelope', targetId: 's1', partyId: 'p1' }),
+      NOW,
+    );
+    await addNews(
+      db,
+      newsFor(['ah'], {
+        kind: 'list_shared',
+        targetId: 'lz',
+        partyId: null,
+        name: 'Zoé',
+      }),
+      LATER,
+    );
+    const page = await loadNewsPage(db, await account('ah'), key, LATER);
+    expect(page.lines.map((line) => line.kind)).toEqual([
+      'list_shared',
+      'envelope',
+    ]);
+    expect(page.lines.map((line) => line.event.title)).toEqual([
+      'Famille Camille',
+      'Famille Camille',
+    ]);
+  });
+});
+
+describe('wiping news (ticket 178)', () => {
+  const seed = async () => {
+    const ctx = await setup();
+    await addNews(
+      ctx.db,
+      newsFor(['ah'], { kind: 'envelope', targetId: 's1', partyId: 'p1' }),
+      NOW,
+    );
+    await addNews(
+      ctx.db,
+      newsFor(['ah'], {
+        kind: 'list_shared',
+        targetId: 'lz',
+        partyId: null,
+        name: 'Zoé',
+      }),
+      LATER,
+    );
+    return ctx;
+  };
+  const lines = async (ctx: Awaited<ReturnType<typeof setup>>) =>
+    (await loadNewsPage(ctx.db, await ctx.account('ah'), ctx.key, LATER)).lines;
+
+  it('wipes one line: it counts as seen and goes', async () => {
+    const ctx = await seed();
+    const [first] = await lines(ctx);
+    const done = await clearNews(ctx.db, 'ah', { ids: [first!.id] }, LATER);
+    expect(done).toEqual({ ids: [first!.id], unseen: [first!.id] });
+    expect(await lines(ctx)).toHaveLength(1);
+    expect(await countUnseen(ctx.db, 'ah')).toBe(1);
+  });
+
+  it('wipes all of them, and what is wiped does not come back', async () => {
+    const ctx = await seed();
+    await clearNews(ctx.db, 'ah', { all: true }, LATER);
+    expect(await lines(ctx)).toHaveLength(0);
+    expect(await countUnseen(ctx.db, 'ah')).toBe(0);
+    // The same thing happening again is a new line.
+    await addNews(
+      ctx.db,
+      newsFor(['ah'], { kind: 'envelope', targetId: 's1', partyId: 'p1' }),
+      LATER,
+    );
+    expect(await lines(ctx)).toHaveLength(1);
+  });
+
+  it('puts back exactly what was wiped, unseen ones unseen', async () => {
+    const ctx = await seed();
+    await markSeen(
+      ctx.db,
+      { accountId: 'ah', target: 'santa', targetId: 's1' },
+      LATER,
+    );
+    const done = await clearNews(ctx.db, 'ah', { all: true }, LATER);
+    expect(done.ids).toHaveLength(2);
+    expect(done.unseen).toHaveLength(1);
+    await unclearNews(ctx.db, 'ah', done);
+    const back = await lines(ctx);
+    expect(back.map((line) => [line.kind, line.seen])).toEqual([
+      ['list_shared', false],
+      ['envelope', true],
+    ]);
+  });
+
+  it('never touches the news of someone else', async () => {
+    const ctx = await seed();
+    await addNews(
+      ctx.db,
+      newsFor(['ac'], { kind: 'envelope', targetId: 's1', partyId: 'p1' }),
+      NOW,
+    );
+    const done = await clearNews(ctx.db, 'ac', { all: true }, LATER);
+    expect(done.ids).toHaveLength(1);
+    expect(await lines(ctx)).toHaveLength(2);
+    const mine = await clearNews(ctx.db, 'ah', { ids: done.ids }, LATER);
+    expect(mine.ids).toHaveLength(0);
+  });
+});
+
+describe('a thing deleted leaves one line (ticket 178)', () => {
+  it('replaces the news of a deleted list, for those who had one but who deleted it', async () => {
+    const { db, key, account } = await setup();
+    await addNews(
+      db,
+      newsFor(['ah', 'ac', 'ai'], {
+        kind: 'list_shared',
+        targetId: 'lz',
+        partyId: null,
+        name: 'Zoé',
+      }),
+      NOW,
+    );
+    await deleteList(db, 'lz', 'ac');
+    const hugo = (await loadNewsPage(db, await account('ah'), key, LATER))
+      .lines;
+    expect(hugo).toHaveLength(1);
+    expect(hugo[0]).toMatchObject({
+      kind: 'list_deleted',
+      to: null,
+      seen: false,
+      event: { title: 'Famille Camille', emoji: '🎄', category: null },
+    });
+    // Whoever deleted it has no line about it; whoever had none has none.
+    expect(
+      (await loadNewsPage(db, await account('ac'), key, LATER)).lines,
+    ).toHaveLength(0);
+    expect(
+      (await loadNewsPage(db, await account('az'), key, LATER)).lines,
+    ).toHaveLength(0);
+  });
+
+  it('presses for an event deleted while a Secret Santa of it was drawn', async () => {
+    const { db, key, account } = await setup();
+    await addNews(
+      db,
+      newsFor(['ah'], { kind: 'envelope', targetId: 's1', partyId: 'p1' }),
+      NOW,
+    );
+    await replaceByGone(
+      db,
+      {
+        kind: 'party_deleted_drawn',
+        targetIds: ['p1', 's1'],
+        partyId: 'p1',
+        title: 'Famille Camille',
+        emoji: '🎄',
+        by: null,
+      },
+      LATER,
+    );
+    const rows = await db.select().from(news);
+    expect(rows.map((row) => [row.kind, row.level, row.targetType])).toEqual([
+      ['party_deleted_drawn', 'urgent', 'gone'],
+    ]);
+    const page = await loadNewsPage(db, await account('ah'), key, LATER);
+    expect(page.lines[0]?.event.emoji).toBe('🎄');
+  });
+
+  it('does not tell someone who wiped their line', async () => {
+    const { db } = await setup();
+    await addNews(
+      db,
+      newsFor(['ah'], { kind: 'envelope', targetId: 's1', partyId: 'p1' }),
+      NOW,
+    );
+    await clearNews(db, 'ah', { all: true }, NOW);
+    await replaceByGone(
+      db,
+      {
+        kind: 'santa_deleted',
+        targetIds: ['s1'],
+        title: 'Famille Camille',
+        emoji: '🎄',
+        by: null,
+      },
+      LATER,
+    );
+    expect(
+      (await db.select().from(news)).filter(
+        (row) => row.kind === 'santa_deleted',
+      ),
+    ).toHaveLength(0);
   });
 });

@@ -1,14 +1,16 @@
 // “What’s new” (ticket 120, V3QuoiDeNeuf). Never who asks for ideas.
 export default {
   count: { one: '{count} new thing', other: '{count} new things' },
-  forget: 'What you have seen is cleared after thirty days',
+  clearAll: 'Clear all',
+  clear: 'Clear',
+  clearLine: 'Clear: {text}',
+  cleared: { one: '{count} update cleared', other: '{count} updates cleared' },
   empty: 'Nothing new for now.',
   today: 'Today, {time}',
   yesterday: 'Yesterday, {time}',
   close: 'Close',
   settings: {
     title: 'Notify me',
-    choose: 'Choose what notifies me',
     byEmail: 'By email',
     summary: 'A summary in the morning',
     summaryHint: 'Just one email, with what you haven’t seen yet.',
@@ -30,6 +32,9 @@ export default {
       'Your envelope is waiting, an invitation, someone asking you for gift ideas: with the summary, those emails still go right away, unless you’ve already seen the news.',
   },
   kind: {
+    santa_deleted: 'The Secret Santa was deleted',
+    list_deleted: 'The list was deleted',
+    party_deleted: 'The event was deleted',
     envelope: 'The draw is done: your envelope is waiting',
     hint_request: 'Someone is asking you for gift ideas',
     list_invite: '{name} invites you to hold their list',

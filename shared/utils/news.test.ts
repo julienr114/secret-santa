@@ -4,7 +4,10 @@ import {
   groupNews,
   isForgotten,
   listSection,
+  isGoneKind,
+  newsInOrder,
   newsSections,
+  newsText,
   newsWhen,
   NEWS_SHAPE,
   type NewNews,
@@ -88,6 +91,8 @@ describe('the shape of a news', () => {
       'list_invite',
       'reminder',
       'link_stopped',
+      // An event deleted while a Secret Santa of it was drawn (ticket 178).
+      'party_deleted_drawn',
     ]);
   });
 
@@ -179,5 +184,31 @@ describe('listSection', () => {
       ),
     ).toBe('b');
     expect(listSection([], '2026-11-22')).toBeNull();
+  });
+});
+
+describe('« Quoi de neuf » as one list (ticket 178)', () => {
+  it('puts the latest first, whatever the event', () => {
+    expect(
+      newsInOrder([
+        { id: 'a', at: '2026-11-20T10:00:00.000Z' },
+        { id: 'c', at: '2026-11-22T10:00:00.000Z' },
+        { id: 'b', at: '2026-11-21T10:00:00.000Z' },
+      ]).map((one) => one.id),
+    ).toEqual(['c', 'b', 'a']);
+  });
+
+  it('knows the lines of a thing that is gone, which open nothing', () => {
+    expect(isGoneKind('santa_deleted')).toBe(true);
+    expect(isGoneKind('party_deleted_drawn')).toBe(true);
+    expect(isGoneKind('envelope')).toBe(false);
+    expect(NEWS_SHAPE.list_deleted.target).toBe('gone');
+  });
+
+  it('says the same words for the event deleted, drawn or not', () => {
+    const words = { count: 1, name: 'Bureau', detail: '🎄' };
+    expect(newsText({ kind: 'party_deleted_drawn', ...words }).key).toBe(
+      newsText({ kind: 'party_deleted', ...words }).key,
+    );
   });
 });

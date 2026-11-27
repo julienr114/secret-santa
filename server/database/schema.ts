@@ -1106,6 +1106,9 @@ export const news = sqliteTable(
     emailedAt: text('emailed_at'),
     // Ticket 124: when it went to the phones of the account.
     pushedAt: text('pushed_at'),
+    // Ticket 178: when the account wiped it from « Quoi de neuf ». Wiping
+    // counts as seen; it does not come back.
+    clearedAt: text('cleared_at'),
   },
   (t) => [
     index('news_account_idx').on(t.accountId, t.seenAt),

@@ -19,6 +19,7 @@ import data from './data';
 import moderation from './moderation';
 import assistant from './assistant';
 import about from './about';
+import landing from './landing';
 
 export default {
   common,
@@ -42,4 +43,5 @@ export default {
   moderation,
   assistant,
   about,
+  landing,
 };

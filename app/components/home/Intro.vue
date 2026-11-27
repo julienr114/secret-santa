@@ -1,0 +1,415 @@
+<script setup lang="ts">
+// The presentation page (ticket 125, maquettes Landing and LandingDesktop):
+// what Under the Tree is, for someone who is not logged in, with the two
+// ways in. One page for both layouts: on a phone everything stacks and the
+// blocks are cards; on a large screen the blocks alternate text and a
+// phone drawn around a capture of the app, and « Et aussi » takes three
+// columns. Every block describes what exists, and the one on the AI is
+// there from the start (ticket 133).
+const { t, tk, locale, setLocale } = useT();
+
+/** The pictures of the large screen: made by scripts/landing-captures.ts. */
+const shot = (name: string) => `/landing/${name}-${locale.value}.jpg`;
+
+type Block = {
+  key: 'santa' | 'ideas' | 'game' | 'lists';
+  emoji: string;
+  shade: 'coral' | 'sky' | 'lilac' | 'mint';
+  points: readonly string[];
+  /** Its phone sits first on a large screen. */
+  phoneFirst: boolean;
+  halo: string;
+  shot: string;
+  shotAlt: string;
+};
+const BLOCKS: readonly Block[] = [
+  {
+    key: 'santa',
+    emoji: '✉️',
+    shade: 'coral',
+    points: ['p1', 'p2', 'p3'],
+    phoneFirst: true,
+    halo: '255,208,200',
+    shot: 'santa',
+    shotAlt: 'santa',
+  },
+  {
+    key: 'ideas',
+    emoji: '🏷️',
+    shade: 'sky',
+    points: [],
+    phoneFirst: false,
+    halo: '207,230,255',
+    shot: 'list',
+    shotAlt: 'list',
+  },
+  {
+    key: 'game',
+    emoji: '🕵️',
+    shade: 'lilac',
+    points: [],
+    phoneFirst: true,
+    halo: '230,214,248',
+    shot: 'palmares2',
+    shotAlt: 'palmares',
+  },
+  {
+    key: 'lists',
+    emoji: '🎁',
+    shade: 'mint',
+    points: ['p1', 'p2', 'p3', 'p4'],
+    phoneFirst: false,
+    halo: '198,241,226',
+    shot: 'bylink',
+    shotAlt: 'byLink',
+  },
+];
+const DATA_POINTS = ['p1', 'p2', 'p3', 'p4'] as const;
+const ALSO = [
+  { key: 'phone', icon: 'i-lucide-smartphone' },
+  { key: 'moment', icon: 'i-lucide-bell' },
+  { key: 'noPassword', icon: 'i-lucide-key-round' },
+  { key: 'yearly', icon: 'i-lucide-history' },
+  { key: 'languages', icon: 'i-lucide-languages' },
+] as const;
+const EXAMPLES = ['e1', 'e2', 'e3'] as const;
+const contact = useContact();
+</script>
+
+<template>
+  <div class="flex min-h-dvh flex-col" data-testid="landing">
+    <header
+      class="mx-auto grid h-14 w-full max-w-[1128px] shrink-0 grid-cols-[1fr_auto_1fr] items-center px-3 pt-[env(safe-area-inset-top)] lg:flex lg:h-18 lg:justify-between lg:px-6"
+    >
+      <span class="lg:hidden" />
+      <p
+        class="flex items-center gap-1.5 font-display text-lg font-bold text-primary lg:text-[22px]"
+      >
+        ✦ {{ t('common.appName') }}
+      </p>
+      <div class="flex items-center justify-self-end lg:gap-5">
+        <LanguageSwitch @change="setLocale" />
+        <NuxtLink
+          to="/login"
+          class="hidden min-h-11 items-center text-base font-bold text-primary lg:flex"
+          data-testid="landing-login-top"
+          >{{ t('landing.login') }}</NuxtLink
+        >
+        <UButton
+          to="/login?mode=signup"
+          class="hidden h-11 rounded-2xl px-5 text-base font-bold lg:inline-flex"
+          :label="t('landing.create')"
+          data-testid="landing-create-top"
+        />
+      </div>
+    </header>
+
+    <main
+      class="mx-auto flex w-full max-w-md grow flex-col gap-5 px-4 pt-6 pb-6 lg:max-w-[1128px] lg:gap-22 lg:px-6 lg:pt-10 lg:pb-8"
+    >
+      <section
+        class="flex flex-col gap-5 lg:grid lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-12"
+      >
+        <div class="flex flex-col gap-5">
+          <div
+            class="flex flex-col items-center gap-2.5 text-center lg:items-start lg:gap-5 lg:text-left"
+          >
+            <UiIllusTree class="lg:hidden" :label="t('common.appName')" />
+            <h1
+              class="font-display text-[34px] leading-[1.05] font-bold text-primary lg:hidden"
+            >
+              {{ t('common.appName') }}
+            </h1>
+            <p
+              class="font-display text-xl leading-tight font-semibold lg:hidden"
+            >
+              {{ t('landing.tagline') }}
+            </p>
+            <h1
+              class="hidden font-display text-[56px] leading-[1.05] font-bold text-primary lg:block"
+            >
+              {{ t('landing.tagline') }}
+            </h1>
+            <p
+              class="text-base leading-[1.4] text-toned lg:text-xl lg:leading-[1.45]"
+            >
+              {{ t('landing.lead') }}
+            </p>
+          </div>
+          <div class="flex flex-col gap-2.5 lg:flex-row lg:gap-3">
+            <UButton
+              to="/login?mode=signup"
+              block
+              class="h-13 justify-center rounded-2xl text-[17px] font-bold lg:w-auto lg:px-7"
+              :label="t('landing.create')"
+              data-testid="landing-create"
+            />
+            <UButton
+              to="/login"
+              block
+              variant="outline"
+              class="h-12 justify-center rounded-2xl text-base font-bold lg:h-13 lg:w-auto lg:px-7"
+              :label="t('landing.login')"
+              data-testid="landing-login"
+            />
+          </div>
+          <div
+            class="flex items-start gap-3 rounded-[18px] bg-mint-100 p-3.5 text-mint-500 lg:self-start"
+            data-testid="landing-personal-link"
+          >
+            <span
+              class="flex size-9 shrink-0 items-center justify-center rounded-full"
+            >
+              <UIcon name="i-lucide-link" class="size-5" aria-hidden="true" />
+            </span>
+            <span class="flex flex-col gap-0.5 text-sm leading-[1.4]">
+              <strong class="text-[15px]">{{
+                t('landing.personalLink.title')
+              }}</strong>
+              {{ t('landing.personalLink.body') }}
+            </span>
+          </div>
+        </div>
+        <div class="hidden items-start justify-center gap-5 lg:flex">
+          <div class="mt-12">
+            <HomePhone
+              size="sm"
+              facing="right"
+              :src="shot('home')"
+              :alt="t('landing.shots.home')"
+            />
+          </div>
+          <HomePhone
+            size="sm"
+            facing="left"
+            dark
+            :src="shot('palmares')"
+            :alt="t('landing.shots.palmares')"
+          />
+        </div>
+      </section>
+
+      <h2
+        class="mt-3 px-1 text-xs font-bold tracking-[0.04em] text-toned uppercase lg:hidden"
+      >
+        {{ t('landing.what') }}
+      </h2>
+
+      <section
+        v-for="block in BLOCKS"
+        :key="block.key"
+        class="flex flex-col gap-3.5 rounded-[28px] bg-default p-5 shadow-card lg:grid lg:grid-cols-2 lg:items-center lg:gap-16 lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none"
+        :data-testid="`landing-${block.key}`"
+      >
+        <div
+          class="flex flex-col gap-3.5 lg:gap-4"
+          :class="block.phoneFirst ? 'lg:order-2' : 'lg:order-1'"
+        >
+          <div
+            class="flex items-center gap-3.5 lg:flex-col lg:items-start lg:gap-4"
+          >
+            <HomeTile :emoji="block.emoji" :shade="block.shade" large />
+            <div class="flex min-w-0 flex-col gap-1 lg:gap-1.5">
+              <p
+                class="text-xs font-bold tracking-[0.04em] text-primary uppercase"
+              >
+                {{ tk(`landing.${block.key}.kicker`) }}
+              </p>
+              <h2
+                class="font-display text-[22px] leading-[1.2] font-semibold lg:text-[34px] lg:leading-[1.15] lg:font-bold"
+              >
+                {{ tk(`landing.${block.key}.title`) }}
+              </h2>
+            </div>
+          </div>
+          <p
+            class="text-[15px] leading-[1.45] text-toned lg:text-lg lg:leading-normal"
+          >
+            {{ tk(`landing.${block.key}.text`) }}
+          </p>
+          <ul v-if="block.points.length > 0" class="flex flex-col gap-2.5">
+            <li
+              v-for="point in block.points"
+              :key="point"
+              class="flex items-start gap-2.5 text-[15px] leading-[1.4]"
+            >
+              <span
+                class="flex size-5.5 shrink-0 items-center justify-center rounded-full bg-mint-100 text-mint-500"
+                aria-hidden="true"
+              >
+                <UIcon name="i-lucide-check" class="size-3.5" />
+              </span>
+              <span>{{ tk(`landing.${block.key}.${point}`) }}</span>
+            </li>
+          </ul>
+        </div>
+        <div
+          class="hidden justify-center py-7 lg:flex"
+          :class="block.phoneFirst ? 'lg:order-1' : 'lg:order-2'"
+          :style="{
+            background: `radial-gradient(closest-side, rgba(${block.halo}, 0.95) 0%, rgba(${block.halo}, 0) 100%)`,
+          }"
+        >
+          <HomePhone
+            :facing="block.phoneFirst ? 'right' : 'left'"
+            :src="shot(block.shot)"
+            :alt="tk(`landing.shots.${block.shotAlt}`)"
+          />
+        </div>
+      </section>
+
+      <section
+        class="flex flex-col gap-3.5 rounded-[28px] bg-default p-5 shadow-card lg:grid lg:grid-cols-[1fr_1.2fr] lg:items-center lg:gap-12 lg:p-10"
+        data-testid="landing-data"
+      >
+        <div class="flex flex-col gap-3.5 lg:items-start lg:gap-4">
+          <div
+            class="flex items-center gap-3.5 lg:flex-col lg:items-start lg:gap-4"
+          >
+            <HomeTile emoji="🔒" shade="amber" large />
+            <div class="flex min-w-0 flex-col gap-1 lg:gap-1.5">
+              <p
+                class="text-xs font-bold tracking-[0.04em] text-primary uppercase"
+              >
+                {{ t('landing.data.kicker') }}
+              </p>
+              <h2
+                class="font-display text-[22px] leading-[1.2] font-semibold lg:text-[34px] lg:leading-[1.15] lg:font-bold"
+              >
+                {{ t('landing.data.title') }}
+              </h2>
+            </div>
+          </div>
+          <p
+            class="text-[15px] leading-[1.45] text-toned lg:text-lg lg:leading-normal"
+          >
+            {{ t('landing.data.text') }}
+          </p>
+          <NuxtLink
+            v-if="contact"
+            to="/confidentialite"
+            class="flex min-h-11 items-center gap-1 self-start text-[15px] font-bold lg:text-base"
+          >
+            {{ t('data.privacy.title') }}
+            <UIcon
+              name="i-lucide-chevron-right"
+              class="size-4.5 text-dimmed"
+              aria-hidden="true"
+            />
+          </NuxtLink>
+        </div>
+        <ul class="flex flex-col gap-2.5">
+          <li
+            v-for="point in DATA_POINTS"
+            :key="point"
+            class="flex items-start gap-2.5 text-[15px] leading-[1.4]"
+          >
+            <span
+              class="flex size-5.5 shrink-0 items-center justify-center rounded-full bg-mint-100 text-mint-500"
+              aria-hidden="true"
+            >
+              <UIcon name="i-lucide-check" class="size-3.5" />
+            </span>
+            <span>{{ tk(`landing.data.${point}`) }}</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="flex flex-col gap-5 lg:gap-5" data-testid="landing-also">
+        <h2
+          class="mt-3 px-1 text-xs font-bold tracking-[0.04em] text-toned uppercase lg:mt-0 lg:text-center lg:font-display lg:text-[34px] lg:leading-[1.15] lg:tracking-normal lg:text-default lg:normal-case"
+        >
+          {{ t('landing.also.title') }}
+        </h2>
+        <ul
+          class="-mx-4 flex flex-col border-y border-divider bg-default lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-4 lg:border-0 lg:bg-transparent"
+        >
+          <li
+            v-for="item in ALSO"
+            :key="item.key"
+            class="flex items-start gap-3 border-t border-divider px-4 py-3.5 first:border-t-0 lg:rounded-[28px] lg:border-0 lg:bg-default lg:p-5 lg:shadow-card"
+          >
+            <span
+              class="flex size-9 shrink-0 items-center justify-center rounded-full bg-coral-100 text-primary"
+              aria-hidden="true"
+            >
+              <UIcon :name="item.icon" class="size-5" />
+            </span>
+            <span class="flex flex-col gap-0.5">
+              <span class="text-base font-semibold">{{
+                tk(`landing.also.${item.key}.title`)
+              }}</span>
+              <span class="text-sm leading-[1.4] text-toned">{{
+                tk(`landing.also.${item.key}.text`)
+              }}</span>
+            </span>
+          </li>
+        </ul>
+      </section>
+
+      <section
+        class="mt-3 flex flex-col gap-3.5 rounded-[18px] border border-lilac-300 bg-lilac-100 p-5 lg:mx-auto lg:w-full lg:max-w-3xl lg:p-8"
+        data-testid="landing-ai"
+      >
+        <h2 class="font-display text-[22px] leading-[1.2] font-semibold">
+          {{ t('landing.ai.title') }}
+        </h2>
+        <p class="text-[15px] leading-[1.45] text-lilac-700">
+          {{ t('landing.ai.text') }}
+        </p>
+        <div
+          class="flex flex-col gap-2"
+          role="group"
+          :aria-label="t('landing.ai.examples')"
+        >
+          <p
+            v-for="example in EXAMPLES"
+            :key="example"
+            class="max-w-70 self-start rounded-[24px_24px_24px_6px] bg-default px-3.5 py-2.5 text-[15px] leading-[1.4]"
+          >
+            {{ tk(`landing.ai.${example}`) }}
+          </p>
+        </div>
+        <p class="text-sm leading-[1.4] text-lilac-700">
+          {{ t('landing.ai.secret') }}
+        </p>
+      </section>
+
+      <section
+        class="mt-3 flex flex-col gap-3.5 text-center lg:items-center"
+        data-testid="landing-ready"
+      >
+        <div class="flex flex-col gap-1.5">
+          <h2
+            class="font-display text-[22px] leading-[1.2] font-semibold lg:text-[34px] lg:leading-[1.15] lg:font-bold"
+          >
+            {{ t('landing.ready.title') }}
+          </h2>
+          <p class="text-[15px] leading-[1.45] text-toned lg:text-lg">
+            {{ t('landing.ready.text') }}
+          </p>
+        </div>
+        <div class="flex flex-col gap-2.5 lg:flex-row lg:gap-3">
+          <UButton
+            to="/login?mode=signup"
+            block
+            class="h-13 justify-center rounded-2xl text-[17px] font-bold lg:w-auto lg:px-7"
+            :label="t('landing.create')"
+          />
+          <UButton
+            to="/login"
+            block
+            variant="outline"
+            class="h-12 justify-center rounded-2xl text-base font-bold lg:h-13 lg:w-auto lg:px-7"
+            :label="t('landing.login')"
+          />
+        </div>
+      </section>
+
+      <div class="mt-auto flex flex-col gap-1 pt-6">
+        <HomeLanguages />
+        <HomePublicNav about-first />
+      </div>
+    </main>
+  </div>
+</template>

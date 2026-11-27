@@ -33,7 +33,7 @@ export default {
   limit_family:
     'Du hast schon sehr viele Personen. Lösche eine, um eine weitere hinzuzufügen.',
   limit_assistants:
-    'Du hast schon viele Assistenten verbunden. Trenne einen, um einen weiteren hinzuzufügen.',
+    'Du hast schon viele KIs verbunden. Trenne eine, um eine weitere hinzuzufügen.',
   limit_journal:
     'In diesem Event war heute sehr viel los: Versuche es morgen noch einmal.',
   list_not_empty:

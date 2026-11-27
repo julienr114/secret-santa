@@ -29,7 +29,7 @@ export default {
   limit_family:
     'Tu as déjà beaucoup de proches. Supprimes-en un pour en ajouter un autre.',
   limit_assistants:
-    'Tu as déjà beaucoup d’assistants branchés. Débranches-en un pour en ajouter un autre.',
+    'Tu as déjà beaucoup d’IA branchées. Débranches-en une pour en ajouter une autre.',
   limit_journal:
     'Cet événement a beaucoup bougé aujourd’hui : réessaie demain.',
   list_not_empty:

@@ -1,9 +1,10 @@
-// Ticket 133 (docs/spec/v3/assistant.md): « My assistants » and « Plug an
-// assistant ». « Your assistant », never a brand.
+// Ticket 133 (docs/spec/v3/assistant.md): « My AIs » and « Plug in your
+// AI? ». The word on screen is « AI » (Julien, 27 November 2026), never a
+// brand.
 export default {
-  title: 'My assistants',
-  intro: 'The assistants you plugged into your account.',
-  none: 'No assistant plugged.',
+  title: 'My AIs',
+  intro: 'The AIs you plugged into your account.',
+  none: 'No AI plugged in.',
   perms: {
     read: 'Read',
     write: 'Edit',
@@ -19,11 +20,11 @@ export default {
   neverUsed: 'never used',
   unplug: 'Unplug',
   unplugOne: 'Unplug {name}',
-  unplugged: 'Assistant unplugged',
+  unplugged: 'AI unplugged',
   did: {
     title: 'What it did, in the last 30 days',
     none: 'Nothing yet.',
-    note: 'Everything an assistant changes is noted here. To correct it, go through the list.',
+    note: 'Everything an AI changes is noted here. To correct it, go through the list.',
     added: 'Added “{idea}” to the list “{list}”',
     addedTitle: 'Added the title “{idea}” to the list “{list}”',
     changed: 'Changed “{idea}” in the list “{list}”',
@@ -43,25 +44,29 @@ export default {
     refused: {
       not_allowed: 'Asked for what you did not allow',
       limit: 'Was stopped: the limit of the day was reached',
-      paused: 'Was stopped: the assistants are suspended',
+      paused: 'Was stopped: the AIs are suspended',
       refused: 'Tried, refused',
       not_found: 'Tried, refused',
     },
   },
   connect: {
-    title: 'Plug an assistant',
-    text: 'In your assistant, add a connector with this address and the key you get after allowing.',
+    title: 'Plug in an AI',
+    text: 'In your AI, add a connector with this address. It will bring you back here to allow.',
     address: 'Address',
-    action: 'Plug an assistant',
+    action: 'Try with a key',
   },
   copy: 'Copy',
   copied: 'Copied',
-  never: 'No assistant can know who gives to whom.',
+  never: 'No AI can know who gives to whom.',
   authorize: {
     connected: 'Logged in: {name}',
-    title: 'Plug an assistant?',
+    title: 'Plug in your AI?',
+    asks: '“{name}” asks to access your Under the Tree account.',
+    place: 'You will go back to {place}.',
+    gone: 'This request no longer exists. Go back to your AI and start again.',
+    keyTitle: 'Try with a key',
     nameLabel: 'Its name',
-    defaultName: 'My assistant',
+    defaultName: 'My AI',
     group: 'What you allow',
     never: 'What it will never be able to do',
     neverDraw: 'Know who gives to whom.',
@@ -75,7 +80,7 @@ export default {
     allow: 'Allow',
     refuse: 'Refuse',
     data: 'Your data, in plain words',
-    done: 'Assistant plugged',
+    done: 'AI plugged in',
     key: 'Its key',
     keyHint: 'It is only shown once.',
     finish: 'Done',

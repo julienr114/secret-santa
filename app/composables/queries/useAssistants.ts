@@ -1,8 +1,9 @@
+import type { MaybeRefOrGetter } from 'vue';
 import { api, useApiMutation, useApiQuery } from '~/composables/queries/useApi';
 import { keys } from '~/composables/queries/keys';
 import type { CallWhat } from '#server/utils/assistant';
 
-// « Mes assistants » (ticket 133, CompteAssistants, AssistantAutoriser).
+// « Mes IA » (ticket 133, CompteAssistants, AssistantAutoriser).
 
 export type PluggedAssistant = {
   id: string;
@@ -50,5 +51,41 @@ export const usePlugAssistantMutation = () =>
 export const useUnplugAssistantMutation = () =>
   useApiMutation<{ ok: true }, string>(
     (id) => api(`/api/assistants/${id}`, { method: 'DELETE' }),
+    () => [keys.assistants()],
+  );
+
+/** What an AI asks, read before the person decides. */
+export type AuthorizeRequest = {
+  /** What it calls itself; empty when it said nothing. */
+  name: string;
+  /** Where the person goes back to: a host, or the scheme of an app. */
+  place: string;
+};
+
+/**
+ * The request an AI made, by its identifier in the address.
+ * @param demande - The identifier.
+ * @returns The query.
+ */
+export const useAuthorizeRequestQuery = (demande: MaybeRefOrGetter<string>) =>
+  useApiQuery<AuthorizeRequest>(
+    () => keys.assistantRequest(toValue(demande)),
+    () =>
+      `/api/assistants/authorize?demande=${encodeURIComponent(toValue(demande))}`,
+    () => toValue(demande) !== '',
+  );
+
+/** « Autoriser » or « Refuser »: where to send the AI back to. */
+export const useAnswerAuthorizeMutation = () =>
+  useApiMutation<
+    { redirectTo: string },
+    {
+      demande: string;
+      decision: 'allow' | 'deny';
+      write: boolean;
+      claim: boolean;
+    }
+  >(
+    (body) => api('/api/assistants/authorize', { method: 'POST', body }),
     () => [keys.assistants()],
   );

@@ -86,7 +86,7 @@ export default {
     whereNotify:
       'Bei Benachrichtigungen transportiert der Dienst deines Telefons (Apple, Google oder Mozilla) eine verschlüsselte Nachricht, die er nicht lesen kann.',
     whereAssistant:
-      'Wenn du einen Assistenten verbindest, erhält er, was er liest: Vornamen und Alter deiner Leute, deine Ideen. Nie ein Ergebnis der Auslosung.',
+      'Wenn du eine KI verbindest, erhält sie, was sie liest: Vornamen und Alter deiner Leute, deine Ideen. Nie ein Ergebnis der Auslosung.',
     howLong: 'Wie lange',
     howLongText:
       'Drei Jahre ohne Anmeldung: Dein Konto wird gelöscht, nach einer E-Mail zur Warnung. Von einem früheren Wichteln behalte ich nur, was verhindert, dass du dieselbe Person nochmal ziehst.',

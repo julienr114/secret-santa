@@ -5,18 +5,27 @@ import {
 } from '~/composables/queries/useAssistants';
 import { copyText } from '~/utils/copyText';
 
-// « Brancher un assistant ? » (ticket 133, AssistantAutoriser): the three
-// permissions (« Lire » is always there, the two others are ticked and can
-// be left out), what it will never do, what it reads. « Autoriser » plugs
-// it and shows its key, once. Without the OAuth space of Cloudflare (a KV
-// namespace to create), the connection is by a key to paste in the
-// assistant, not by a redirect.
-definePageMeta({ middleware: 'admin', layout: 'admin' });
+// « Essayer avec une clé » (ticket 133, Q-051: B): the super-admin plugs an
+// AI by a key to paste, to try the server (with Claude Code for instance).
+// Everyone else is sent by their AI to `autoriser`, by the redirection.
+// The same permissions (« Lire » is always there, the two others are
+// ticked and can be left out); « Autoriser » shows the key, once.
+definePageMeta({
+  layout: 'admin',
+  middleware: async () => {
+    const { loggedIn, user, fetch } = useUserSession();
+    if (!loggedIn.value) return navigateTo('/login');
+    if (user.value?.role === 'member') await fetch();
+    return user.value?.role === 'super_admin'
+      ? undefined
+      : navigateTo('/compte/assistants');
+  },
+});
 const { t } = useT();
 const toast = useMessages();
 const errorMessage = useErrorMessage();
 useHead({
-  title: () => `${t('assistant.authorize.title')} — ${t('common.appName')}`,
+  title: () => `${t('assistant.authorize.keyTitle')} — ${t('common.appName')}`,
 });
 const screen = computed(() => ({ back: '/compte/assistants' }));
 const contact = useContact();
@@ -59,7 +68,7 @@ const PERMISSIONS = ['read', 'write', 'claim'] as const;
         <p v-if="who" class="text-sm text-toned">
           {{ t('assistant.authorize.connected', { name: who }) }}
         </p>
-        <UiPageTitle>{{ t('assistant.authorize.title') }}</UiPageTitle>
+        <UiPageTitle>{{ t('assistant.authorize.keyTitle') }}</UiPageTitle>
       </div>
 
       <label class="flex flex-col gap-1.5">

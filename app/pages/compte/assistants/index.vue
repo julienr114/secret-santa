@@ -8,10 +8,10 @@ import { formatDay } from '~/utils/labels';
 import { copyText } from '~/utils/copyText';
 import { sentenceOf } from '#shared/utils/assistantCalls';
 
-// « Mes assistants » (ticket 133, CompteAssistants), from « Mon compte »:
-// the assistants plugged to the account with their permissions and
-// « Débrancher », what they did in the last 30 days, and the address to
-// give to an assistant.
+// « Mes IA » (ticket 133, CompteAssistants), from « Mon compte »: the AIs
+// plugged to the account with their permissions and « Débrancher », what
+// they did in the last 30 days, and the address to give to an AI. The AI
+// comes back here by itself to ask; the super-admin alone may paste a key.
 definePageMeta({ middleware: 'admin', layout: 'admin' });
 const { t, tk, locale } = useT();
 const toast = useMessages();
@@ -19,6 +19,8 @@ const errorMessage = useErrorMessage();
 useHead({ title: () => `${t('assistant.title')} — ${t('common.appName')}` });
 const screen = computed(() => ({ back: '/compte' }));
 
+const { user } = useUserSession();
+const isSuper = computed(() => user.value?.role === 'super_admin');
 const query = useAssistantsQuery();
 const unplug = useUnplugAssistantMutation();
 const doc = computed(() => query.data.value);
@@ -75,7 +77,7 @@ const onCopy = async () => {
       <UiListItem
         v-for="assistant in doc?.assistants ?? []"
         :key="assistant.id"
-        :title="assistant.name"
+        :title="assistant.name || t('assistant.authorize.defaultName')"
         :subtitle="lineOf(assistant)"
         :chevron="false"
         data-testid="assistant"
@@ -89,7 +91,11 @@ const onCopy = async () => {
               unplug.isPending.value && unplug.variables.value === assistant.id
             "
             :label="t('assistant.unplug')"
-            :aria-label="t('assistant.unplugOne', { name: assistant.name })"
+            :aria-label="
+              t('assistant.unplugOne', {
+                name: assistant.name || t('assistant.authorize.defaultName'),
+              })
+            "
             data-testid="assistant-unplug"
             @click="onUnplug(assistant)"
           />
@@ -141,14 +147,16 @@ const onCopy = async () => {
           @click="onCopy"
         />
       </div>
-      <UButton
-        to="/compte/assistants/brancher"
-        block
-        size="xl"
-        class="min-h-12 justify-center font-bold"
-        :label="t('assistant.connect.action')"
-        data-testid="assistant-plug"
-      />
+      <UiRestricted v-if="isSuper" :label="t('auth.account.superAdmin')">
+        <UButton
+          to="/compte/assistants/brancher"
+          block
+          variant="outline"
+          class="min-h-11 justify-center font-bold"
+          :label="t('assistant.connect.action')"
+          data-testid="assistant-plug"
+        />
+      </UiRestricted>
     </section>
 
     <p class="px-1 text-sm text-toned">{{ t('assistant.never') }}</p>

@@ -33,6 +33,7 @@ export const keys = {
   follows: () => ['follows'] as const,
   // « Mes assistants » (ticket 133).
   assistants: () => ['assistants'] as const,
+  assistantRequest: (id: string) => ['assistant-request', id] as const,
   // « Suspendre les emails » (ticket 129).
   emailsPaused: () => ['emails-paused'] as const,
   // Personal link: everything under the token is refetched together.

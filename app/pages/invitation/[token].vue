@@ -296,6 +296,7 @@ const onDecline = () =>
           t('common.appName')
         }}</strong>{{ t('lists.invitation.aboutRest') }}
       </p>
+      <UiReportLink via="invitation" :token="token" />
     </template>
   </AuthScreen>
 </template>

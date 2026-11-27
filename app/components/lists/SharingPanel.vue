@@ -26,7 +26,11 @@ import {
 // coming back from everyone when someone ticked, and « Changer de lien »
 // ask first, one level further too (`ask`). Smaller than the rest of the
 // app, what is touched keeping 44 px (« Tout y est un peu plus petit »).
-const props = defineProps<{ listId: string }>();
+const props = defineProps<{
+  listId: string;
+  /** The administrator stopped the public link: « Tout le monde » is shut. */
+  stopped?: boolean;
+}>();
 const emit = defineEmits<{
   'someone-else': [];
   /** A question before a step, and what was touched to ask it. */
@@ -290,6 +294,7 @@ const PILL =
         <UiSegmented
           :model-value="isPublic ? 'everyone' : 'chosen'"
           :items="choices"
+          :locked="stopped ? ['everyone'] : []"
           :label="t('lists.sharing.title')"
           size="sm"
           data-testid="sharing-choice"

@@ -3,9 +3,9 @@ import { apiLogin, hydrated, heading } from './helpers';
 
 // « Mes données » (ticket 131, CompteDonnees): the file to download holds
 // what the account keeps, and « Supprimer mon compte » wants its word, then
-// erases the account and its lists. Without the contact address in the
-// configuration, no line writes to Julien and « Tes données, en clair »
-// is not offered.
+// erases the account and its lists. The contact address is in the
+// configuration: « Tes données, en clair » and the line that writes to
+// Julien are offered.
 test.describe.configure({ mode: 'serial' });
 
 const EMAIL = 'data-owner@example.com';
@@ -18,8 +18,10 @@ test('the file holds my profile and my lists', async ({ page }) => {
   await page.goto('/compte/donnees');
   await hydrated(page);
   await expect(heading(page)).toHaveText('Mes données');
-  await expect(page.getByTestId('data-know')).toHaveCount(0);
-  await expect(page.getByTestId('data-contact')).toHaveCount(0);
+  // The contact address is in the configuration (contact@…): the page
+  // that says what the app knows, and the line to write to Julien, are there.
+  await expect(page.getByTestId('data-know')).toBeVisible();
+  await expect(page.getByTestId('data-contact')).toBeVisible();
   const file = await page.request.get('/api/auth/data');
   expect(file.headers()['content-disposition']).toContain('attachment');
   const text = await file.text();
@@ -48,11 +50,11 @@ test('deleting the account wants its word, then erases it', async ({
   expect(JSON.stringify(lists)).not.toContain('Ma liste à moi');
 });
 
-test('without the contact address, the public pages are not published', async ({
+test('with the contact address, the public pages are published', async ({
   page,
 }) => {
   for (const path of ['/confidentialite', '/mentions-legales']) {
     const response = await page.goto(path);
-    expect(response?.status()).toBe(404);
+    expect(response?.status()).toBe(200);
   }
 });

@@ -794,6 +794,7 @@ const card = computed(() => {
         :title="t('adminGroup.avatar.title')"
         @validate="confirmPicker"
       />
+      <UiReportLink via="personal" :token="token" />
     </template>
   </ParticipantScreen>
 </template>

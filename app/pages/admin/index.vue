@@ -206,6 +206,12 @@ const groupsLine = computed(() =>
           data-testid="watch-refused"
         />
         <UiListItem
+          to="/admin/signalements"
+          :title="t('moderation.admin.title')"
+          :value="number(query.data.value?.today.openReports ?? 0)"
+          data-testid="watch-reports"
+        />
+        <UiListItem
           to="/admin/envois-signales"
           :title="t('auth.admin.reportedSends')"
           :value="number(query.data.value?.today.reportedSends ?? 0)"

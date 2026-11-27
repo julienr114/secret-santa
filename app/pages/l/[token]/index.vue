@@ -637,6 +637,7 @@ const writes = (person: PersonLine) =>
           />
         </TransitionGroup>
       </section>
+      <UiReportLink v-if="!doc.holds" via="list" :token="token" />
     </template>
 
     <UiSheet

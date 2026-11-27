@@ -32,6 +32,8 @@ const NOT_A_GROUP = [
   'guide-de-style',
   // Ticket 130.
   'envois-signales',
+  // Ticket 132.
+  'signalements',
 ];
 
 /**

@@ -299,6 +299,7 @@ const closed = computed(() => {
           :tabs="false"
         />
       </UiCard>
+      <UiReportLink via="join" :token="code" />
     </template>
   </AuthScreen>
 </template>

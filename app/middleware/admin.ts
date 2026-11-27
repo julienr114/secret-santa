@@ -7,6 +7,7 @@ import { HOME, LOGIN } from '~/composables/queries/useSession';
 const NEW_GROUP = '/admin/groupes/nouveau';
 const SUPER_ONLY = [
   '/admin/guide-de-style',
+  '/admin/signalements',
   '/admin/comptes',
   '/admin/groupes',
 ];

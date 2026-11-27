@@ -24,6 +24,10 @@ const props = withDefaults(
 );
 const emit = defineEmits<{ sent: [sent: boolean] }>();
 const mode = ref(props.mode);
+const contact = useContact();
+const accept = computed(() =>
+  around(t('moderation.signup.accept', { link: '\u0000' })),
+);
 const modes = computed(() => [
   { value: 'login' as const, label: t('auth.login.tabLogin') },
   { value: 'signup' as const, label: t('auth.login.tabSignup') },
@@ -232,5 +236,18 @@ const onAgain = () => {
       :loading="request.isPending.value"
       :label="submitLabel"
     />
+    <!-- CompteCreerRegles (ticket 132): one sentence with a link, not one
+         more box; the page needs the contact address. -->
+    <p
+      v-if="mode === 'signup' && contact"
+      class="text-center text-sm leading-[1.45] text-toned"
+      data-testid="login-rules"
+    >
+      {{ accept[0]
+      }}<NuxtLink to="/regles-d-usage" class="font-bold text-primary">{{
+        t('moderation.signup.rules')
+      }}</NuxtLink
+      >{{ accept[1] }}
+    </p>
   </form>
 </template>

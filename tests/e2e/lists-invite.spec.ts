@@ -119,8 +119,9 @@ test('invited by his pill, Hugo accepts with his account and helps write', async
   await expect(hugo.getByTestId('invitation-not-you')).toContainText(
     'Tu n’es pas Hugo ?',
   );
-  // Neither « Signaler » nor « Ne plus recevoir d'emails » yet.
-  await expect(hugo.getByText('Signaler')).toHaveCount(0);
+  // Neither « Signaler cet envoi » nor « Ne plus recevoir d'emails » yet
+  // (the small « Signaler » of the page itself, ticket 132, is another).
+  await expect(hugo.getByText('Signaler cet envoi')).toHaveCount(0);
   await expect(hugo.getByText('Ne plus recevoir')).toHaveCount(0);
   // Opening the page used nothing up: the button does.
   await hugo.getByRole('button', { name: 'Accepter l’invitation' }).click();

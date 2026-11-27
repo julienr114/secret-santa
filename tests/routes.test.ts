@@ -127,6 +127,8 @@ describe('the tab lit on each page', () => {
       '/admin/groupes',
       '/admin/groupes/nouveau',
       '/admin/guide-de-style',
+      '/admin/signalements',
+      '/admin/signalements/[id]',
     ]);
     expect(tabs['/admin/[slug]/editions/[id]']).toBe('home');
   });

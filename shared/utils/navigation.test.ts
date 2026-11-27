@@ -312,3 +312,11 @@ describe('the reported sends (ticket 130)', () => {
     expect(tabOf('/admin/envois-signales')).toBe('admin');
   });
 });
+
+describe('the reports (ticket 132)', () => {
+  it('stay a page of the super-admin, not an event', () => {
+    expect(partyPathOf('/admin/signalements')).toBeNull();
+    expect(partyPathOf('/admin/signalements/abc')).toBeNull();
+    expect(tabOf('/admin/signalements')).toBe('admin');
+  });
+});

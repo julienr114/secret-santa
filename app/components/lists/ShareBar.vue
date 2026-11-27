@@ -36,6 +36,11 @@ const { t } = useT();
 const toast = useMessages();
 
 const sharing = computed(() => props.doc.sharing);
+// The administrator stopped its public link (ticket 132,
+// V3ListeLienArreteRepliee, V3ListeLienArrete): said in red under the
+// name, « Pourquoi ? » in place of « Modifier », and unrolled, the reason.
+const stopped = computed(() => sharing.value.stopped);
+const contact = useContact();
 const title = computed(() => {
   const { stage, events } = sharing.value;
   if (stage === 'draft') return t('lists.sharing.draft');
@@ -43,6 +48,7 @@ const title = computed(() => {
   return events.join(', ');
 });
 const subtitle = computed(() => {
+  if (stopped.value) return t('moderation.sharing.stopped');
   const { stage, members } = sharing.value;
   if (stage === 'draft') return t('lists.sharing.draftHint');
   if (stage === 'public') return t('lists.sharing.publicHint');
@@ -104,6 +110,7 @@ const folded = ref(0);
 const label = computed(() => {
   if (open.value) return t('lists.sharing.close');
   if (props.readonly) return t('lists.sharing.theLink');
+  if (stopped.value) return t('moderation.sharing.why');
   return sharing.value.stage === 'draft'
     ? t('lists.sharing.share')
     : t('lists.sharing.edit');
@@ -258,8 +265,11 @@ onBeforeUnmount(() =>
 );
 
 // Asked by an address (« À ma liste » in « Membres »): unrolled at once.
+// Or by the email and the line of « Quoi de neuf » that say why (`pourquoi`).
 onMounted(() => {
-  if (level.value !== '') void setOpen(true);
+  if (level.value !== '' || (stopped.value && route.query.pourquoi)) {
+    void setOpen(true);
+  }
 });
 
 // « Copier le lien » answers where it was touched: « Copié », for a moment.
@@ -296,9 +306,11 @@ const onCopy = async () => {
         <UIcon :name="icon" class="size-5 shrink-0 text-success" />
         <span class="flex min-w-0 grow flex-col" data-testid="share-stage">
           <span class="truncate text-sm font-bold">{{ title }}</span>
-          <span class="truncate text-[13px] leading-[1.3] text-toned">{{
-            subtitle
-          }}</span>
+          <span
+            class="truncate text-[13px] leading-[1.3]"
+            :class="stopped ? 'font-bold text-primary' : 'text-toned'"
+            >{{ subtitle }}</span
+          >
         </span>
         <button
           v-if="!readonly || letsIn"
@@ -357,6 +369,33 @@ const onCopy = async () => {
               @done="toFirst"
             />
             <div v-else class="flex flex-col gap-2">
+              <div
+                v-if="stopped && !readonly"
+                class="mx-2 flex flex-col gap-1 rounded-[18px] bg-primary-tint px-3 pt-2.5 pb-3"
+                data-testid="share-stopped"
+              >
+                <p class="text-sm font-bold text-primary-ink">
+                  {{ t('moderation.sharing.stoppedBy') }}
+                </p>
+                <p
+                  class="text-sm leading-[1.4]"
+                  data-testid="share-stopped-why"
+                >
+                  {{ stopped.reason }}
+                </p>
+                <div v-if="contact" class="flex gap-2 pt-1.5">
+                  <NuxtLink
+                    to="/regles-d-usage"
+                    class="relative flex h-[34px] items-center rounded-[14px] bg-default px-3 text-sm font-bold ring-1 ring-default after:absolute after:inset-x-0 after:-inset-y-1.5"
+                    >{{ t('moderation.sharing.rules') }}</NuxtLink
+                  >
+                  <a
+                    :href="`mailto:${contact}`"
+                    class="relative flex h-[34px] items-center rounded-[14px] bg-default px-3 text-sm font-bold ring-1 ring-default after:absolute after:inset-x-0 after:-inset-y-1.5"
+                    >{{ t('moderation.sharing.contest') }}</a
+                  >
+                </div>
+              </div>
               <!-- The corners nest: the button's radius is the field's less
                    the space between them. -->
               <div
@@ -385,6 +424,7 @@ const onCopy = async () => {
                 v-if="!readonly"
                 v-model:adding="adding"
                 :list-id="doc.list.id"
+                :stopped="stopped !== null"
                 @someone-else="goTo('inviter', 'someone-else')"
                 @ask="onAsk"
               />

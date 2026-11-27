@@ -8,7 +8,8 @@ import {
   createAssistant,
   revokeAssistant,
 } from '#server/database/assistants';
-import { assistants } from '#server/database/schema';
+import { accounts, assistants } from '#server/database/schema';
+import { deleteAccount, exportOfAccount } from '#server/database/personalData';
 import { eq } from 'drizzle-orm';
 
 // The assistant on a real database (ticket 133): what each tool does and
@@ -452,6 +453,25 @@ describe('the permissions, the switch and the token', () => {
       idea: 'Une trottinette',
       list: 'Noël de Camille',
     });
+  });
+});
+
+describe('my data', () => {
+  it('lists the assistants in the file, without a token, and unplugs them with the account', async () => {
+    const { call, db } = await setup();
+    await call('get_list', { listId: 'la' });
+    const data = await exportOfAccount(db, 'a');
+    expect(data?.myAssistants).toEqual([
+      expect.objectContaining({ name: 'Mon assistant', canWrite: true }),
+    ]);
+    expect(data?.whatMyAssistantsDid).toHaveLength(1);
+    expect(JSON.stringify(data)).not.toContain('"th"');
+    const [account] = await db
+      .select()
+      .from(accounts)
+      .where(eq(accounts.id, 'a'));
+    await deleteAccount(db, account!);
+    expect(await db.select().from(assistants)).toEqual([]);
   });
 });
 

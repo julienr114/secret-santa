@@ -28,6 +28,8 @@ export default {
     'Tu as déjà annoncé beaucoup de cadeaux hors liste ici. Retires-en un pour en ajouter un autre.',
   limit_family:
     'Tu as déjà beaucoup de proches. Supprimes-en un pour en ajouter un autre.',
+  limit_assistants:
+    'Tu as déjà beaucoup d’assistants branchés. Débranches-en un pour en ajouter un autre.',
   limit_journal:
     'Cet événement a beaucoup bougé aujourd’hui : réessaie demain.',
   list_not_empty:

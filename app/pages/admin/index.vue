@@ -84,6 +84,12 @@ const EMERGENCY = [
     testid: 'pause-signups',
   },
   {
+    name: 'assistants',
+    title: 'pauseAssistants',
+    help: 'pauseAssistantsHelp',
+    testid: 'pause-assistants',
+  },
+  {
     name: 'newSecretSantas',
     title: 'pauseSecretSantas',
     help: 'pauseSecretSantasHelp',
@@ -98,6 +104,7 @@ const today = computed(() => {
     { key: 'loginFailed', count: counts?.loginFailed ?? 0 },
     { key: 'emailsRejected', count: counts?.emailsRejected ?? 0 },
     { key: 'serverErrors', count: counts?.serverErrors ?? 0 },
+    { key: 'assistantCalls', count: counts?.assistantCalls ?? 0 },
   ] as const;
 });
 const number = (value: number) =>

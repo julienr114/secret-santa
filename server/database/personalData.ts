@@ -24,6 +24,8 @@ import {
   partyOrganisers,
   persons,
   pushSubscriptions,
+  assistantCalls,
+  assistants,
   sessions,
   wishes,
   emailReports,
@@ -114,6 +116,15 @@ export const exportOfAccount = async (db: Db, accountId: string) => {
         .leftJoin(participations, eq(participations.personId, persons.id))
         .where(personsOf(account.email)),
     ]);
+  // The assistants plugged to it, and what they did (ticket 133): the
+  // permissions and the sentences, never a token.
+  const [pluggedAssistants, assistantDeeds] = await Promise.all([
+    db.select().from(assistants).where(eq(assistants.accountId, accountId)),
+    db
+      .select()
+      .from(assistantCalls)
+      .where(eq(assistantCalls.accountId, accountId)),
+  ]);
   const listIds = [...new Set(lists.map((row) => row.list.id))];
   const [listPeople, ideas] = listIds.length
     ? await Promise.all([
@@ -210,6 +221,20 @@ export const exportOfAccount = async (db: Db, accountId: string) => {
     whatIGive: claims,
     giftsNotOnAList: offList,
     listsIFollow: follows,
+    myAssistants: pluggedAssistants.map((assistant) => ({
+      name: assistant.name,
+      canWrite: assistant.canWrite,
+      canClaim: assistant.canClaim,
+      pluggedAt: assistant.createdAt,
+      lastUsedAt: assistant.lastUsedAt,
+      unpluggedAt: assistant.revokedAt,
+    })),
+    whatMyAssistantsDid: assistantDeeds.map((call) => ({
+      at: call.at,
+      tool: call.tool,
+      result: call.code,
+      what: JSON.parse(call.what) as unknown,
+    })),
   };
 };
 
@@ -324,6 +349,9 @@ export const deleteAccount = async (
     db.delete(news).where(eq(news.accountId, me)),
     db.delete(noteDismissals).where(eq(noteDismissals.accountId, me)),
     db.delete(pushSubscriptions).where(eq(pushSubscriptions.accountId, me)),
+    // The assistants plugged to it (ticket 133): unplugged, and forgotten.
+    db.delete(assistantCalls).where(eq(assistantCalls.accountId, me)),
+    db.delete(assistants).where(eq(assistants.accountId, me)),
     db.delete(sessions).where(eq(sessions.accountId, me)),
     db.delete(loginLinks).where(eq(loginLinks.accountId, me)),
     db.delete(loginCodes).where(eq(loginCodes.accountId, me)),

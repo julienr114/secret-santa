@@ -27,6 +27,8 @@ export const keys = {
   account: () => ['account'] as const,
   // The lists I follow (ticket 122).
   follows: () => ['follows'] as const,
+  // « Mes assistants » (ticket 133).
+  assistants: () => ['assistants'] as const,
   // « Suspendre les emails » (ticket 129).
   emailsPaused: () => ['emails-paused'] as const,
   // Personal link: everything under the token is refetched together.

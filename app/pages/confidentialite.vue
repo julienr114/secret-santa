@@ -68,6 +68,9 @@ const cnil = computed(() => around(t('data.privacy.cnil', { link: '\u0000' })));
         <p class="text-[15px] leading-[1.5]">
           {{ t('data.privacy.whereNotify') }}
         </p>
+        <p class="text-[15px] leading-[1.5]">
+          {{ t('data.privacy.whereAssistant') }}
+        </p>
       </section>
       <section class="flex flex-col gap-3">
         <UiSectionTitle icon="i-lucide-clock">{{

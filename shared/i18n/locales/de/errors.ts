@@ -32,6 +32,8 @@ export default {
     'Du hast hier schon sehr viele Geschenke außerhalb der Liste angekündigt. Entferne eines, um ein weiteres hinzuzufügen.',
   limit_family:
     'Du hast schon sehr viele Personen. Lösche eine, um eine weitere hinzuzufügen.',
+  limit_assistants:
+    'Du hast schon viele Assistenten verbunden. Trenne einen, um einen weiteren hinzuzufügen.',
   limit_journal:
     'In diesem Event war heute sehr viel los: Versuche es morgen noch einmal.',
   list_not_empty:

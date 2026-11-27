@@ -148,6 +148,12 @@ const onLogout = () =>
             to="/compte/donnees"
             data-testid="account-data"
           />
+          <!-- Ticket 133 (CompteAssistants). -->
+          <UiListItem
+            :title="t('assistant.title')"
+            to="/compte/assistants"
+            data-testid="account-assistants"
+          />
           <!-- The public pages, only once their address is configured. -->
           <template v-if="contact">
             <UiListItem

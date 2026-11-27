@@ -27,6 +27,8 @@ export default {
   limit_off_list:
     'You already announced a lot of gifts off the list here. Remove one to add another.',
   limit_family: 'You already have a lot of people. Delete one to add another.',
+  limit_assistants:
+    'You already have many assistants plugged in. Unplug one to add another.',
   limit_journal: 'This event has been very busy today: try again tomorrow.',
   list_not_empty:
     'This list already has people on it: one only starts from another list in an empty one.',

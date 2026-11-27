@@ -82,6 +82,8 @@ export default {
       'Cloudflare héberge l’application et sa base de données, Resend envoie les emails. Ces deux sociétés sont américaines.',
     whereNotify:
       'Avec les notifications, le service de ton téléphone (Apple, Google ou Mozilla) transporte un message chiffré qu’il ne peut pas lire.',
+    whereAssistant:
+      'Si tu branches un assistant, il reçoit ce qu’il lit : prénoms et âges de tes proches, tes idées. Jamais un résultat de tirage.',
     howLong: 'Combien de temps',
     howLongText:
       'Trois ans sans te connecter : ton compte est supprimé, après un email pour te prévenir. D’un ancien Secret Santa, je garde seulement de quoi éviter de te redonner la même personne.',

@@ -135,6 +135,9 @@ export const clip = <T extends string | null | undefined>(
   max: number,
 ): T => (typeof text === 'string' ? (text.slice(0, max) as T) : text);
 
+/** How many assistants one account may keep plugged. */
+export const MAX_ASSISTANTS = 10;
+
 /** What a token starts with, to be recognised in a log or a paste. */
 export const TOKEN_PREFIX = 'utt_';
 

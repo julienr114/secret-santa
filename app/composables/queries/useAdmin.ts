@@ -22,6 +22,8 @@ export type AppSwitches = {
   newSecretSantas: boolean;
   emails: boolean;
   signups: boolean;
+  /** « Suspendre les assistants » (ticket 133). */
+  assistants: boolean;
 };
 /** What to watch today (ticket 129). */
 export type AppToday = {
@@ -29,6 +31,8 @@ export type AppToday = {
   loginFailed: number;
   emailsRejected: number;
   serverErrors: number;
+  /** The calls of the assistants today (ticket 133). */
+  assistantCalls: number;
   refused: number;
   reportedSends: number;
   /** Reports of pages that wait for a decision (ticket 132). */

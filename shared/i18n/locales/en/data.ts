@@ -85,6 +85,8 @@ export default {
       'Cloudflare hosts the app and its database, Resend sends the emails. Both companies are American.',
     whereNotify:
       'With notifications, your phone’s service (Apple, Google or Mozilla) carries an encrypted message it can’t read.',
+    whereAssistant:
+      'If you plug in an assistant, it receives what it reads: your people’s first names and ages, your ideas. Never a draw result.',
     howLong: 'For how long',
     howLongText:
       'Three years without logging in: your account is deleted, after an email to warn you. Of a past Secret Santa, I only keep what stops you drawing the same person again.',

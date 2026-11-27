@@ -27,6 +27,7 @@ export default defineEventHandler(async (event) => {
     paused,
     emails,
     signups,
+    assistantsOff,
     counters,
     refused,
     reported,
@@ -38,6 +39,7 @@ export default defineEventHandler(async (event) => {
     isSwitchOn(db, 'new_secret_santas'),
     isSwitchOn(db, 'emails'),
     isSwitchOn(db, 'signups'),
+    isSwitchOn(db, 'assistants'),
     countersOf(db, day),
     refusedCount(db),
     db.select({ n: count() }).from(emailReports),
@@ -53,13 +55,20 @@ export default defineEventHandler(async (event) => {
       me: account.id === user.accountId,
     })),
     stats: { ...stats, load: appLoad(stats.groups) },
-    switches: { newSecretSantas: paused, emails, signups },
+    switches: {
+      newSecretSantas: paused,
+      emails,
+      signups,
+      assistants: assistantsOff,
+    },
     // Ticket 129: what to watch today, and the caps of the emails.
     today: {
       rateLimited: counters.day.rate_limited ?? 0,
       loginFailed: counters.day.login_failed ?? 0,
       emailsRejected: counters.day.emails_rejected ?? 0,
       serverErrors: counters.day.server_error ?? 0,
+      // Ticket 133: the calls of the assistants today.
+      assistantCalls: counters.day.assistant_calls ?? 0,
       // Ticket 130: not of the day, all of them.
       refused,
       reportedSends: reported[0]?.n ?? 0,

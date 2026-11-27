@@ -63,5 +63,6 @@ export default {
       other: '{count} new ideas on the list',
     },
     followed_person: '{name} is on the list',
+    link_stopped: 'The public link of “{name}” was stopped',
   },
 };

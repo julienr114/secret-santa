@@ -22,6 +22,8 @@ export const NEWS_KINDS = [
   'game_open',
   'followed_ideas',
   'followed_person',
+  // Ticket 132: the administrator stopped the public link of my list.
+  'link_stopped',
 ] as const;
 export type NewsKind = (typeof NEWS_KINDS)[number];
 
@@ -68,6 +70,7 @@ export const NEWS_SHAPE: Record<
   // Ticket 122: a list, or a person of it, that I follow.
   followed_ideas: { level: 'other', target: 'list' },
   followed_person: { level: 'other', target: 'list' },
+  link_stopped: { level: 'urgent', target: 'list' },
 };
 
 /**
@@ -104,6 +107,8 @@ export const NEWS_EMAIL: Record<NewsKind, 'news' | 'own' | 'never'> = {
   game_open: 'news',
   followed_ideas: 'news',
   followed_person: 'news',
+  // It has its own email, the one of moderation (ticket 132).
+  link_stopped: 'never',
 };
 
 /** Thirty days after it was seen, a news is gone (README 22.22). */

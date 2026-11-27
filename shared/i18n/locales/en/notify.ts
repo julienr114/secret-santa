@@ -62,6 +62,7 @@ export default {
         other: '{count} new ideas on the list',
       },
       followed_person: '{name} is on the list',
+      link_stopped: 'the public link of {name} was stopped',
     },
     footer: 'One email for each piece of news.',
   },

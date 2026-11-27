@@ -65,6 +65,7 @@ export default {
         other: '{count} nouvelles idées sur la liste',
       },
       followed_person: '{name} est sur la liste',
+      link_stopped: 'le lien public de {name} a été arrêté',
     },
     footer: 'Un email à chaque nouveauté.',
   },

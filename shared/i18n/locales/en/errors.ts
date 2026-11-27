@@ -2,6 +2,9 @@ import type fr from '../fr/errors';
 import type { Dict } from '../../types';
 
 export default {
+  public_stopped:
+    'The administrator stopped the public link of this list: “Everyone” stays closed.',
+  reason_required: 'Write the reason: it is sent to the author.',
   last_organiser:
     'You are the only person organising an event with other people in it. Hand the organising over to someone first.',
   unknown: 'Ouch, something got stuck. Try again in a moment.',

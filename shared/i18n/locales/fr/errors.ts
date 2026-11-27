@@ -1,5 +1,8 @@
 // Messages for API failure reasons (statusMessage of createError).
 export default {
+  public_stopped:
+    'L’administrateur a arrêté le lien public de cette liste : « Tout le monde » reste fermé.',
+  reason_required: 'Écris la raison : elle est envoyée à l’auteur.',
   last_organiser:
     'Tu es la seule personne à organiser un événement où d’autres participent. Passe l’organisation à quelqu’un d’autre d’abord.',
   unknown: 'Aïe, quelque chose a coincé. Réessaie dans un instant.',

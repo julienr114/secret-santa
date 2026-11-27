@@ -4,10 +4,12 @@ import {
   inactiveAccounts,
   markInactiveWarned,
 } from '#server/database/personalData';
+import { forgetModeration } from '#server/database/reports';
 import { appUrl, nowIso, secretsOf } from '#server/http/context';
 import { sendEmails } from '#server/http/email';
 import { buildInactiveEmail } from '#server/utils/inactiveEmail';
 import { inactiveBefore, purgeStage } from '#server/utils/personalData';
+import { moderationKeptSince } from '#server/utils/reports';
 import { localeOf } from '#shared/i18n';
 
 // Every morning (cron in wrangler.toml; ticket 131, README 22.26): an
@@ -22,9 +24,12 @@ export default defineNitroPlugin((nitroApp) => {
   nitroApp.hooks.hook('cloudflare:scheduled', async ({ env, controller }) => {
     if (controller?.cron === GAME_CRON) return;
     const d1 = (env as { DB?: D1Binding }).DB;
-    if (!d1 || !secretsOf().resendApiKey) return;
+    if (!d1) return;
     const db = dbOf(d1);
     const now = nowIso();
+    // The journal of moderation is kept a year (ticket 132), email or not.
+    await forgetModeration(db, moderationKeptSince(now)).catch(() => undefined);
+    if (!secretsOf().resendApiKey) return;
     const due = await inactiveAccounts(db, inactiveBefore(now), PER_RUN).catch(
       () => [],
     );

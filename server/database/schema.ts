@@ -514,6 +514,53 @@ export const emailReports = sqliteTable(
   (t) => [index('email_reports_party_idx').on(t.partyId)],
 );
 
+// « Signaler » (ticket 132): a page opened by a link, reported by whoever
+// read it, with or without an account. What is reported (a list, the page
+// of a person of a Secret Santa, an invitation) is named at the time, its
+// owner is the account that wrote it. The reply address, when given, is
+// kept only to answer and goes with the report after a year.
+export const contentReports = sqliteTable(
+  'content_reports',
+  {
+    id: text('id').primaryKey(),
+    // 'list', or 'party' for the pages of a person or an invitation.
+    kind: text('kind').notNull(),
+    targetId: text('target_id').notNull(),
+    label: text('label').notNull(),
+    ownerAccountId: text('owner_account_id'),
+    reason: text('reason').notNull(),
+    message: text('message').notNull().default(''),
+    replyEmail: text('reply_email'),
+    // The language of the page it was sent from, for the answers.
+    locale: text('locale').notNull().default('fr'),
+    // 'open', then the decision: 'closed', 'link_stopped', 'emails_cut',
+    // 'account_suspended'.
+    status: text('status').notNull().default('open'),
+    decisionReason: text('decision_reason'),
+    decidedAt: text('decided_at'),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [
+    index('content_reports_status_idx').on(t.status, t.createdAt),
+    index('content_reports_target_idx').on(t.kind, t.targetId),
+  ],
+);
+
+// The journal of moderation (ticket 132): each report and each decision,
+// with its date, kept a year.
+export const moderationLog = sqliteTable(
+  'moderation_log',
+  {
+    id: text('id').primaryKey(),
+    reportId: text('report_id').notNull(),
+    action: text('action').notNull(),
+    detail: text('detail').notNull().default(''),
+    byAccountId: text('by_account_id'),
+    at: text('at').notNull(),
+  },
+  (t) => [index('moderation_log_at_idx').on(t.at)],
+);
+
 // The phones that asked for notifications (ticket 124): one row per
 // device, its address at its push service and its keys; forgotten when
 // the push service no longer knows it.
@@ -695,6 +742,12 @@ export const giftLists = sqliteTable(
     // while a draft, the old list's band leads here (ticket 119). No
     // foreign key: the old list may be deleted meanwhile.
     carriedFrom: text('carried_from'),
+    // The administrator stopped its public link after a report (ticket
+    // 132): since when, why, and the rule it broke. « Tout le monde » stays
+    // off until it is reopened; the events it is shared in still see it.
+    publicStoppedAt: text('public_stopped_at'),
+    publicStoppedReason: text('public_stopped_reason'),
+    publicStoppedRule: text('public_stopped_rule'),
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
   },

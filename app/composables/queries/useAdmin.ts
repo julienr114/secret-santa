@@ -31,6 +31,8 @@ export type AppToday = {
   serverErrors: number;
   refused: number;
   reportedSends: number;
+  /** Reports of pages that wait for a decision (ticket 132). */
+  openReports: number;
 };
 /** The caps of the emails, with their gauges (ticket 129). */
 export type AppCaps = { emailsDay: Gauge; emailsMonth: Gauge };

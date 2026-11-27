@@ -82,7 +82,13 @@ describe('the shape of a news', () => {
       Object.entries(NEWS_SHAPE)
         .filter(([, shape]) => shape.level === 'urgent')
         .map(([kind]) => kind),
-    ).toEqual(['envelope', 'hint_request', 'list_invite', 'reminder']);
+    ).toEqual([
+      'envelope',
+      'hint_request',
+      'list_invite',
+      'reminder',
+      'link_stopped',
+    ]);
   });
 
   it('is seen by opening the thing it points at', () => {

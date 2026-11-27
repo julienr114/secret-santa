@@ -284,6 +284,11 @@ export const newsSectionsOf = async (
           case 'list': {
             const list = lists.find((one) => one.id === row.targetId);
             if (!list) return null;
+            // The bar of a list whose public link was stopped opens on why
+            // (ticket 132).
+            if (row.kind === 'link_stopped') {
+              return `/listes/${list.id}?pourquoi=1`;
+            }
             return heldLists.has(list.id) || row.kind === 'list_invite'
               ? `/listes/${list.id}`
               : `/l/${list.shareToken}`;

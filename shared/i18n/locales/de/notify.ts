@@ -63,6 +63,7 @@ export default {
         other: '{count} neue Ideen auf der Liste',
       },
       followed_person: '{name} steht auf der Liste',
+      link_stopped: 'der öffentliche Link von {name} wurde gestoppt',
     },
     footer: 'Eine E-Mail für jede Neuigkeit.',
   },

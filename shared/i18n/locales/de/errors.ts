@@ -2,6 +2,9 @@ import type fr from '../fr/errors';
 import type { Dict } from '../../types';
 
 export default {
+  public_stopped:
+    'Die Administration hat den öffentlichen Link dieser Liste gestoppt: „Alle“ bleibt geschlossen.',
+  reason_required: 'Schreibe die Begründung: sie wird an den Autor gesendet.',
   last_organiser:
     'Du organisierst als einzige Person ein Event, an dem andere teilnehmen. Übergib die Organisation zuerst an jemand anderen.',
   unknown: 'Autsch, da hat etwas gehakt. Versuch es gleich noch einmal.',

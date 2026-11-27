@@ -20,6 +20,9 @@ export default defineEventHandler(async (event) => {
   const { db, list } = await requireManagedList(event, 'share');
   const { ask } = await validatedBody(event, bodySchema);
   if (ask === 'on') {
+    if (list.publicStoppedAt) {
+      throw createError({ statusCode: 409, statusMessage: 'public_stopped' });
+    }
     const people = (await peopleOfLists(db, [list.id])).get(list.id) ?? [];
     const missing = shareMissing({
       title: list.title,

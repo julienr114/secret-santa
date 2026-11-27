@@ -482,6 +482,11 @@ export type SharingSummary = {
   events: string[];
   /** How many members of these events see it, its holders aside. */
   members: number;
+  /**
+   * The administrator stopped its public link (ticket 132): why, and the
+   * rule it broke. « Tout le monde » stays closed.
+   */
+  stopped: { reason: string; rule: string } | null;
 };
 
 /**
@@ -512,6 +517,12 @@ const sharingSummary = async (
       all.map((row) => row.id),
       holders.map((holder) => holder.email),
     ),
+    stopped: list.publicStoppedAt
+      ? {
+          reason: list.publicStoppedReason ?? '',
+          rule: list.publicStoppedRule ?? 'other',
+        }
+      : null,
   };
 };
 

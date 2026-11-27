@@ -24,6 +24,11 @@ export default defineEventHandler(async (event) => {
   const body = await validatedBody(event, bodySchema);
   const account = await findAccountById(db, user.accountId);
   if (!account) throw createError({ statusCode: 401 });
+  // The administrator stopped its public link (ticket 132): « Tout le monde »
+  // stays closed until they reopen it.
+  if (body.isPublic && list.publicStoppedAt) {
+    throw createError({ statusCode: 409, statusMessage: 'public_stopped' });
+  }
   const options = await sharingOptions(db, list.id, account);
   const offered = new Set(options.map((option) => option.id));
   // « Celui qui m'a tiré » where I take part in a Secret Santa, or kept

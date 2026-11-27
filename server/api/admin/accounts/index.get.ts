@@ -8,6 +8,7 @@ import { emailReports } from '#server/database/schema';
 import { count } from 'drizzle-orm';
 import { nowIso } from '#server/http/context';
 import { EMAIL_CAPS, gaugeOf } from '#server/utils/spend';
+import { openReportsCount } from '#server/database/reports';
 import { requireSuperAdmin } from '#server/http/auth';
 import { appLoad } from '#server/utils/quota';
 
@@ -29,6 +30,7 @@ export default defineEventHandler(async (event) => {
     counters,
     refused,
     reported,
+    openReports,
   ] = await Promise.all([
     listAdminAccounts(db),
     appStats(db),
@@ -39,6 +41,7 @@ export default defineEventHandler(async (event) => {
     countersOf(db, day),
     refusedCount(db),
     db.select({ n: count() }).from(emailReports),
+    openReportsCount(db),
   ]);
   return {
     accounts: accounts.map((account) => ({
@@ -60,6 +63,8 @@ export default defineEventHandler(async (event) => {
       // Ticket 130: not of the day, all of them.
       refused,
       reportedSends: reported[0]?.n ?? 0,
+      // Ticket 132: the reports of pages that wait for a decision.
+      openReports,
     },
     caps: {
       emailsDay: gaugeOf(counters.day.emails_sent ?? 0, EMAIL_CAPS.day),

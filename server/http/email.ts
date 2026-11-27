@@ -41,6 +41,8 @@ export type OutgoingEmail = Email & {
   locale?: Locale;
   by?: string | null;
   sentBy?: SentBy & { name: string | null };
+  /** Where an answer goes: the contact address, for moderation (ticket 132). */
+  replyTo?: string;
 };
 
 export const emailConfigured = (event: H3Event): boolean =>
@@ -59,13 +61,14 @@ const postBatch = async (
       'content-type': 'application/json',
     },
     body: JSON.stringify(
-      emails.map(({ to, subject, text, html, headers }) => ({
+      emails.map(({ to, subject, text, html, headers, replyTo }) => ({
         from: emailFrom,
         to: [to],
         subject,
         text,
         html,
         ...(headers ? { headers } : {}),
+        ...(replyTo ? { reply_to: replyTo } : {}),
       })),
     ),
   }).catch(() => null);

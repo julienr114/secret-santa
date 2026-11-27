@@ -43,58 +43,58 @@ export default {
   privacy: {
     title: 'Your data, in plain words',
     intro:
-      'Under the Tree is made by one person, Julien, for his families. No ads, no trackers, nothing sold. Here is everything the app knows, and who sees it.',
-    knows: 'What the app knows, and who sees it',
+      'Under the Tree is for running a Secret Santa (everyone gives a gift to a person drawn at random) and for sharing gift lists. I’m Julien: I made it and I host it. No ads, no trackers, nothing is sold. This page says what the app keeps about you and who can read it. You don’t need an account to read it.',
+    knows: 'What the app keeps, and who can read it',
     rows: {
       name: {
         title: 'Your first name and your icon',
-        text: 'The members of your events, and whoever opens a list you are on.',
+        text: 'The other members of the events you’re in, and the people who open a gift list you appear on.',
       },
       email: {
         title: 'Your email address',
-        text: 'The organisers of the events you join. It is used to log you in and to tell you things.',
+        text: 'The people who organise an event you join. It is used to send you your login link and what concerns you.',
       },
       draw: {
-        title: 'Who you give to',
-        text: 'Only you. The organiser does not see it. As a last resort, they can look at one result, one at a time: every member then reads it in the journal, with the first name concerned. They can also reveal the draw to the whole event, and the journal says so.',
+        title: 'The person you give to',
+        text: 'Only you. The person organising can’t see it. If something really goes wrong, they can look at one result at a time: every member then reads it in the event’s journal, with the first name concerned. They can also show the whole draw to everyone, and the journal says that too.',
       },
       list: {
         title: 'Your gift list and your tastes',
-        text: 'Whoever you choose in “Who sees your list?”: the members of an event, or only the person who drew you. With a link open to everyone, anyone who has the link.',
+        text: 'Only the people you picked in “Who sees your list?”: the members of an event, or just the person who drew you. If you open your list to everyone, anyone with the link can read it.',
       },
       ticks: {
-        title: 'What you tick on a list',
-        text: 'Those who hold the list see your first name, or “Anonymous” if you choose.',
+        title: 'What you tick on someone’s list',
+        text: 'The people who hold that list see your first name, or “Anonymous” if you prefer.',
       },
       journal: {
-        title: 'The event’s journal',
-        text: 'All members: who opened their envelope, and when. Never who drew whom.',
+        title: 'An event’s journal',
+        text: 'All members can read it. It says who found out their draw, and when. It never says who drew whom.',
       },
     },
-    never: 'Never asked: a password, a phone number, your location.',
-    plainly: 'What you should know, plainly',
-    key: 'The draw results are encrypted, but the key is on the server. Whoever hosts the app, Julien, could technically read them. He promises not to.',
+    never: 'I never ask for a password, a phone number or your location.',
+    plainly: 'What may bother you',
+    key: 'The draw results are encrypted, but the key is on the server I use. Technically, I could read them. I promise never to.',
     admin:
-      'As the administrator, he sees the accounts: the address, the events, the date of the last visit.',
-    added: 'If someone else added you',
+      'Since I run the app, I can see the list of accounts: the email address, the events and the date of the last visit.',
+    added: 'If someone added you without asking',
     addedText:
-      'The first email tells you who, and why. You can refuse all emails in one tap, and ask for your first name and address to be removed.',
+      'Someone may have typed your first name or address to invite you. In that case, the first email you get says who did it and why. You can refuse all of Under the Tree’s emails in one tap, and ask me to erase your first name and address.',
     children: 'Children',
     childrenText:
-      'A list can hold a child’s first name, age and sizes. Only the members of the events the list is in see them. If it is open to everyone, anyone who has the link: whoever holds it can change that link, or stop it. Search engines do not read lists.',
-    where: 'Where the data is',
+      'A gift list can hold a child’s first name, age and sizes. Only the members of the events the list appears in can see them. If the list is open to everyone, anyone with the link can: the person who holds it can change that link or close it. Search engines don’t read lists.',
+    where: 'Where your data is',
     whereText:
-      'With two providers, and nowhere else: Cloudflare for the app and its database, Resend for sending emails.',
+      'With two services, and nowhere else: Cloudflare, which runs the app and keeps its database, and Resend, which sends the emails.',
     whereNotify:
-      'If you turn notifications on, your phone’s own service (Apple, Google, Mozilla) carries an encrypted message it cannot read.',
+      'If you turn on notifications on your phone, your phone’s own service (Apple, Google or Mozilla) carries them. It only sees an encrypted message it can’t read.',
     howLong: 'For how long',
     howLongText:
-      'An account nobody has visited for three years is deleted, after an email that warns. Of past Secret Santas, only what keeps you from drawing the same person again is left.',
+      'An account nobody has logged in to for three years is deleted, after an email that warns you. Of past Secret Santas, I only keep what stops you drawing the same person year after year.',
     rights: 'Your rights',
     rightsText:
-      'At any time you can download your data, delete your account and refuse emails, from “My account”. For anything else, {link}: Julien answers within a month.',
-    rightsLink: 'write to Julien',
-    cnil: 'If the answer does not suit you, you can complain to the CNIL, the French authority that protects personal data: {link}.',
+      'From “My account” you can at any time download your data, delete your account or refuse emails. For anything else, {link}: I answer within a month.',
+    rightsLink: 'write to me',
+    cnil: 'If my answer doesn’t suit you, you can contact the CNIL, the French authority that protects personal data: {link}.',
     open: 'Open “My data”',
     legal: 'Legal notice',
   },

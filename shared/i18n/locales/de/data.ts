@@ -100,7 +100,7 @@ export default {
     title: 'Impressum',
     publisher: 'Herausgeber',
     publisherText:
-      'Under the Tree wird privat und ohne Gewinnabsicht von Julien herausgegeben. Kontakt: {link}.',
+      'Under the Tree wird nicht beruflich und ohne Gewinnabsicht herausgegeben. Der Herausgeber hat dem Hoster seine Identität mitgeteilt, was das Gesetz erlaubt, um anonym zu bleiben. Kontakt: {link}.',
     host: 'Hosting',
     hostText:
       'Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA: die App und ihre Datenbank.',

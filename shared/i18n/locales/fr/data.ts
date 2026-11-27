@@ -97,7 +97,7 @@ export default {
     title: 'Mentions légales',
     publisher: 'Éditeur',
     publisherText:
-      'Under the Tree est édité à titre personnel et sans but lucratif par Julien. Contact : {link}.',
+      'Under the Tree est édité à titre non professionnel et sans but lucratif. Son éditeur a communiqué son identité à l’hébergeur, ce que la loi permet pour rester anonyme. Contact : {link}.',
     host: 'Hébergement',
     hostText:
       'Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis : l’application et sa base de données.',

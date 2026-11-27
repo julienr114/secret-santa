@@ -100,7 +100,7 @@ export default {
     title: 'Legal notice',
     publisher: 'Publisher',
     publisherText:
-      'Under the Tree is published personally and without profit by Julien. Contact: {link}.',
+      'Under the Tree is published on a non-professional basis and without profit. Its publisher has given their identity to the host, which the law allows in order to stay anonymous. Contact: {link}.',
     host: 'Hosting',
     hostText:
       'Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, United States: the app and its database.',

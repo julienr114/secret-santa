@@ -40,32 +40,32 @@ export default {
   privacy: {
     title: 'Tes données, en clair',
     intro:
-      'Under the Tree sert à organiser un Secret Santa et à partager des listes de cadeaux. Je l’ai fait seul et je l’héberge. Pas de publicité, pas de traceur, rien n’est revendu. Voici ce que l’application garde sur toi.',
+      'Under the Tree est fait par une seule personne : moi, Julien. Je l’ai fait et je l’héberge, pour organiser un Secret Santa et partager des listes de cadeaux. Pas de publicité, pas de traceur, rien n’est revendu. Voici ce que l’application garde sur toi, et qui le voit.',
     knows: 'Ce qu’elle garde, et qui le voit',
     rows: {
       name: {
         title: 'Ton prénom et ton icône',
-        text: 'Les autres membres de tes événements.',
+        text: 'Vu par les autres membres de tes événements.',
       },
       email: {
         title: 'Ton adresse email',
-        text: 'Les personnes qui organisent les événements que tu rejoins. Elle sert à te connecter.',
+        text: 'Vue par les personnes qui organisent les événements que tu rejoins. Elle sert à te connecter.',
       },
       draw: {
         title: 'À qui tu offres',
-        text: 'Toi seul. Pas même la personne qui organise : en dernier recours, elle peut regarder un résultat à la fois, et tous les membres le lisent alors dans le journal.',
+        text: 'Vu par toi seul. Pas même la personne qui organise : en dernier recours, elle peut regarder un résultat à la fois, et tous les membres le lisent alors dans le journal.',
       },
       list: {
         title: 'Ta liste de cadeaux',
-        text: 'Seulement les personnes que tu choisis. Si tu l’ouvres à tout le monde, quiconque a le lien.',
+        text: 'Vue par les personnes que tu choisis. Si tu l’ouvres à tout le monde, par quiconque a le lien.',
       },
       ticks: {
         title: 'Ce que tu coches chez les autres',
-        text: 'Ton prénom est visible de la personne qui tient la liste, sauf si tu choisis « Anonyme ».',
+        text: 'Ton prénom est vu par la personne qui tient la liste, sauf si tu choisis « Anonyme ».',
       },
       journal: {
         title: 'Le journal d’un événement',
-        text: 'Lu par tous les membres : qui a découvert son tirage, et quand. Jamais qui a tiré qui.',
+        text: 'Vu par tous les membres : qui a découvert son tirage, et quand. Jamais qui a tiré qui.',
       },
     },
     never: 'Jamais de mot de passe, de numéro de téléphone ni de position.',

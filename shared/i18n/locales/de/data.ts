@@ -43,32 +43,32 @@ export default {
   privacy: {
     title: 'Deine Daten, im Klartext',
     intro:
-      'Under the Tree dient dazu, ein Wichteln zu organisieren und Wunschlisten zu teilen. Ich habe die App allein gemacht und hoste sie. Keine Werbung, keine Tracker, nichts wird verkauft. Hier steht, was die App über dich speichert.',
+      'Under the Tree wird von einer einzigen Person gemacht: von mir, Julien. Ich habe die App gebaut und hoste sie, um ein Wichteln zu organisieren und Wunschlisten zu teilen. Keine Werbung, keine Tracker, nichts wird verkauft. Hier steht, was die App über dich speichert und wer es sieht.',
     knows: 'Was sie speichert, und wer es sieht',
     rows: {
       name: {
         title: 'Dein Vorname und dein Icon',
-        text: 'Die anderen Mitglieder deiner Veranstaltungen.',
+        text: 'Gesehen von den anderen Mitgliedern deiner Veranstaltungen.',
       },
       email: {
         title: 'Deine E-Mail-Adresse',
-        text: 'Die Personen, die die Veranstaltungen organisieren, denen du beitrittst. Sie dient zur Anmeldung.',
+        text: 'Gesehen von den Personen, die die Veranstaltungen organisieren, denen du beitrittst. Sie dient zur Anmeldung.',
       },
       draw: {
         title: 'Wen du beschenkst',
-        text: 'Nur du. Nicht einmal die Person, die organisiert: Als letzte Möglichkeit kann sie ein Ergebnis nach dem anderen ansehen, und alle Mitglieder lesen es dann im Protokoll.',
+        text: 'Gesehen nur von dir. Nicht einmal die Person, die organisiert: Als letzte Möglichkeit kann sie ein Ergebnis nach dem anderen ansehen, und alle Mitglieder lesen es dann im Protokoll.',
       },
       list: {
         title: 'Deine Wunschliste',
-        text: 'Nur die Personen, die du wählst. Öffnest du sie für alle, jede Person mit dem Link.',
+        text: 'Gesehen von den Personen, die du wählst. Öffnest du sie für alle, von jeder Person mit dem Link.',
       },
       ticks: {
         title: 'Was du auf den Listen anderer abhakst',
-        text: 'Dein Vorname ist für die Person sichtbar, die die Liste führt, außer du wählst „Anonym“.',
+        text: 'Dein Vorname wird von der Person gesehen, die die Liste führt, außer du wählst „Anonym“.',
       },
       journal: {
         title: 'Das Protokoll einer Veranstaltung',
-        text: 'Von allen Mitgliedern lesbar: wer seine Auslosung entdeckt hat, und wann. Nie, wer wen gezogen hat.',
+        text: 'Gesehen von allen Mitgliedern: wer seine Auslosung entdeckt hat, und wann. Nie, wer wen gezogen hat.',
       },
     },
     never: 'Nie ein Passwort, eine Telefonnummer oder ein Standort.',

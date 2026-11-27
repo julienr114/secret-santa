@@ -43,32 +43,32 @@ export default {
   privacy: {
     title: 'Your data, in plain words',
     intro:
-      'Under the Tree is for running a Secret Santa and sharing gift lists. I made it alone and I host it. No ads, no trackers, nothing is sold. Here is what the app keeps about you.',
+      'Under the Tree is made by one person: me, Julien. I made it and I host it, to run a Secret Santa and share gift lists. No ads, no trackers, nothing is sold. Here is what the app keeps about you, and who sees it.',
     knows: 'What it keeps, and who sees it',
     rows: {
       name: {
         title: 'Your first name and your icon',
-        text: 'The other members of your events.',
+        text: 'Seen by the other members of your events.',
       },
       email: {
         title: 'Your email address',
-        text: 'The people who organise the events you join. It is used to log you in.',
+        text: 'Seen by the people who organise the events you join. It is used to log you in.',
       },
       draw: {
         title: 'Who you give to',
-        text: 'Only you. Not even the person organising: as a last resort they can look at one result at a time, and every member then reads it in the journal.',
+        text: 'Seen by you alone. Not even the person organising: as a last resort they can look at one result at a time, and every member then reads it in the journal.',
       },
       list: {
         title: 'Your gift list',
-        text: 'Only the people you choose. If you open it to everyone, anyone with the link.',
+        text: 'Seen by the people you choose. If you open it to everyone, by anyone with the link.',
       },
       ticks: {
         title: 'What you tick on other people’s lists',
-        text: 'Your first name is visible to the person who holds the list, unless you choose “Anonymous”.',
+        text: 'Your first name is seen by the person who holds the list, unless you choose “Anonymous”.',
       },
       journal: {
         title: 'An event’s journal',
-        text: 'Read by all members: who found out their draw, and when. Never who drew whom.',
+        text: 'Seen by all members: who found out their draw, and when. Never who drew whom.',
       },
     },
     never: 'Never a password, a phone number or a location.',

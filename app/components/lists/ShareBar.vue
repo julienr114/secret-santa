@@ -425,6 +425,9 @@ const onCopy = async () => {
                 v-model:adding="adding"
                 :list-id="doc.list.id"
                 :stopped="stopped !== null"
+                :with-children="
+                  doc.people.some((person) => !person.member.linked)
+                "
                 @someone-else="goTo('inviter', 'someone-else')"
                 @ask="onAsk"
               />

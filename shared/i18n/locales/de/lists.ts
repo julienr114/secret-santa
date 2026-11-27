@@ -161,6 +161,8 @@ export default {
     open: {
       title: 'Für alle öffnen?',
       body: 'Alle mit dem Link können deine Liste sehen und ein Geschenk abhaken, ohne Konto.',
+      bodyChildren:
+        'Jede Person mit dem Link kann deine Liste sehen und ein Geschenk abhaken, ohne Konto. Sie sieht auch die Vornamen, das Alter und die Größen.',
       submit: 'Öffnen',
     },
     changeLink: 'Link ändern',

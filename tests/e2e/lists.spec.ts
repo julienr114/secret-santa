@@ -358,6 +358,8 @@ test('a list is written in its document, and shared', async ({ page }) => {
     'Ouvrir à tout le monde ?',
   );
   await expect(opening).toContainText('sans compte');
+  // Léo has no account of his own: his first name, age and sizes show too.
+  await expect(opening).toContainText('prénoms, âges et tailles');
   await expect(opening.getByRole('button', { name: 'Annuler' })).toHaveCount(0);
   await page.getByTestId('share-back').click();
   await expect(page.getByTestId('share-stage')).toContainText('Brouillon');
@@ -543,6 +545,8 @@ test('a document left empty is not kept', async ({ page }) => {
   await expect(page).toHaveURL(/nouvelle=1/);
   await hydrated(page);
   const draft = new URL(page.url()).pathname.split('/').at(-1);
+  // The list is read before one leaves it: the draft goes only once known.
+  await expect(page.getByTestId('share-open')).toBeVisible();
   await page.getByRole('button', { name: 'Retour' }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect

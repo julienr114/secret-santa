@@ -159,6 +159,8 @@ export default {
     open: {
       title: 'Open to everyone?',
       body: 'Anyone with the link will be able to see your list and tick a gift, without an account.',
+      bodyChildren:
+        'Anyone with the link will be able to see your list and tick a gift, without an account. They will also see the first names, ages and sizes.',
       submit: 'Open',
     },
     changeLink: 'Change the link',

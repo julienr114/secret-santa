@@ -162,6 +162,8 @@ export default {
     open: {
       title: 'Ouvrir à tout le monde ?',
       body: 'Toute personne qui a le lien pourra voir ta liste et cocher un cadeau, sans compte.',
+      bodyChildren:
+        'Toute personne qui a le lien pourra voir ta liste et cocher un cadeau, sans compte. Elle y verra aussi les prénoms, âges et tailles.',
       submit: 'Ouvrir',
     },
     changeLink: 'Changer de lien',

@@ -30,6 +30,8 @@ const props = defineProps<{
   listId: string;
   /** The administrator stopped the public link: « Tout le monde » is shut. */
   stopped?: boolean;
+  /** The list has someone without an account (a child, a relative): opening it shows their first name, age and sizes. */
+  withChildren?: boolean;
 }>();
 const emit = defineEmits<{
   'someone-else': [];
@@ -215,7 +217,11 @@ const onChoice = async (choice: 'chosen' | 'everyone') => {
       'ask',
       {
         title: t('lists.sharing.open.title'),
-        text: t('lists.sharing.open.body'),
+        text: t(
+          props.withChildren
+            ? 'lists.sharing.open.bodyChildren'
+            : 'lists.sharing.open.body',
+        ),
         submit: t('lists.sharing.open.submit'),
         step: { kind: 'save', ask: changed({ isPublic: true }) },
       },

@@ -5,8 +5,8 @@ import { LOGIN, useLogoutMutation } from '~/composables/queries/useSession';
 
 // The menu of someone logged in, at the top right of every screen, opened
 // by their own icon (docs/spec/v3/accueil-et-creation.md): « Mon compte »
-// first, with the first name and the address; « Langue »; « Se
-// déconnecter ». The administration is a tab of the bar at the bottom. It
+// first, with the first name and the address; « Langue »; « À propos »
+// (ticket 126); « Se déconnecter ». The administration is a tab of the bar at the bottom. It
 // sets the language itself, chosen in a sheet (a menu beside the menu
 // does not fit a phone), and tells the screen which one.
 defineOptions({ inheritAttrs: false });
@@ -53,6 +53,11 @@ const menu = computed(() => [
       onSelect: () => {
         choosing.value = true;
       },
+    },
+    {
+      label: t('about.title'),
+      icon: 'i-lucide-info',
+      to: '/a-propos',
     },
     {
       label: t('common.actions.logout'),

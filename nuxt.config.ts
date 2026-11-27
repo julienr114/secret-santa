@@ -87,6 +87,12 @@ export default defineNuxtConfig({
       // it, « Tes données, en clair » and « Mentions légales » answer 404,
       // and no screen offers to write to Julien.
       contactEmail: '',
+      // « À propos » (ticket 126): the profiles and the page of donations,
+      // empty until Julien gives them; a block without its address is not
+      // shown. GitHub is the profile, never the repository (README 22.24).
+      linkedinUrl: '',
+      githubUrl: '',
+      coffeeUrl: '',
     },
   },
   css: ['~/assets/css/main.css'],

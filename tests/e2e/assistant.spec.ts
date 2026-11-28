@@ -81,6 +81,21 @@ test('plugs an assistant, which adds an idea, and is cut at once when unplugged'
   expect(
     listed.body.result.tools.map((tool: { name: string }) => tool.name),
   ).toContain('add_line');
+  // On connecting, the server presents itself (ticket 183): a title, the
+  // instructions, and for each tool when to use it and its annotations.
+  const init = await rpc(api, token, 'initialize', {
+    protocolVersion: '2025-06-18',
+  });
+  expect(init.body.result.serverInfo.title).toBe('Under the Tree');
+  expect(init.body.result.instructions).toContain('whoami');
+  const addLine = listed.body.result.tools.find(
+    (tool: { name: string }) => tool.name === 'add_line',
+  );
+  expect(addLine.description).toContain('Use when');
+  expect(addLine.annotations.readOnlyHint).toBe(false);
+  expect(addLine.inputSchema.properties.listId.description).toContain(
+    'list_my_lists',
+  );
   const added = await rpc(api, token, 'tools/call', {
     name: 'add_line',
     arguments: {

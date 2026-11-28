@@ -20,6 +20,7 @@ import moderation from './moderation';
 import assistant from './assistant';
 import about from './about';
 import landing from './landing';
+import ia from './ia';
 
 export default {
   common,
@@ -44,4 +45,5 @@ export default {
   assistant,
   about,
   landing,
+  ia,
 };

@@ -161,5 +161,13 @@ const onCopy = async () => {
     </section>
 
     <p class="px-1 text-sm text-toned">{{ t('assistant.never') }}</p>
+    <NuxtLink
+      to="/ia"
+      class="flex min-h-11 items-center gap-1 px-1 text-[15px] font-bold text-primary"
+      data-testid="assistant-more"
+    >
+      {{ t('ia.more') }}
+      <UIcon name="i-lucide-chevron-right" class="size-4" aria-hidden="true" />
+    </NuxtLink>
   </AdminScreen>
 </template>

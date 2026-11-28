@@ -373,6 +373,18 @@ const contact = useContact();
         <p class="text-sm leading-[1.4] text-lilac-700">
           {{ t('landing.ai.secret') }}
         </p>
+        <NuxtLink
+          to="/ia"
+          class="flex min-h-11 items-center gap-1 self-start text-[15px] font-bold text-lilac-700"
+          data-testid="landing-ai-link"
+        >
+          {{ t('ia.title') }}
+          <UIcon
+            name="i-lucide-chevron-right"
+            class="size-4"
+            aria-hidden="true"
+          />
+        </NuxtLink>
       </section>
 
       <section

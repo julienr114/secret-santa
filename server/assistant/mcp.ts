@@ -21,6 +21,7 @@ import {
   type Refusal,
   type ToolName,
 } from '#server/utils/assistant';
+import { INSTRUCTIONS, toolHeader } from '#server/utils/assistantDoc';
 import {
   TOOL_SPECS,
   isRefusal,
@@ -185,7 +186,9 @@ const toolsListed = (assistant: AssistantRow) =>
   TOOL_NAMES.filter((name) => mayCall(grantedOf(assistant), name)).map(
     (name) => ({
       name,
-      description: TOOL_SPECS[name].description,
+      // What it does and when to use it, its title and its annotations
+      // (ticket 183): fixed texts, never anything from the database.
+      ...toolHeader(name, TOOL_SPECS[name].description),
       inputSchema: z.toJSONSchema(TOOL_SPECS[name].input as z.ZodType, {
         io: 'input',
       }),
@@ -244,7 +247,12 @@ export const answer = async (
       return ok({
         protocolVersion: PROTOCOLS.find((p) => p === asked) ?? PROTOCOLS[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: 'under-the-tree', version: '1' },
+        serverInfo: {
+          name: 'under-the-tree',
+          title: 'Under the Tree',
+          version: '1',
+        },
+        instructions: INSTRUCTIONS,
       });
     }
     case 'ping':

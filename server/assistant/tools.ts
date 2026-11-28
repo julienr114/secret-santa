@@ -136,6 +136,37 @@ type Tool<S extends z.ZodType> = {
 const tool = <S extends z.ZodType>(spec: Tool<S>) => spec;
 
 const id = z.string().min(1).max(64);
+
+// What an identifier is and where it comes from, said once for the AI that
+// reads the schema (ticket 183). Fixed English texts.
+const LIST_ID = id.describe(
+  'Id of the list, from list_my_lists (or list_lists_shared_with_me to read one of someone else).',
+);
+const LINE_ID = id.describe(
+  'Id of the line (an idea or a title) of the list, from get_list.',
+);
+const SANTA_ID = id.describe(
+  'Id of the Secret Santa, from list_my_events (it must not be drawn yet).',
+);
+const MEMBER_ID = id.describe(
+  'Id of a member of the event, from list_my_events.',
+);
+const IDEA_ID = id.describe('Id of the idea, from get_list.');
+// Described last: a description set before `.nullable()` or `.optional()`
+// does not reach the schema the AI reads.
+const LINK = z
+  .url({ protocol: /^https?$/ })
+  .max(2000)
+  .nullable()
+  .optional()
+  .describe('An http or https link, up to 2000 characters; null clears it.');
+const STARS = z
+  .number()
+  .int()
+  .min(0)
+  .max(3)
+  .optional()
+  .describe('How much it is wanted, from 0 to 3 stars.');
 const SHORT = 80;
 
 const todayOf = (ctx: Ctx) => ctx.now.slice(0, 10);
@@ -258,12 +289,28 @@ const guessOf = (mode: 'none' | 'who_gives_me' | 'all_pairs', date: string) =>
       };
 
 const santaFields = {
-  name: editionInputSchema.shape.label.optional(),
-  date: editionInputSchema.shape.eventDate.optional(),
-  budget: editionInputSchema.shape.budget,
-  note: editionInputSchema.shape.guardianMessage,
-  guessWho: z.enum(['none', 'who_gives_me', 'all_pairs']).optional(),
-  avoidSame: z.boolean().optional(),
+  name: editionInputSchema.shape.label
+    .optional()
+    .describe('The name of the Secret Santa, e.g. "Noël 2027".'),
+  date: editionInputSchema.shape.eventDate
+    .optional()
+    .describe('The day of the exchange, YYYY-MM-DD.'),
+  budget: editionInputSchema.shape.budget.describe(
+    'The budget per gift, as a number; null for none.',
+  ),
+  note: editionInputSchema.shape.guardianMessage.describe(
+    'A word for the participants, shown in their envelope; null for none.',
+  ),
+  guessWho: z
+    .enum(['none', 'who_gives_me', 'all_pairs'])
+    .optional()
+    .describe(
+      'The game "Devine qui": "none", "who_gives_me" (each guesses who gives to them) or "all_pairs" (everyone guesses every pair).',
+    ),
+  avoidSame: z
+    .boolean()
+    .optional()
+    .describe('True to avoid giving to the same person as in earlier years.'),
 };
 
 /** The last year of an event: its number and its date. */
@@ -411,7 +458,7 @@ export const TOOL_SPECS = {
   get_list: tool({
     description:
       "One list in full: title, word, date; its people with their profile (first name, age, sizes, tastes); their lines in order, titles and ideas (id, text, link, stars), and the state of each idea: free, taken, open_group or mine. No state on the part that is the account's own.",
-    input: z.object({ listId: id }),
+    input: z.object({ listId: LIST_ID }),
     run: async (ctx, { listId }) => {
       const { list } = await openList(ctx, listId);
       const doc = await visitorDocument(ctx.db, list, ctx.account.id);
@@ -676,17 +723,29 @@ export const TOOL_SPECS = {
     description:
       'Adds an idea (with an optional link and 0 to 3 stars for how much it is wanted) or a title to a person of a list the account holds, after a given line or at the end.',
     input: z.object({
-      listId: id,
-      personId: id,
-      kind: z.enum(['idea', 'title']).default('idea'),
-      text: z.string().trim().max(IDEA_TEXT_MAX),
-      link: z
-        .url({ protocol: /^https?$/ })
-        .max(2000)
+      listId: LIST_ID,
+      personId: id.describe(
+        'Id of the person of the list the line is for, from get_list or list_my_lists.',
+      ),
+      kind: z
+        .enum(['idea', 'title'])
+        .default('idea')
+        .describe(
+          '"idea" is a gift idea; "title" sorts the ideas under it. Defaults to "idea".',
+        ),
+      text: z
+        .string()
+        .trim()
+        .max(IDEA_TEXT_MAX)
+        .describe(`The text of the line, up to ${IDEA_TEXT_MAX} characters.`),
+      link: LINK,
+      stars: STARS,
+      after: id
         .nullable()
-        .optional(),
-      stars: z.number().int().min(0).max(3).optional(),
-      after: id.nullable().optional(),
+        .optional()
+        .describe(
+          'Id of the line to put it after. Leave out, or null, to put it at the end.',
+        ),
     }),
     run: async (ctx, args) => {
       const list = await heldList(ctx, args.listId);
@@ -726,15 +785,16 @@ export const TOOL_SPECS = {
       'Changes the text, the link and/or the stars (0 to 3) of a line of a list the account holds. Nothing else changes.',
     input: z
       .object({
-        listId: id,
-        lineId: id,
-        text: z.string().trim().max(IDEA_TEXT_MAX).optional(),
-        link: z
-          .url({ protocol: /^https?$/ })
-          .max(2000)
-          .nullable()
-          .optional(),
-        stars: z.number().int().min(0).max(3).optional(),
+        listId: LIST_ID,
+        lineId: LINE_ID,
+        text: z
+          .string()
+          .trim()
+          .max(IDEA_TEXT_MAX)
+          .optional()
+          .describe(`The new text, up to ${IDEA_TEXT_MAX} characters.`),
+        link: LINK,
+        stars: STARS,
       })
       .refine(
         (args) =>
@@ -766,7 +826,7 @@ export const TOOL_SPECS = {
   remove_line: tool({
     description:
       'Removes a line of a list the account holds, as the application would. A line somebody gives is refused: remove it in the application, which asks first.',
-    input: z.object({ listId: id, lineId: id }),
+    input: z.object({ listId: LIST_ID, lineId: LINE_ID }),
     run: async (ctx, args) => {
       const list = await heldList(ctx, args.listId);
       const idea = await findIdea(ctx.db, list.id, args.lineId);
@@ -794,16 +854,45 @@ export const TOOL_SPECS = {
       'Changes what is written for the account or one of its people: "right now", "avoid or already has", and the sizes. Never the name, the birth date, the address or the icon.',
     input: z
       .object({
-        personId: id,
-        lately: z.string().trim().max(HINT_TEXT_MAX).nullable().optional(),
-        avoid: z.string().trim().max(HINT_TEXT_MAX).nullable().optional(),
+        personId: id.describe(
+          'Id of the person (the account itself or a relative), from list_my_people.',
+        ),
+        lately: z
+          .string()
+          .trim()
+          .max(HINT_TEXT_MAX)
+          .nullable()
+          .optional()
+          .describe(
+            `What is wanted right now, up to ${HINT_TEXT_MAX} characters; null clears it.`,
+          ),
+        avoid: z
+          .string()
+          .trim()
+          .max(HINT_TEXT_MAX)
+          .nullable()
+          .optional()
+          .describe(
+            `What to avoid or what the person already has, up to ${HINT_TEXT_MAX} characters; null clears it.`,
+          ),
         clothingSize: z
           .string()
           .trim()
           .max(MEMBER_FIELD_MAX)
           .nullable()
-          .optional(),
-        shoeSize: z.string().trim().max(MEMBER_FIELD_MAX).nullable().optional(),
+          .optional()
+          .describe(
+            `The clothing size, up to ${MEMBER_FIELD_MAX} characters; null clears it.`,
+          ),
+        shoeSize: z
+          .string()
+          .trim()
+          .max(MEMBER_FIELD_MAX)
+          .nullable()
+          .optional()
+          .describe(
+            `The shoe size, up to ${MEMBER_FIELD_MAX} characters; null clears it.`,
+          ),
       })
       .refine(
         (args) =>
@@ -844,7 +933,7 @@ export const TOOL_SPECS = {
   claim_idea: tool({
     description:
       "Ticks a free idea of someone else's part of a list: \"I give this\", in the account's own name. Never an idea of the account's own part, a taken one, or a gift given by several.",
-    input: z.object({ ideaId: id }),
+    input: z.object({ ideaId: IDEA_ID }),
     run: async (ctx, { ideaId }) => {
       const { db, account } = ctx;
       const [found] = await db
@@ -903,7 +992,7 @@ export const TOOL_SPECS = {
   unclaim_idea: tool({
     description:
       "Takes off the account's own tick of an idea. Never somebody else's.",
-    input: z.object({ ideaId: id }),
+    input: z.object({ ideaId: IDEA_ID }),
     run: async (ctx, { ideaId }) => {
       const { db, account } = ctx;
       const [idea] = await db
@@ -938,9 +1027,13 @@ export const TOOL_SPECS = {
     description:
       'Creates an event (a Christmas, a birthday, a wedding, something else) that the account organises, from a name, a category and a day. The account is its only member: nobody is invited and nothing is sent. Use it first, to then prepare a Secret Santa in it.',
     input: z.object({
-      name: partyNameSchema,
-      category: z.enum(PARTY_CATEGORIES),
-      date: isoDaySchema,
+      name: partyNameSchema.describe('The name of the event, as it will read.'),
+      category: z
+        .enum(PARTY_CATEGORIES)
+        .describe(
+          'The kind of event: Christmas, a birthday, a wedding, other.',
+        ),
+      date: isoDaySchema.describe('The day of the event, YYYY-MM-DD.'),
     }),
     run: async (ctx, args) => {
       // The same checks as « Pour quelle occasion ? »: not while sign-ups
@@ -979,7 +1072,12 @@ export const TOOL_SPECS = {
   create_secret_santa: tool({
     description:
       'Creates a Secret Santa in an event the account organises, being prepared: what is not given takes the starting value of the form (name from the category and the year, the day of the event, the budget of the previous one). The members of the event, or those of the previous Secret Santa, take part at first. Nothing is sent and nothing is drawn: the account does that in the application.',
-    input: z.object({ eventId: id, ...santaFields }),
+    input: z.object({
+      eventId: id.describe(
+        'Id of the event the account organises, from list_my_events.',
+      ),
+      ...santaFields,
+    }),
     run: async (ctx, args) => {
       const group = await organisedEvent(ctx, args.eventId);
       const year = await lastYearOf(ctx, group.id);
@@ -1033,7 +1131,7 @@ export const TOOL_SPECS = {
     description:
       'Changes the settings of a Secret Santa that is not drawn yet, in an event the account organises: name, day, budget, the word for the participants, « Devine qui » and « avoid the same person ». Only what is given changes. Nothing is sent.',
     input: z
-      .object({ secretSantaId: id, ...santaFields })
+      .object({ secretSantaId: SANTA_ID, ...santaFields })
       .refine(
         (args) =>
           [
@@ -1092,24 +1190,30 @@ export const TOOL_SPECS = {
     description:
       'Adds participants to a Secret Santa that is not drawn yet, in an event the account organises: members of the event by their id (from list_my_events), or new people by a first name and, if wanted, an address. Nobody is written to: emails leave at the draw, in the application, when the account launches it. Never hands back an address.',
     input: z.object({
-      secretSantaId: id,
+      secretSantaId: SANTA_ID,
       people: z
         .array(
           z.union([
-            z.object({ memberId: id }),
+            z.object({ memberId: MEMBER_ID }),
             z.object({
               // A first name that looks like an address is refused for an AI
               // (the application's own form only refuses a web address).
-              firstName: nameSchema.refine(
-                (name) => !name.includes('@'),
-                'name_not_address',
-              ),
-              email: emailSchema.optional(),
+              firstName: nameSchema
+                .refine((name) => !name.includes('@'), 'name_not_address')
+                .describe('The first name of a new person (never an address).'),
+              email: emailSchema
+                .optional()
+                .describe(
+                  'Their email address, if wanted. It is never handed back.',
+                ),
             }),
           ]),
         )
         .min(1)
-        .max(30),
+        .max(30)
+        .describe(
+          'From 1 to 30 people: members of the event by memberId, or new people by firstName.',
+        ),
     }),
     run: async (ctx, args) => {
       const { group, edition } = await preparedSanta(ctx, args.secretSantaId);
@@ -1194,7 +1298,7 @@ export const TOOL_SPECS = {
   remove_participant: tool({
     description:
       'Takes a participant out of a Secret Santa that is not drawn yet, in an event the account organises. The person stays a member of the event. Nothing is sent.',
-    input: z.object({ secretSantaId: id, memberId: id }),
+    input: z.object({ secretSantaId: SANTA_ID, memberId: MEMBER_ID }),
     run: async (ctx, args) => {
       const { group, edition } = await preparedSanta(ctx, args.secretSantaId);
       const [row] = await ctx.db

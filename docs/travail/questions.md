@@ -4,6 +4,33 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 ## Ouvertes
 
+### Résumé de la série du 28 novembre 2026 (Claude Code)
+
+Les six tickets demandés sont faits, chacun avec `pnpm controle --e2e` passé avant son commit (dernier passage : 1273 tests unitaires, 303 parcours). Rien n'est poussé ni déployé par moi ; aucune migration n'est appliquée à distance.
+
+**Fait (ticket : commits)**
+- **182**, plus de morceau d'adresse affiché comme un nom : `f4c8688e`.
+- **179**, le haut d'une liste : `030c2067`, `853cf640` (déjà fait et en ligne avant la série).
+- **181**, retirer la jauge « Dépense » : `5f9d7dfd`, `2f790496` (déjà fait et en ligne avant la série).
+- **180**, un prénom pour tout le monde : `dd0b8c7d`, `4e87ccb3`.
+- **184**, l'IA peut organiser (permission « Organiser ») : `f6a12f6a`, `cad8083c`.
+- **183**, présenter le serveur MCP (`/ia`, `/ia/outils`, `llms.txt`, instructions) : `48cb7b67`, `b7204d39`.
+
+**Bloqué**
+- Rien ne bloque le code. Ce qui attend Julien : publier `0059` après avoir refait le comptage des comptes sans prénom ; choisir si `/ia` et `/ia/outils` sortent du `noindex` (Q-061) ; les questions Q-059 à Q-061, lectures prises, faciles à défaire.
+- Pas fait : la purge des liens et codes d'adresses encore sans compte (`signup_links`, `signup_codes`, ticket 180) ; le résidu `docs/travail/a-concevoir/180-…`, à supprimer par `git rm` (mon effacement forcé a été refusé).
+
+**Migrations à publier, dans l'ordre** (la production est à `0058`, vérifié le 28 novembre 2026), avec `pnpm db:migrate` **puis** `pnpm deploy:prod`
+1. `0059_v3_first_name_required` : `accounts.first_name` en `NOT NULL`, et `signup_links` et `signup_codes`. **Refaire juste avant** : `SELECT COUNT(*) FROM accounts WHERE first_name IS NULL OR TRIM(first_name)=''` doit donner 0 (compté à 0 le 28 novembre 2026). La migration s'arrête d'elle-même, sans rien changer, s'il reste un compte sans prénom.
+2. `0060_v3_assistant_organize` : `assistants.can_organize`.
+
+**À tester à la main par Julien**
+- Un nouveau compte : se connecter avec une adresse neuve, donner son prénom (`/prenom`), arriver sur la bonne page ; « Créer un compte » ; accepter une invitation à tenir une liste avec une adresse neuve.
+- Le super-admin : « Créer un événement pour quelqu'un » avec son champ « Prénom du premier organisateur ».
+- L'IA avec Claude Desktop : « Brancher une IA » avec « Organiser » cochée, puis lui faire préparer un Secret Santa de six participants ; vérifier qu'aucun email n'est parti et que le tirage attend son geste ; « Débrancher » coupe l'IA tout de suite.
+- `/ia`, `/ia/outils` et `/llms.txt` sur le téléphone et sur un écran large.
+- Une liste sans prénom de teneur ne montre jamais le début d'une adresse (maintenant « Quelqu'un »).
+
 ### Q-061 — Présenter le serveur MCP : deux écarts avec `ia-la-doc.md`, et les pages publiques sont toutes en `noindex` (ticket 183)
 
 - **Pour** : la conception

@@ -9,7 +9,7 @@ import { tileSticker } from '~/utils/stickers';
 const props = withDefaults(
   defineProps<{
     icon: { emoji: string; color: string };
-    size?: 'sm' | 'md' | 'lg';
+    size?: 'sm' | 'md' | 'head' | 'lg';
     flat?: boolean;
   }>(),
   { size: 'md', flat: false },
@@ -17,6 +17,8 @@ const props = withDefaults(
 const SIZES = {
   sm: { class: 'size-10 text-xl', px: 40 },
   md: { class: 'size-14 text-[28px]', px: 56 },
+  // The top of a list (ticket 179): 52 px, on the line of its title.
+  head: { class: 'size-13 text-[27px]', px: 52 },
   lg: { class: 'size-18 text-[36px]', px: 72 },
 };
 const style = computed(() =>

@@ -575,7 +575,15 @@ export default {
     anotherForMe: 'Noch eine Idee für dich…',
     holder: 'Die Liste von {name}',
     holderOn: '{date} · die Liste von {name}',
-    heldBy: 'Geführt von {names}',
+    heldBy: {
+      one: 'Geführt von {a}',
+      two: 'Geführt von {a} und {b}',
+      three: 'Geführt von {a}, {b} und {c}',
+      more: {
+        one: 'Geführt von {a}, {b} und {count} weiteren',
+        other: 'Geführt von {a}, {b} und {count} weiteren',
+      },
+    },
     youHold: 'Du führst diese Liste: Du siehst, wer was schenkt.',
     follow: {
       bell: 'Dieser Liste folgen',

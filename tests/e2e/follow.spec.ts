@@ -56,6 +56,15 @@ test('the bell of the title opens the choices, each one applies at once', async 
   await expect(page.getByTestId('visitor-holders')).toHaveText(
     'Tenue par Hugo',
   );
+  // The top: the icon of the list at 52 px, on one line with title and bell.
+  const tile = await page.getByTestId('list-tile').boundingBox();
+  const title = await page.getByRole('heading', { level: 1 }).boundingBox();
+  const bellBox = await bell(page).boundingBox();
+  // The icon is tilted: its box is larger than its 52 px.
+  await expect(page.getByTestId('list-tile')).toHaveCSS('width', '52px');
+  const middle = (box: typeof tile) => (box?.y ?? 0) + (box?.height ?? 0) / 2;
+  expect(Math.abs(middle(tile) - middle(title))).toBeLessThan(14);
+  expect(Math.abs(middle(bellBox) - middle(tile))).toBeLessThan(6);
   await expect(bell(page)).toHaveAttribute('aria-pressed', 'false');
   await expect(bell(page)).toHaveAccessibleName('Suivre cette liste');
   await expect(page.getByTestId('follow-state')).toHaveCount(0);

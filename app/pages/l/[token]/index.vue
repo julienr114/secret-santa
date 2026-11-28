@@ -3,6 +3,7 @@ import { useSeen } from '~/composables/queries/useNews';
 import { shoeSizesShown } from '#shared/utils/memberFields';
 import type { IdeaLine, PersonLine } from '#server/http/lists';
 import { formatEventDate } from '#server/utils/rules';
+import { heldByPart, sameName } from '#shared/utils/listHead';
 import {
   lineKey,
   useJoinByLinkMutation,
@@ -47,7 +48,7 @@ const fromChip = computed(() => {
     : null;
 });
 const token = computed(() => String(route.params.token));
-const { t, locale } = useT();
+const { t, tk, locale } = useT();
 const toast = useMessages();
 const errorMessage = useErrorMessage();
 const { loggedIn } = useUserSession();
@@ -160,11 +161,16 @@ const shownPeople = computed(() => {
     : [focus, ...people.filter((person) => person.id !== focus.id)];
 });
 const holder = computed(() => doc.value?.holder.name ?? '');
-/** Those who hold it, « Hugo et Camille »: shown to those who do not. */
-const heldBy = computed(() =>
-  new Intl.ListFormat(locale.value, { type: 'conjunction' }).format(
-    (doc.value?.holders ?? []).map((one) => one.name),
-  ),
+/** « Tenue par Inès et Hugo »: shown to those who do not hold the list. */
+const heldBy = computed(() => {
+  const part = heldByPart((doc.value?.holders ?? []).map((one) => one.name));
+  return tk(part.key, part.params);
+});
+/** The event's pill only when the title is not already its name. */
+const showChip = computed(
+  () =>
+    fromChip.value !== null &&
+    !sameName(fromChip.value.name, doc.value?.list.title ?? ''),
 );
 
 const noteText = computed(() => {
@@ -443,7 +449,7 @@ const writes = (person: PersonLine) =>
   >
     <template v-if="doc">
       <NuxtLink
-        v-if="fromChip"
+        v-if="fromChip && showChip"
         :to="fromChip.to"
         class="flex h-9 items-center gap-1.5 self-start rounded-full bg-default px-3 text-sm font-bold ring-1 ring-default"
         data-testid="list-from-party"
@@ -456,10 +462,10 @@ const writes = (person: PersonLine) =>
            said before ticking. -->
       <ListsAnonymousBar v-if="doc.mode" :token="token" :mode="doc.mode" />
       <div class="flex flex-col gap-2">
-        <ListsTile :icon="doc.list.icon" size="lg" />
         <div class="flex items-center gap-3">
+          <ListsTile :icon="doc.list.icon" size="head" />
           <h1
-            class="min-w-0 grow font-display text-[36px] leading-[1.1] font-bold"
+            class="min-w-0 grow font-display text-[28px] leading-[1.1] font-bold"
           >
             {{ doc.list.title }}
           </h1>
@@ -478,7 +484,7 @@ const writes = (person: PersonLine) =>
         </div>
         <p
           v-if="dateLine"
-          class="text-[15px] text-toned"
+          class="mt-1 text-[15px] text-toned"
           data-testid="visitor-date"
         >
           {{ dateLine }}
@@ -490,9 +496,9 @@ const writes = (person: PersonLine) =>
         >
           <UiAvatarStack
             :avatars="doc.holders.map((one) => one.avatar)"
-            :label="t('lists.visitor.heldBy', { names: heldBy })"
+            :label="heldBy"
           />
-          {{ t('lists.visitor.heldBy', { names: heldBy }) }}
+          {{ heldBy }}
         </p>
         <p
           v-if="noteText"

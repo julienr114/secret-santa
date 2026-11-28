@@ -574,7 +574,15 @@ export default {
     anotherForMe: 'Une autre idée pour toi…',
     holder: 'La liste de {name}',
     holderOn: '{date} · la liste de {name}',
-    heldBy: 'Tenue par {names}',
+    heldBy: {
+      one: 'Tenue par {a}',
+      two: 'Tenue par {a} et {b}',
+      three: 'Tenue par {a}, {b} et {c}',
+      more: {
+        one: 'Tenue par {a}, {b} et {count} autre',
+        other: 'Tenue par {a}, {b} et {count} autres',
+      },
+    },
     youHold: 'Tu tiens cette liste : tu vois qui offre quoi.',
     // Ticket 177 (V3ListeSuivre): the bell of the title and its panel.
     follow: {

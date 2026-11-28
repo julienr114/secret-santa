@@ -569,7 +569,15 @@ export default {
     anotherForMe: 'Another idea for you…',
     holder: '{name}’s list',
     holderOn: '{date} · {name}’s list',
-    heldBy: 'Held by {names}',
+    heldBy: {
+      one: 'Held by {a}',
+      two: 'Held by {a} and {b}',
+      three: 'Held by {a}, {b} and {c}',
+      more: {
+        one: 'Held by {a}, {b} and {count} other',
+        other: 'Held by {a}, {b} and {count} others',
+      },
+    },
     youHold: 'You hold this list: you see who gives what.',
     follow: {
       bell: 'Follow this list',

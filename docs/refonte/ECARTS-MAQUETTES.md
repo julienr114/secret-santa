@@ -471,7 +471,7 @@ Règle : une ligne s'ajoute ici dès qu'un écran codé s'écarte d'une maquette
 | `V3Admin` | « Version en ligne » est une ligne de « Ce qui tourne tout seul », comme la maquette, et non un bloc à part comme le dit le ticket : le ticket parle de sept blocs, la maquette en dessine six. | Seul |
 | `V3Admin` | Les heures s'écrivent comme le navigateur les écrit (« 08:02 »), pas « 8 h 02 ». « Le plus récent : il y a 2 h » vient de `Intl.RelativeTimeFormat`. | Seul |
 | `V3Admin` | Le bloc « Comptes inactifs » (la purge du ticket 131) s'ajoute aux trois tâches de la maquette ; les quatre interrupteurs d'urgence (les assistants s'ajoutent aux trois de la maquette) gardent leurs lignes. | Seul |
-| `V3Admin` | Sans le jeton de Cloudflare, les jauges « Requêtes, aujourd'hui » et « Dépense, ce mois » ne sont pas montrées ; la ligne « Requêtes et dépense » qui mène à Cloudflare reste. | Julien, le 25 novembre 2026 (Q-039) |
+| `V3Admin` | Sans le jeton de Cloudflare, la jauge « Requêtes, aujourd'hui » n'est pas montrée ; la ligne qui mène à Cloudflare reste. **Pas de jauge « Dépense, ce mois »** (ticket 181) : elle ne compterait que les requêtes, ni le calcul ni D1, et serait plus basse que la facture. | Julien, les 25 et 28 novembre 2026 (Q-039, Q-055) |
 
 ## « Quoi de neuf » dans l'ordre d'arrivée (ticket 178)
 

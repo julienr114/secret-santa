@@ -12,8 +12,7 @@ La production est à `0053_v3_push_subscriptions` (publiées par Julien le 25 no
 
 Fait par Julien (27 novembre 2026) : le webhook de Resend vers `https://under-the-tree.party/api/email/events` pour `email.bounced` et `email.complained`, et son secret dans `NUXT_RESEND_WEBHOOK_SECRET`.
 
-À faire quand Julien crée le jeton Cloudflare (ticket 127, Q-039) : trois réglages, tous vides tant qu'ils n'existent pas, et le tableau de bord ne montre alors ni requêtes ni dépense :
+À faire quand Julien crée le jeton Cloudflare (ticket 127, Q-039) : deux réglages, vides tant qu'ils n'existent pas : le tableau de bord ne montre alors pas la jauge « Requêtes, aujourd'hui » (plus de jauge « Dépense », ticket 181) :
 
 - le secret `NUXT_CLOUDFLARE_API_TOKEN`, un jeton en lecture seule de l'analytique (`pnpm wrangler secret put NUXT_CLOUDFLARE_API_TOKEN`) ;
 - `NUXT_CLOUDFLARE_ACCOUNT_ID`, l'identifiant du compte, dans `[vars]` de `wrangler.toml` ;
-- `NUXT_SPEND_PRICES`, un texte JSON `{"base":…,"perMillionRequests":…,"cap":…,"asOf":"AAAA-MM-JJ"}` avec les prix relevés chez Cloudflare et la date du relevé (`pnpm wrangler secret put NUXT_SPEND_PRICES`) ; sans ces quatre valeurs, pas de jauge de dépense.

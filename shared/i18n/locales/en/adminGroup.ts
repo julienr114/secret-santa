@@ -16,6 +16,10 @@ export default {
       'You and the members will see it at the top of each Secret Santa.',
     organizerHelp:
       'To create someone else’s event: they just log in with this address. Empty, the event has no organizer yet.',
+    organizerFirstNameLabel: 'First name of the first organizer',
+    organizerFirstNameHelp:
+      'What the members will see. An account that already exists keeps its own.',
+    organizerFirstNameRequired: 'Write their first name.',
     organizerPlaceholder: 'name@example.com',
     creating: 'Creating…',
   },

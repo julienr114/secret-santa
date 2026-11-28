@@ -57,7 +57,11 @@ test.beforeAll(async ({ playwright, baseURL }) => {
   state.api = api;
   await apiLogin(api, SUPER);
   await api.post('/api/admin/groups', {
-    data: { slug: SLUG, name: 'Famille Invite', organizers: [ORGANIZER] },
+    data: {
+      slug: SLUG,
+      name: 'Famille Invite',
+      organizers: [{ firstName: 'Orga', email: ORGANIZER }],
+    },
   });
   // Two Secret Santa the same year: each has its own link.
   const adults = await api.post(`${ADMIN}/editions`, {
@@ -153,12 +157,18 @@ test('someone with the link signs up to that Secret Santa, not to the other', as
     'Bienvenue dans la famille !',
   );
   await loginOnScreen(page, 'zoe-invite@example.com');
-  // Back on the invitation once logged in: a first name, then take part.
+  // A new address: its first name first (ticket 180), then back on the
+  // invitation the link came from.
+  await expect(page).toHaveURL(/\/prenom\?next=/);
+  await page.getByLabel('Ton prénom').fill('Zoé');
+  await page.getByRole('button', { name: 'Continuer' }).click();
   await expect(page).toHaveURL(new RegExp(`/rejoindre/${state.code}$`));
   await expect(page.getByTestId('invite-account')).toContainText(
     'Connecté avec zoe-invite@example.com',
   );
-  await page.getByLabel('Prénom').fill('Zoé');
+  // The name the event will show is the account's, already written: it
+  // can still be changed here, but it is not asked again.
+  await expect(page.getByLabel('Prénom')).toHaveValue('Zoé');
   await page.getByRole('button', { name: 'Participer' }).click();
   // In this Secret Santa, and so in its event: her draw is one tap away.
   const joined = page.getByTestId('invite-joined');

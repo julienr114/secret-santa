@@ -71,7 +71,11 @@ test.beforeAll(async ({ playwright, baseURL }) => {
   const api = ctx('superApi');
   await apiLogin(api, SUPER);
   await api.post('/api/admin/groups', {
-    data: { slug: SLUG, name: 'Famille Coffre', organizers: [ORGANIZER] },
+    data: {
+      slug: SLUG,
+      name: 'Famille Coffre',
+      organizers: [{ firstName: 'Orga', email: ORGANIZER }],
+    },
   });
   await apiLogin(ctx('guardian'), ORGANIZER);
   const guardian = ctx('guardian');

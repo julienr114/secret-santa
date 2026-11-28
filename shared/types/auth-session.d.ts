@@ -10,6 +10,15 @@ declare module '#auth-utils' {
   }
   interface UserSession {
     loggedInAt?: string;
+    /** An address proved, with no account yet: it gives its first name (ticket 180). */
+    pending?: boolean;
+  }
+  interface SecureSessionData {
+    pending?: {
+      email: string;
+      language: 'fr' | 'en' | 'de';
+      verifiedAt: string;
+    };
   }
 }
 

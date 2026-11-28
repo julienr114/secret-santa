@@ -75,7 +75,9 @@ const onSend = () =>
         inputmode="email"
         :placeholder="t('lists.login.emailPlaceholder')"
       />
-      <!-- Following asks for no name: nobody sees who follows. -->
+      <!-- Following asks for no name: nobody sees who follows. Ticking may
+           give it here; without one it comes after the link, on
+           « Comment tu t'appelles ? » (ticket 180). -->
       <UiTextField
         v-if="!follow"
         id="visitor-name"
@@ -88,15 +90,6 @@ const onSend = () =>
           })
         "
       />
-      <!-- The first name is optional (lot 27 ter): without one, the
-           ticks are anonymous. -->
-      <p
-        v-if="!follow"
-        class="-mt-2 text-sm text-toned"
-        data-testid="login-no-name"
-      >
-        {{ t('lists.login.noName') }}
-      </p>
       <p
         v-if="ask.isError.value"
         class="text-sm font-medium text-error"

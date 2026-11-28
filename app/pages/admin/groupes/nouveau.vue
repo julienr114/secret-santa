@@ -23,28 +23,47 @@ const create = useCreateGroupMutation();
 const toast = useMessages();
 
 const schema = computed(() =>
-  z.object({
-    name: z
-      .string()
-      .trim()
-      .min(1, t('adminGroup.newGroup.nameRequired'))
-      .max(100),
-    organizer: z
-      .string()
-      .trim()
-      .refine(
-        (value) => value === '' || z.email().safeParse(value).success,
-        t('auth.login.emailInvalid'),
-      ),
-  }),
+  z
+    .object({
+      name: z
+        .string()
+        .trim()
+        .min(1, t('adminGroup.newGroup.nameRequired'))
+        .max(100),
+      organizer: z
+        .string()
+        .trim()
+        .refine(
+          (value) => value === '' || z.email().safeParse(value).success,
+          t('auth.login.emailInvalid'),
+        ),
+      // An address with no account needs a first name (ticket 180): the screen
+      // cannot know which have one, so it asks whenever an address is given.
+      organizerFirstName: z.string().trim().max(60),
+    })
+    .refine((data) => data.organizer === '' || data.organizerFirstName !== '', {
+      path: ['organizerFirstName'],
+      message: t('adminGroup.newGroup.organizerFirstNameRequired'),
+    }),
 );
 type Schema = z.output<typeof schema.value>;
-const state = reactive<Schema>({ name: '', organizer: '' });
+const state = reactive<Schema>({
+  name: '',
+  organizer: '',
+  organizerFirstName: '',
+});
 const onSubmit = (event: FormSubmitEvent<Schema>) =>
   create.mutate(
     {
       name: event.data.name,
-      organizers: event.data.organizer ? [event.data.organizer] : [],
+      organizers: event.data.organizer
+        ? [
+            {
+              firstName: event.data.organizerFirstName,
+              email: event.data.organizer,
+            },
+          ]
+        : [],
     },
     {
       onSuccess: ({ group }) => {
@@ -106,6 +125,24 @@ const onSubmit = (event: FormSubmitEvent<Schema>) =>
             autocomplete="off"
             autocapitalize="none"
             :placeholder="t('adminGroup.newGroup.organizerPlaceholder')"
+            size="xl"
+            class="w-full"
+            :ui="{ base: 'h-12' }"
+          />
+        </UFormField>
+        <UFormField
+          v-if="state.organizer"
+          name="organizerFirstName"
+          :label="t('adminGroup.newGroup.organizerFirstNameLabel')"
+          :help="t('adminGroup.newGroup.organizerFirstNameHelp')"
+          :ui="{
+            label: 'text-[15px] font-semibold',
+            help: 'text-[13px] leading-[1.4] text-toned',
+          }"
+        >
+          <UInput
+            v-model="state.organizerFirstName"
+            autocomplete="off"
             size="xl"
             class="w-full"
             :ui="{ base: 'h-12' }"

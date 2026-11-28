@@ -27,7 +27,11 @@ test.beforeAll(async ({ playwright, baseURL }) => {
   state.api = api;
   await apiLogin(api, SUPER);
   const created = await api.post('/api/admin/groups', {
-    data: { slug: SLUG, name: 'Famille Courrier', organizers: [ORGANIZER] },
+    data: {
+      slug: SLUG,
+      name: 'Famille Courrier',
+      organizers: [{ firstName: 'Orga', email: ORGANIZER }],
+    },
   });
   state.groupId = (await created.json()).group.id;
   const edition = await api.post(`${ADMIN}/editions`, {
@@ -187,7 +191,7 @@ test('a participant logs in with their address and finds their draw', async ({
   await apiLogin(page.request, email);
   await page.goto('/');
   await hydrated(page);
-  await expect(heading(page)).toHaveText('Bonjour');
+  await expect(heading(page)).toHaveText(/^Bonjour/);
   const card = page.getByTestId('home-party');
   await expect(card).toContainText('Famille Courrier');
   // Her Secret Santa is a line of the party's card.
@@ -226,7 +230,7 @@ test('a participant logs in with their address and finds their draw', async ({
   await expect(page.getByRole('button', { name: 'Retour' })).toBeVisible();
   // The name of the app still leads home.
   await page.getByRole('link', { name: /Under the Tree/ }).click();
-  await expect(heading(page)).toHaveText('Bonjour');
+  await expect(heading(page)).toHaveText(/^Bonjour/);
 });
 
 test('the word added to the messages is written on its own page', async ({
@@ -292,7 +296,7 @@ test('only the super-admin can delete a group, with everything in it', async ({
   await expect(confirm).toBeDisabled();
   await page.getByLabel(/Recopie l’identifiant de l’événement/).fill(SLUG);
   await confirm.click();
-  await expect(heading(page)).toHaveText('Bonjour');
+  await expect(heading(page)).toHaveText(/^Bonjour/);
   await expect(page.getByText('Famille Courrier')).toHaveCount(0);
 
   // Nothing is left behind: the group, its people and its edition are gone.

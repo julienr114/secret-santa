@@ -34,6 +34,8 @@ test('super-admin creates a group with its guardian', async ({ page }) => {
   await page
     .getByLabel('Adresse du premier organisateur')
     .fill(GROUP.organizer);
+  // Its first name comes with it (ticket 180): the account is born with it.
+  await page.getByLabel('Prénom du premier organisateur').fill('Orga');
   await page.getByRole('button', { name: 'Créer l’événement' }).click();
   await expect(page).toHaveURL(new RegExp(`/e/${GROUP.slug}$`));
   await expect(heading(page)).toHaveText(GROUP.name);
@@ -481,6 +483,7 @@ test('a guardian cannot reach another group', async ({ page, request }) => {
   await page
     .getByLabel('Adresse du premier organisateur')
     .fill('orga-autre@example.com');
+  await page.getByLabel('Prénom du premier organisateur').fill('Autre');
   await page.getByRole('button', { name: 'Créer l’événement' }).click();
   await expect(page).toHaveURL(/\/e\/autre-famille$/);
 

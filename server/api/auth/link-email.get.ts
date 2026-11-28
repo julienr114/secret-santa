@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { useDb } from '#server/database/client';
-import { findLoginLink } from '#server/database/accounts';
+import { findLoginLink, findSignupLink } from '#server/database/accounts';
 import { nowIso } from '#server/http/context';
 import { validatedQuery } from '#server/http/validate';
 import { usableLink } from '#server/utils/accounts';
@@ -18,10 +18,19 @@ const querySchema = z.object({
 export default defineEventHandler(async (event) => {
   const { token } = await validatedQuery(event, querySchema);
   const db = useDb(event);
-  const row = await findLoginLink(db, await hashToken(token));
+  const tokenHash = await hashToken(token);
+  const row = await findLoginLink(db, tokenHash);
   setResponseHeader(event, 'Cache-Control', 'no-store');
+  // The link of an address with no account reads the same (ticket 180).
+  const signup = row ? null : await findSignupLink(db, tokenHash);
+  const gone = () =>
+    createError({ statusCode: 410, statusMessage: 'login_link_invalid' });
+  if (signup) {
+    if (!usableLink(signup, nowIso()).ok) throw gone();
+    return { email: signup.email };
+  }
   if (!row || !usableLink(row.link, nowIso()).ok || row.account.disabledAt) {
-    throw createError({ statusCode: 410, statusMessage: 'login_link_invalid' });
+    throw gone();
   }
   return { email: row.account.email };
 });

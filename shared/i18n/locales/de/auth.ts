@@ -2,6 +2,13 @@ import type fr from '../fr/auth';
 import type { Dict } from '../../types';
 
 export default {
+  // Ticket 180 (V3Prenom).
+  name: {
+    title: 'Wie heißt du?',
+    label: 'Dein Vorname',
+    help: 'Deine Liebsten sehen ihn auf deinen Listen und in deinen Events.',
+    submit: 'Weiter',
+  },
   login: {
     tooMany: 'Zu viele Anfragen auf einmal.',
     tooManyHelp:

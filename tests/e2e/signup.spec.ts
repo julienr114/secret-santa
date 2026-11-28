@@ -29,7 +29,11 @@ test('a new address signs up, and does not reach the administration', async ({
   await page.getByRole('button', { name: 'Recevoir mon lien' }).click();
   await page.getByRole('link', { name: /Mode développement/ }).click();
   await page.getByRole('button', { name: 'Se connecter' }).click();
-  await expect(heading(page)).toHaveText('Bonjour');
+  // No account yet: the address is proved, its first name comes next.
+  await expect(heading(page)).toHaveText('Comment tu t’appelles ?');
+  await page.getByLabel('Ton prénom').fill('Nono');
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await expect(heading(page)).toHaveText('Bonjour Nono');
   await expect(page.getByText('Par quoi on commence ?')).toBeVisible();
   await expect(
     page.getByTestId('tab-bar').getByRole('link', { name: 'Admin' }),
@@ -37,9 +41,9 @@ test('a new address signs up, and does not reach the administration', async ({
 
   expect((await page.request.get('/api/admin/accounts')).status()).toBe(403);
   await page.goto('/admin/comptes');
-  await expect(heading(page)).toHaveText('Bonjour');
+  await expect(heading(page)).toHaveText('Bonjour Nono');
   await page.goto('/admin');
-  await expect(heading(page)).toHaveText('Bonjour');
+  await expect(heading(page)).toHaveText('Bonjour Nono');
 });
 
 test('they create their group and organise up to 3 Secret Santa', async ({

@@ -420,7 +420,8 @@ export const accounts = sqliteTable('accounts', {
   email: text('email').notNull().unique(),
   // The profile: defaults for the person created when the account
   // creates a group. Changing that person never changes the profile.
-  firstName: text('first_name'),
+  // Always given (ticket 180): an account is born with its first name.
+  firstName: text('first_name').notNull(),
   lastName: text('last_name'),
   avatarEmoji: text('avatar_emoji'),
   avatarColor: text('avatar_color'),
@@ -641,6 +642,55 @@ export const loginCodes = sqliteTable(
   (t) => [
     index('login_codes_account_idx').on(t.accountId, t.createdAt),
     index('login_codes_ip_idx').on(t.ipHash, t.createdAt),
+  ],
+);
+
+// The links and codes asked by an address that has no account yet (ticket
+// 180): no account is made for an address nobody has proved. The link
+// proves it; the account is born then, with its first name, on « Comment
+// tu t'appelles ? » (or at once when the first name was given on « Créer
+// un compte »).
+export const signupLinks = sqliteTable(
+  'signup_links',
+  {
+    id: text('id').primaryKey(),
+    email: text('email').notNull(),
+    // Given on « Créer un compte »; none when one just logs in.
+    firstName: text('first_name'),
+    language: text('language', { enum: ['fr', 'en', 'de'] })
+      .notNull()
+      .default('fr'),
+    tokenHash: text('token_hash').notNull().unique(),
+    createdAt: text('created_at').notNull(),
+    expiresAt: text('expires_at').notNull(),
+    usedAt: text('used_at'),
+    ipHash: text('ip_hash').notNull(),
+  },
+  (t) => [
+    index('signup_links_email_idx').on(t.email, t.createdAt),
+    index('signup_links_ip_idx').on(t.ipHash, t.createdAt),
+  ],
+);
+
+export const signupCodes = sqliteTable(
+  'signup_codes',
+  {
+    id: text('id').primaryKey(),
+    email: text('email').notNull(),
+    firstName: text('first_name'),
+    language: text('language', { enum: ['fr', 'en', 'de'] })
+      .notNull()
+      .default('fr'),
+    codePrint: text('code_print').notNull(),
+    createdAt: text('created_at').notNull(),
+    expiresAt: text('expires_at').notNull(),
+    usedAt: text('used_at'),
+    attempts: integer('attempts').notNull().default(0),
+    ipHash: text('ip_hash').notNull(),
+  },
+  (t) => [
+    index('signup_codes_email_idx').on(t.email, t.createdAt),
+    index('signup_codes_ip_idx').on(t.ipHash, t.createdAt),
   ],
 );
 

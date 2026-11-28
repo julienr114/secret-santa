@@ -106,6 +106,9 @@ export default {
   emails_paused:
     'Sending emails is paused for everyone. Send each person their link from your phone.',
   date_past: 'A date from today on.',
+  // Ticket 180: no account without a first name.
+  first_name_required: 'Write your first name to go on.',
+  first_name_missing: 'Write your first name to go on.',
   signups_paused:
     'Sign-ups are paused: no new account or new event for now. Come back in a few days.',
   already_member:

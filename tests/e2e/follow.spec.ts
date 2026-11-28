@@ -127,5 +127,4 @@ test('without an account, the bell asks for an address to follow', async ({
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Ton adresse email, pour suivre',
   );
-  await expect(page.getByTestId('login-no-name')).toHaveCount(0);
 });

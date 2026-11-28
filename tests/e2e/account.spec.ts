@@ -79,7 +79,13 @@ test('a declared super-admin logs in with a link, used by a gesture and only onc
     `Tu vas être connecté avec ${ADMIN_EMAIL} pendant 30 jours.`,
   );
   await page.getByRole('button', { name: 'Se connecter' }).click();
-  await expect(heading(page)).toHaveText('Bonjour');
+  // An address with no account: proved, but no account until it gives its
+  // first name (ticket 180).
+  await expect(heading(page)).toHaveText('Comment tu t’appelles ?');
+  expect((await page.request.get('/api/admin/groups')).status()).toBe(401);
+  await page.getByLabel('Ton prénom').fill('Super');
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await expect(heading(page)).toHaveText('Bonjour Super');
   expect((await page.request.get('/api/admin/groups')).status()).toBe(200);
 
   // The same link a second time is refused, and the page says how to get
@@ -142,7 +148,7 @@ test('my account lists the devices, and logging out everywhere closes them all',
   await page.goto(link.body.devLink);
   await hydrated(page);
   await page.getByRole('button', { name: 'Se connecter' }).click();
-  await expect(heading(page)).toHaveText('Bonjour');
+  await expect(heading(page)).toHaveText(/^Bonjour/);
 
   await page.getByRole('button', { name: 'Mon compte', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Mon compte' }).click();

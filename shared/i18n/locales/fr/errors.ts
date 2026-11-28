@@ -115,6 +115,9 @@ export default {
   emails_paused:
     'L’envoi d’emails est en pause pour tout le monde. Envoie à chacun son lien depuis ton téléphone.',
   date_past: 'Une date à partir d’aujourd’hui.',
+  // Ticket 180: no account without a first name.
+  first_name_required: 'Écris ton prénom pour continuer.',
+  first_name_missing: 'Écris ton prénom pour continuer.',
   signups_paused:
     'Les inscriptions sont en pause : pas de nouveau compte ni de nouvel événement pour l’instant. Reviens dans quelques jours.',
   already_member:

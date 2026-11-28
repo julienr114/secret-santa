@@ -113,7 +113,8 @@ export const listOrganizers = (db: Db, groupId: string): Promise<Organizer[]> =>
 /**
  * Makes the owner of an address an organiser of the group, and a person
  * of it: an organiser takes part by default. Their account is created if
- * needed: they will prove the address with their first login link. The
+ * needed, with the first name written (ticket 180): they will prove the
+ * address with their first login link. The
  * person is copied from their profile, unless the group already has
  * someone with that address. Doing it twice changes nothing.
  */
@@ -126,7 +127,7 @@ export const addOrganizer = async (
     now,
   }: {
     groupId: string;
-    /** Required on « Nouvel organisateur »; none for a new group's. */
+    /** Required for an address with no account yet (ticket 180). */
     firstName?: string | null;
     email: string;
     now: string;
@@ -134,11 +135,18 @@ export const addOrganizer = async (
 ): Promise<Organizer> => {
   // A new account takes the first name written; one that exists keeps its
   // own (ticket 161).
+  const existing = await findAccountByEmail(db, email);
+  if (!existing && !firstName) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'first_name_required',
+    });
+  }
   const account =
-    (await findAccountByEmail(db, email)) ??
+    existing ??
     (await createAccount(db, {
       email,
-      firstName: firstName ?? null,
+      firstName: firstName ?? '',
       isSuperAdmin: false,
       now,
     }));

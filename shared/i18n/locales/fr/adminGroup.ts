@@ -14,6 +14,10 @@ export default {
       'Tu pourras le voir, toi et les membres, en haut de chaque Secret Santa.',
     organizerHelp:
       'Pour créer l’événement de quelqu’un d’autre : cette personne n’aura qu’à se connecter avec cette adresse. Vide, l’événement n’a pas encore d’organisateur.',
+    organizerFirstNameLabel: 'Prénom du premier organisateur',
+    organizerFirstNameHelp:
+      'Celui que verront les membres. Un compte qui existe déjà garde le sien.',
+    organizerFirstNameRequired: 'Écris son prénom.',
     organizerPlaceholder: 'prenom@exemple.fr',
     creating: 'Création en cours…',
   },

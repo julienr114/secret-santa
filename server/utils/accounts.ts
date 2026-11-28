@@ -129,3 +129,15 @@ export const deviceLabel = (
   );
   return parts.length > 0 ? parts.join(' · ') : null;
 };
+
+/** How long a proved address waits for its first name (ticket 180). */
+export const PENDING_TTL_MS = 60 * 60 * 1000;
+
+/**
+ * Whether a proved address has waited too long for its first name.
+ * @param verifiedAt - When the address was proved (ISO).
+ * @param now - Now (ISO).
+ * @returns True after an hour.
+ */
+export const pendingExpired = (verifiedAt: string, now: string): boolean =>
+  Date.parse(now) - Date.parse(verifiedAt) > PENDING_TTL_MS;

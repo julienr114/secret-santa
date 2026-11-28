@@ -706,7 +706,6 @@ export default {
     understood: 'Got it',
   },
   login: {
-    noName: 'Without a first name, you tick anonymously.',
     title: 'Your email address, to tick',
     titleFollow: 'Your email address, to follow',
     introFollow:

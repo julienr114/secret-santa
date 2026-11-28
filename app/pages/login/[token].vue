@@ -4,7 +4,8 @@ import {
   useLinkEmailQuery,
 } from '~/composables/queries/useAuth';
 import { safeNext } from '#server/utils/invite';
-import { HOME, LOGIN } from '~/composables/queries/useSession';
+import { afterLogin } from '#shared/utils/firstName';
+import { LOGIN } from '~/composables/queries/useSession';
 
 // Where a login link lands. Opening the page does nothing but read the
 // address it logs in with: the link is only consumed by the button, so
@@ -47,8 +48,10 @@ const again = computed(() => {
 });
 const onConfirm = () =>
   confirm.mutate(token.value, {
-    onSuccess: () =>
-      navigateTo(safeNext(route.query.next) ?? HOME, { replace: true }),
+    onSuccess: (result) =>
+      navigateTo(afterLogin(result, safeNext(route.query.next)), {
+        replace: true,
+      }),
   });
 </script>
 

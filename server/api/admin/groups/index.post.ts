@@ -9,6 +9,7 @@ import { requireAccount } from '#server/http/auth';
 import { newId, nowIso } from '#server/http/context';
 import { validatedBody } from '#server/http/validate';
 import { accountEmailSchema } from '#server/utils/accounts';
+import { nameSchema } from '#server/utils/people';
 import { freeSlug, slugSchema, slugify } from '#server/utils/auth';
 
 // Creates a group, with the addresses of its organisers if any (others
@@ -24,7 +25,17 @@ const bodySchema = z.object({
     .min(1)
     .max(100)
     .refine(isPlainName, WEB_ADDRESS_REFUSED),
-  organizers: z.array(accountEmailSchema).max(10).default([]),
+  // An address with an account, or a first name with the address of one
+  // that has none (ticket 180: no account without a first name).
+  organizers: z
+    .array(
+      z.union([
+        accountEmailSchema,
+        z.object({ firstName: nameSchema, email: accountEmailSchema }),
+      ]),
+    )
+    .max(10)
+    .default([]),
 });
 
 export default defineEventHandler(async (event) => {
@@ -67,14 +78,26 @@ export default defineEventHandler(async (event) => {
   await db.insert(parties).values(group);
   // One after the other: an address given twice must not race itself.
   const organizers = [
-    ...(account.isSuperAdmin ? [] : [account.email]),
-    ...body.organizers,
+    ...(account.isSuperAdmin ? [] : [{ email: account.email }]),
+    ...body.organizers.map((one) =>
+      typeof one === 'string' ? { email: one } : one,
+    ),
   ];
-  await [...new Set(organizers)].reduce<Promise<unknown>>(
-    (done, email) =>
-      done.then(() => addOrganizer(db, { groupId: group.id, email, now })),
-    Promise.resolve(),
-  );
+  const seen = new Set<string>();
+  await organizers
+    .filter((one) => !seen.has(one.email) && seen.add(one.email))
+    .reduce<Promise<unknown>>(
+      (done, one) =>
+        done.then(() =>
+          addOrganizer(db, {
+            groupId: group.id,
+            email: one.email,
+            firstName: 'firstName' in one ? one.firstName : null,
+            now,
+          }),
+        ),
+      Promise.resolve(),
+    );
   setResponseStatus(event, 201);
   return { group: publicGroup(group) };
 });

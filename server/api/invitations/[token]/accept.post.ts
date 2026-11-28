@@ -53,7 +53,7 @@ export default defineEventHandler(async (event) => {
       email: invite.email,
       isSuperAdmin: superAdmin,
       language: body.language ?? by.language,
-      firstName: body.firstName ?? null,
+      firstName: body.firstName ?? '',
       now,
     }));
   if (!(await acceptInvite(db, invite, account.id, now))) throw refuse();

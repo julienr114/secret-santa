@@ -12,7 +12,15 @@ import {
 } from 'drizzle-orm';
 import { CODE_TRIES, CODE_TTL_MS } from '#server/utils/loginCode';
 import type { Db } from './client';
-import { accounts, loginCodes, loginLinks, persons, sessions } from './schema';
+import {
+  accounts,
+  loginCodes,
+  loginLinks,
+  persons,
+  sessions,
+  signupCodes,
+  signupLinks,
+} from './schema';
 import type { Locale } from '#shared/i18n';
 import { sessionsToClose } from '#server/utils/limits';
 import { newId } from '#server/http/context';
@@ -35,21 +43,25 @@ export const findAccountByEmail = async (db: Db, email: string) => {
   return account ?? null;
 };
 
-/** Creates an account; the first login link will prove the address. */
+/**
+ * Creates an account, with its first name; the address was proved by a
+ * link, a code or an invitation (ticket 180).
+ */
 export const createAccount = async (
   db: Db,
   {
     email,
     isSuperAdmin,
     language = 'fr',
-    firstName = null,
+    firstName,
     avatar = null,
     now,
   }: {
     email: string;
     isSuperAdmin: boolean;
     language?: Locale;
-    firstName?: string | null;
+    /** Always given: an account is born with its first name (ticket 180). */
+    firstName: string;
     /** The face it had in a Secret Santa, if it had one. */
     avatar?: { emoji: string; color: string } | null;
     now: string;
@@ -141,15 +153,28 @@ export const recentLinkRequests = async (
   db: Db,
   {
     accountId,
+    email,
     ipHash,
     now,
-  }: { accountId: string | null; ipHash: string; now: string },
+  }: {
+    accountId: string | null;
+    /** The address, for one with no account yet (ticket 180). */
+    email?: string;
+    ipHash: string;
+    now: string;
+  },
 ) => {
   const since = isoAfter(now, -LINK_REQUESTS_WINDOW_MS);
   const dayAgo = isoAfter(now, -24 * 60 * 60 * 1000);
-  // The codes of the installed app count with the links (ticket 123).
-  const both = async (links: SQL | undefined, codes: SQL | undefined) => {
-    const [[link], [code]] = await Promise.all([
+  // The codes of the installed app count with the links (ticket 123), and
+  // so do those asked by an address with no account yet (ticket 180).
+  const count = async (
+    links: SQL | undefined,
+    codes: SQL | undefined,
+    signupLinksWhere: SQL | undefined,
+    signupCodesWhere: SQL | undefined,
+  ) => {
+    const [[link], [code], [signupLink], [signupCode]] = await Promise.all([
       db
         .select({ n: sql<number>`count(*)` })
         .from(loginLinks)
@@ -158,12 +183,25 @@ export const recentLinkRequests = async (
         .select({ n: sql<number>`count(*)` })
         .from(loginCodes)
         .where(codes),
+      db
+        .select({ n: sql<number>`count(*)` })
+        .from(signupLinks)
+        .where(signupLinksWhere),
+      db
+        .select({ n: sql<number>`count(*)` })
+        .from(signupCodes)
+        .where(signupCodesWhere),
     ]);
-    return (link?.n ?? 0) + (code?.n ?? 0);
+    return (
+      (link?.n ?? 0) +
+      (code?.n ?? 0) +
+      (signupLink?.n ?? 0) +
+      (signupCode?.n ?? 0)
+    );
   };
   return {
     forEmail: accountId
-      ? await both(
+      ? await count(
           and(
             eq(loginLinks.accountId, accountId),
             gt(loginLinks.createdAt, since),
@@ -172,15 +210,28 @@ export const recentLinkRequests = async (
             eq(loginCodes.accountId, accountId),
             gt(loginCodes.createdAt, since),
           ),
+          sql`0`,
+          sql`0`,
         )
-      : 0,
-    fromIp: await both(
+      : email
+        ? await count(
+            sql`0`,
+            sql`0`,
+            and(eq(signupLinks.email, email), gt(signupLinks.createdAt, since)),
+            and(eq(signupCodes.email, email), gt(signupCodes.createdAt, since)),
+          )
+        : 0,
+    fromIp: await count(
       and(eq(loginLinks.ipHash, ipHash), gt(loginLinks.createdAt, since)),
       and(eq(loginCodes.ipHash, ipHash), gt(loginCodes.createdAt, since)),
+      and(eq(signupLinks.ipHash, ipHash), gt(signupLinks.createdAt, since)),
+      and(eq(signupCodes.ipHash, ipHash), gt(signupCodes.createdAt, since)),
     ),
-    today: await both(
+    today: await count(
       gt(loginLinks.createdAt, dayAgo),
       gt(loginCodes.createdAt, dayAgo),
+      gt(signupLinks.createdAt, dayAgo),
+      gt(signupCodes.createdAt, dayAgo),
     ),
   };
 };
@@ -440,4 +491,150 @@ export const useLoginCode = async (
       .set({ usedAt: now })
       .where(and(eq(loginCodes.id, id), isNull(loginCodes.usedAt)))
       .returning({ id: loginCodes.id })
+  ).length > 0;
+
+// The links and codes of an address with no account (ticket 180).
+
+/** What an address with no account asks: a link or a code. */
+type SignupAsk = {
+  email: string;
+  /** Given on « Créer un compte »; none when one just logs in. */
+  firstName: string | null;
+  language: Locale;
+  ipHash: string;
+  now: string;
+};
+
+/**
+ * Stores a new link for an address with no account, and uses up the ones
+ * it had: only the latest works.
+ * @param db - The database.
+ * @param input - The address, the hash of the token, who asked.
+ * @param input.tokenHash - The SHA-256 of the token.
+ * @returns Once stored.
+ */
+export const replaceSignupLink = (
+  db: Db,
+  input: SignupAsk & { tokenHash: string },
+) =>
+  db.batch([
+    db
+      .update(signupLinks)
+      .set({ usedAt: input.now })
+      .where(
+        and(eq(signupLinks.email, input.email), isNull(signupLinks.usedAt)),
+      ),
+    db.insert(signupLinks).values({
+      id: newId(),
+      email: input.email,
+      firstName: input.firstName,
+      language: input.language,
+      tokenHash: input.tokenHash,
+      createdAt: input.now,
+      expiresAt: isoAfter(input.now, LOGIN_LINK_TTL_MS),
+      usedAt: null,
+      ipHash: input.ipHash,
+    }),
+  ]);
+
+/** A link of an address with no account, by the hash of its token. */
+export const findSignupLink = async (db: Db, tokenHash: string) =>
+  (await db
+    .select()
+    .from(signupLinks)
+    .where(eq(signupLinks.tokenHash, tokenHash))
+    .limit(1)
+    .get()) ?? null;
+
+/**
+ * Consumes a link of an address with no account, once.
+ * @param db - The database.
+ * @param id - The link.
+ * @param now - Now (ISO).
+ * @returns True for the one that used it.
+ */
+export const useSignupLink = async (
+  db: Db,
+  id: string,
+  now: string,
+): Promise<boolean> =>
+  (
+    await db
+      .update(signupLinks)
+      .set({ usedAt: now })
+      .where(and(eq(signupLinks.id, id), isNull(signupLinks.usedAt)))
+      .returning({ id: signupLinks.id })
+  ).length > 0;
+
+/**
+ * Stores a new code for an address with no account, and uses up the ones
+ * it had.
+ * @param db - The database.
+ * @param input - The address, the print of the code, who asked.
+ * @param input.codePrint - The print of the code, bound to the device.
+ * @returns Once stored.
+ */
+export const replaceSignupCode = (
+  db: Db,
+  input: SignupAsk & { codePrint: string },
+) =>
+  db.batch([
+    db
+      .update(signupCodes)
+      .set({ usedAt: input.now })
+      .where(
+        and(eq(signupCodes.email, input.email), isNull(signupCodes.usedAt)),
+      ),
+    db.insert(signupCodes).values({
+      id: newId(),
+      email: input.email,
+      firstName: input.firstName,
+      language: input.language,
+      codePrint: input.codePrint,
+      createdAt: input.now,
+      expiresAt: isoAfter(input.now, CODE_TTL_MS),
+      usedAt: null,
+      attempts: 0,
+      ipHash: input.ipHash,
+    }),
+  ]);
+
+/** The latest code of an address with no account, or null. */
+export const latestSignupCode = async (db: Db, email: string) =>
+  (await db
+    .select()
+    .from(signupCodes)
+    .where(eq(signupCodes.email, email))
+    .orderBy(desc(signupCodes.createdAt))
+    .limit(1)
+    .get()) ?? null;
+
+/** Counts one try of such a code (as `tryLoginCode`). */
+export const trySignupCode = async (db: Db, id: string): Promise<boolean> => {
+  const done = await db
+    .update(signupCodes)
+    .set({ attempts: sql`${signupCodes.attempts} + 1` })
+    .where(
+      and(
+        eq(signupCodes.id, id),
+        isNull(signupCodes.usedAt),
+        lt(signupCodes.attempts, CODE_TRIES),
+      ),
+    )
+    .returning({ id: signupCodes.id });
+  return done.length > 0;
+};
+
+/** Uses such a code, once. */
+export const useSignupCode = async (
+  db: Db,
+  id: string,
+  now: string,
+): Promise<boolean> =>
+  (
+    await db
+      .update(signupCodes)
+      .set({ usedAt: now })
+      .where(and(eq(signupCodes.id, id), isNull(signupCodes.usedAt)))
+      .returning({ id: signupCodes.id })
   ).length > 0;

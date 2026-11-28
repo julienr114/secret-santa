@@ -1,5 +1,12 @@
 // Accounts: login by a magic link, sessions (README 22.5).
 export default {
+  // Ticket 180 (V3Prenom).
+  name: {
+    title: 'Comment tu t’appelles ?',
+    label: 'Ton prénom',
+    help: 'Tes proches le verront sur tes listes et dans tes événements.',
+    submit: 'Continuer',
+  },
   login: {
     tooMany: 'Trop de demandes d’un coup.',
     tooManyHelp:

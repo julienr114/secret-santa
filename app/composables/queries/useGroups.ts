@@ -4,7 +4,8 @@ import { api, useApiMutation } from './useApi';
 
 type CreateGroupBody = {
   name: string;
-  organizers?: string[];
+  /** An address with an account, or a first name with the address of one that has none (ticket 180). */
+  organizers?: (string | { firstName: string; email: string })[];
 };
 /**
  * Creates a group. The creator may just have become an organiser: the

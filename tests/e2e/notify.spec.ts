@@ -25,7 +25,7 @@ test.beforeAll(async ({ playwright, baseURL }) => {
     data: {
       slug: SLUG,
       name: 'Famille Notif',
-      organizers: ['orga-notif@example.com'],
+      organizers: [{ firstName: 'Orga', email: 'orga-notif@example.com' }],
     },
   });
   await api.patch(`${ADMIN}/rules`, { data: { eventDate: inDays(2) } });

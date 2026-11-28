@@ -20,8 +20,18 @@ const V3 = '0034_v3_parties.sql';
 
 type Row = Record<string, unknown>;
 
+/** Ticket 180: the migration that makes the first name of an account required. */
+const NAMING = '0059_v3_first_name_required.sql';
+
 const apply = (db: DatabaseSync, file: string) => {
   db.exec('BEGIN');
+  // Julien names the accounts that have no first name before it is
+  // published; the data of these tests, which have some, are named too.
+  if (file === NAMING) {
+    db.exec(
+      "UPDATE accounts SET first_name = 'Sans prénom' WHERE first_name IS NULL OR TRIM(first_name) = ''",
+    );
+  }
   db.exec(readFileSync(join(DIR, file), 'utf8'));
   db.exec('COMMIT');
 };
@@ -1095,5 +1105,56 @@ UPDATE participations SET gift_list_id = NULL WHERE id = 'pa9';
       "INSERT INTO gift_list_parties (id, list_id, party_id, visibility, created_at) VALUES ('x', 'l2', 'g2', 'party', '2026-11-20')",
     );
     expect(compare(broken)).toEqual(['listes : 6 rattachements, 5 attendus']);
+  });
+});
+
+// Ticket 180: `accounts.first_name` becomes required. The table is made
+// again, so what hangs from the accounts must stay, foreign keys on.
+describe('0059, a first name for every account', () => {
+  const before = () => {
+    const db = new DatabaseSync(':memory:');
+    db.exec('PRAGMA foreign_keys = ON');
+    files.filter((file) => file < NAMING).forEach((file) => apply(db, file));
+    return db;
+  };
+  const SESSION =
+    "INSERT INTO sessions (id, account_id, created_at, last_seen_at, expires_at) VALUES ('s1', 'n1', '2026-11-20', '2026-11-20', '2026-12-20')";
+
+  it('keeps the accounts and what hangs from them', () => {
+    const db = before();
+    db.exec(
+      `INSERT INTO accounts (id, email, first_name, created_at) VALUES ('n1', 'nom@example.com', 'Camille', '${NOW}'); ${SESSION}`,
+    );
+    // As it is published: no help from the fixtures.
+    db.exec('BEGIN');
+    db.exec(readFileSync(join(DIR, NAMING), 'utf8'));
+    db.exec('COMMIT');
+    expect(all(db, "SELECT first_name FROM accounts WHERE id = 'n1'")).toEqual([
+      { first_name: 'Camille' },
+    ]);
+    expect(all(db, "SELECT id FROM sessions WHERE id = 's1'")).toHaveLength(1);
+    expect(all(db, 'PRAGMA foreign_key_check')).toEqual([]);
+    // The super-admin of every new database is named.
+    expect(
+      all(
+        db,
+        "SELECT first_name FROM accounts WHERE id = 'acc_default_super_admin'",
+      ),
+    ).toEqual([{ first_name: 'Admin' }]);
+  });
+
+  it('stops while an account has no first name, and changes nothing', () => {
+    const db = before();
+    db.exec(
+      `INSERT INTO accounts (id, email, created_at) VALUES ('n2', 'sans@example.com', '${NOW}')`,
+    );
+    db.exec('BEGIN');
+    expect(() => db.exec(readFileSync(join(DIR, NAMING), 'utf8'))).toThrow(
+      /NOT NULL/,
+    );
+    db.exec('ROLLBACK');
+    expect(all(db, "SELECT first_name FROM accounts WHERE id = 'n2'")).toEqual([
+      { first_name: null },
+    ]);
   });
 });

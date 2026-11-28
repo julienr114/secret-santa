@@ -414,6 +414,13 @@
       "when": 1795796937770,
       "tag": "0058_v3_news_cleared",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "6",
+      "when": 1795876198993,
+      "tag": "0059_v3_first_name_required",
+      "breakpoints": true
     }
   ]
 }

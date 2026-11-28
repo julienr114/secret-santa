@@ -426,37 +426,18 @@ test('the draw is found without the link, and with another address', async ({
   await asked.close();
 });
 
-test('without a session no bar; without a first name, anonymous', async ({
-  browser,
-}) => {
+test('without a session, no bar', async ({ browser }) => {
   const context = await browser.newContext();
   const page = await context.newPage();
   await page.goto(`/l/${state.token}`);
   await hydrated(page);
   await expect(page.getByTestId('visitor-idea').first()).toBeVisible();
   await expect(page.getByTestId('mode-bar')).toHaveCount(0);
-  // Ticking asks for an address; the first name is optional.
-  await page
-    .getByTestId('visitor-idea')
-    .filter({ hasText: 'Un puzzle' })
-    .getByTestId('idea-box')
-    .click();
-  await expect(page.getByTestId('login-no-name')).toHaveText(
-    'Sans prénom, tu coches en anonyme.',
-  );
+  // Ticking asks for an address (the first name comes after its link: no
+  // account exists without one, ticket 180). An account without a first
+  // name, anonymous by default, can no longer exist: the server keeps that
+  // rule as a fallback (`settleMode`, tested in `anonymous.test.ts`).
   await context.close();
-
-  // An account without a first name: anonymous, without a note.
-  const nameless = await login(browser, 'sans-prenom-masque@example.com');
-  const mine = await nameless.newPage();
-  await mine.goto(`/l/${state.token}`);
-  await hydrated(mine);
-  await expect(mine.getByTestId('mode-bar')).toHaveAttribute(
-    'data-mode',
-    'anonymous',
-  );
-  await expect(mine.getByTestId('mode-notice')).toHaveCount(0);
-  await nameless.close();
 
   // Those who hold the list have no bar by its link: they tick under
   // their name, in their document.

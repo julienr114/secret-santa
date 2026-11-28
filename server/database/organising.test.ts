@@ -9,8 +9,8 @@ import { listOrganisedParties } from './organising';
 const NOW = '2026-11-20T10:00:00.000Z';
 
 const SETUP = `
-INSERT INTO accounts (id, email, created_at) VALUES
-  ('ao', 'orga@x.fr', '${NOW}'), ('ax', 'autre@x.fr', '${NOW}');
+INSERT INTO accounts (id, email, first_name, created_at) VALUES
+  ('ao', 'orga@x.fr', 'Orga', '${NOW}'), ('ax', 'autre@x.fr', 'Autre', '${NOW}');
 INSERT INTO parties (id, slug, name, rules, created_by, created_at, from_list) VALUES
   ('p', 'famille', 'Famille', '{}', 'ao', '${NOW}', 0),
   ('q', 'bureau', 'Bureau', '{}', 'ao', '${NOW}', 0),

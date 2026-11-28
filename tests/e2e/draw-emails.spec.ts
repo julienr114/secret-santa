@@ -21,7 +21,11 @@ test.beforeAll(async ({ playwright, baseURL }) => {
   state.api = api;
   await apiLogin(api, SUPER);
   await api.post('/api/admin/groups', {
-    data: { slug: SLUG, name: 'Famille Tirage', organizers: [ORGANIZER] },
+    data: {
+      slug: SLUG,
+      name: 'Famille Tirage',
+      organizers: [{ firstName: 'Orga', email: ORGANIZER }],
+    },
   });
   const edition = await api.post(`${ADMIN}/editions`, {
     data: { label: 'Noël tirage', year: 2026, eventDate: '2026-12-25' },

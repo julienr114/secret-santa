@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  PENDING_TTL_MS,
+  pendingExpired,
   LOGIN_LINK_TTL_MS,
   SESSION_TOUCH_MS,
   accountEmailSchema,
@@ -103,5 +105,15 @@ describe('deviceLabel', () => {
   it('is null when nothing is recognised', () => {
     expect(deviceLabel('curl/8.0')).toBeNull();
     expect(deviceLabel(null)).toBeNull();
+  });
+});
+
+describe('pendingExpired', () => {
+  const at = '2026-11-28T10:00:00.000Z';
+
+  it('waits an hour for a proved address to give its first name', () => {
+    expect(PENDING_TTL_MS).toBe(3_600_000);
+    expect(pendingExpired(at, '2026-11-28T10:59:00.000Z')).toBe(false);
+    expect(pendingExpired(at, '2026-11-28T11:01:00.000Z')).toBe(true);
   });
 });

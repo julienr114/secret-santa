@@ -43,7 +43,7 @@ test.beforeAll(async ({ playwright, baseURL }) => {
     data: {
       slug: SLUG,
       name: 'Famille Polyglotte',
-      organizers: [ORGANIZER],
+      organizers: [{ firstName: 'Orga', email: ORGANIZER }],
     },
   });
   const edition = await api().post(`${ADMIN}/editions`, {

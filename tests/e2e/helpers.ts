@@ -22,7 +22,23 @@ export const hydrated = async (page: Page) => {
 export const heading = (page: Page) => page.getByRole('heading', { level: 1 });
 
 /** Asks for a login link and uses it: the context is then logged in. */
-export const apiLogin = async (api: APIRequestContext, email: string) => {
+/**
+ * The first name a test account gets when its address has none yet (ticket
+ * 180: no account without one): the first word of the address, capitalised,
+ * as a person would write it. Only the tests do this; the app never does.
+ * @param email - The address.
+ * @returns A first name.
+ */
+export const firstNameOf = (email: string): string => {
+  const word = email.split('@')[0]?.split(/[._+\-\d]/)[0] ?? '';
+  return word ? `${word.charAt(0).toUpperCase()}${word.slice(1)}` : 'Test';
+};
+
+export const apiLogin = async (
+  api: APIRequestContext,
+  email: string,
+  firstName = firstNameOf(email),
+) => {
   const asked = await api.post('/api/auth/link', { data: { email } });
   const { devLink } = await asked.json();
   expect(devLink, `no login link for ${email}`).toBeTruthy();
@@ -30,6 +46,13 @@ export const apiLogin = async (api: APIRequestContext, email: string) => {
     data: { token: new URL(devLink).pathname.split('/').at(-1) },
   });
   expect(confirmed.status(), `login of ${email}`).toBe(200);
+  // An address with no account gives its first name before anything else
+  // (ticket 180): the account is born with it.
+  const { pending } = await confirmed.json();
+  if (pending) {
+    const named = await api.post('/api/auth/name', { data: { firstName } });
+    expect(named.status(), `first name of ${email}`).toBe(200);
+  }
 };
 
 /** Logs the page in and opens the home page. */
@@ -37,7 +60,7 @@ export const loginAsSuper = async (page: Page, email: string) => {
   await apiLogin(page.request, email);
   await page.goto('/');
   await hydrated(page);
-  await expect(heading(page)).toHaveText('Bonjour');
+  await expect(heading(page)).toHaveText(/^Bonjour/);
 };
 
 /** Logs an organiser in and opens their party (the group of before). */

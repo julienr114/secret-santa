@@ -35,6 +35,11 @@ test('the installed app logs in with six digits', async ({ page }) => {
     'code-app@example.com',
   );
   await page.getByTestId('login-code-field').fill(devCode);
+  // A new address: proved by the code, the account waits for its first
+  // name (ticket 180), then the home opens.
+  await expect(page).toHaveURL(/\/prenom$/);
+  await page.getByLabel('Ton prénom').fill('Camille');
+  await page.getByRole('button', { name: 'Continuer' }).click();
   await expect(page).toHaveURL(/\/$/);
   await hydrated(page);
   await expect(page.getByRole('heading', { level: 1 })).toContainText(
@@ -147,6 +152,10 @@ test('the code is pasted whole, in what people copy (ticket 174)', async ({
   await paste(
     `Voici ton code pour te connecter dans l’application : ${devCode.slice(0, 3)} ${devCode.slice(3)}.`,
   );
+  // The address is new: its first name comes next (ticket 180).
+  await expect(page).toHaveURL(/\/prenom$/);
+  await page.getByLabel('Ton prénom').fill('Camille');
+  await page.getByRole('button', { name: 'Continuer' }).click();
   await expect(page).toHaveURL(/\/$/);
   await hydrated(page);
   await expect(page.getByRole('heading', { level: 1 })).toContainText(

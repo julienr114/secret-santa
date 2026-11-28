@@ -3,9 +3,12 @@ import { useDb } from '#server/database/client';
 import {
   findAccountByEmail,
   latestLoginCode,
+  latestSignupCode,
   openSessionFor,
   tryLoginCode,
+  trySignupCode,
   useLoginCode,
+  useSignupCode,
 } from '#server/database/accounts';
 import { countUp } from '#server/database/counters';
 import { organizedGroupCount } from '#server/database/groups';
@@ -14,6 +17,7 @@ import { knownDeviceOf } from '#server/http/device';
 import { accountEmailSchema } from '#server/utils/accounts';
 import { roleOf } from '#server/utils/auth';
 import { codePrint, codeState } from '#server/utils/loginCode';
+import { bornWithName, startPending } from '#server/http/signup';
 
 // The six digits of the installed app (ticket 123, ConnexionCode): the
 // latest code of the address, on the device that asked, within 15
@@ -37,18 +41,49 @@ export default defineEventHandler(async (event) => {
   const parsed = bodySchema.safeParse(await readBody(event).catch(() => null));
   if (!parsed.success) throw await refuse();
   const account = await findAccountByEmail(db, parsed.data.email);
-  if (!account || account.disabledAt) throw await refuse();
-  const row = await latestLoginCode(db, account.id);
+  if (account?.disabledAt) throw await refuse();
+  // An address with no account has its code in its own table (ticket 180).
+  const row = account
+    ? await latestLoginCode(db, account.id)
+    : await latestSignupCode(db, parsed.data.email);
   if (!row || codeState(row, now) !== 'open') throw await refuse();
   // Counted before comparing: two tries at once never both pass.
-  if (!(await tryLoginCode(db, row.id))) throw await refuse();
+  const counted = account
+    ? await tryLoginCode(db, row.id)
+    : await trySignupCode(db, row.id);
+  if (!counted) throw await refuse();
   const device = await knownDeviceOf(event);
   const matches =
     device !== null &&
     (await codePrint(parsed.data.code, device, secretsOf(event).dataKey)) ===
       row.codePrint;
-  if (!matches || !(await useLoginCode(db, row.id, now))) {
-    throw await refuse();
+  const used =
+    matches &&
+    (account
+      ? await useLoginCode(db, row.id, now)
+      : await useSignupCode(db, row.id, now));
+  if (!used) throw await refuse();
+  setResponseHeader(event, 'Cache-Control', 'no-store');
+  if (!account) {
+    const signup = row as typeof row & {
+      firstName: string | null;
+      language: 'fr' | 'en' | 'de';
+    };
+    if (!signup.firstName) {
+      await startPending(
+        event,
+        { email: parsed.data.email, language: signup.language },
+        now,
+      );
+      return { user: null, pending: true as const };
+    }
+    const user = await bornWithName(event, {
+      email: parsed.data.email,
+      firstName: signup.firstName,
+      language: signup.language,
+    });
+    if (!user) throw await refuse();
+    return { user, pending: false as const };
   }
   const sessionId = await openSessionFor(db, {
     accountId: account.id,
@@ -65,5 +100,5 @@ export default defineEventHandler(async (event) => {
   };
   await setUserSession(event, { user, loggedInAt: now });
   setResponseHeader(event, 'Cache-Control', 'no-store');
-  return { user };
+  return { user, pending: false as const };
 });

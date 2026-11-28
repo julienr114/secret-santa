@@ -96,9 +96,14 @@ const login = async (
       `Pas de lien de connexion pour ${email} : lance le serveur avec NUXT_DEV_LOGIN_LINKS=true.`,
     );
   }
-  await as('POST', '/api/auth/confirm', {
-    token: new URL(asked.devLink).pathname.split('/').at(-1),
-  });
+  const confirmed = await as<{ pending?: boolean }>(
+    'POST',
+    '/api/auth/confirm',
+    { token: new URL(asked.devLink).pathname.split('/').at(-1) },
+  );
+  // A new address gives its first name first: the account is born with it
+  // (ticket 180).
+  if (confirmed.pending) await as('POST', '/api/auth/name', { firstName });
   await as('PUT', '/api/auth/profile', {
     firstName,
     lastName: null,

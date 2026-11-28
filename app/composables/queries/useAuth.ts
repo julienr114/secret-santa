@@ -56,9 +56,23 @@ export const useRequestLinkMutation = () =>
 
 /** The six digits of the installed app (ticket 123). */
 export const useLoginCodeMutation = () =>
-  useApiMutation<{ user: SessionUser }, { email: string; code: string }>(
-    (body) => api('/api/auth/code', { method: 'POST', body }),
-  );
+  useApiMutation<
+    { user: SessionUser | null; pending: boolean },
+    { email: string; code: string }
+  >((body) => api('/api/auth/code', { method: 'POST', body }));
+
+/** « Comment tu t'appelles ? »: the account is born with this first name. */
+export const useFirstNameMutation = () => {
+  const { fetch } = useUserSession();
+  return useApiMutation<{ user: SessionUser }, string>(async (firstName) => {
+    const result = await api<{ user: SessionUser }>('/api/auth/name', {
+      method: 'POST',
+      body: { firstName },
+    });
+    await fetch();
+    return result;
+  });
+};
 
 /**
  * The address a login link logs in with, read without using the link up.
@@ -73,14 +87,19 @@ export const useLinkEmailQuery = (token: MaybeRefOrGetter<string>) =>
 /** Consumes a login link and loads the new session. */
 export const useConfirmLinkMutation = () => {
   const { fetch } = useUserSession();
-  return useApiMutation<{ user: SessionUser }, string>(async (token) => {
-    const result = await api<{ user: SessionUser }>('/api/auth/confirm', {
-      method: 'POST',
-      body: { token },
-    });
-    await fetch();
-    return result;
-  });
+  return useApiMutation<{ user: SessionUser | null; pending: boolean }, string>(
+    async (token) => {
+      const result = await api<{
+        user: SessionUser | null;
+        pending: boolean;
+      }>('/api/auth/confirm', {
+        method: 'POST',
+        body: { token },
+      });
+      await fetch();
+      return result;
+    },
+  );
 };
 
 /** "My account": the address and the devices it is logged in on. */

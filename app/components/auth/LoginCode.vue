@@ -3,6 +3,7 @@ import {
   useLoginCodeMutation,
   useRequestLinkMutation,
 } from '~/composables/queries/useAuth';
+import { afterLogin } from '#shared/utils/firstName';
 import { codeDigits, codeFromPaste } from '#server/utils/loginCode';
 
 // « Tape ton code » (ticket 123, ConnexionCode), in the installed app
@@ -28,9 +29,9 @@ watch(digits, async (code) => {
   check.mutate(
     { email: props.email, code },
     {
-      onSuccess: async () => {
+      onSuccess: async (result) => {
         await refreshSession();
-        await navigateTo(props.next ?? '/');
+        await navigateTo(afterLogin(result, props.next ?? null));
       },
       onError: () => {
         typed.value = '';

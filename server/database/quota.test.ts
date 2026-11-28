@@ -9,9 +9,9 @@ import { appStats, listOrganisedSecretSantas, quotaAccountOf } from './quota';
 const NOW = '2026-11-20T10:00:00.000Z';
 
 const SETUP = `
-INSERT INTO accounts (id, email, created_at) VALUES
-  ('ao', 'orga@x.fr', '${NOW}'),
-  ('ab', 'aussi@x.fr', '${NOW}');
+INSERT INTO accounts (id, email, first_name, created_at) VALUES
+  ('ao', 'orga@x.fr', 'Orga', '${NOW}'),
+  ('ab', 'aussi@x.fr', 'Aussi', '${NOW}');
 INSERT INTO parties (id, slug, name, rules, created_by, created_at) VALUES
   ('p', 'famille', 'Famille', '{}', 'ao', '${NOW}'),
   ('q', 'amis', 'Amis', '{}', 'ab', '${NOW}');

@@ -1,15 +1,17 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import { apiLogin } from './helpers';
 
-// Ticket 182: an account without a first name is shown as « Quelqu'un »,
-// never as the start of its address. Each of these answers is read by
-// someone else than the account itself.
+// Tickets 182 and 180: the start of an address is never shown as a name
+// (an account is born with its first name, and where it would be missing
+// the screen says « Quelqu'un »). Each of these answers is read by someone
+// else than the account itself; the holder is named, and the address is
+// found nowhere in what the others read.
 test.describe.configure({ mode: 'serial' });
 
-const NAMELESS = 'fuite-teneur@example.com';
+const NAMELESS = 'fuite-teneur@example.com'; // named « Gabi » below
 const TICKER = 'fuite-coche@example.com';
 const READER = 'fuite-lecteur@example.com';
-const SOMEONE = 'Quelqu’un';
+const HOLDER_NAME = 'Gabi';
 const state = { id: '', token: '', ideaId: '' };
 
 const as = async (
@@ -21,18 +23,12 @@ const as = async (
   firstName?: string,
 ) => {
   const api = await playwright.request.newContext({ baseURL });
-  await apiLogin(api, email);
-  if (firstName) {
-    await api.put('/api/auth/profile', {
-      data: { firstName, avatarEmoji: '🦌', avatarColor: 'plum' },
-    });
-  }
+  await apiLogin(api, email, firstName);
   return api;
 };
 
 test.beforeAll(async ({ playwright, baseURL }) => {
-  // No first name for this one: nothing is ever set on its profile.
-  const holder = await as(playwright, baseURL, NAMELESS);
+  const holder = await as(playwright, baseURL, NAMELESS, HOLDER_NAME);
   const { id } = await (
     await holder.post('/api/lists', {
       data: { icon: { emoji: '❄️', color: 'night' }, title: 'Liste sans nom' },
@@ -65,7 +61,7 @@ test('the page of a list by its link names no address', async ({
   const answer = await reader.get(`/api/l/${state.token}`);
   const body = await answer.text();
   expect(body).not.toContain('fuite-teneur');
-  expect(JSON.parse(body).holder.name).toBe(SOMEONE);
+  expect(JSON.parse(body).holder.name).toBe(HOLDER_NAME);
   await reader.dispose();
 });
 
@@ -73,7 +69,7 @@ test('an invitation to hold a list names no address', async ({
   playwright,
   baseURL,
 }) => {
-  const holder = await as(playwright, baseURL, NAMELESS);
+  const holder = await as(playwright, baseURL, NAMELESS, HOLDER_NAME);
   const invited = await holder.post(`/api/lists/${state.id}/holders`, {
     data: { email: READER },
   });
@@ -85,7 +81,7 @@ test('an invitation to hold a list names no address', async ({
   );
   const body = await answer.text();
   expect(body).not.toContain('fuite-teneur');
-  expect(JSON.parse(body).by).toBe(SOMEONE);
+  expect(JSON.parse(body).by).toBe(HOLDER_NAME);
   await holder.dispose();
   await reader.dispose();
 });
@@ -94,7 +90,7 @@ test('the live ticket of a list names no address', async ({
   playwright,
   baseURL,
 }) => {
-  const holder = await as(playwright, baseURL, NAMELESS);
+  const holder = await as(playwright, baseURL, NAMELESS, HOLDER_NAME);
   const answer = await (await holder.post(`/api/l/${state.token}/live`)).json();
   // The ticket is read by the room, which tells the others who is there.
   if (answer.live) {
@@ -103,12 +99,12 @@ test('the live ticket of a list names no address', async ({
       'base64url',
     ).toString();
     expect(payload).not.toContain('fuite-teneur');
-    expect(JSON.parse(payload).name).toBe(SOMEONE);
+    expect(JSON.parse(payload).name).toBe(HOLDER_NAME);
   }
   await holder.dispose();
 });
 
-test('a tick by an account without a name names no address', async ({
+test('a tick by an account names no address', async ({
   playwright,
   baseURL,
 }) => {
@@ -118,7 +114,7 @@ test('a tick by an account without a name names no address', async ({
   });
   expect(ticked.status()).toBeLessThan(300);
   // Read by the one who holds the list, and by anyone with the link.
-  const holder = await as(playwright, baseURL, NAMELESS);
+  const holder = await as(playwright, baseURL, NAMELESS, HOLDER_NAME);
   const document = await (await holder.get(`/api/lists/${state.id}`)).text();
   expect(document).not.toContain('fuite-coche');
   const visitor = await as(playwright, baseURL, READER, 'Lola');

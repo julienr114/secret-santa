@@ -714,7 +714,6 @@ export default {
     understood: 'Compris',
   },
   login: {
-    noName: 'Sans prénom, tu coches en anonyme.',
     title: 'Ton adresse email, pour cocher',
     // A bell touched without an account (ticket 122).
     titleFollow: 'Ton adresse email, pour suivre',

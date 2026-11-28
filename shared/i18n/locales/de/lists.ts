@@ -715,7 +715,6 @@ export default {
     understood: 'Verstanden',
   },
   login: {
-    noName: 'Ohne Vornamen hakst du anonym ab.',
     title: 'Deine E-Mail-Adresse, zum Abhaken',
     titleFollow: 'Deine E-Mail-Adresse, um zu folgen',
     introFollow:

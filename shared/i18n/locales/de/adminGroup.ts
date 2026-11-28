@@ -15,6 +15,10 @@ export default {
     nameHelp: 'Du und die Mitglieder seht ihn oben in jedem Wichteln.',
     organizerHelp:
       'Um das Event von jemand anderem zu erstellen: Die Person meldet sich einfach mit dieser Adresse an. Leer hat das Event noch keinen Organisator.',
+    organizerFirstNameLabel: 'Vorname des ersten Organisators',
+    organizerFirstNameHelp:
+      'Was die Mitglieder sehen. Ein bestehendes Konto behält seinen eigenen.',
+    organizerFirstNameRequired: 'Schreib seinen Vornamen.',
     organizerPlaceholder: 'name@beispiel.de',
     creating: 'Wird erstellt…',
   },

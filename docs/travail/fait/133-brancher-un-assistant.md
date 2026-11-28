@@ -100,4 +100,4 @@ Un test parcourt **toutes** les réponses du serveur, pour un compte qui a tiré
 
 **Commits** : voir le journal ; `f03c1f82`, `fac71f20`, `50f94713` et ceux du 27 novembre.
 
-**Essai à la main par Julien, le 28 novembre 2026** : le serveur MCP fonctionne (dit par Julien ; ni la voie utilisée, clé ou autorisation par redirection, ni l'IA essayée n'ont été notées).
+**Essai à la main par Julien, le 28 novembre 2026** : avec **Claude Desktop**, en ajoutant un **connecteur personnalisé** MCP à partir de l'adresse de l'application, la connexion se fait **par l'autorisation OAuth** (redirection, écran d'autorisation) et le serveur MCP fonctionne. C'est le premier essai avec une vraie IA : il valide le parcours que suivront les autres comptes, qui n'était vérifié que par un client de test.

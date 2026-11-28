@@ -518,3 +518,10 @@ Règle : une ligne s'ajoute ici dès qu'un écran codé s'écarte d'une maquette
 | `ListeConnexion` (la page de l'adresse pour cocher) | La phrase « Sans prénom, tu coches en anonyme. » est retirée : elle n'est plus vraie (le prénom vient après le lien si on ne l'a pas écrit ici). Le champ prénom, facultatif, reste pour cocher ; la page pour suivre n'en a toujours pas. | Seul (ticket 180, Q-059) |
 | `ListeRejoindre` (l'invitation à un Secret Santa) | Pour une adresse neuve, le prénom est demandé à `/prenom` avant de revenir à l'invitation ; le champ « Prénom » de l'invitation reste, déjà rempli du prénom du compte, pour changer celui qu'on montre dans l'événement. | Seul (ticket 180, Q-059) |
 
+## « Organiser », la quatrième permission (ticket 184)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `AssistantAutoriser`, `CompteAssistants` | La quatrième case « Organiser » est décochée au départ, comme la spec le dit ; « Mes IA » la nomme avec les autres permissions de l'IA (« Lire, Modifier, Cocher pour moi et Organiser »). | Seul |
+| `CompteAssistants` | Les phrases « A créé l'événement… », « A préparé le Secret Santa… de …, N participants », « A changé les réglages… », « A retiré un participant… » n'ont pas de maquette : elles suivent le ton des autres lignes. | Seul |
+

@@ -4,6 +4,20 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 ## Ouvertes
 
+### Q-060 — Les lectures prises pour « Organiser », là où la spec laisse un choix (ticket 184)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Les cinq outils sont faits avec les lectures ci-dessous, faciles à défaire.
+- **Ce qu'on a trouvé** : `docs/spec/v3/assistant.md`, « Organiser », et `ia-la-doc.md`. Quatre points ne sont pas dits ou ne correspondent à rien dans l'application :
+  - `create_event` prend « l'emoji pour Autre » : l'application ne donne aucun emoji à un événement à sa création (il vient de sa catégorie, ✨ pour « Autre », ticket 176) et n'a aucune route pour le changer ;
+  - « Devine qui » à la création demande la fin des devinettes (un instant et un fuseau), que l'outil ne donne pas ;
+  - « Éviter la même personne » (`avoidSame`) n'est pas un réglage de l'application : le plus proche est la règle `excludePreviousYears` (1 an par défaut) ;
+  - « en plus des 50 écritures » : les écritures de « Modifier » ont leur plafond de 50.
+- **Les choix** :
+  - A. `create_event` n'a pas d'emoji ; `guessWho` met la fin des devinettes à 18 h le jour de la fête, fuseau de Paris (comme le formulaire, qui prend 18 h dans le fuseau du navigateur) ; `avoidSame` vaut `excludePreviousYears` à 1 ou 0 ; « Organiser » a son propre plafond de 50 appels par jour, à part de « Modifier ».
+  - B. Ajouter un champ `emoji` à `create_event` (une route et une règle à dessiner), et un champ `timeZone` à `create_secret_santa`.
+- **Ce que je ferais** : A ; B si une IA doit pouvoir choisir l'emoji d'un événement « Autre ».
+
 ### Q-059 — Les détails de « Comment tu t'appelles ? » que la maquette ne dit pas (ticket 180)
 
 - **Pour** : la conception

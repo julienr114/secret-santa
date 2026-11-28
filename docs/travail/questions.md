@@ -4,25 +4,19 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 ## Ouvertes
 
-### Q-056 — Une chose supprimée dans « Quoi de neuf » : ce qui presse, et le point qui reste (ticket 178)
+### Q-057 — Une liste vide d'un autre : la cacher sur l'accueil ? Et une ligne « La liste de » sans nom (hors ticket, vu en production le 28 novembre 2026)
 
 - **Pour** : la conception
-- **Ce qui bloque** : rien. Lecture prise ci-dessous.
-- **Ce qu'on a trouvé** : le ticket dit qu'un Secret Santa déjà tiré qui est supprimé presse (email tout de suite, notification). Or un Secret Santa tiré ne se supprime pas seul (`409 secret_santa_drawn`, ticket 108) : il ne part qu'avec son événement, par le super-admin. Et la ligne « supprimé » ne mène nulle part : le point rouge de « Un point s'éteint quand j'ouvre la chose » n'a rien à ouvrir.
+- **Ce qui bloque** : rien. Le code est fait avec la lecture ci-dessous, facile à défaire.
+- **Ce qu'on a trouvé** : sur l'accueil, la carte « Famille Delacoux » montrait une ligne **« La liste de »** (sans prénom) avec « Pas encore d'idées ». `lignes.md` dit « La liste de » + les prénoms de ceux pour qui elle est faite, ou de ceux qui la tiennent. Ici ni personne ni teneur n'a de prénom (le compte qui la tient n'en a pas) : le titre sortait nu. Et `lignes.md` prévoit explicitement la ligne « Pas encore d'idées » pour la liste d'un autre.
 - **Les choix** :
-  - A. Garder le 409 : seul « L'événement a été supprimé » presse, quand un de ses Secret Santa était tiré (`party_deleted_drawn`) ; la ligne d'un Secret Santa supprimé avant le tirage ne presse pas. Le point de la ligne « supprimé » reste jusqu'à ce qu'on l'efface.
-  - B. Laisser supprimer un Secret Santa tiré (avec une confirmation) et faire presser sa ligne ; le point s'éteint à l'ouverture de « Quoi de neuf ».
-- **Ce que je ferais** : A, comme codé : rien ne change de la règle de suppression du ticket 108.
+  - A. Une liste qui n'est pas à moi, **sans personne désignée dessus et sans teneur dont on connaît le prénom**, n'est pas montrée sur l'accueil (qu'elle ait des idées ou non) ; la mienne l'est toujours. Une liste vide mais qui dit à qui elle est reste montrée (« Pas encore d'idées »). Une liste sans nom à écrire prend son propre titre (« liste 2 »), sinon « Une liste de cadeaux ».
+  - B. Garder la spec : toutes les listes sont montrées, seul le titre sans nom est corrigé.
+  - C. Cacher aussi la liste vide d'un autre sur la page de l'événement.
+- **Ce que je ferais** : A (la règle « aucune idée » écartée par Julien) pour l'accueil seulement : l'accueil doit dire ce qui mérite un regard ; la page de l'événement garde toutes les listes, puisqu'on y cherche aussi celles qui viennent d'être créées.
+- **Réponse de Julien (28 novembre 2026)** : pas « sans idée » : une liste sans personne désignée et dont on ne connaît pas le teneur ne s'affiche pas sur l'accueil, en tout cas pour les autres. Une liste sans teneur est **impossible** : quelqu'un la tient ; si on ne peut pas le nommer, c'est que son compte n'a pas de prénom. **Codé : A, avec cette règle.** À reporter dans `lignes.md` (la conception) : quand une liste d'un autre n'est pas montrée, et le titre d'une liste sans nom.
 
-### Q-054 — Le plafond à 70 % arrive encore par email, pas dans « Quoi de neuf » (ticket 127)
 
-- **Pour** : la conception
-- **Ce qui bloque** : rien. Une case du ticket reste ouverte.
-- **Ce qu'on a trouvé** : le ticket dit qu'un plafond à 70 % « arrive dans Quoi de neuf du super-admin, comme une nouveauté qui presse ». Aujourd'hui (ticket 129) le super-admin est prévenu par un email (`warnSuperAdmins`, `server/http/email.ts`). Une nouveauté de « Quoi de neuf » a une cible (un Secret Santa, une liste, un événement…), des lignes écrites pour ces cibles et un classement par événement ; la cible « l'administration » n'existe pas. La pastille de l'onglet « Admin » ne compte, elle, que les signalements, comme le demande la spec.
-- **Les choix** :
-  - A. Garder l'email, et ajouter plus tard une cible « administration » à « Quoi de neuf » avec un ticket à part.
-  - B. Ajouter tout de suite la cible « administration » (une sorte de nouveauté urgente, sa ligne en trois langues, son lien vers `/admin#plafonds`) et retirer l'email.
-- **Ce que je ferais** : A pour Noël 2026 : l'email prévient déjà, et B touche au cœur de « Quoi de neuf » (ticket 120).
 
 ### Q-055 — Les jauges « Requêtes » et « Dépense » : ce qu'elles comptent, sans jeton pour les essayer (ticket 127)
 
@@ -35,6 +29,30 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 - **Ce que je ferais** : A, en le disant sur l'écran (« Prix relevés le… », déjà là), et B si l'écart avec la facture est grand.
 
 ## Réponses
+
+### Q-054 — Le plafond à 70 % arrive encore par email, pas dans « Quoi de neuf » (ticket 127)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Une case du ticket reste ouverte.
+- **Ce qu'on a trouvé** : le ticket dit qu'un plafond à 70 % « arrive dans Quoi de neuf du super-admin, comme une nouveauté qui presse ». Aujourd'hui (ticket 129) le super-admin est prévenu par un email (`warnSuperAdmins`, `server/http/email.ts`). Une nouveauté de « Quoi de neuf » a une cible (un Secret Santa, une liste, un événement…), des lignes écrites pour ces cibles et un classement par événement ; la cible « l'administration » n'existe pas. La pastille de l'onglet « Admin » ne compte, elle, que les signalements, comme le demande la spec.
+- **Les choix** :
+  - A. Garder l'email, et ajouter plus tard une cible « administration » à « Quoi de neuf » avec un ticket à part.
+  - B. Ajouter tout de suite la cible « administration » (une sorte de nouveauté urgente, sa ligne en trois langues, son lien vers `/admin#plafonds`) et retirer l'email.
+- **Ce que je ferais** : A pour Noël 2026 : l'email prévient déjà, et B touche au cœur de « Quoi de neuf » (ticket 120).
+- **Réponse de la conception (28 novembre 2026)** : A. L'email au super-admin suffit pour le moment ; la case du ticket 127 se ferme avec cette réponse. Une nouveauté « administration » dans « Quoi de neuf » viendra, si le besoin se confirme, par un ticket à part.
+
+
+### Q-056 — Une chose supprimée dans « Quoi de neuf » : ce qui presse, et le point qui reste (ticket 178)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Lecture prise ci-dessous.
+- **Ce qu'on a trouvé** : le ticket dit qu'un Secret Santa déjà tiré qui est supprimé presse (email tout de suite, notification). Or un Secret Santa tiré ne se supprime pas seul (`409 secret_santa_drawn`, ticket 108) : il ne part qu'avec son événement, par le super-admin. Et la ligne « supprimé » ne mène nulle part : le point rouge de « Un point s'éteint quand j'ouvre la chose » n'a rien à ouvrir.
+- **Les choix** :
+  - A. Garder le 409 : seul « L'événement a été supprimé » presse, quand un de ses Secret Santa était tiré (`party_deleted_drawn`) ; la ligne d'un Secret Santa supprimé avant le tirage ne presse pas. Le point de la ligne « supprimé » reste jusqu'à ce qu'on l'efface.
+  - B. Laisser supprimer un Secret Santa tiré (avec une confirmation) et faire presser sa ligne ; le point s'éteint à l'ouverture de « Quoi de neuf ».
+- **Ce que je ferais** : A, comme codé : rien ne change de la règle de suppression du ticket 108.
+- **Réponse de la conception (28 novembre 2026)** : A, comme codé. La règle du ticket 108 ne change pas : un Secret Santa tiré ne se supprime pas seul. Seul « L'événement a été supprimé » presse, quand un de ses Secret Santa était tiré. Le point de la ligne « supprimé » reste jusqu'à ce qu'on l'efface. La spec (`accueil-et-creation.md`, « Quoi de neuf ») est corrigée en ce sens.
+
 
 ### Q-053 — « Pourquoi j'ai fait ça » : la phrase sur le tirage contredit la règle de l'accès de dernier recours (ticket 126)
 

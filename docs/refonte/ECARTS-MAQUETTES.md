@@ -494,3 +494,8 @@ Règle : une ligne s'ajoute ici dès qu'un écran codé s'écarte d'une maquette
 | `Connexion` | Le titre « Under the Tree » passe à 26 px quand l'onglet « Créer un compte » est ouvert, comme sur `ConnexionCreer`. | Seul |
 | `V3FeteRejoindre` | La même forme de formulaire que la connexion (sans cadre, champ et bouton de 56 px, une ligne sous l'adresse) vaut pour l'invitation à un Secret Santa, qui partage le composant. | Seul |
 
+## Les listes sans nom des autres sur l'accueil (28 novembre 2026, Q-057)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `V3Accueil` | Une liste qui n'est pas à moi, sans personne désignée et sans teneur dont on connaît le prénom, n'est pas montrée sur l'accueil, avec ou sans idées (la mienne l'est toujours) ; la page de l'événement les montre toutes. Une liste sans prénom à nommer prend son propre titre, sinon « Une liste de cadeaux », jamais « La liste de » tout seul. | Julien, le 28 novembre 2026 |

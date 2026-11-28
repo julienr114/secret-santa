@@ -1,14 +1,10 @@
 # Les migrations à publier
 
-La production est à `0053_v3_push_subscriptions` (publiées par Julien le 25 novembre 2026 : `0048` à `0053`). Les migrations faites ensuite s'ajoutent ici, dans l'ordre, et Julien les publie avec `pnpm db:migrate`, **puis** le code (`pnpm deploy:prod`).
+La production est à `0058_v3_news_cleared` (vérifié le 28 novembre 2026 : `0054` à `0058` sont appliquées). Les migrations faites ensuite s'ajoutent ici, dans l'ordre, et Julien les publie avec `pnpm db:migrate`, **puis** le code (`pnpm deploy:prod`).
 
 | Ordre | Migration | Ticket | Ce qu'elle change |
 |---|---|---|---|
-| 1 | `0054_v3_inactive_warned` | 131 | Une colonne `accounts.inactive_warned_at` : le jour où l'email « ton compte sera supprimé » est parti. Sans elle, la purge planifiée échoue. |
-| 2 | `0055_v3_reports` | 132 | Deux tables, `content_reports` (les signalements) et `moderation_log` (le journal de modération, un an), et trois colonnes de `gift_lists` (`public_stopped_at`, `public_stopped_reason`, `public_stopped_rule`) : le lien public arrêté par l'administrateur. Avant le code : sans elles, la page d'une liste échoue. |
-| 3 | `0056_v3_assistants` | 133 | Deux tables, `assistants` (un jeton par assistant, en empreinte, avec ses permissions) et `assistant_calls` (ce qu'il a fait, montré 30 jours). Avant le code : sans elles, « Mes assistants » et `/mcp` échouent. L'espace `OAUTH_KV` est déjà dans `wrangler.toml` (créé par Julien le 27 novembre 2026) et sert à l'autorisation des IA. |
-| 4 | `0057_v3_dashboard` | 127 | Deux tables, `job_runs` (le dernier passage de chaque tâche planifiée, pour « Ce qui tourne tout seul ») et `app_cache` (ce qui est lu chez Cloudflare, gardé une heure). Avant le code : sans elles, le tableau de bord et les tâches planifiées échouent à écrire leur trace. |
-| 5 | `0058_v3_news_cleared` | 178 | Une colonne `news.cleared_at` : quand une personne a effacé une nouveauté de « Quoi de neuf ». Avant le code : sans elle, la page « Quoi de neuf » échoue. |
+| 1 | `0059_v3_first_name_required` | 180 | `accounts.first_name` passe en `NOT NULL` (la table est refaite, clés étrangères différées comme en `0034`) et deux tables, `signup_links` et `signup_codes`, gardent les liens et les codes d'une adresse qui n'a pas encore de compte. **Ne se publie qu'après la correction des comptes sans prénom par Julien : c'est fait (comptage à 0 le 28 novembre 2026). Refaire le comptage juste avant : `SELECT COUNT(*) FROM accounts WHERE first_name IS NULL OR TRIM(first_name) = ''` doit donner 0.** La copie s'arrête d'elle-même (`NOT NULL constraint failed`) s'il reste un compte sans prénom, et rien n'est changé. Le compte `acc_default_super_admin` de `0007`, qui n'avait pas de prénom, reçoit « Admin » si c'est encore le cas. Avant le code : sans elle, une adresse neuve ne peut plus se connecter. |
 
 Fait par Julien (27 novembre 2026) : le webhook de Resend vers `https://under-the-tree.party/api/email/events` pour `email.bounced` et `email.complained`, et son secret dans `NUXT_RESEND_WEBHOOK_SECRET`.
 

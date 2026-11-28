@@ -4,16 +4,23 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 ## Ouvertes
 
-### Q-058 — Montrer qui tient une liste à ceux qui l'ouvrent (hors ticket, demandé par Julien le 28 novembre 2026)
+### Q-059 — Les détails de « Comment tu t'appelles ? » que la maquette ne dit pas (ticket 180)
 
 - **Pour** : la conception
-- **Ce qui bloque** : rien. Codé avec la lecture ci-dessous, facile à défaire.
-- **Ce qu'on a trouvé** : sur la page d'une liste ouverte par son lien (`/l/…`), on ne voit qui la tient que pour une liste sans personne (« La liste de Karim », sous la date). Aucune maquette ne montre une ligne « qui tient la liste » pour les autres. Celui qui la tient a déjà sa ligne (`HoldersLine`, « Tu tiens cette liste avec Hugo »).
-- **Les choix** :
-  - A. Sous la date, une ligne discrète : les icônes de ceux qui la tiennent et « Tenue par Hugo et Camille », pour qui ne la tient pas. Seuls les prénoms connus : un compte sans prénom n'est pas montré. Pas pour une liste sans personne, qui le dit déjà dans « La liste de Karim ».
-  - B. Une page « Ceux qui tiennent la liste » à ouvrir, comme pour celui qui la tient.
-- **Ce que je ferais** : A.
-- **Réponse de Julien (28 novembre 2026)** : quand on est sur une liste, il faudrait qu'on voie ceux qui la tiennent. **Codé : A.** À dessiner par la conception si la ligne doit changer.
+- **Ce qui bloque** : rien. Le ticket est fait avec les lectures ci-dessous, faciles à défaire.
+- **Ce qu'on a trouvé** : `V3Prenom` montre la page seule. Elle ne dit pas : combien de temps une adresse prouvée attend son prénom ; ce qui arrive si la personne ouvre une autre page ; où l'on demande le prénom d'un organisateur ajouté par son adresse seule ; jusqu'à combien de lettres va le prénom.
+- **Les choix** (lecture prise en premier) :
+  - **Le délai.** A. Une heure, dans le cookie scellé : passé ce délai, il faut redemander un lien. B. Sans limite.
+  - **Une autre page.** A. Toute page (hors `/login`) renvoie ici, et le prénom donné ouvre l'accueil, sauf si le lien avait transporté la page demandée (`?next=`). B. Garder la page demandée dans la session pour la rouvrir ensuite.
+  - **Un organisateur ajouté par son adresse** (`POST /api/admin/groups`, champ `organizers`). A. Une adresse sans compte sans prénom est refusée (`first_name_required`) : l'API accepte une adresse seule (compte qui existe) ou un prénom avec son adresse. B. Le prénom est demandé à l'organisateur lui-même, au lien. Aucun écran de l'application n'envoie `organizers` aujourd'hui (seuls les parcours de test) : rien à dessiner pour A.
+  - **Le formulaire du super-admin** (`/admin/groupes/nouveau`, « Nouvel événement »). A. Un champ « Prénom du premier organisateur » sous l'adresse, obligatoire dès qu'une adresse est écrite (l'écran ne sait pas si l'adresse a déjà un compte, et ne doit pas le dire) ; un compte qui existe garde son prénom. B. Dessiner une étape à part.
+  - **L'invitation** (`/rejoindre/[code]`) et **la page de l'adresse pour cocher** (`/l/[jeton]/connexion`). A. Le prénom d'une adresse neuve se demande à `/prenom`, puis on revient à la page ; le champ « Prénom » de l'invitation reste, rempli du prénom du compte ; le champ facultatif de la page pour cocher reste, sans sa phrase « Sans prénom, tu coches en anonyme. » (devenue fausse). B. Retirer ces deux champs.
+  - **La longueur.** A. 60 lettres, comme tous les prénoms de l'application (`nameSchema`). B. 50 comme le dit le ticket : cela raccourcirait aussi les autres champs.
+- **Ce que je ferais** : A partout.
+- **À savoir pour la publication** : la migration `0059` refait la table `accounts` (`NOT NULL`) : elle refuse de s'appliquer s'il reste un compte sans prénom, et change alors rien. Comptage à refaire avant de la publier (voir `migrations-a-publier.md`).
+
+
+## Réponses
 
 ### Q-057 — Une liste vide d'un autre : la cacher sur l'accueil ? Et une ligne « La liste de » sans nom (hors ticket, vu en production le 28 novembre 2026)
 
@@ -26,7 +33,20 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
   - C. Cacher aussi la liste vide d'un autre sur la page de l'événement.
 - **Ce que je ferais** : A (la règle « aucune idée » écartée par Julien) pour l'accueil seulement : l'accueil doit dire ce qui mérite un regard ; la page de l'événement garde toutes les listes, puisqu'on y cherche aussi celles qui viennent d'être créées.
 - **Réponse de Julien (28 novembre 2026)** : pas « sans idée » : une liste sans personne désignée et dont on ne connaît pas le teneur ne s'affiche pas sur l'accueil, en tout cas pour les autres. Une liste sans teneur est **impossible** : quelqu'un la tient ; si on ne peut pas le nommer, c'est que son compte n'a pas de prénom. **Codé : A, avec cette règle.** À reporter dans `lignes.md` (la conception) : quand une liste d'un autre n'est pas montrée, et le titre d'une liste sans nom.
+- **Réponse de la conception (28 novembre 2026)** : A, comme codé, sur l'accueil seulement. Reporté dans `lignes.md` (« La ligne d'une liste ») : le titre quand personne n'est à nommer, et la liste d'un autre qui n'est pas montrée. Le ticket 180 fera disparaître le cas ; le ticket 182 retire le morceau d'adresse affiché à la place d'un prénom.
 
+
+### Q-058 — Montrer qui tient une liste à ceux qui l'ouvrent (hors ticket, demandé par Julien le 28 novembre 2026)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé avec la lecture ci-dessous, facile à défaire.
+- **Ce qu'on a trouvé** : sur la page d'une liste ouverte par son lien (`/l/…`), on ne voit qui la tient que pour une liste sans personne (« La liste de Karim », sous la date). Aucune maquette ne montre une ligne « qui tient la liste » pour les autres. Celui qui la tient a déjà sa ligne (`HoldersLine`, « Tu tiens cette liste avec Hugo »).
+- **Les choix** :
+  - A. Sous la date, une ligne discrète : les icônes de ceux qui la tiennent et « Tenue par Hugo et Camille », pour qui ne la tient pas. Seuls les prénoms connus : un compte sans prénom n'est pas montré. Pas pour une liste sans personne, qui le dit déjà dans « La liste de Karim ».
+  - B. Une page « Ceux qui tiennent la liste » à ouvrir, comme pour celui qui la tient.
+- **Ce que je ferais** : A.
+- **Réponse de Julien (28 novembre 2026)** : quand on est sur une liste, il faudrait qu'on voie ceux qui la tiennent. **Codé : A.** À dessiner par la conception si la ligne doit changer.
+- **Réponse de la conception (28 novembre 2026)** : A, comme codé. La ligne est redessinée dans `V3ListeEntete` (ticket 179) : sa propre ligne sous la date, avec les avatars, même quand celui qui la tient est la seule personne de la liste ; à partir de quatre, « Inès, Hugo et 2 autres ». La spec est dans `listes.md`, « Le haut d'une liste, pour qui ne la tient pas ».
 
 
 ### Q-055 — Les jauges « Requêtes » et « Dépense » : ce qu'elles comptent, sans jeton pour les essayer (ticket 127)
@@ -38,8 +58,8 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
   - A. Garder ce calcul, et le comparer à la facture de Cloudflare dès que le jeton existe.
   - B. Ne pas montrer de dépense : seulement les requêtes, et la ligne vers le tableau de bord de Cloudflare pour le reste.
 - **Ce que je ferais** : A, en le disant sur l'écran (« Prix relevés le… », déjà là), et B si l'écart avec la facture est grand.
+- **Réponse de Julien (28 novembre 2026)** : B. Pas de jauge « Dépense » : elle ne compterait que les requêtes, ni le calcul ni D1, et serait plus basse que la facture. On garde la jauge « Requêtes » (plafond de 100 000 par jour). `NUXT_SPEND_PRICES` et le calcul de la dépense sont retirés.
 
-## Réponses
 
 ### Q-054 — Le plafond à 70 % arrive encore par email, pas dans « Quoi de neuf » (ticket 127)
 

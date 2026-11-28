@@ -505,3 +505,16 @@ Règle : une ligne s'ajoute ici dès qu'un écran codé s'écarte d'une maquette
 | Maquette | Ce que fait le code | Décidé par |
 |---|---|---|
 | `V3Liste`, `ListeVisiteur` | Sous la date, pour qui ne tient pas la liste (et sauf pour une liste sans personne, qui le dit déjà dans « La liste de Karim ») : les icônes de ceux qui la tiennent et « Tenue par Hugo et Camille », en 14 px gris. Seuls les prénoms connus. Aucune maquette ne la dessine. | Julien, le 28 novembre 2026 |
+
+## Un prénom pour tout le monde (ticket 180)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `V3Prenom` | La page garde le cadre des écrans d'avant la connexion (`AuthScreen`) : le nom de l'application au milieu, le choix de la langue à droite, les pages publiques en pied, comme la connexion. Le champ est celui du reste de l'application (`UFormField`, 56 px de haut). Pas de retour, pas d'onglets. | Seul |
+| `V3Prenom` | Une session « adresse prouvée » (lien ou code d'une adresse sans compte) est renvoyée ici par toute autre page, hors `/login` : on peut y redemander un lien. Elle garde l'adresse une heure, dans le cookie scellé : passé ce délai, il faut redemander un lien. | Seul |
+| `V3Prenom` | La page où l'on allait (`?next=`) n'est reprise que si le lien l'a transportée ; une personne qui ouvre une autre page à la main revient à l'accueil. | Seul |
+| `Connexion` | Le formulaire ne dit jamais si une adresse a un compte : l'adresse neuve et l'adresse connue reçoivent la même réponse. L'onglet « Créer un compte » garde son champ prénom : le compte naît au lien avec ce prénom. | Julien, le 28 novembre 2026 |
+| `AdminGroupeNouveau` (le formulaire « Nouvel événement » du super-admin) | Un champ « Prénom du premier organisateur » apparaît sous l'adresse dès qu'une adresse est écrite, obligatoire : l'adresse seule ne suffit plus (un compte naît avec son prénom). Il dit « Celui que verront les membres. Un compte qui existe déjà garde le sien. » Rien dans la maquette. | Seul (ticket 180, Q-059) |
+| `ListeConnexion` (la page de l'adresse pour cocher) | La phrase « Sans prénom, tu coches en anonyme. » est retirée : elle n'est plus vraie (le prénom vient après le lien si on ne l'a pas écrit ici). Le champ prénom, facultatif, reste pour cocher ; la page pour suivre n'en a toujours pas. | Seul (ticket 180, Q-059) |
+| `ListeRejoindre` (l'invitation à un Secret Santa) | Pour une adresse neuve, le prénom est demandé à `/prenom` avant de revenir à l'invitation ; le champ « Prénom » de l'invitation reste, déjà rempli du prénom du compte, pour changer celui qu'on montre dans l'événement. | Seul (ticket 180, Q-059) |
+

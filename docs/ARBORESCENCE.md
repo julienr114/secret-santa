@@ -13,6 +13,7 @@ flowchart LR
   subgraph entrees ["Liens directs, sans « Retour »"]
     login["Connexion<br/><small>/login</small>"]:::sans
     lien["Lien de connexion<br/><small>/login/[jeton]</small>"]:::sans
+    prenom["Comment tu t’appelles ?<br/><small>/prenom</small>"]:::sans
     rejoindre["S’inscrire à un Secret Santa<br/><small>/rejoindre/[code]</small>"]:::sans
   end
 
@@ -140,6 +141,7 @@ L'accueil (ticket 103) : l'en-tête d'une carte ouvre la fête (`/e/[fête]`), r
 | Les nouveaux Secret Santa en pause | `/secret-santa/pause` | Accueil | |
 | Connexion | `/login` | La page de présentation (`/`), par la flèche en haut à gauche | Mêmes pages publiques en pied. Dans l'application installée (ticket 123), l'adresse mène à « Tape ton code » sur la même page, sans lien |
 | Le lien de connexion | `/login/[jeton]` | — | |
+| Comment tu t'appelles ? (ticket 180, `V3Prenom`) | `/prenom` (`?next=`) | — (ni retour, ni onglets) | Une adresse **sans compte** y arrive après son lien ou son code, avant toute autre page (un garde envoie ici toute session « adresse prouvée »), et y revient tant qu'elle n'a pas répondu ; le compte naît à « Continuer », avec son prénom, puis s'ouvre la page demandée au départ (`?next=`) ou l'accueil. « Créer un compte » donne son prénom avec l'adresse : le compte naît au lien, sans passer ici. Mêmes pages publiques en pied |
 | Mon compte | `/compte` | Accueil | Prénom, nom, langue des emails, icône |
 | Me prévenir (ticket 121) | `/compte/me-prevenir` | Mon compte | « Par email » : un résumé le matin, tout de suite, aucun ; aussi ouverte par le rond de réglages à côté du titre de « Quoi de neuf » (ticket 178). « Ce que je suis » (`#suivis`, ticket 122), où mènent les emails d'une liste suivie |
 | Mes données (ticket 131) | `/compte/donnees` | Mon compte | Télécharger mes données (un fichier), les emails (→ Me prévenir), « Supprimer mon compte » ; « Ce que l'application sait de moi » et « Écris à Julien » seulement avec l'adresse de contact configurée |

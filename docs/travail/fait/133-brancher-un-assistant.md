@@ -99,3 +99,5 @@ Un test parcourt **toutes** les réponses du serveur, pour un compte qui a tiré
 **Contrôle** : `pnpm lint`, `pnpm typecheck`, `pnpm test` (1222 tests), `pnpm controle --vite` et les parcours `assistant.spec.ts` (8 : la clé du super-admin, la découverte, l'autorisation avec ses permissions, l'échange du code, le refus, « Débrancher », la clé refusée aux autres), `account`, `emergency`, `personal-data`, `security`, `tabs`. Le contrôle complet est celui du coordinateur.
 
 **Commits** : voir le journal ; `f03c1f82`, `fac71f20`, `50f94713` et ceux du 27 novembre.
+
+**Essai à la main par Julien, le 28 novembre 2026** : le serveur MCP fonctionne (dit par Julien ; ni la voie utilisée, clé ou autorisation par redirection, ni l'IA essayée n'ont été notées).

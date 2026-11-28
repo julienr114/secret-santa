@@ -123,7 +123,6 @@ test('without the token of Cloudflare, its own dashboard is the way', async ({
 }) => {
   await openAdmin(page);
   await expect(page.getByTestId('cap-requestsDay')).toHaveCount(0);
-  await expect(page.getByTestId('cap-spendMonth')).toHaveCount(0);
   await expect(
     page.getByTestId('cap-cloudflare').getByRole('link'),
   ).toHaveAttribute('href', 'https://dash.cloudflare.com/');

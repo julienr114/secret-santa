@@ -102,59 +102,6 @@ export const jobState = (
   return Date.parse(now) - Date.parse(run.ranAt) > DAY_MS ? 'late' : 'ok';
 };
 
-/** The prices written in the configuration, with the date they were read. */
-export type SpendPrices = {
-  /** The fixed part of the month (the plan). */
-  base: number;
-  /** For a million requests. */
-  perMillionRequests: number;
-  /** The cap of the month the gauge is set against. */
-  cap: number;
-  /** The day the prices were read (« 2026-11-27 »). */
-  asOf: string;
-};
-
-/**
- * The prices of the configuration, when they are all there. Nothing is
- * guessed: a missing or wrong figure means no gauge.
- * @param raw - The text of `NUXT_SPEND_PRICES` (JSON), possibly empty.
- * @returns The prices, or null.
- */
-export const parseSpendPrices = (raw: string): SpendPrices | null => {
-  if (!raw.trim()) return null;
-  try {
-    const value = JSON.parse(raw) as Partial<
-      Record<keyof SpendPrices, unknown>
-    >;
-    const { base, perMillionRequests, cap, asOf } = value;
-    if (
-      typeof base === 'number' &&
-      typeof perMillionRequests === 'number' &&
-      typeof cap === 'number' &&
-      cap > 0 &&
-      typeof asOf === 'string' &&
-      /^\d{4}-\d{2}-\d{2}$/.test(asOf)
-    ) {
-      return { base, perMillionRequests, cap, asOf };
-    }
-  } catch {
-    return null;
-  }
-  return null;
-};
-
-/**
- * What the month has cost so far, from its requests and the prices. Only
- * the requests are counted: the CPU time and the database are not.
- * @param requests - The requests of the month.
- * @param prices - The prices.
- * @returns The spend, to the cent.
- */
-export const monthSpend = (requests: number, prices: SpendPrices): number =>
-  Math.round(
-    (prices.base + (requests / 1_000_000) * prices.perMillionRequests) * 100,
-  ) / 100;
-
 /**
  * The query to Cloudflare's analytics (GraphQL) for the requests of the
  * Worker between two instants.

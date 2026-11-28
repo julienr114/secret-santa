@@ -129,7 +129,6 @@ export type AdminDashboard = {
     emailsDay: Gauge;
     emailsMonth: Gauge;
     requestsDay: Gauge | null;
-    spendMonth: { gauge: Gauge; asOf: string } | null;
   };
   switches: AppSwitches;
   jobs: {

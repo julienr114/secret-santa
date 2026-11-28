@@ -35,7 +35,6 @@ export type Secrets = {
   /** The reading of Cloudflare's analytics (ticket 127); empty until set. */
   cloudflareApiToken: string;
   cloudflareAccountId: string;
-  spendPrices: string;
 };
 
 /**
@@ -65,7 +64,6 @@ export const secretsOf = (event?: H3Event): Secrets => {
     contactEmail: String(config.public.contactEmail ?? ''),
     cloudflareApiToken: String(config.cloudflareApiToken ?? ''),
     cloudflareAccountId: String(config.cloudflareAccountId ?? ''),
-    spendPrices: String(config.spendPrices ?? ''),
   };
 };
 

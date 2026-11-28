@@ -6,9 +6,9 @@ import {
   requestsQuery,
 } from '#server/utils/dashboard';
 
-// What Cloudflare says of the Worker (ticket 127, Q-039, the choice A): the
-// requests of the day and of the month, by its analytics (GraphQL), with a
-// token in read-only. Read at most once an hour and kept in the base; never
+// What Cloudflare says of the Worker (ticket 127, Q-039; ticket 181: no spend,
+// Q-055): the requests of the day, by its analytics (GraphQL), with a token
+// in read-only. Read at most once an hour and kept in the base; never
 // counted by the app itself. Without the token or the account, nothing is
 // asked and nothing is shown.
 
@@ -18,7 +18,6 @@ const KEY = 'cloudflare-requests';
 /** The requests read at Cloudflare. */
 export type CloudflareUsage = {
   today: number;
-  month: number;
   /** When they were read (ISO). */
   readAt: string;
 };
@@ -50,8 +49,8 @@ const askRequests = async (
 };
 
 /**
- * The requests of the day and of the month: from the base within the
- * hour, otherwise read again.
+ * The requests of the day: from the base within the hour, otherwise read
+ * again.
  * @param db - The database.
  * @param settings - The token and the account; any one empty means nothing.
  * @param settings.token - The read-only token.
@@ -74,12 +73,8 @@ export const cloudflareUsageOf = async (
     };
   }
   const startOfDay = `${now.slice(0, 10)}T00:00:00.000Z`;
-  const startOfMonth = `${now.slice(0, 7)}-01T00:00:00.000Z`;
-  const [today, month] = await Promise.all([
-    askRequests(settings, startOfDay, now),
-    askRequests(settings, startOfMonth, now),
-  ]);
-  if (today === null || month === null) {
+  const today = await askRequests(settings, startOfDay, now);
+  if (today === null) {
     return cached &&
       Date.parse(now) - Date.parse(cached.readAt) < 24 * 3_600_000
       ? {
@@ -88,6 +83,6 @@ export const cloudflareUsageOf = async (
         }
       : null;
   }
-  await writeCached(db, KEY, JSON.stringify({ today, month }), now);
-  return { today, month, readAt: now };
+  await writeCached(db, KEY, JSON.stringify({ today }), now);
+  return { today, readAt: now };
 };

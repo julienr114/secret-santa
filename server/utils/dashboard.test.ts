@@ -3,8 +3,6 @@ import {
   adminBadge,
   isPeriod,
   jobState,
-  monthSpend,
-  parseSpendPrices,
   percentOf,
   periodFirstDay,
   periodStart,
@@ -74,34 +72,6 @@ describe('jobState', () => {
     expect(
       jobState({ ranAt: '2026-11-27T08:02:00.000Z', ok: false }, NOW),
     ).toBe('failed');
-  });
-});
-
-describe('the spend', () => {
-  // Figures of a test, not the prices of any provider.
-  const prices = {
-    base: 2,
-    perMillionRequests: 0.5,
-    cap: 9,
-    asOf: '2026-11-27',
-  };
-
-  it('reads the prices when they are all there', () => {
-    expect(parseSpendPrices(JSON.stringify(prices))).toEqual(prices);
-  });
-
-  it('reads nothing from a missing, broken or partial setting', () => {
-    expect(parseSpendPrices('')).toBeNull();
-    expect(parseSpendPrices('not json')).toBeNull();
-    expect(parseSpendPrices('{"base":2}')).toBeNull();
-    expect(
-      parseSpendPrices('{"base":2,"perMillionRequests":1,"cap":0,"asOf":"x"}'),
-    ).toBeNull();
-  });
-
-  it('adds the base and the requests of the month', () => {
-    expect(monthSpend(0, prices)).toBe(2);
-    expect(monthSpend(3_000_000, prices)).toBe(3.5);
   });
 });
 

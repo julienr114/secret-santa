@@ -96,15 +96,13 @@ export default defineNuxtConfig({
     // app's VAPID key; its public half is in `public`. Without them, no
     // phone can subscribe and nothing is sent.
     vapidPrivateKey: '',
-    // The dashboard of the super-admin (ticket 127, Q-039): the requests of
-    // the day and the spend of the month are read at Cloudflare, with a token
-    // in read-only (secret NUXT_CLOUDFLARE_API_TOKEN), for the account named
-    // in NUXT_CLOUDFLARE_ACCOUNT_ID. The spend is worked out from the prices
-    // of NUXT_SPEND_PRICES, a JSON text, base, perMillionRequests, cap and
-    // asOf (the day they were read). Without all of them, no gauge.
+    // The dashboard of the super-admin (ticket 127, Q-039; ticket 181): the
+    // requests of the day are read at Cloudflare, with a token in read-only
+    // (secret NUXT_CLOUDFLARE_API_TOKEN), for the account named in
+    // NUXT_CLOUDFLARE_ACCOUNT_ID. Without them, no gauge. No spend is shown:
+    // it would count the requests only (Q-055).
     cloudflareApiToken: '',
     cloudflareAccountId: '',
-    spendPrices: '',
     emailFrom: 'Under the Tree <gardien@under-the-tree.party>',
     // 30 days; each session is also a row that can be revoked.
     session: { maxAge: 60 * 60 * 24 * 30, cookie: { sameSite: 'lax' } },

@@ -139,7 +139,7 @@ const onSwitch = (name: keyof AppSwitches, on: boolean) => {
     },
   );
 };
-/** Where the requests of the day and the spend of the month are read. */
+/** Where Cloudflare's own numbers are read. */
 const CLOUDFLARE_DASHBOARD = 'https://dash.cloudflare.com/';
 const EMERGENCY = [
   {
@@ -217,40 +217,14 @@ const gauges = computed(() => {
       cap: number(gauge.cap),
     }),
   });
-  const money = new Intl.NumberFormat(locale.value, {
-    style: 'currency',
-    currency: 'USD',
-  });
   return [
     used(t('auth.admin.emailsDay'), 'emailsDay', caps.emailsDay),
     used(t('auth.admin.emailsMonth'), 'emailsMonth', caps.emailsMonth),
     ...(caps.requestsDay
       ? [used(t('auth.admin.requestsDay'), 'requestsDay', caps.requestsDay)]
       : []),
-    ...(caps.spendMonth
-      ? [
-          {
-            key: 'spendMonth',
-            name: t('auth.admin.spendMonth'),
-            gauge: caps.spendMonth.gauge,
-            value: t('auth.admin.capValue', {
-              used: money.format(caps.spendMonth.gauge.used),
-              cap: money.format(caps.spendMonth.gauge.cap),
-            }),
-          },
-        ]
-      : []),
   ];
 });
-const spendAsOf = computed(() => {
-  const spend = data.value?.caps.spendMonth;
-  return spend
-    ? t('auth.admin.spendAsOf', {
-        date: dayName(`${spend.asOf}T12:00:00.000Z`),
-      })
-    : undefined;
-});
-
 /** The line of a task: when it last ran, and what it did. */
 const jobLine = (job: AdminDashboard['jobs'][number]) => {
   if (job.state === 'never' || !job.ranAt || now.value === null) {
@@ -410,7 +384,6 @@ const reportsAgo = computed(() => {
           </UiCard>
           <p class="px-1 text-xs text-muted">
             {{ t('auth.admin.capsHint') }}
-            <template v-if="spendAsOf">{{ spendAsOf }}</template>
           </p>
           <!-- Q-039: without the token of Cloudflare, its numbers are read
                on its own dashboard. -->

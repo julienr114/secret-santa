@@ -21,8 +21,6 @@ import {
   isPeriod,
   JOBS,
   jobState,
-  monthSpend,
-  parseSpendPrices,
   REQUESTS_CAP_DAY,
 } from '#server/utils/dashboard';
 
@@ -76,7 +74,6 @@ export default defineEventHandler(async (event) => {
       now,
     ),
   ]);
-  const prices = parseSpendPrices(secrets.spendPrices);
   const build = useRuntimeConfig(event).public.build as {
     commit: string;
     at: string;
@@ -109,13 +106,6 @@ export default defineEventHandler(async (event) => {
       // Only with the token of Cloudflare: otherwise the line to its own
       // dashboard stays, and nothing is guessed.
       requestsDay: usage ? gaugeOf(usage.today, REQUESTS_CAP_DAY) : null,
-      spendMonth:
-        usage && prices
-          ? {
-              gauge: gaugeOf(monthSpend(usage.month, prices), prices.cap),
-              asOf: prices.asOf,
-            }
-          : null,
     },
     switches: {
       newSecretSantas: paused,

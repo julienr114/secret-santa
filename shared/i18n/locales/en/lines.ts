@@ -36,6 +36,8 @@ export default {
   },
   list: {
     mine: 'My gift list',
+    anonymous: 'A gift list',
+    titled: '{title}',
     for: {
       one: 'For {a}',
       two: 'For {a} and {b}',

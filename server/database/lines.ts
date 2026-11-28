@@ -23,6 +23,7 @@ import { listStage } from '#server/utils/listSharing';
 import {
   gameLine,
   listLine,
+  shownOnHome,
   listTitle,
   organiserLine,
   participantLine,
@@ -85,7 +86,7 @@ export type Lines = {
       organiser: LineText;
     }
   >;
-  lists: Map<string, { title: LinePart; line: LineText }>;
+  lists: Map<string, { title: LinePart; line: LineText; shown: boolean }>;
 };
 
 /** Whether a news of a kind waits on a place. */
@@ -216,7 +217,11 @@ const listLines = async (
   const [rows, people, holders, ideas, visits, claims, offList, events] =
     await Promise.all([
       db
-        .select({ id: giftLists.id, sharedAt: giftLists.sharedAt })
+        .select({
+          id: giftLists.id,
+          sharedAt: giftLists.sharedAt,
+          title: giftLists.title,
+        })
         .from(giftLists)
         .where(inArray(giftLists.id, ids)),
       db
@@ -318,6 +323,7 @@ const listLines = async (
               (one.isSelf && one.ownerId === accountId) ||
               one.linkedAccountId === accountId,
           })),
+        title: row?.title ?? '',
         holders: held
           .toSorted((a, b) => a.createdAt.localeCompare(b.createdAt))
           .flatMap((one) => (one.firstName ? [one.firstName] : [])),
@@ -348,7 +354,11 @@ const listLines = async (
       };
       return [
         listKey(list.id, list.partyId),
-        { title: listTitle(facts), line: listLine(facts) },
+        {
+          title: listTitle(facts),
+          line: listLine(facts),
+          shown: shownOnHome(facts),
+        },
       ];
     }),
   );

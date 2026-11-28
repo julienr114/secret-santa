@@ -172,6 +172,8 @@ export type ListFacts = {
   people: readonly ListPerson[];
   /** The first names of those who hold it, for a list made for nobody. */
   holders: readonly string[];
+  /** The title the one who made it gave it, empty when it has none. */
+  title: string;
   draft: boolean;
   ideas: number;
   /** Ticks on it since my last visit (I hold it). */
@@ -200,8 +202,27 @@ export const listTitle = (facts: ListFacts): LinePart => {
     facts.people.length > 0
       ? facts.people.map((person) => person.name)
       : facts.holders;
+  // Nobody to name (no person, and holders with no first name): never a
+  // bare « La liste de » (27 November 2026, seen in production).
+  if (names.length === 0) {
+    return facts.title.trim()
+      ? part('lines.list.titled', { title: facts.title.trim() })
+      : part('lines.list.anonymous');
+  }
   return namesPart('lines.list.of', names);
 };
+
+/**
+ * Whether a list is shown on the home (Julien, 28 novembre 2026): mine
+ * always; someone else's only when it says whose it is, by a person it is
+ * made for or by the first name of one who holds it. A list nobody can be
+ * named for is not shown there, ideas or not.
+ * @param facts - The list.
+ * @returns True to show it.
+ */
+export const shownOnHome = (
+  facts: Pick<ListFacts, 'holder' | 'people' | 'holders'>,
+) => facts.holder || facts.people.length > 0 || facts.holders.length > 0;
 
 /**
  * The first names of those a list is made for, « moi » last: « Léo, Zoé

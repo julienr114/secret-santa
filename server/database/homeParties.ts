@@ -343,7 +343,9 @@ export const loadHome = async (
             .filter(
               (list) =>
                 listYear(list) >= current.year &&
-                (list.visibility === 'party' || myLists.has(list.id)),
+                (list.visibility === 'party' || myLists.has(list.id)) &&
+                // Someone else's list is shown only when it says whose it is.
+                (lines.lists.get(listKey(list.id, party.id))?.shown ?? true),
             )
             .map((list) => {
               const line = lines.lists.get(listKey(list.id, party.id));

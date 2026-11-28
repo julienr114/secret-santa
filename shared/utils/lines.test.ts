@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  shownOnHome,
   gameLine,
   listLine,
   listTitle,
@@ -255,6 +256,7 @@ const list: ListFacts = {
     { name: 'Hugo', me: true },
   ],
   holders: ['Hugo'],
+  title: '',
   draft: false,
   ideas: 9,
   ticked: 0,
@@ -295,6 +297,34 @@ describe('listTitle', () => {
       key: 'lines.list.of.two',
       params: { a: 'Karim', b: 'Sofia' },
     });
+  });
+
+  it('never leaves « La liste de » bare when nobody can be named', () => {
+    const nobody = { ...list, holder: false, people: [], holders: [] };
+    expect(listTitle({ ...nobody, title: ' liste 2 ' })).toEqual({
+      key: 'lines.list.titled',
+      params: { title: 'liste 2' },
+    });
+    expect(listTitle(nobody)).toEqual({ key: 'lines.list.anonymous' });
+  });
+});
+
+describe('shownOnHome', () => {
+  const nobody = { holder: false, people: [], holders: [] };
+
+  it('shows mine always', () => {
+    expect(shownOnHome({ ...nobody, holder: true })).toBe(true);
+  });
+
+  it('shows another one that names a person or a holder, empty or not', () => {
+    expect(
+      shownOnHome({ ...nobody, people: [{ name: 'Mamie', me: false }] }),
+    ).toBe(true);
+    expect(shownOnHome({ ...nobody, holders: ['Karim'] })).toBe(true);
+  });
+
+  it('hides another one nobody can be named for', () => {
+    expect(shownOnHome(nobody)).toBe(false);
   });
 });
 

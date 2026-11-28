@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { Db } from '#server/database/client';
 import {
   doneToday,
+  doneTodayTool,
   logCall,
   touchAssistant,
 } from '#server/database/assistants';
@@ -15,6 +16,7 @@ import {
   grantedOf,
   mayCall,
   reasonOf,
+  toolCapReached,
   type CallWhat,
   type Refusal,
   type ToolName,
@@ -139,6 +141,20 @@ export const callTool = async (
             kind,
             `${now.slice(0, 10)}T00:00:00.000Z`,
           ),
+    )
+  ) {
+    return refused('limit');
+  }
+  // The tools that create an event or a Secret Santa have a cap of their own.
+  if (
+    toolCapReached(
+      name,
+      await doneTodayTool(
+        db,
+        assistant.id,
+        name,
+        `${now.slice(0, 10)}T00:00:00.000Z`,
+      ),
     )
   ) {
     return refused('limit');

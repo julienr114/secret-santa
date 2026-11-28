@@ -10,6 +10,9 @@ export type CallWords = {
   idea?: string;
   list?: string;
   name?: string;
+  event?: string;
+  santa?: string;
+  count?: number;
 };
 
 /**
@@ -19,11 +22,14 @@ export type CallWords = {
  */
 export const sentenceOf = (
   what: CallWords,
-): { key: string; params: Record<string, string> } => {
+): { key: string; params: Record<string, string | number> } => {
   const params = {
     idea: what.idea ?? '',
     list: what.list ?? '',
     name: what.name ?? '',
+    event: what.event ?? '',
+    santa: what.santa ?? '',
+    count: what.count ?? 0,
   };
   if (what.key === 'read') {
     return { key: `assistant.did.read.${what.tool ?? 'whoami'}`, params };

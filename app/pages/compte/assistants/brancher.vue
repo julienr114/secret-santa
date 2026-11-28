@@ -36,7 +36,13 @@ const who = computed(() =>
 
 const name = ref(t('assistant.authorize.defaultName'));
 /** What is allowed: « Lire » is always there. */
-const granted = reactive({ read: true, write: true, claim: true });
+// « Organiser » is the only one off at the start.
+const granted = reactive({
+  read: true,
+  write: true,
+  claim: true,
+  organize: false,
+});
 const plug = usePlugAssistantMutation();
 const assistants = useAssistantsQuery();
 /** The key given at the end, shown once. */
@@ -47,6 +53,7 @@ const onAllow = () =>
       name: name.value.trim() || t('assistant.authorize.defaultName'),
       write: granted.write,
       claim: granted.claim,
+      organize: granted.organize,
     },
     {
       onSuccess: (done) => {
@@ -58,7 +65,7 @@ const onAllow = () =>
 const onCopy = async (text: string) => {
   if (await copyText(text)) toast.done(t('assistant.copied'));
 };
-const PERMISSIONS = ['read', 'write', 'claim'] as const;
+const PERMISSIONS = ['read', 'write', 'claim', 'organize'] as const;
 </script>
 
 <template>

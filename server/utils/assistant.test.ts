@@ -12,6 +12,7 @@ import {
   mayCall,
   reasonOf,
   stateOfIdea,
+  toolCapReached,
 } from './assistant';
 
 describe('the tools', () => {
@@ -28,7 +29,12 @@ describe('the tools', () => {
         ),
       ].map((m) => m[1]!);
     expect(
-      [...under('Lire'), ...under('Modifier'), ...under('Cocher')].toSorted(),
+      [
+        ...under('Lire'),
+        ...under('Modifier'),
+        ...under('Cocher'),
+        ...under('Organiser'),
+      ].toSorted(),
     ).toEqual(TOOL_NAMES.toSorted());
     expect(under('Lire').toSorted()).toEqual(
       TOOL_NAMES.filter((n) => TOOLS[n] === 'read').toSorted(),
@@ -39,19 +45,39 @@ describe('the tools', () => {
     expect(under('Cocher').toSorted()).toEqual(
       TOOL_NAMES.filter((n) => TOOLS[n] === 'claim').toSorted(),
     );
+    expect(under('Organiser').toSorted()).toEqual(
+      TOOL_NAMES.filter((n) => TOOLS[n] === 'organize').toSorted(),
+    );
   });
 
   it('are called only with their permission; reading is always there', () => {
-    const none = { write: false, claim: false };
+    const none = { write: false, claim: false, organize: false };
     expect(mayCall(none, 'get_list')).toBe(true);
     expect(mayCall(none, 'add_line')).toBe(false);
-    expect(mayCall({ write: true, claim: false }, 'add_line')).toBe(true);
-    expect(mayCall({ write: true, claim: false }, 'claim_idea')).toBe(false);
-    expect(mayCall({ write: false, claim: true }, 'unclaim_idea')).toBe(true);
+    expect(mayCall({ ...none, write: true }, 'add_line')).toBe(true);
+    expect(mayCall({ ...none, write: true }, 'claim_idea')).toBe(false);
+    expect(mayCall({ ...none, claim: true }, 'unclaim_idea')).toBe(true);
+    // « Organiser » opens its five tools, and only them.
+    expect(mayCall(none, 'create_event')).toBe(false);
+    expect(
+      mayCall({ ...none, write: true, claim: true }, 'add_participants'),
+    ).toBe(false);
+    expect(mayCall({ ...none, organize: true }, 'create_secret_santa')).toBe(
+      true,
+    );
+    expect(mayCall({ ...none, organize: true }, 'add_line')).toBe(false);
   });
 });
 
 describe('the caps of the day', () => {
+  it('stop an event and a Secret Santa at 2 a day, each with its own count', () => {
+    expect(toolCapReached('create_event', 1)).toBe(false);
+    expect(toolCapReached('create_event', 2)).toBe(true);
+    expect(toolCapReached('create_secret_santa', 2)).toBe(true);
+    expect(toolCapReached('add_participants', 1000)).toBe(false);
+    expect(capReached('organize', DAILY.organize)).toBe(true);
+  });
+
   it('stop at 50 writes and 10 claims, never reading', () => {
     expect(capReached('write', DAILY.write - 1)).toBe(false);
     expect(capReached('write', DAILY.write)).toBe(true);

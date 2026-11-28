@@ -1,0 +1,1 @@
+ALTER TABLE `assistants` ADD `can_organize` integer DEFAULT false NOT NULL;

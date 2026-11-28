@@ -21,6 +21,7 @@ export default defineEventHandler(async (event) => {
       name: row.name,
       canWrite: row.canWrite,
       canClaim: row.canClaim,
+      canOrganize: row.canOrganize,
       createdAt: row.createdAt,
       lastUsedAt: row.lastUsedAt,
     })),

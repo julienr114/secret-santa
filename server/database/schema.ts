@@ -1195,6 +1195,10 @@ export const assistants = sqliteTable(
     tokenHash: text('token_hash').notNull(),
     canWrite: integer('can_write', { mode: 'boolean' }).notNull(),
     canClaim: integer('can_claim', { mode: 'boolean' }).notNull(),
+    // « Organiser » (ticket 184): off until the person gives it.
+    canOrganize: integer('can_organize', { mode: 'boolean' })
+      .notNull()
+      .default(false),
     createdAt: text('created_at').notNull(),
     lastUsedAt: text('last_used_at'),
     revokedAt: text('revoked_at'),
@@ -1218,7 +1222,9 @@ export const assistantCalls = sqliteTable(
       .notNull()
       .references(() => accounts.id),
     tool: text('tool').notNull(),
-    kind: text('kind', { enum: ['read', 'write', 'claim'] }).notNull(),
+    kind: text('kind', {
+      enum: ['read', 'write', 'claim', 'organize'],
+    }).notNull(),
     // `ok`, or the code of the refusal.
     code: text('code').notNull(),
     // The sentence: its key and its words, as JSON.

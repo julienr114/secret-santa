@@ -22,6 +22,7 @@ import type { CallWhat, Permission } from '#server/utils/assistant';
  * @param input.tokenHash - The hash of its token.
  * @param input.canWrite - « Modifier » was given.
  * @param input.canClaim - « Cocher pour moi » was given.
+ * @param input.canOrganize - « Organiser » was given.
  * @param now - Now (ISO).
  * @returns Its id.
  */
@@ -33,6 +34,7 @@ export const createAssistant = async (
     tokenHash: string;
     canWrite: boolean;
     canClaim: boolean;
+    canOrganize?: boolean;
   },
   now: string,
 ): Promise<string> => {
@@ -124,7 +126,7 @@ export const touchAssistant = async (db: Db, id: string, now: string) => {
  * @param call.assistantId - The assistant.
  * @param call.accountId - Its account.
  * @param call.tool - The tool.
- * @param call.kind - Read, write or claim.
+ * @param call.kind - Read, write, claim or organize.
  * @param call.code - `ok`, or the refusal.
  * @param call.what - The words of the sentence.
  * @param at - When (ISO).
@@ -183,7 +185,7 @@ export const callsOf = async (db: Db, accountId: string, since: string) =>
  * How many calls of a kind went through today for an assistant.
  * @param db - The database.
  * @param assistantId - The assistant.
- * @param kind - Write or claim.
+ * @param kind - Write, claim or organize.
  * @param dayStart - The start of the day (ISO).
  * @returns The count.
  */
@@ -200,6 +202,34 @@ export const doneToday = async (
       and(
         eq(assistantCalls.assistantId, assistantId),
         eq(assistantCalls.kind, kind),
+        eq(assistantCalls.code, 'ok'),
+        gte(assistantCalls.at, dayStart),
+      ),
+    );
+  return row?.n ?? 0;
+};
+
+/**
+ * How many times one tool went through today for an assistant.
+ * @param db - The database.
+ * @param assistantId - The assistant.
+ * @param tool - The tool.
+ * @param dayStart - The start of the day (ISO).
+ * @returns The count.
+ */
+export const doneTodayTool = async (
+  db: Db,
+  assistantId: string,
+  tool: string,
+  dayStart: string,
+): Promise<number> => {
+  const [row] = await db
+    .select({ n: count() })
+    .from(assistantCalls)
+    .where(
+      and(
+        eq(assistantCalls.assistantId, assistantId),
+        eq(assistantCalls.tool, tool),
         eq(assistantCalls.code, 'ok'),
         gte(assistantCalls.at, dayStart),
       ),

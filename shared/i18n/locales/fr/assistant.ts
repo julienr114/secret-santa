@@ -9,11 +9,13 @@ export default {
     read: 'Lire',
     write: 'Modifier',
     claim: 'Cocher pour moi',
+    organize: 'Organiser',
   },
   permHint: {
     read: 'Tes listes, celles de tes événements, où en sont tes Secret Santa',
     write: 'Ajouter et changer des idées sur tes listes',
     claim: 'Dire que tu offres un cadeau, ou le décocher',
+    organize: 'Préparer un événement et son Secret Santa, sans rien envoyer',
   },
   line: '{perms} · branché le {date} · {used}',
   used: 'utilisé {when}',
@@ -32,6 +34,16 @@ export default {
     profile: 'A changé la fiche de {name}',
     claimed: 'A coché « {idea} » pour toi, sur « {list} »',
     unclaimed: 'A décoché « {idea} » pour toi, sur « {list} »',
+    eventCreated: 'A créé l’événement « {event} »',
+    prepared: {
+      one: 'A préparé le Secret Santa « {santa} » de « {event} », {count} participant',
+      other:
+        'A préparé le Secret Santa « {santa} » de « {event} », {count} participants',
+    },
+    santaChanged:
+      'A changé les réglages du Secret Santa « {santa} » de « {event} »',
+    participantRemoved:
+      'A retiré un participant du Secret Santa « {santa} » de « {event} »',
     read: {
       whoami: 'A lu ton profil',
       list_my_lists: 'A lu tes listes',

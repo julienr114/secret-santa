@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { testDb } from './d1';
 import { answer, callTool } from '#server/assistant/mcp';
 import { TOOL_NAMES, TOOLS, DAILY } from '#server/utils/assistant';
@@ -11,6 +11,19 @@ import {
 import { accounts, assistants } from '#server/database/schema';
 import { deleteAccount, exportOfAccount } from '#server/database/personalData';
 import { eq } from 'drizzle-orm';
+import * as email from '#server/http/email';
+
+// The error of the application's own functions, as Nitro makes it, and a
+// spy on the sending of emails: nothing an AI does may send one (ticket 184).
+vi.stubGlobal(
+  'createError',
+  (error: { statusCode: number; statusMessage: string }) =>
+    Object.assign(new Error(error.statusMessage), error),
+);
+vi.mock('#server/http/email', async (original) => {
+  const real = await original<typeof import('#server/http/email')>();
+  return { ...real, sendEmails: vi.fn(real.sendEmails) };
+});
 
 // The assistant on a real database (ticket 133): what each tool does and
 // refuses, and the rule that comes before all: no reply says or betrays
@@ -76,7 +89,12 @@ INSERT INTO gift_claims (id, list_id, idea_id, account_id, mode, anonymous, clos
   ('k3', 'lb', 'icasque', 'a', 'alone', 0, 0, '${NOW}');
 `;
 
-const setup = async (grant = { canWrite: true, canClaim: true }) => {
+const setup = async (
+  grant: { canWrite: boolean; canClaim: boolean; canOrganize?: boolean } = {
+    canWrite: true,
+    canClaim: true,
+  },
+) => {
   const { db, sqlite } = testDb();
   sqlite.exec(SETUP);
   const dataKey = await crypto.subtle.generateKey(
@@ -576,6 +594,322 @@ describe('the protocol', () => {
       await answer(base, { jsonrpc: '2.0', id: 6, method: 'nope' }, NOW),
     ).toMatchObject({
       error: { code: -32601 },
+    });
+  });
+});
+
+describe('« Organiser »: the AI prepares, the account launches (ticket 184)', () => {
+  const ALL = { canWrite: true, canClaim: true, canOrganize: true };
+  const tomorrowYear = '2027';
+
+  /** An event and a Secret Santa in it, made by the tools. */
+  const prepared = async () => {
+    const world = await setup(ALL);
+    const event = await world.call('create_event', {
+      name: 'Chez Mamie',
+      category: 'christmas',
+      date: `${tomorrowYear}-12-25`,
+    });
+    const santa = await world.call('create_secret_santa', {
+      eventId: event.data.eventId,
+      budget: '30 €',
+      guessWho: 'who_gives_me',
+    });
+    return { ...world, event: event.data, santa: santa.data };
+  };
+
+  it('is not allowed without its permission, and writes nothing', async () => {
+    const { call, sqlite } = await setup();
+    expect(
+      (
+        await call('create_event', {
+          name: 'Chez Mamie',
+          category: 'christmas',
+          date: '2027-12-25',
+        })
+      ).data,
+    ).toEqual({ error: 'not_allowed' });
+    expect(
+      sqlite
+        .prepare("SELECT count(*) AS n FROM parties WHERE slug = 'chez-mamie'")
+        .get(),
+    ).toEqual({ n: 0 });
+  });
+
+  it('says it was given « organize » in whoami', async () => {
+    const { call } = await setup(ALL);
+    expect((await call('whoami')).data.permissions).toEqual([
+      'read',
+      'write',
+      'claim',
+      'organize',
+    ]);
+  });
+
+  it('prepares an event and a Secret Santa with the starting values of the form', async () => {
+    const { santa, event, sqlite } = await prepared();
+    expect(event.name).toBe('Chez Mamie');
+    expect(santa).toMatchObject({
+      name: 'Noël 2027',
+      year: 2027,
+      date: '2027-12-25',
+      participants: 1,
+    });
+    const row = sqlite
+      .prepare(
+        'SELECT status, drawn_at AS drawnAt, guess_mode AS guessMode, rules FROM secret_santas WHERE id = ?',
+      )
+      .get(santa.secretSantaId) as {
+      status: string;
+      drawnAt: string | null;
+      guessMode: string;
+      rules: string;
+    };
+    expect(row.status).toBe('preparing');
+    expect(row.drawnAt).toBeNull();
+    expect(row.guessMode).toBe('santa');
+    expect(JSON.parse(row.rules)).toMatchObject({ budget: '30 €' });
+  });
+
+  it('adds members and new people, and takes one out, before the draw', async () => {
+    const { call, santa, event } = await prepared();
+    const me = (await call('list_my_events')).data.events.find(
+      (one: { id: string }) => one.id === event.eventId,
+    );
+    expect(me.people).toHaveLength(1);
+    const added = await call('add_participants', {
+      secretSantaId: santa.secretSantaId,
+      people: [
+        { firstName: 'Léa', email: 'lea-secrete@x.fr' },
+        { firstName: 'Hugo' },
+      ],
+    });
+    expect(added.data.participants).toBe(3);
+    // An address given by the AI never comes back to it.
+    expect(JSON.stringify(added.reply)).not.toContain('lea-secrete');
+    const after = (await call('list_my_events')).data.events.find(
+      (one: { id: string }) => one.id === event.eventId,
+    );
+    expect(JSON.stringify(after)).not.toContain('lea-secrete');
+    expect(
+      after.secretSantas[0].takingPart
+        .map((p: { firstName: string }) => p.firstName)
+        .toSorted(),
+    ).toEqual(['Camille', 'Hugo', 'Léa']);
+    const hugo = after.secretSantas[0].takingPart.find(
+      (p: { firstName: string }) => p.firstName === 'Hugo',
+    );
+    const removed = await call('remove_participant', {
+      secretSantaId: santa.secretSantaId,
+      memberId: hugo.id,
+    });
+    expect(removed.data).toEqual({ ok: true });
+    const last = (await call('list_my_events')).data.events.find(
+      (one: { id: string }) => one.id === event.eventId,
+    );
+    expect(last.secretSantas[0].participants).toBe(2);
+    // He stays a member of the event.
+    expect(last.members).toContain('Hugo');
+  });
+
+  it('changes the settings of a Secret Santa not drawn yet', async () => {
+    const { call, santa, sqlite } = await prepared();
+    expect(
+      (
+        await call('update_secret_santa', {
+          secretSantaId: santa.secretSantaId,
+          budget: '20 €',
+          name: 'Noël chez Mamie',
+          avoidSame: false,
+          guessWho: 'none',
+        })
+      ).data,
+    ).toEqual({ ok: true });
+    const row = sqlite
+      .prepare(
+        'SELECT label, guess_mode AS guessMode, rules FROM secret_santas WHERE id = ?',
+      )
+      .get(santa.secretSantaId) as {
+      label: string;
+      guessMode: string;
+      rules: string;
+    };
+    expect(row.label).toBe('Noël chez Mamie');
+    expect(row.guessMode).toBe('none');
+    expect(JSON.parse(row.rules)).toMatchObject({
+      budget: '20 €',
+      excludePreviousYears: 0,
+    });
+    // A new day, and the game on again: its end follows the day of the party.
+    await call('update_secret_santa', {
+      secretSantaId: santa.secretSantaId,
+      date: '2027-12-24',
+      guessWho: 'all_pairs',
+    });
+    const game = sqlite
+      .prepare(
+        'SELECT guess_mode AS mode, guess_ends_at AS endsAt, guess_time_zone AS zone FROM secret_santas WHERE id = ?',
+      )
+      .get(santa.secretSantaId) as {
+      mode: string;
+      endsAt: string;
+      zone: string;
+    };
+    expect(game.mode).toBe('all');
+    expect(game.endsAt.startsWith('2027-12-24')).toBe(true);
+    expect(game.zone).toBe('Europe/Paris');
+  });
+
+  it('refuses a Secret Santa already drawn, and one that is not the account’s', async () => {
+    const { call, santa, sqlite } = await prepared();
+    // Not the account's: the event of Corinne, drawn (s1).
+    for (const [name, args] of [
+      ['update_secret_santa', { secretSantaId: 's1', budget: '5 €' }],
+      [
+        'add_participants',
+        { secretSantaId: 's1', people: [{ firstName: 'X' }] },
+      ],
+      ['remove_participant', { secretSantaId: 's1', memberId: 'pa' }],
+      ['create_secret_santa', { eventId: 'p1' }],
+    ] as const) {
+      expect((await call(name, args)).data).toEqual({ error: 'not_found' });
+    }
+    // Hers, once drawn: refused, with a sentence and no first name.
+    sqlite
+      .prepare(
+        "UPDATE secret_santas SET status = 'drawn', drawn_at = ? WHERE id = ?",
+      )
+      .run(NOW, santa.secretSantaId);
+    for (const [name, args] of [
+      [
+        'update_secret_santa',
+        { secretSantaId: santa.secretSantaId, budget: '5 €' },
+      ],
+      [
+        'add_participants',
+        { secretSantaId: santa.secretSantaId, people: [{ firstName: 'X' }] },
+      ],
+    ] as const) {
+      expect((await call(name, args)).data).toMatchObject({
+        error: 'refused',
+        reason: 'This Secret Santa is already drawn.',
+      });
+    }
+  });
+
+  it('refuses an empty first name, an address as a name, and more than 30 members', async () => {
+    const { call, santa } = await prepared();
+    for (const firstName of ['', '   ', 'jean@x.fr', 'www.exemple.fr']) {
+      expect(
+        (
+          await call('add_participants', {
+            secretSantaId: santa.secretSantaId,
+            people: [{ firstName }],
+          })
+        ).data,
+      ).toMatchObject({ error: 'refused' });
+    }
+    const many = await call('add_participants', {
+      secretSantaId: santa.secretSantaId,
+      people: Array.from({ length: 30 }, (_, i) => ({ firstName: `P${i}` })),
+    });
+    expect(many.data).toMatchObject({ error: 'refused' });
+  });
+
+  it('stops at 2 events and 2 Secret Santa a day', async () => {
+    const { call, event } = await prepared();
+    expect(
+      (
+        await call('create_event', {
+          name: 'Autre',
+          category: 'other',
+          date: '2027-06-01',
+        })
+      ).data.eventId,
+    ).toBeTruthy();
+    expect(
+      (
+        await call('create_event', {
+          name: 'Encore',
+          category: 'other',
+          date: '2027-06-02',
+        })
+      ).data,
+    ).toEqual({ error: 'limit' });
+    expect(
+      (
+        await call('create_secret_santa', {
+          eventId: event.eventId,
+          name: 'Deuxième',
+          date: '2027-12-26',
+        })
+      ).data.secretSantaId,
+    ).toBeTruthy();
+    expect(
+      (
+        await call('create_secret_santa', {
+          eventId: event.eventId,
+          name: 'Troisième',
+          date: '2027-12-27',
+        })
+      ).data,
+    ).toEqual({ error: 'limit' });
+  });
+
+  it('refuses a date in the past', async () => {
+    const { call } = await setup(ALL);
+    expect(
+      (
+        await call('create_event', {
+          name: 'Hier',
+          category: 'other',
+          date: '2020-01-01',
+        })
+      ).data,
+    ).toMatchObject({ error: 'refused', reason: 'The date is already past.' });
+  });
+
+  it('sends nothing, makes no draw and no invitation, from the first call to the last', async () => {
+    const { call, santa, sqlite } = await prepared();
+    await call('add_participants', {
+      secretSantaId: santa.secretSantaId,
+      people: [{ firstName: 'Léa', email: 'lea@x.fr' }, { firstName: 'Hugo' }],
+    });
+    await call('update_secret_santa', {
+      secretSantaId: santa.secretSantaId,
+      note: 'Venez nombreux',
+    });
+    expect(email.sendEmails).not.toHaveBeenCalled();
+    expect(
+      sqlite
+        .prepare(
+          'SELECT count(*) AS n FROM assignments WHERE secret_santa_id = ?',
+        )
+        .get(santa.secretSantaId),
+    ).toEqual({ n: 0 });
+    expect(
+      sqlite
+        .prepare('SELECT drawn_at AS drawnAt FROM secret_santas WHERE id = ?')
+        .get(santa.secretSantaId),
+    ).toEqual({ drawnAt: null });
+  });
+
+  it('notes what it prepared, as a sentence of « Mes IA »', async () => {
+    const { sqlite } = await prepared();
+    const rows = sqlite
+      .prepare(
+        "SELECT tool, what FROM assistant_calls WHERE kind = 'organize' ORDER BY at, rowid",
+      )
+      .all() as { tool: string; what: string }[];
+    expect(rows.map((row) => row.tool)).toEqual([
+      'create_event',
+      'create_secret_santa',
+    ]);
+    expect(JSON.parse(rows[1]!.what)).toMatchObject({
+      key: 'prepared',
+      santa: 'Noël 2027',
+      event: 'Chez Mamie',
+      count: 1,
     });
   });
 });

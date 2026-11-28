@@ -113,6 +113,7 @@ export type CodeRecord = {
   name: string;
   write: boolean;
   claim: boolean;
+  organize: boolean;
 };
 
 /** The parameters of `/token` (an authorisation code trade). */

@@ -5,8 +5,8 @@ import type { IdeaView } from './lists';
 // shape what a reply may say. Pure. The list of tools is closed: a test
 // compares it with the spec, and walks every reply for a draw result.
 
-/** The three permissions: « Lire » is always there. */
-export const PERMISSIONS = ['read', 'write', 'claim'] as const;
+/** The four permissions: « Lire » is always there. */
+export const PERMISSIONS = ['read', 'write', 'claim', 'organize'] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
 /** Every tool, and the permission it needs. Nothing else exists. */
@@ -24,24 +24,39 @@ export const TOOLS = {
   update_profile: 'write',
   claim_idea: 'claim',
   unclaim_idea: 'claim',
+  create_event: 'organize',
+  create_secret_santa: 'organize',
+  update_secret_santa: 'organize',
+  add_participants: 'organize',
+  remove_participant: 'organize',
 } as const satisfies Record<string, Permission>;
 export type ToolName = keyof typeof TOOLS;
 export const TOOL_NAMES = Object.keys(TOOLS) as ToolName[];
 
 /** What an assistant was given. */
-export type Granted = { write: boolean; claim: boolean };
+export type Granted = {
+  write: boolean;
+  claim: boolean;
+  organize: boolean;
+};
 
 /**
  * What an assistant row was given.
  * @param assistant - Its permissions as stored.
  * @param assistant.canWrite - « Modifier ».
  * @param assistant.canClaim - « Cocher pour moi ».
+ * @param assistant.canOrganize - « Organiser ».
  * @returns The permissions beyond reading.
  */
 export const grantedOf = (assistant: {
   canWrite: boolean;
   canClaim: boolean;
-}): Granted => ({ write: assistant.canWrite, claim: assistant.canClaim });
+  canOrganize: boolean;
+}): Granted => ({
+  write: assistant.canWrite,
+  claim: assistant.canClaim,
+  organize: assistant.canOrganize,
+});
 
 /**
  * Whether an assistant may call a tool.
@@ -52,8 +67,25 @@ export const grantedOf = (assistant: {
 export const mayCall = (granted: Granted, tool: ToolName): boolean =>
   TOOLS[tool] === 'read' || granted[TOOLS[tool]];
 
-/** At most this many, by day and by assistant. */
-export const DAILY = { write: 50, claim: 10 } as const;
+/**
+ * At most this many, by day and by assistant: 50 writes, 10 ticks, and 50
+ * calls of « Organiser », of which 2 events and 2 Secret Santa at most
+ * (`DAILY_TOOL`).
+ */
+export const DAILY = { write: 50, claim: 10, organize: 50 } as const;
+
+/** The tools that create something: at most this many a day, by assistant. */
+export const DAILY_TOOL = { create_event: 2, create_secret_santa: 2 } as const;
+
+/**
+ * Whether a tool that creates something reached its own cap of the day.
+ * @param tool - The tool.
+ * @param doneToday - How many times it went through today.
+ * @returns True from the cap on; other tools have none of their own.
+ */
+export const toolCapReached = (tool: ToolName, doneToday: number): boolean =>
+  tool in DAILY_TOOL &&
+  doneToday >= DAILY_TOOL[tool as keyof typeof DAILY_TOOL];
 
 /**
  * Whether the day's cap is reached.
@@ -89,6 +121,14 @@ export const reasonOf = (code: string): string =>
     limit_people: 'This list has reached its limit of people.',
     anonymous_mode: 'Your anonymous mode is on for this list.',
     member_linked: 'This person chooses their own name and icon.',
+    participants_locked: 'This Secret Santa is already drawn.',
+    already_participating: 'This person already takes part.',
+    date_past: 'The date is already past.',
+    edition_closed: 'This Secret Santa is closed.',
+    secret_santa_limit_reached:
+      'This account already organises as many Secret Santa as it may.',
+    secret_santa_paused: 'New Secret Santa are paused.',
+    signups_paused: 'New events are paused.',
     too_many_requests: 'Too many calls, slow down.',
   })[code] ?? 'The application refuses this.';
 
@@ -161,6 +201,10 @@ export type CallWhat =
   | { key: 'profile'; name: string }
   | { key: 'claimed'; idea: string; list: string }
   | { key: 'unclaimed'; idea: string; list: string }
+  | { key: 'eventCreated'; event: string }
+  | { key: 'santaChanged'; santa: string; event: string }
+  | { key: 'participantRemoved'; santa: string; event: string }
+  | { key: 'prepared'; santa: string; event: string; count: number }
   | { key: 'refused'; tool: ToolName; code: Refusal };
 
 /** What a call wrote or ticked, against what it only read. */

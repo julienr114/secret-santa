@@ -9,11 +9,14 @@ export default {
     read: 'Lesen',
     write: 'Ändern',
     claim: 'Für mich abhaken',
+    organize: 'Organisieren',
   },
   permHint: {
     read: 'Deine Listen, die deiner Veranstaltungen, wie es um deine Wichteln steht',
     write: 'Ideen auf deinen Listen hinzufügen und ändern',
     claim: 'Sagen, dass du ein Geschenk machst, oder es wieder abhaken',
+    organize:
+      'Eine Veranstaltung und ihr Wichteln vorbereiten, ohne etwas zu senden',
   },
   line: '{perms} · verbunden am {date} · {used}',
   used: 'genutzt {when}',
@@ -32,6 +35,16 @@ export default {
     profile: 'Das Profil von {name} geändert',
     claimed: '„{idea}“ für dich abgehakt, auf „{list}“',
     unclaimed: '„{idea}“ für dich wieder abgehakt, auf „{list}“',
+    eventCreated: 'Hat die Veranstaltung „{event}“ angelegt',
+    prepared: {
+      one: 'Hat das Wichteln „{santa}“ von „{event}“ vorbereitet, {count} teilnehmende Person',
+      other:
+        'Hat das Wichteln „{santa}“ von „{event}“ vorbereitet, {count} Teilnehmende',
+    },
+    santaChanged:
+      'Hat die Einstellungen des Wichtelns „{santa}“ von „{event}“ geändert',
+    participantRemoved:
+      'Hat eine teilnehmende Person aus dem Wichteln „{santa}“ von „{event}“ entfernt',
     read: {
       whoami: 'Dein Profil gelesen',
       list_my_lists: 'Deine Listen gelesen',

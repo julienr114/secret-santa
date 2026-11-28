@@ -254,6 +254,8 @@ test('an AI is plugged by the redirection, with the permissions kept, and cut by
   );
   await expect(page.getByTestId('assistant-perm-read')).toBeDisabled();
   await expect(page.getByTestId('assistant-perm-write')).toBeChecked();
+  // « Organiser » is the only one off at the start (ticket 184).
+  await expect(page.getByTestId('assistant-perm-organize')).not.toBeChecked();
   await page.getByTestId('assistant-perm-write').uncheck();
 
   // « Autoriser » sends the AI back to its address, with its code.
@@ -336,6 +338,8 @@ test('the code is traded once for a token that opens the tools of what was kept'
   );
   expect(names).toContain('get_list');
   expect(names).not.toContain('add_line');
+  // « Organiser » was not ticked: none of its five tools.
+  expect(names).not.toContain('create_event');
   const whoami = await rpc(page.request, token, 'tools/call', {
     name: 'whoami',
     arguments: {},
@@ -357,6 +361,91 @@ test('the code is traded once for a token that opens the tools of what was kept'
   await expect(page.getByTestId('assistants-none')).toBeVisible();
   const after = await rpc(page.request, token, 'tools/list');
   expect(after.status).toBe(401);
+});
+
+test('with « Organiser » ticked, the AI prepares a Secret Santa: nothing is drawn, nobody is written to', async ({
+  page,
+}) => {
+  const { verifier, challenge } = pkce();
+  const { clientId, sent } = await ask(page.request, {
+    challenge,
+    name: 'Une IA qui organise',
+  });
+  await apiLogin(page.request, MEMBER);
+  await page.goto(sent.headers().location ?? '');
+  await hydrated(page);
+  await expect(
+    page.getByText(
+      'Préparer un événement et son Secret Santa, sans rien envoyer',
+    ),
+  ).toBeVisible();
+  await page.getByTestId('assistant-perm-organize').check();
+  await page.route('http://localhost:6274/**', (route) =>
+    route.fulfill({ status: 200, body: 'the AI' }),
+  );
+  await page.getByTestId('assistant-allow').click();
+  await page.waitForURL(/localhost:6274\/oauth\/callback\?code=/);
+  const code = new URL(page.url()).searchParams.get('code') ?? '';
+  const traded = await trade(page.request, { code, verifier, clientId });
+  const { access_token: token } = await traded.json();
+
+  const names = (
+    await rpc(page.request, token, 'tools/list')
+  ).body.result.tools.map((tool: { name: string }) => tool.name);
+  for (const name of [
+    'create_event',
+    'create_secret_santa',
+    'update_secret_santa',
+    'add_participants',
+    'remove_participant',
+  ]) {
+    expect(names).toContain(name);
+  }
+  const call = async (name: string, args: unknown) =>
+    (await rpc(page.request, token, 'tools/call', { name, arguments: args }))
+      .body.result;
+  const event = await call('create_event', {
+    name: 'Chez Mamie IA',
+    category: 'christmas',
+    date: '2099-12-25',
+  });
+  expect(event.isError).toBeUndefined();
+  const santa = await call('create_secret_santa', {
+    eventId: event.structuredContent.eventId,
+    budget: '25 €',
+  });
+  expect(santa.structuredContent).toMatchObject({
+    name: 'Noël 2099',
+    participants: 1,
+  });
+  const added = await call('add_participants', {
+    secretSantaId: santa.structuredContent.secretSantaId,
+    people: [
+      { firstName: 'Léa', email: 'lea-ia@example.com' },
+      { firstName: 'Hugo' },
+    ],
+  });
+  expect(added.structuredContent.participants).toBe(3);
+  expect(JSON.stringify(added)).not.toContain('lea-ia@example.com');
+
+  // The account finds it in the application, in preparation: not drawn.
+  const mine = await (
+    await page.request.get(
+      `/api/admin/chez-mamie-ia/editions/${santa.structuredContent.secretSantaId}`,
+    )
+  ).json();
+  expect(mine.edition.status).toBe('preparing');
+  expect(mine.participants).toHaveLength(3);
+  // « Mes IA » says what it prepared, in a sentence.
+  await page.unroute('http://localhost:6274/**');
+  await page.goto('/compte/assistants');
+  await hydrated(page);
+  await expect(page.getByTestId('assistant-calls')).toContainText(
+    'A préparé le Secret Santa « Noël 2099 » de « Chez Mamie IA », 3 participants',
+  );
+  await expect(page.getByTestId('assistant').first()).toContainText(
+    'Organiser',
+  );
 });
 
 test('« Refuser » sends the AI back with a refusal, and an address that was not registered is never followed', async ({

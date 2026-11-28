@@ -40,7 +40,13 @@ const demande = computed(() =>
 );
 const request = useAuthorizeRequestQuery(demande);
 /** What is allowed: « Lire » is always there. */
-const granted = reactive({ read: true, write: true, claim: true });
+// « Organiser » is the only one off at the start.
+const granted = reactive({
+  read: true,
+  write: true,
+  claim: true,
+  organize: false,
+});
 const answer = useAnswerAuthorizeMutation();
 /** Set once an answer is sent: the page leaves for the AI. */
 const leaving = ref(false);
@@ -51,6 +57,7 @@ const decide = (decision: 'allow' | 'deny') =>
       decision,
       write: granted.write,
       claim: granted.claim,
+      organize: granted.organize,
     },
     {
       onSuccess: ({ redirectTo }) => {
@@ -60,7 +67,7 @@ const decide = (decision: 'allow' | 'deny') =>
       onError: (error) => toast.failed(errorMessage(error)),
     },
   );
-const PERMISSIONS = ['read', 'write', 'claim'] as const;
+const PERMISSIONS = ['read', 'write', 'claim', 'organize'] as const;
 </script>
 
 <template>

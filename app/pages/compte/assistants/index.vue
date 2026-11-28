@@ -36,6 +36,7 @@ const permissions = (assistant: PluggedAssistant) =>
     t('assistant.perms.read'),
     ...(assistant.canWrite ? [t('assistant.perms.write')] : []),
     ...(assistant.canClaim ? [t('assistant.perms.claim')] : []),
+    ...(assistant.canOrganize ? [t('assistant.perms.organize')] : []),
   ]);
 const lineOf = (assistant: PluggedAssistant) =>
   t('assistant.line', {

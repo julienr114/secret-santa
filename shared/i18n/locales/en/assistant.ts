@@ -9,11 +9,13 @@ export default {
     read: 'Read',
     write: 'Edit',
     claim: 'Tick for me',
+    organize: 'Organise',
   },
   permHint: {
     read: 'Your lists, those of your events, how your Secret Santas stand',
     write: 'Add and change ideas on your lists',
     claim: 'Say you give a gift, or untick it',
+    organize: 'Prepare an event and its Secret Santa, without sending anything',
   },
   line: '{perms} · plugged on {date} · {used}',
   used: 'used {when}',
@@ -32,6 +34,16 @@ export default {
     profile: 'Changed {name}’s profile',
     claimed: 'Ticked “{idea}” for you, on “{list}”',
     unclaimed: 'Unticked “{idea}” for you, on “{list}”',
+    eventCreated: 'Created the event “{event}”',
+    prepared: {
+      one: 'Prepared the Secret Santa “{santa}” of “{event}”, {count} participant',
+      other:
+        'Prepared the Secret Santa “{santa}” of “{event}”, {count} participants',
+    },
+    santaChanged:
+      'Changed the settings of the Secret Santa “{santa}” of “{event}”',
+    participantRemoved:
+      'Removed a participant from the Secret Santa “{santa}” of “{event}”',
     read: {
       whoami: 'Read your profile',
       list_my_lists: 'Read your lists',

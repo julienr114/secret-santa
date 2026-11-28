@@ -38,14 +38,28 @@ import {
   memberWhereShared,
   sharedEventsOf,
 } from '#server/database/listSharing';
-import { listEditions } from '#server/database/editions';
+import { findEdition, listEditions } from '#server/database/editions';
+import { createParty } from '#server/database/parties';
+import { findPerson } from '#server/database/people';
+import { findPersonByGroupEmail } from '#server/database/invite';
 import { tellTicked } from '#server/database/newsEvents';
 import { tickIdea } from '#server/http/claims';
 import { changeIdeaFor, createIdeaFor, dropIdeaFor } from '#server/http/ideas';
 import { holderView, visitorDocument } from '#server/http/lists';
+import { addToSanta } from '#server/http/entries';
+import { refuseWhileSignupsPaused } from '#server/http/pauses';
+import {
+  createSantaFor,
+  dropParticipationFor,
+  patchSantaFor,
+  setGuessFor,
+  takePartFor,
+} from '#server/http/santaOps';
+import { unwrap } from '#server/http/errors';
 import { ticksAnonymous } from '#server/http/anonymous';
 import {
   clip,
+  reasonOf,
   type CallWhat,
   type Refusal,
   type ToolName,
@@ -59,6 +73,22 @@ import {
   ageOn,
 } from '#server/utils/lists';
 import { HINT_TEXT_MAX } from '#shared/utils/hints';
+import { PARTY_CATEGORIES, CATEGORY_DEFAULTS } from '#shared/utils/categories';
+import { instantOf } from '#shared/utils/dates';
+import { translateKey, localeOf } from '#shared/i18n';
+import {
+  newSecretSantaDate,
+  newSecretSantaYear,
+} from '#shared/utils/newSecretSanta';
+import { isoAfter } from '#server/utils/accounts';
+import {
+  canEditParticipants,
+  editionInputSchema,
+} from '#server/utils/editions';
+import { mergeRules } from '#server/utils/rules';
+import { canUseEmail, emailSchema, nameSchema } from '#server/utils/people';
+import { isoDaySchema, partyNameSchema } from '#server/utils/parties';
+import type { RulesPatch } from '#server/utils/rules';
 
 // The tools of the assistant (ticket 133), one by one as
 // docs/spec/v3/assistant.md lists them, and no other. Each goes through
@@ -160,6 +190,93 @@ const lineOf = (idea: {
 
 const first = <T>(rows: T[]): T | undefined => rows[0];
 
+/** Where the end of « Devine qui » is read, when an AI sets it: the app's own. */
+const GAME_ZONE = 'Europe/Paris';
+
+/**
+ * An event the account organises (never the pseudo-event of a list), or
+ * the same answer as no event at all.
+ * @param ctx - The call.
+ * @param eventId - The event.
+ * @returns The event.
+ */
+const organisedEvent = async (ctx: Ctx, eventId: string) => {
+  const [row] = await ctx.db
+    .select({ party: parties })
+    .from(parties)
+    .innerJoin(
+      partyOrganisers,
+      and(
+        eq(partyOrganisers.partyId, parties.id),
+        eq(partyOrganisers.accountId, ctx.account.id),
+      ),
+    )
+    .where(and(eq(parties.id, eventId), eq(parties.fromList, false)));
+  if (!row) throw refuse('not_found');
+  return row.party;
+};
+
+/**
+ * A Secret Santa of an event the account organises, not drawn yet: before
+ * the draw only, an AI prepares and the person launches.
+ * @param ctx - The call.
+ * @param santaId - The Secret Santa.
+ * @returns Its event and the Secret Santa.
+ */
+const preparedSanta = async (ctx: Ctx, santaId: string) => {
+  const [row] = await ctx.db
+    .select({ partyId: secretSantas.partyId })
+    .from(secretSantas)
+    .where(eq(secretSantas.id, santaId));
+  if (!row) throw refuse('not_found');
+  const group = await organisedEvent(ctx, row.partyId);
+  const edition = await findEdition(ctx.db, group.id, santaId);
+  if (!edition) throw refuse('not_found');
+  if (!canEditParticipants(edition.status)) {
+    throw refuse('refused', reasonOf('participants_locked'));
+  }
+  return { group, edition };
+};
+
+/** What the tools of « Organiser » act as in the journal: an organiser. */
+const ORGANISER = 'guardian' as const;
+
+/**
+ * « Devine qui » as an AI says it, with the end of the guesses on the day
+ * of the party, as the form of the application sets it.
+ * @param mode - `none`, `who_gives_me` or `all_pairs`.
+ * @param date - The day of the party (ISO).
+ * @returns The mode, its end and its zone.
+ */
+const guessOf = (mode: 'none' | 'who_gives_me' | 'all_pairs', date: string) =>
+  mode === 'none'
+    ? ({ mode: 'none' } as const)
+    : {
+        mode: mode === 'all_pairs' ? ('all' as const) : ('santa' as const),
+        endsAt: instantOf(date, '18:00', GAME_ZONE),
+        timeZone: GAME_ZONE,
+      };
+
+const santaFields = {
+  name: editionInputSchema.shape.label.optional(),
+  date: editionInputSchema.shape.eventDate.optional(),
+  budget: editionInputSchema.shape.budget,
+  note: editionInputSchema.shape.guardianMessage,
+  guessWho: z.enum(['none', 'who_gives_me', 'all_pairs']).optional(),
+  avoidSame: z.boolean().optional(),
+};
+
+/** The last year of an event: its number and its date. */
+const lastYearOf = async (ctx: Ctx, partyId: string) => {
+  const [row] = await ctx.db
+    .select({ year: partyYears.year, date: partyYears.date })
+    .from(partyYears)
+    .where(eq(partyYears.partyId, partyId))
+    .orderBy(desc(partyYears.year))
+    .limit(1);
+  return row ?? null;
+};
+
 export const TOOL_SPECS = {
   whoami: tool({
     description:
@@ -173,6 +290,7 @@ export const TOOL_SPECS = {
           'read',
           ...(assistant.canWrite ? ['write'] : []),
           ...(assistant.canClaim ? ['claim'] : []),
+          ...(assistant.canOrganize ? ['organize'] : []),
         ],
       },
       what: { key: 'read', tool: 'whoami' },
@@ -372,7 +490,7 @@ export const TOOL_SPECS = {
 
   list_my_events: tool({
     description:
-      'The events the account is in: id, name, category, date, the first names of the members, whether it organises it; their Secret Santas (name, year, budget, drawn or not) and, for an organiser, how many take part and how many opened their envelope. Never a result.',
+      'The events the account is in: id, name, category, date, the first names of the members, whether it organises it; their Secret Santas (name, year, budget, drawn or not) and, for an organiser, how many take part and how many opened their envelope, with the id and first name of each member and of each participant (the ids add_participants and remove_participant take). Never an address, never a result.',
     input: z.object({}),
     run: async (ctx) => {
       const { db, account } = ctx;
@@ -401,7 +519,7 @@ export const TOOL_SPECS = {
         rows.map(async (party) => {
           const [members, years, santas] = await Promise.all([
             db
-              .select({ firstName: persons.firstName })
+              .select({ id: persons.id, firstName: persons.firstName })
               .from(persons)
               .where(
                 and(eq(persons.partyId, party.id), eq(persons.active, true)),
@@ -416,6 +534,25 @@ export const TOOL_SPECS = {
             listEditions(db, party.id),
           ]);
           const organises = organised.has(party.id);
+          // Who takes part in each Secret Santa, for an organiser: the ids
+          // `add_participants` and `remove_participant` take. First names
+          // only, never an address.
+          const takingPart = organises
+            ? await db
+                .select({
+                  santaId: participations.secretSantaId,
+                  id: persons.id,
+                  firstName: persons.firstName,
+                })
+                .from(participations)
+                .innerJoin(persons, eq(persons.id, participations.personId))
+                .innerJoin(
+                  secretSantas,
+                  eq(secretSantas.id, participations.secretSantaId),
+                )
+                .where(eq(secretSantas.partyId, party.id))
+                .orderBy(asc(persons.firstName))
+            : [];
           const progress = organises
             ? await db
                 .select({
@@ -437,6 +574,14 @@ export const TOOL_SPECS = {
             category: party.category,
             date: years[0]?.date ?? null,
             members: members.map((m) => clip(m.firstName, MEMBER_NAME_MAX)),
+            ...(organises
+              ? {
+                  people: members.map((m) => ({
+                    id: m.id,
+                    firstName: clip(m.firstName, MEMBER_NAME_MAX),
+                  })),
+                }
+              : {}),
             organises,
             secretSantas: santas.map((santa) => {
               const rules = (santa.rules ?? {}) as { budget?: unknown };
@@ -454,6 +599,12 @@ export const TOOL_SPECS = {
                   ? {
                       participants: Number(count?.taking ?? 0),
                       opened: Number(count?.opened ?? 0),
+                      takingPart: takingPart
+                        .filter((row) => row.santaId === santa.id)
+                        .map((row) => ({
+                          id: row.id,
+                          firstName: clip(row.firstName, MEMBER_NAME_MAX),
+                        })),
                     }
                   : {}),
               };
@@ -779,6 +930,295 @@ export const TOOL_SPECS = {
           key: 'unclaimed',
           idea: clip(idea.text, SHORT),
           list: clip(list.title, SHORT),
+        },
+      };
+    },
+  }),
+  create_event: tool({
+    description:
+      'Creates an event (a Christmas, a birthday, a wedding, something else) that the account organises, from a name, a category and a day. The account is its only member: nobody is invited and nothing is sent. Use it first, to then prepare a Secret Santa in it.',
+    input: z.object({
+      name: partyNameSchema,
+      category: z.enum(PARTY_CATEGORIES),
+      date: isoDaySchema,
+    }),
+    run: async (ctx, args) => {
+      // The same checks as « Pour quelle occasion ? »: not while sign-ups
+      // are paused, never in the past (a day of margin for the time zones).
+      await refuseWhileSignupsPaused(ctx.db, ctx.account.isSuperAdmin);
+      if (args.date < isoAfter(ctx.now, -24 * 60 * 60 * 1000).slice(0, 10)) {
+        throw refuse('refused', reasonOf('date_past'));
+      }
+      const slug = await createParty(
+        ctx.db,
+        ctx.account,
+        {
+          category: args.category,
+          name: args.name,
+          date: args.date,
+          recurring: CATEGORY_DEFAULTS[args.category].recurring ?? false,
+        },
+        ctx.now,
+      );
+      const [party] = await ctx.db
+        .select()
+        .from(parties)
+        .where(eq(parties.slug, slug));
+      return {
+        data: {
+          eventId: party?.id,
+          name: clip(args.name, LIST_TITLE_MAX),
+          category: args.category,
+          date: args.date,
+        },
+        what: { key: 'eventCreated', event: clip(args.name, SHORT) },
+      };
+    },
+  }),
+
+  create_secret_santa: tool({
+    description:
+      'Creates a Secret Santa in an event the account organises, being prepared: what is not given takes the starting value of the form (name from the category and the year, the day of the event, the budget of the previous one). The members of the event, or those of the previous Secret Santa, take part at first. Nothing is sent and nothing is drawn: the account does that in the application.',
+    input: z.object({ eventId: id, ...santaFields }),
+    run: async (ctx, args) => {
+      const group = await organisedEvent(ctx, args.eventId);
+      const year = await lastYearOf(ctx, group.id);
+      const today = todayOf(ctx);
+      const date =
+        args.date ?? newSecretSantaDate(year, group.usualDate ?? null, today);
+      if (!date) {
+        throw refuse('refused', 'The event has no day: give one in date.');
+      }
+      const yearNumber = newSecretSantaYear(date, year, today);
+      const label =
+        args.name ??
+        `${translateKey(localeOf(ctx.account.language), `party.category.${group.category}`)} ${yearNumber}`;
+      const { edition, count } = await createSantaFor(ctx.db, {
+        account: ctx.account,
+        group,
+        body: {
+          label,
+          year: yearNumber,
+          eventDate: date,
+          budget: args.budget,
+          guardianMessage: args.note,
+          guess: args.guessWho ? guessOf(args.guessWho, date) : undefined,
+        },
+        actor: ORGANISER,
+        dataKey: ctx.dataKey,
+        extraRules:
+          args.avoidSame === undefined
+            ? undefined
+            : ({ excludePreviousYears: args.avoidSame ? 1 : 0 } as RulesPatch),
+      });
+      return {
+        data: {
+          secretSantaId: edition.id,
+          name: clip(edition.label, LIST_TITLE_MAX),
+          year: edition.year,
+          date,
+          participants: count,
+        },
+        what: {
+          key: 'prepared',
+          santa: clip(edition.label, SHORT),
+          event: clip(group.name, SHORT),
+          count,
+        },
+      };
+    },
+  }),
+
+  update_secret_santa: tool({
+    description:
+      'Changes the settings of a Secret Santa that is not drawn yet, in an event the account organises: name, day, budget, the word for the participants, « Devine qui » and « avoid the same person ». Only what is given changes. Nothing is sent.',
+    input: z
+      .object({ secretSantaId: id, ...santaFields })
+      .refine(
+        (args) =>
+          [
+            args.name,
+            args.date,
+            args.budget,
+            args.note,
+            args.guessWho,
+            args.avoidSame,
+          ].some((value) => value !== undefined),
+        { message: 'a field is needed' },
+      ),
+    run: async (ctx, args) => {
+      const { group, edition } = await preparedSanta(ctx, args.secretSantaId);
+      const rulesOverride: RulesPatch = {
+        ...(args.budget === undefined ? {} : { budget: args.budget }),
+        ...(args.note === undefined ? {} : { guardianMessage: args.note }),
+        ...(args.avoidSame === undefined
+          ? {}
+          : { excludePreviousYears: args.avoidSame ? 1 : 0 }),
+      };
+      const changed = await patchSantaFor(ctx.db, {
+        group,
+        edition,
+        body: {
+          ...(args.name === undefined ? {} : { label: args.name }),
+          ...(args.date === undefined ? {} : { eventDate: args.date }),
+          ...(Object.keys(rulesOverride).length === 0 ? {} : { rulesOverride }),
+        },
+        actor: ORGANISER,
+      });
+      if (args.guessWho) {
+        const day = args.date ?? unwrap(mergeRules(changed.rules)).eventDate;
+        const guess = guessOf(args.guessWho, day);
+        await setGuessFor(ctx.db, {
+          group,
+          edition: changed,
+          mode: guess.mode,
+          endsAt: guess.mode === 'none' ? null : guess.endsAt,
+          timeZone: guess.mode === 'none' ? null : guess.timeZone,
+          actor: ORGANISER,
+        });
+      }
+      return {
+        data: { ok: true },
+        what: {
+          key: 'santaChanged',
+          santa: clip(args.name ?? edition.label, SHORT),
+          event: clip(group.name, SHORT),
+        },
+      };
+    },
+  }),
+
+  add_participants: tool({
+    description:
+      'Adds participants to a Secret Santa that is not drawn yet, in an event the account organises: members of the event by their id (from list_my_events), or new people by a first name and, if wanted, an address. Nobody is written to: emails leave at the draw, in the application, when the account launches it. Never hands back an address.',
+    input: z.object({
+      secretSantaId: id,
+      people: z
+        .array(
+          z.union([
+            z.object({ memberId: id }),
+            z.object({
+              // A first name that looks like an address is refused for an AI
+              // (the application's own form only refuses a web address).
+              firstName: nameSchema.refine(
+                (name) => !name.includes('@'),
+                'name_not_address',
+              ),
+              email: emailSchema.optional(),
+            }),
+          ]),
+        )
+        .min(1)
+        .max(30),
+    }),
+    run: async (ctx, args) => {
+      const { group, edition } = await preparedSanta(ctx, args.secretSantaId);
+      const added: { memberId: string; firstName: string }[] = [];
+      // Members of the event first, each as « Choose the participants » does.
+      for (const one of args.people) {
+        if (!('memberId' in one)) continue;
+        const person = await findPerson(ctx.db, group.id, one.memberId);
+        if (!person || !person.active) throw refuse('not_found');
+        await takePartFor(ctx.db, {
+          group,
+          edition,
+          person,
+          actor: ORGANISER,
+          dataKey: ctx.dataKey,
+        });
+        added.push({ memberId: person.id, firstName: person.firstName });
+      }
+      // Then the new people, all at once so the 30 places are checked once.
+      const newcomers = args.people.flatMap((one) =>
+        'firstName' in one
+          ? [
+              {
+                firstName: one.firstName,
+                email: one.email ?? null,
+              },
+            ]
+          : [],
+      );
+      for (const newcomer of newcomers) {
+        unwrap(
+          canUseEmail(
+            newcomer.email,
+            newcomer.email
+              ? await findPersonByGroupEmail(ctx.db, group.id, newcomer.email)
+              : null,
+          ),
+        );
+      }
+      if (newcomers.length > 0) {
+        const ids = await addToSanta(ctx.db, {
+          santa: edition,
+          newcomers,
+          by: {
+            role: ORGANISER,
+            accountId: ctx.account.id,
+            sessionId: ctx.assistant.id,
+          },
+          dataKey: ctx.dataKey,
+          now: ctx.now,
+        });
+        ids.forEach((personId, at) =>
+          added.push({
+            memberId: personId,
+            firstName: newcomers[at]?.firstName ?? '',
+          }),
+        );
+      }
+      const [size] = await ctx.db
+        .select({ n: sql<number>`count(*)` })
+        .from(participations)
+        .where(eq(participations.secretSantaId, edition.id));
+      const taking = Number(size?.n ?? 0);
+      return {
+        data: {
+          added: added.map((one) => ({
+            memberId: one.memberId,
+            firstName: clip(one.firstName, MEMBER_NAME_MAX),
+          })),
+          participants: taking,
+        },
+        what: {
+          key: 'prepared',
+          santa: clip(edition.label, SHORT),
+          event: clip(group.name, SHORT),
+          count: taking,
+        },
+      };
+    },
+  }),
+
+  remove_participant: tool({
+    description:
+      'Takes a participant out of a Secret Santa that is not drawn yet, in an event the account organises. The person stays a member of the event. Nothing is sent.',
+    input: z.object({ secretSantaId: id, memberId: id }),
+    run: async (ctx, args) => {
+      const { group, edition } = await preparedSanta(ctx, args.secretSantaId);
+      const [row] = await ctx.db
+        .select()
+        .from(participations)
+        .where(
+          and(
+            eq(participations.secretSantaId, edition.id),
+            eq(participations.personId, args.memberId),
+          ),
+        );
+      if (!row) throw refuse('not_found');
+      await dropParticipationFor(ctx.db, {
+        group,
+        edition,
+        participation: row,
+        actor: ORGANISER,
+      });
+      return {
+        data: { ok: true },
+        what: {
+          key: 'participantRemoved',
+          santa: clip(edition.label, SHORT),
+          event: clip(group.name, SHORT),
         },
       };
     },

@@ -60,8 +60,21 @@ describe('a year over, by every route', () => {
     expect(routes.length).toBeGreaterThan(30);
   });
 
-  it.each(routes)('%s goes through a guard of the year', (route) => {
+  /**
+   * What a route does, with the work it delegates to `santaOps` (the same
+   * code serves the tools of an AI with « Organiser », ticket 184).
+   * @param route - The route, from the root.
+   * @returns Its source, and that of `santaOps` when it calls it.
+   */
+  const sourceOf = (route: string) => {
     const source = readFileSync(join(ROOT, route), 'utf8');
+    return source.includes('#server/http/santaOps')
+      ? source + readFileSync(join(ROOT, 'server/http/santaOps.ts'), 'utf8')
+      : source;
+  };
+
+  it.each(routes)('%s goes through a guard of the year', (route) => {
+    const source = sourceOf(route);
     expect(GUARDS.some((guard) => source.includes(guard))).toBe(true);
   });
 
@@ -76,12 +89,16 @@ describe('a year over, by every route', () => {
   });
 
   it('makes no Secret Santa in a year over', () => {
+    // The route delegates to `createSantaFor`, which holds the guard.
+    expect(
+      readFileSync(join(ROOT, 'server/http/santaOps.ts'), 'utf8'),
+    ).toContain('requireOpenYearNumber(');
     expect(
       readFileSync(
         join(ROOT, 'server/api/admin/[slug]/editions/index.post.ts'),
         'utf8',
       ),
-    ).toContain('requireOpenYearNumber(');
+    ).toContain('createSantaFor(');
   });
 });
 

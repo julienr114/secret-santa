@@ -225,6 +225,7 @@ export const exportOfAccount = async (db: Db, accountId: string) => {
       name: assistant.name,
       canWrite: assistant.canWrite,
       canClaim: assistant.canClaim,
+      canOrganize: assistant.canOrganize,
       pluggedAt: assistant.createdAt,
       lastUsedAt: assistant.lastUsedAt,
       unpluggedAt: assistant.revokedAt,

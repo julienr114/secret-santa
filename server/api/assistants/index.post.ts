@@ -11,11 +11,13 @@ import { generateToken, hashToken } from '#server/utils/crypto';
 // with the permissions chosen, and gives its token, once. For the
 // super-admin only, to try the server (with Claude Code for instance);
 // everyone else plugs an AI by the redirection (`/authorize`). « Lire » is
-// always there; « Modifier » and « Cocher pour moi » can be left out.
+// always there; « Modifier » and « Cocher pour moi » can be left out, and
+// « Organiser » is given only when asked for.
 const bodySchema = z.object({
   name: z.string().trim().min(1).max(40),
   write: z.boolean(),
   claim: z.boolean(),
+  organize: z.boolean().default(false),
 });
 
 export default defineEventHandler(async (event) => {
@@ -34,6 +36,7 @@ export default defineEventHandler(async (event) => {
       tokenHash: await hashToken(token),
       canWrite: body.write,
       canClaim: body.claim,
+      canOrganize: body.organize,
     },
     nowIso(),
   );

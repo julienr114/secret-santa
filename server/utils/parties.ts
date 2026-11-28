@@ -16,7 +16,7 @@ export const partyNameSchema = z
   .max(100)
   .refine(isPlainName, WEB_ADDRESS_REFUSED);
 
-const isoDaySchema = z.string().refine(isIsoDay, 'iso_day');
+export const isoDaySchema = z.string().refine(isIsoDay, 'iso_day');
 
 /** One of my people, whom a birthday is for (ticket 118). */
 const forMemberSchema = z.string().min(1).max(64).nullable();

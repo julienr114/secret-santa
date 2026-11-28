@@ -10,6 +10,7 @@ export type PluggedAssistant = {
   name: string;
   canWrite: boolean;
   canClaim: boolean;
+  canOrganize: boolean;
   createdAt: string;
   lastUsedAt: string | null;
 };
@@ -41,7 +42,7 @@ export const useAssistantsQuery = () =>
 export const usePlugAssistantMutation = () =>
   useApiMutation<
     { id: string; token: string },
-    { name: string; write: boolean; claim: boolean }
+    { name: string; write: boolean; claim: boolean; organize: boolean }
   >(
     (body) => api('/api/assistants', { method: 'POST', body }),
     () => [keys.assistants()],
@@ -84,6 +85,7 @@ export const useAnswerAuthorizeMutation = () =>
       decision: 'allow' | 'deny';
       write: boolean;
       claim: boolean;
+      organize: boolean;
     }
   >(
     (body) => api('/api/assistants/authorize', { method: 'POST', body }),

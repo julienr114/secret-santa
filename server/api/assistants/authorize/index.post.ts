@@ -22,6 +22,8 @@ const bodySchema = z.object({
   decision: z.enum(['allow', 'deny']),
   write: z.boolean(),
   claim: z.boolean(),
+  // « Organiser » is off until the person ticks it.
+  organize: z.boolean().default(false),
 });
 
 export default defineEventHandler(async (event) => {
@@ -58,6 +60,7 @@ export default defineEventHandler(async (event) => {
     name: record.clientName,
     write: body.write,
     claim: body.claim,
+    organize: body.organize,
   };
   await writeRecord(kv, `code:${await hashToken(code)}`, grant, CODE_TTL);
   return {

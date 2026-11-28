@@ -57,6 +57,7 @@ export default defineEventHandler(async (event) => {
       tokenHash: await hashToken(token),
       canWrite: record.write,
       canClaim: record.claim,
+      canOrganize: record.organize ?? false,
     },
     nowIso(),
   );

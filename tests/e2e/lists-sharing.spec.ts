@@ -195,6 +195,8 @@ test('shared in two events: their members get in, nobody else, the same ticks', 
   await expect(line).toContainText('Pour Léo');
 
   const hugo = await as(playwright, baseURL, HUGO);
+  // A name of his own: without one he is « Quelqu’un », never his address.
+  await hugo.put('/api/auth/profile', { data: { firstName: 'Hugo' } });
   const lea = await as(playwright, baseURL, LEA);
   const tom = await as(playwright, baseURL, TOM);
   const outsider = await as(playwright, baseURL, OUTSIDER);
@@ -215,7 +217,8 @@ test('shared in two events: their members get in, nobody else, the same ticks', 
     ).ok(),
   ).toBe(true);
   const seen = await (await lea.get(`/api/l/${state.token}`)).json();
-  expect(JSON.stringify(seen)).toContain('hugo-partage');
+  expect(JSON.stringify(seen)).toContain('Hugo');
+  expect(JSON.stringify(seen)).not.toContain('hugo-partage');
   // A member opens it from the event, without a link, and the pill leads
   // back there (V3ListeMembre).
   await apiLogin(page.request, LEA);

@@ -1,3 +1,4 @@
+import { accountName } from '#shared/utils/accountName';
 import type { H3Event } from 'h3';
 import { eq } from 'drizzle-orm';
 import { useDb, type Db } from '#server/database/client';
@@ -236,7 +237,7 @@ export const holderView = (
   accountId: string | null,
 ): HolderView => ({
   accountId: holder.accountId,
-  name: holder.firstName ?? holder.email.split('@')[0] ?? '',
+  name: accountName(holder),
   avatar: avatarOf({ id: holder.accountId, ...holder }),
   me: holder.accountId === accountId,
   level: holder.level,

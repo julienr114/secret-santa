@@ -4,6 +4,8 @@ import type { Dict } from '../../types';
 export default {
   appName: 'Under the Tree',
   /** A row written in place was saved (ticket 162). */
+  // The name of an account that has no first name (ticket 182).
+  someone: 'Jemand',
   saved: 'Gespeichert',
   loading: 'Wird geladen',
   loadError: {

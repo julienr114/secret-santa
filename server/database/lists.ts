@@ -1084,6 +1084,7 @@ export type ListHolder = {
   accountId: string;
   email: string;
   firstName: string | null;
+  language: string;
   avatarEmoji: string | null;
   avatarColor: string | null;
   level: HolderLevel;
@@ -1113,6 +1114,7 @@ export const holdersOfLists = async (
       accountId: account.id,
       email: account.email,
       firstName: account.firstName,
+      language: account.language,
       avatarEmoji: account.avatarEmoji,
       avatarColor: account.avatarColor,
       level: holder.level,

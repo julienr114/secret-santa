@@ -1,3 +1,4 @@
+import { accountName } from '#shared/utils/accountName';
 import { z } from 'zod';
 import { findAccountByEmail, findAccountById } from '#server/database/accounts';
 import { findPersonByGroupEmail } from '#server/database/invite';
@@ -37,7 +38,7 @@ export default defineEventHandler(async (event) => {
     now,
   });
   const me = await findAccountById(db, user.accountId);
-  const by = me?.firstName ?? me?.email.split('@')[0] ?? '';
+  const by = me ? accountName(me) : '';
   await tellEntered(
     db,
     {

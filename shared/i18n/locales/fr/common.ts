@@ -1,6 +1,8 @@
 export default {
   appName: 'Under the Tree',
   /** A row written in place was saved (ticket 162). */
+  // The name of an account that has no first name (ticket 182).
+  someone: 'Quelqu’un',
   saved: 'Enregistré',
   loading: 'Chargement',
   loadError: {

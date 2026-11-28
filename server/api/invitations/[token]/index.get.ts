@@ -1,3 +1,4 @@
+import { accountName } from '#shared/utils/accountName';
 import { findAccountByEmail } from '#server/database/accounts';
 import { nowIso } from '#server/http/context';
 import { invitationOfLink } from '#server/http/invitation';
@@ -15,7 +16,7 @@ export default defineEventHandler(async (event) => {
   const state = inviteState(invite, nowIso());
   const head = {
     state,
-    by: by.firstName ?? by.email.split('@')[0] ?? '',
+    by: accountName(by),
     title: list.title,
     icon: { emoji: list.iconEmoji, color: list.iconColor },
     level: invite.level,
@@ -30,7 +31,7 @@ export default defineEventHandler(async (event) => {
     email: invite.email,
     account: account
       ? {
-          name: account.firstName ?? account.email.split('@')[0] ?? '',
+          name: accountName(account),
           avatar: avatarOf(account),
         }
       : null,

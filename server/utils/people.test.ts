@@ -5,7 +5,6 @@ import {
   canChangePerson,
   canUseEmail,
   displayName,
-  firstNameFromEmail,
   fullName,
   personFromProfile,
   personInputSchema,
@@ -122,22 +121,10 @@ describe('profile of an account', () => {
     expect(person?.avatarColor).toBeUndefined();
   });
 
-  it('guesses a first name from the address without a profile', () => {
-    expect(personFromProfile({ ...account, firstName: null }).firstName).toBe(
-      'Lea',
-    );
-  });
-});
-
-describe('firstNameFromEmail', () => {
-  it('takes the first word of the address, capitalised', () => {
-    expect(firstNameFromEmail('marie.dupont@example.com')).toBe('Marie');
-    expect(firstNameFromEmail('orga-e2e@example.com')).toBe('Orga');
-    expect(firstNameFromEmail('paul+noel@example.com')).toBe('Paul');
-  });
-
-  it('keeps the address when there is no word to take', () => {
-    expect(firstNameFromEmail('2024@example.com')).toBe('2024@example.com');
+  it('says « Jemand » for a profile with no first name, never a piece of the address', () => {
+    const person = personFromProfile({ ...account, firstName: null });
+    expect(person.firstName).toBe('Jemand');
+    expect(person.firstName).not.toContain('Lea');
   });
 });
 

@@ -20,22 +20,23 @@ import {
   type GiverKey,
 } from '#server/utils/claims';
 import type { ClaimMode } from '#server/utils/lists';
+import { accountName } from '#shared/utils/accountName';
 
 // Who gives what on the gift lists (README 22.19, lot 22).
 
 /**
- * How an account is named on a list: its first name, or the start of its
- * address without one.
+ * How an account is named on a list: its first name, or « Quelqu'un »
+ * without one (ticket 182).
  * @param account - The account.
  * @returns The name and the icon.
  */
 export const giverOf = (
   account: Pick<
     AccountRow,
-    'id' | 'email' | 'firstName' | 'avatarEmoji' | 'avatarColor'
+    'id' | 'firstName' | 'language' | 'avatarEmoji' | 'avatarColor'
   >,
 ): { name: string; avatar: Avatar } => ({
-  name: account.firstName ?? account.email.split('@')[0] ?? account.email,
+  name: accountName(account),
   avatar: avatarOf(account),
 });
 

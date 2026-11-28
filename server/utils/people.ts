@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { isPlainName, WEB_ADDRESS_REFUSED } from './limits';
 import { ok, fail, type Result } from './result';
 import { LOCALES, localeOf, type Locale } from '#shared/i18n';
+import { accountName } from '#shared/utils/accountName';
 import {
   avatarColorSchema,
   avatarEmojiSchema,
@@ -74,25 +75,14 @@ export type ProfileAccount = {
 };
 
 /**
- * A first name guessed from an address, for an organiser with no profile
- * yet: "marie.dupont@x.fr" gives "Marie". They can change it later.
- * @param email - The address.
- * @returns The first word before the @, capitalised.
- */
-export const firstNameFromEmail = (email: string): string => {
-  const word = email.split('@')[0]?.split(/[._+\-\d]/)[0] ?? '';
-  return word ? `${word[0]!.toUpperCase()}${word.slice(1, 60)}` : email;
-};
-
-/**
  * The person an organiser is in their group: a copy of their profile,
  * free to change afterwards.
  * @param account - The account and its profile.
- * @returns The person's fields; the first name is guessed from the
- *   address when the profile has none.
+ * @returns The person's fields; « Quelqu'un » stands for a profile with
+ *   no first name, never a piece of the address (ticket 182).
  */
 export const personFromProfile = (account: ProfileAccount) => ({
-  firstName: account.firstName ?? firstNameFromEmail(account.email),
+  firstName: accountName(account),
   lastName: account.lastName,
   email: account.email,
   language: localeOf(account.language),

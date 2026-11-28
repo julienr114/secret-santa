@@ -1,3 +1,4 @@
+import { accountName } from '#shared/utils/accountName';
 import type { H3Event } from 'h3';
 import { findAccountById } from '#server/database/accounts';
 import type { Db } from '#server/database/client';
@@ -71,7 +72,7 @@ export const liveTicket = async (
       listId,
       role,
       accountId: role === 'visitor' ? null : accountId,
-      name: account?.firstName ?? account?.email.split('@')[0] ?? '',
+      name: account ? accountName(account) : '',
       avatar: account ? avatarOf(account) : null,
       ...(role === 'linked' ? { sections } : {}),
       exp: Date.now() + LIVE.ticketMs,

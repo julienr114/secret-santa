@@ -1,3 +1,4 @@
+import { accountName } from '#shared/utils/accountName';
 import type { H3Event } from 'h3';
 import type { Db } from '#server/database/client';
 import { findAccountByEmail, findAccountById } from '#server/database/accounts';
@@ -69,7 +70,7 @@ export const sendHolderInvite = async (
       {
         ...buildHolderInviteEmail(
           {
-            by: me?.firstName ?? me?.email.split('@')[0] ?? '',
+            by: me ? accountName(me) : '',
             title: invite.title,
             level: invite.level,
             expiresAt: invite.expiresAt,

@@ -201,6 +201,8 @@ test('its link lets a logged-in account into its own event only', async ({
   page,
 }) => {
   await apiLogin(page.request, INES);
+  // A first name of her own: the event takes it, never a guess from her address.
+  await page.request.put('/api/auth/profile', { data: { firstName: 'Ines' } });
   await page.goto(`/l/${state.token}`);
   await hydrated(page);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

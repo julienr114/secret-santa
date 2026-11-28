@@ -525,3 +525,14 @@ Règle : une ligne s'ajoute ici dès qu'un écran codé s'écarte d'une maquette
 | `AssistantAutoriser`, `CompteAssistants` | La quatrième case « Organiser » est décochée au départ, comme la spec le dit ; « Mes IA » la nomme avec les autres permissions de l'IA (« Lire, Modifier, Cocher pour moi et Organiser »). | Seul |
 | `CompteAssistants` | Les phrases « A créé l'événement… », « A préparé le Secret Santa… de …, N participants », « A changé les réglages… », « A retiré un participant… » n'ont pas de maquette : elles suivent le ton des autres lignes. | Seul |
 
+## Brancher ton IA, et les outils (ticket 183)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `BrancherIA`, `BrancherIAOutils` | Une icône Lucide devant chaque titre de section, des sections espacées (`gap-9`) et le même style que « Tes données, en clair » : la maquette n'en a pas, Julien les a demandées sur les pages publiques le 27 novembre 2026. | Julien |
+| `BrancherIA` | Les textes des quatre permissions sont ceux de l'écran d'autorisation (`assistant.perms.*`, `assistant.permHint.*`), comme le ticket le dit : ils diffèrent un peu de ceux de la maquette (« Tes listes, celles de tes événements, où en sont tes Secret Santa » au lieu de « …, tes proches, ce que tu offres »). Les quatre lignes « Ce qu'elle ne pourra jamais faire » sont celles de la maquette. | Seul |
+| `BrancherIA` | Une icône par permission (œil, crayon, main au cœur, calendrier) devant son nom, pour que les quatre lignes se distinguent. | Seul |
+| `BrancherIAOutils` | La page ajoute « Les limites » et « Les refus » de `ia-la-doc.md`, comme le ticket le dit ; la maquette ne les dessine pas. « Les mots » garde les trois mots de la maquette (« Liste », « Ligne », « Cocher »), pas le quatrième de la source (« Événement »). | Seul |
+| `BrancherIAOutils` | Les limites disent « 50 appels d'Organiser dont 2 événements et 2 Secret Santa par jour et par IA », ce que fait le code, et non « 50 écritures » comme la source. `create_event` n'a pas de paramètre `emoji` : l'application n'en donne pas (Q-060, Q-061). | Seul |
+| `BrancherIA` | « Tes données, en clair » et la ligne de contact ne se montrent qu'avec l'adresse de contact configurée (leurs pages répondent 404 sans elle). Le pied est celui des pages publiques (`HomePublicNav`). | Seul |
+

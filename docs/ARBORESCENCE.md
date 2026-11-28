@@ -153,6 +153,9 @@ L'accueil (ticket 103) : l'en-tête d'une carte ouvre la fête (`/e/[fête]`), r
 | Supprimer mon compte (ticket 131) | `/compte/donnees/supprimer` | Mes données | Ce qui est effacé, le mot à écrire ; après : la connexion |
 | Qui a fait ça, et pourquoi ? (ticket 126) | `/a-propos` | Le menu de l'avatar ; publique | Sans compte. Chaque bloc dont l'adresse manque dans la configuration n'est pas montré : « Mon métier » (LinkedIn, GitHub), « Un café ? », « Écris-moi » |
 | Les règles d'usage (ticket 132) | `/regles-d-usage` | Signaler ; la création de compte ; publique | **404 tant que l'adresse de contact n'est pas configurée** (`/.well-known/security.txt` aussi) |
+| Brancher ton IA (ticket 183) | `/ia` | Le pied de la page de présentation (section IA) ; « Mes IA » ; publique | Sans compte, en trois langues. L'adresse du serveur `/mcp` à copier, les quatre permissions, ce qu'une IA ne peut jamais faire. « Tes données, en clair » et la ligne de contact ne se montrent qu'avec l'adresse de contact configurée. « Les 18 outils, en détail » mène à `/ia/outils` |
+| Les outils de ton IA (ticket 183) | `/ia/outils` | `/ia` ; publique | Sans compte, en trois langues. Les 18 outils par permission (nom technique, ce qu'il fait, ce qu'il demande, un exemple), les limites, les refus. Même liste que celle du serveur (`TOOL_DOC`) |
+| `llms.txt` (ticket 183) | `/llms.txt` | Les IA qui lisent le web | Texte brut en anglais, gardé une heure : le serveur MCP, les pages publiques, le contact (avec l'adresse configurée) |
 | Tes données, en clair (ticket 131) | `/confidentialite` | Mes données ; publique | **404 tant que l'adresse de contact n'est pas configurée.** Ce que l'application sait et qui le voit ; mène à Mes données et à Mentions légales |
 | Mentions légales (ticket 131) | `/mentions-legales` | Tes données, en clair ; publique | **404 tant que l'adresse de contact n'est pas configurée** |
 | Les événements passés | `/evenements-passes` | Accueil | |

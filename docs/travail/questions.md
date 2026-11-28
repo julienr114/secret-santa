@@ -4,6 +4,19 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 ## Ouvertes
 
+### Q-061 — Présenter le serveur MCP : deux écarts avec `ia-la-doc.md`, et les pages publiques sont toutes en `noindex` (ticket 183)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. `/ia`, `/ia/outils` et `/llms.txt` sont faits avec les lectures ci-dessous, faciles à défaire.
+- **Ce qu'on a trouvé** :
+  - `ia-la-doc.md` donne à `create_event` un paramètre `emoji` : l'application n'en donne aucun à la création d'un événement (Q-060), l'outil n'en prend pas. La page `/ia/outils` ne le montre pas.
+  - Elle dit aussi « 2 événements et 2 Secret Santa par jour » sous « 50 écritures » : le code compte 50 appels d'« Organiser » dans un seau à part de « Modifier », dont 2 événements et 2 Secret Santa. La page dit ce que fait le code.
+  - `nuxt.config.ts` pose `robots: noindex` sur **toutes** les pages, la page de présentation, `/ia` et `/ia/outils` comprises. Le ticket 183 veut présenter le serveur « à un moteur de recherche », mais aucun sitemap ni `robots.txt` n'existe, et la page de présentation du 125 n'a pas été rendue indexable non plus.
+- **Les choix** :
+  - A. Corriger `ia-la-doc.md` (retirer `emoji`, dire les plafonds du code) et laisser `noindex` partout pour cette version.
+  - B. Ouvrir aux moteurs `/`, `/ia`, `/ia/outils` (retirer `noindex` sur ces trois pages, ajouter un sitemap et un `robots.txt`) : un choix de produit, qui change qui trouve l'application.
+- **Ce que je ferais** : A pour cette version ; B à décider avec la page de présentation, puisque c'est elle qui est visée d'abord.
+
 ### Q-060 — Les lectures prises pour « Organiser », là où la spec laisse un choix (ticket 184)
 
 - **Pour** : la conception

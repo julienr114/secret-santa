@@ -575,6 +575,7 @@ export default {
     anotherForMe: 'Noch eine Idee für dich…',
     holder: 'Die Liste von {name}',
     holderOn: '{date} · die Liste von {name}',
+    heldBy: 'Geführt von {names}',
     youHold: 'Du führst diese Liste: Du siehst, wer was schenkt.',
     follow: {
       bell: 'Dieser Liste folgen',

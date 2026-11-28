@@ -160,6 +160,12 @@ const shownPeople = computed(() => {
     : [focus, ...people.filter((person) => person.id !== focus.id)];
 });
 const holder = computed(() => doc.value?.holder.name ?? '');
+/** Those who hold it, « Hugo et Camille »: shown to those who do not. */
+const heldBy = computed(() =>
+  new Intl.ListFormat(locale.value, { type: 'conjunction' }).format(
+    (doc.value?.holders ?? []).map((one) => one.name),
+  ),
+);
 
 const noteText = computed(() => {
   const note = doc.value?.list.note;
@@ -476,6 +482,17 @@ const writes = (person: PersonLine) =>
           data-testid="visitor-date"
         >
           {{ dateLine }}
+        </p>
+        <p
+          v-if="!doc.holds && !doc.single && doc.holders.length > 0"
+          class="flex items-center gap-2 text-sm text-toned"
+          data-testid="visitor-holders"
+        >
+          <UiAvatarStack
+            :avatars="doc.holders.map((one) => one.avatar)"
+            :label="t('lists.visitor.heldBy', { names: heldBy })"
+          />
+          {{ t('lists.visitor.heldBy', { names: heldBy }) }}
         </p>
         <p
           v-if="noteText"

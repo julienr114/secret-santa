@@ -768,6 +768,8 @@ export const candidatesOf = async (
 export type VisitorDocument = {
   list: ReturnType<typeof headOf>;
   holder: { name: string; avatar: Avatar };
+  /** Those who hold it, by first name (those without one are left out). */
+  holders: { name: string; avatar: Avatar }[];
   people: PersonLine[];
   /** A list without people: its ideas one under the other. */
   single: boolean;
@@ -834,6 +836,12 @@ export const visitorDocument = async (
     holder: first
       ? holderView(first, accountId)
       : { name: '', avatar: { emoji: '🎁', color: 'brick' } },
+    holders: holders
+      .filter((one) => one.firstName)
+      .map((one) => {
+        const { name, avatar } = holderView(one, accountId);
+        return { name, avatar };
+      }),
     // The age is enough: the exact birth date stays with those who hold
     // the list.
     people: (role === 'holder'

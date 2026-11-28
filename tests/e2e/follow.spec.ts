@@ -15,6 +15,9 @@ const state = { token: '' };
 test.beforeAll(async ({ playwright, baseURL }) => {
   const api = await playwright.request.newContext({ baseURL });
   await apiLogin(api, HOLDER);
+  await api.put('/api/auth/profile', {
+    data: { firstName: 'Hugo', avatarEmoji: '🦌', avatarColor: 'plum' },
+  });
   const { id } = await (
     await api.post('/api/lists', {
       data: { icon: { emoji: '❄️', color: 'night' }, title: 'Noël à suivre' },
@@ -49,6 +52,10 @@ test('the bell of the title opens the choices, each one applies at once', async 
   await page.goto(`/l/${state.token}`);
   await hydrated(page);
   await expect(bell(page)).toHaveCount(1);
+  // Who holds the list is said, to those who do not.
+  await expect(page.getByTestId('visitor-holders')).toHaveText(
+    'Tenue par Hugo',
+  );
   await expect(bell(page)).toHaveAttribute('aria-pressed', 'false');
   await expect(bell(page)).toHaveAccessibleName('Suivre cette liste');
   await expect(page.getByTestId('follow-state')).toHaveCount(0);
@@ -98,6 +105,7 @@ test('who holds the list has no bell', async ({ page }) => {
   await hydrated(page);
   await expect(page.getByTestId('visitor-person').first()).toBeVisible();
   await expect(page.getByTestId('follow-bell')).toHaveCount(0);
+  await expect(page.getByTestId('visitor-holders')).toHaveCount(0);
 });
 
 test('without an account, the bell asks for an address to follow', async ({

@@ -569,6 +569,7 @@ export default {
     anotherForMe: 'Another idea for you…',
     holder: '{name}’s list',
     holderOn: '{date} · {name}’s list',
+    heldBy: 'Held by {names}',
     youHold: 'You hold this list: you see who gives what.',
     follow: {
       bell: 'Follow this list',

@@ -4,6 +4,17 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 ## Ouvertes
 
+### Q-058 — Montrer qui tient une liste à ceux qui l'ouvrent (hors ticket, demandé par Julien le 28 novembre 2026)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé avec la lecture ci-dessous, facile à défaire.
+- **Ce qu'on a trouvé** : sur la page d'une liste ouverte par son lien (`/l/…`), on ne voit qui la tient que pour une liste sans personne (« La liste de Karim », sous la date). Aucune maquette ne montre une ligne « qui tient la liste » pour les autres. Celui qui la tient a déjà sa ligne (`HoldersLine`, « Tu tiens cette liste avec Hugo »).
+- **Les choix** :
+  - A. Sous la date, une ligne discrète : les icônes de ceux qui la tiennent et « Tenue par Hugo et Camille », pour qui ne la tient pas. Seuls les prénoms connus : un compte sans prénom n'est pas montré. Pas pour une liste sans personne, qui le dit déjà dans « La liste de Karim ».
+  - B. Une page « Ceux qui tiennent la liste » à ouvrir, comme pour celui qui la tient.
+- **Ce que je ferais** : A.
+- **Réponse de Julien (28 novembre 2026)** : quand on est sur une liste, il faudrait qu'on voie ceux qui la tiennent. **Codé : A.** À dessiner par la conception si la ligne doit changer.
+
 ### Q-057 — Une liste vide d'un autre : la cacher sur l'accueil ? Et une ligne « La liste de » sans nom (hors ticket, vu en production le 28 novembre 2026)
 
 - **Pour** : la conception

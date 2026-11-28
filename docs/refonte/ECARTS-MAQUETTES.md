@@ -499,3 +499,9 @@ Règle : une ligne s'ajoute ici dès qu'un écran codé s'écarte d'une maquette
 | Maquette | Ce que fait le code | Décidé par |
 |---|---|---|
 | `V3Accueil` | Une liste qui n'est pas à moi, sans personne désignée et sans teneur dont on connaît le prénom, n'est pas montrée sur l'accueil, avec ou sans idées (la mienne l'est toujours) ; la page de l'événement les montre toutes. Une liste sans prénom à nommer prend son propre titre, sinon « Une liste de cadeaux », jamais « La liste de » tout seul. | Julien, le 28 novembre 2026 |
+
+## Qui tient la liste, sur la page par son lien (28 novembre 2026, Q-058)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `V3Liste`, `ListeVisiteur` | Sous la date, pour qui ne tient pas la liste (et sauf pour une liste sans personne, qui le dit déjà dans « La liste de Karim ») : les icônes de ceux qui la tiennent et « Tenue par Hugo et Camille », en 14 px gris. Seuls les prénoms connus. Aucune maquette ne la dessine. | Julien, le 28 novembre 2026 |

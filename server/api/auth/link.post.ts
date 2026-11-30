@@ -19,7 +19,7 @@ import { accountEmailSchema, superAdminEmails } from '#server/utils/accounts';
 import { LINK_LIMITS, linkVerdict } from '#server/utils/limits';
 import { generateToken, hashToken } from '#server/utils/crypto';
 import { buildCodeEmail, buildLoginEmail } from '#server/utils/loginEmail';
-import { safeNext } from '#server/utils/invite';
+import { safeNext } from '#shared/utils/safeNext';
 import { localeOf } from '#shared/i18n';
 import { nameSchema } from '#server/utils/people';
 

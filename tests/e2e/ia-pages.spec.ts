@@ -133,9 +133,12 @@ test('a login that started on the page of the AI comes back to it', async ({
   await apiLogin(page.request, 'ia-back@example.com');
   await page.goto('/login?next=/ia');
   await expect(page).toHaveURL(/\/ia$/);
-  // Any other path is still refused as a way back.
+  // Any page of the app is a way back (ticket 197), the documentation too.
   await page.goto('/login?next=/ia/outils');
-  await expect(page).not.toHaveURL(/\/ia\/outils$/);
+  await expect(page).toHaveURL(/\/ia\/outils$/);
+  // Never the login itself.
+  await page.goto('/login?next=/login');
+  await expect(page).toHaveURL(/^[^?]*\/$/);
 });
 
 test('the page of the tools lists the 18, by permission', async ({ page }) => {

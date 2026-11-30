@@ -3,7 +3,6 @@ import { membersLeft } from './parties';
 import { formatEventDate } from './rules';
 import { translate, type Locale } from '#shared/i18n';
 import { randomBytes, toBase64Url } from './crypto';
-import { stripLocale } from '#shared/utils/localizedPath';
 
 // Signing up to a Secret Santa by its invitation link (ticket 116; an
 // event has no link), and linking a draw opened by its personal link to an
@@ -90,29 +89,6 @@ export const canClaim = (
   personEmail === null || personEmail === accountEmail
     ? ok(true)
     : fail('person_has_other_email');
-
-/**
- * Where a login may lead back to: an invitation, a personal page, or a
- * gift list, maybe with the idea to tick once back (README 22.19), or the
- * page `/ia` (ticket 188), or one of the two things the presentation page
- * leads to once the account exists (ticket 196): the first step of a
- * Secret Santa (« Pour quelle occasion ? ») or the creation of a list. Those
- * two exactly, and nothing else of the app.
- */
-const NEXT_SHAPE =
-  /^(\/(rejoindre|p|l)\/[A-Za-z0-9_-]{16,43}(\?cocher=[A-Za-z0-9_-]{16,43})?|\/ia|\/e\/nouvelle\?pour=secret-santa|\/listes\/nouvelle)$/;
-
-/**
- * The page to go back to after logging in, if it is one of ours.
- * @param next - The path asked for, from a query string.
- * @returns The path, or null when it is missing or not allowed.
- */
-export const safeNext = (next: unknown): string | null =>
-  // The language of the page is in its address (ticket 189): `/de/ia` is
-  // as good as `/ia`.
-  typeof next === 'string' && NEXT_SHAPE.test(stripLocale(next).path)
-    ? next
-    : null;
 
 /** Longest message an organiser may write on the invitation page. */
 export const INVITE_MESSAGE_MAX = 500;

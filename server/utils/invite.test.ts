@@ -8,7 +8,6 @@ import {
   defaultInvitePlaces,
   linkPlaces,
   generateInviteCode,
-  safeNext,
 } from './invite';
 import { MAX_PARTY_MEMBERS } from './parties';
 import { failureOf } from '~~/tests/helpers';
@@ -97,61 +96,6 @@ describe('canClaim', () => {
     expect(
       failureOf(canClaim('tom@example.com', 'lea@example.com')).reason,
     ).toBe('person_has_other_email');
-  });
-});
-
-describe('safeNext', () => {
-  it('keeps an invitation or a personal page', () => {
-    expect(safeNext('/rejoindre/abcdefghijklmnop')).toBe(
-      '/rejoindre/abcdefghijklmnop',
-    );
-    expect(safeNext(`/p/${'a'.repeat(43)}`)).toBe(`/p/${'a'.repeat(43)}`);
-    // A gift list, maybe with the idea to tick once back (lot 22).
-    const list = `/l/${'b'.repeat(21)}?cocher=${'c'.repeat(21)}`;
-    expect(safeNext(list)).toBe(list);
-    expect(safeNext(`/l/${'b'.repeat(21)}?cocher=x`)).toBeNull();
-  });
-
-  it('keeps the page of the AI (ticket 188), and only that exact path', () => {
-    expect(safeNext('/ia')).toBe('/ia');
-    expect(safeNext('/ia/outils')).toBeNull();
-    expect(safeNext('/ia?x=1')).toBeNull();
-    expect(safeNext('/iabc')).toBeNull();
-  });
-
-  it('keeps the two destinations of the presentation page (ticket 196), and only those exactly', () => {
-    expect(safeNext('/e/nouvelle?pour=secret-santa')).toBe(
-      '/e/nouvelle?pour=secret-santa',
-    );
-    expect(safeNext('/listes/nouvelle')).toBe('/listes/nouvelle');
-    expect(safeNext('/en/listes/nouvelle')).toBe('/en/listes/nouvelle');
-    expect(safeNext('/de/e/nouvelle?pour=secret-santa')).toBe(
-      '/de/e/nouvelle?pour=secret-santa',
-    );
-    // Nothing else of the app, and no other way to the same pages.
-    expect(safeNext('/e/nouvelle')).toBeNull();
-    expect(safeNext('/e/nouvelle?pour=liste')).toBeNull();
-    expect(safeNext('/e/nouvelle?pour=secret-santa&x=1')).toBeNull();
-    expect(safeNext('/listes/nouvelle?reprendre=x')).toBeNull();
-    expect(safeNext('/listes/nouvelle/')).toBeNull();
-    expect(safeNext('/compte')).toBeNull();
-    expect(safeNext('/admin')).toBeNull();
-  });
-
-  it('keeps the same pages in another language (ticket 189), and nothing else', () => {
-    expect(safeNext('/de/ia')).toBe('/de/ia');
-    expect(safeNext(`/en/p/${'a'.repeat(43)}`)).toBe(`/en/p/${'a'.repeat(43)}`);
-    expect(safeNext('/en/ia/outils')).toBeNull();
-    expect(safeNext('/de/admin/comptes')).toBeNull();
-    expect(safeNext('/de//evil.example')).toBeNull();
-  });
-
-  it('refuses anything else', () => {
-    expect(safeNext('https://evil.example/p/x')).toBeNull();
-    expect(safeNext('//evil.example')).toBeNull();
-    expect(safeNext('/admin/comptes')).toBeNull();
-    expect(safeNext('/rejoindre/short')).toBeNull();
-    expect(safeNext(undefined)).toBeNull();
   });
 });
 

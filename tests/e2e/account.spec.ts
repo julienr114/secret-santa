@@ -413,7 +413,8 @@ test('without a session, the home page presents the application, and the login i
   await page.goto('/admin');
   await expect(page.getByLabel('Adresse email')).toBeVisible();
   await page.goto('/admin/comptes');
-  await expect(page).toHaveURL(/\/login$/);
+  // The login asks to come back to that page afterwards (ticket 197).
+  await expect(page).toHaveURL(/\/login\?next=(%2F|\/)admin(%2F|\/)comptes$/);
   await expect(page.getByLabel('Adresse email')).toBeVisible();
 });
 

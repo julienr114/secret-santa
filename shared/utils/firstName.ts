@@ -1,3 +1,5 @@
+import { safeNext } from './safeNext';
+
 // « Comment tu t'appelles ? » (ticket 180, V3Prenom): where to go once a
 // link or a code has been used. Pure.
 
@@ -27,7 +29,9 @@ export const afterLogin = (
  * @param path - The page that was asked for (with its query).
  * @returns The path of « Comment tu t'appelles ? ».
  */
-export const firstNameFrom = (path: string): string =>
-  path === '/' || path === ''
-    ? FIRST_NAME_PAGE
-    : `${FIRST_NAME_PAGE}?next=${encodeURIComponent(path)}`;
+export const firstNameFrom = (path: string): string => {
+  const next = safeNext(path);
+  return next && next !== '/'
+    ? `${FIRST_NAME_PAGE}?next=${encodeURIComponent(next)}`
+    : FIRST_NAME_PAGE;
+};

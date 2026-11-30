@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { safeNext } from '#server/utils/invite';
+import { safeNext } from '#shared/utils/safeNext';
 import { HOME } from '~/composables/queries/useSession';
 
 // The one way in, for everyone: an email address, then a link in the

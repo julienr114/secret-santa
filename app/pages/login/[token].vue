@@ -3,7 +3,7 @@ import {
   useConfirmLinkMutation,
   useLinkEmailQuery,
 } from '~/composables/queries/useAuth';
-import { safeNext } from '#server/utils/invite';
+import { safeNext } from '#shared/utils/safeNext';
 import { afterLogin } from '#shared/utils/firstName';
 import { LOGIN } from '~/composables/queries/useSession';
 

@@ -132,12 +132,16 @@ test('already logged in, the link of a button leads straight to its page', async
   await expect(page).toHaveURL(/\/listes\/[^/]+\?nouvelle=1/);
 });
 
-test('only those two destinations survive a login, no other page of the app', async ({
+test('any page of the app survives a login, but not the way in itself (ticket 197)', async ({
   page,
 }) => {
   await apiLogin(page.request, 'landing-limites@example.com', 'Max');
   await page.goto(`/login?next=${encodeURIComponent('/compte')}`);
-  // Not allowed: the home opens instead.
+  // Logged in already: the page asked for opens (it was a narrow list of
+  // two pages at the ticket 196, replaced by the rule of the ticket 197).
+  await expect(page).toHaveURL(/^[^?]*\/compte$/);
+  await page.goto(`/login?next=${encodeURIComponent('/prenom')}`);
+  // Never the first-name page, nor the login: the home opens instead.
   await expect(page).toHaveURL(/^[^?]*\/$/);
   await expect(heading(page)).toHaveText('Bonjour Max');
 });

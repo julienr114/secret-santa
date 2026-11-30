@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { z } from 'zod';
-import { safeNext } from '#server/utils/invite';
+import { safeNext } from '#shared/utils/safeNext';
 import { useFirstNameMutation } from '~/composables/queries/useAuth';
 import { HOME, LOGIN } from '~/composables/queries/useSession';
 

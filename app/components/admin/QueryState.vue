@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useQueryClient } from '@tanstack/vue-query';
-import { HOME, LOGIN } from '~/composables/queries/useSession';
+import { HOME } from '~/composables/queries/useSession';
+import { loginFrom } from '#shared/utils/safeNext';
 import type { SkeletonPart } from '~/components/ui/Skeleton.vue';
 
 const { t } = useT();
@@ -40,12 +41,14 @@ const status = computed(
 // A session revoked elsewhere (other device, account disabled) is only
 // known when the server refuses: forget it here and go back to the login.
 const { clear } = useUserSession();
+const route = useRoute();
 watch(
   status,
   async (code) => {
     if (code !== 401 || import.meta.server) return;
     await clear();
-    await navigateTo(LOGIN, { replace: true });
+    // Back to the page asked for, once logged in again (ticket 197).
+    await navigateTo(loginFrom(route.fullPath), { replace: true });
   },
   { immediate: true },
 );

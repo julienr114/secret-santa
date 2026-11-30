@@ -242,15 +242,18 @@ test('a list of this year where I figure is offered, chosen beforehand', async (
     name: 'Quelle liste pour ton Secret Santa ?',
   });
   await expect(sheet).toBeVisible();
-  const radios = sheet.getByRole('radio');
-  await expect(radios).toHaveCount(2);
-  await expect(sheet.getByRole('radio', { name: /Noël 2026/ })).toBeChecked();
+  const rows = sheet.getByTestId('choice-row');
+  await expect(rows).toHaveCount(2);
+  await expect(
+    sheet.getByRole('button', { name: /Noël 2026/ }),
+  ).toHaveAttribute('aria-current', 'true');
   await expect(sheet).toContainText('Pour Zoé et moi');
   await expect(sheet).not.toContainText('Pour Zoé seule');
   await expect(
-    sheet.getByRole('radio', { name: 'Une nouvelle liste' }),
-  ).not.toBeChecked();
-  await sheet.getByRole('button', { name: 'Continuer' }).click();
+    sheet.getByRole('button', { name: 'Une nouvelle liste' }),
+  ).not.toHaveAttribute('aria-current', 'true');
+  // Touching the list is enough: it opens.
+  await sheet.getByRole('button', { name: /Noël 2026/ }).click();
   // The list chosen opens; nothing is made; the one who drew him sees
   // it on top of what it was.
   await expect(page).toHaveURL(new RegExp(`/listes/${mine}$`));

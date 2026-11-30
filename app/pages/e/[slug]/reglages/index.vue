@@ -233,11 +233,8 @@ const deleting = ref(false);
       :title="t('party.reglages.category')"
       :choices="categoryChoices"
       :value="data.party.category"
-      :validate-label="t('common.actions.validate')"
-      :cancel-label="t('common.actions.cancel')"
-      @validate="
+      @choose="
         (category: PartyCategory) => {
-          categoryOpen = false;
           patch({ category });
         }
       "
@@ -248,11 +245,8 @@ const deleting = ref(false);
       :title="t('party.reglages.forWhom')"
       :choices="forChoices"
       :value="forWhom?.memberId ?? NOBODY"
-      :validate-label="t('common.actions.validate')"
-      :cancel-label="t('common.actions.cancel')"
-      @validate="
+      @choose="
         (memberId: string) => {
-          forOpen = false;
           // Unchanged: another organiser's choice stays.
           if (memberId !== (forWhom?.memberId ?? NOBODY)) {
             patch({ forMemberId: memberId || null });

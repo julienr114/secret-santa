@@ -104,16 +104,21 @@ test('the style guide shows the edition components', async ({ page }) => {
     page.getByRole('button', { name: /^Voir les 9 autres/ }),
   ).toBeVisible();
 
-  // A setting is only kept with "Valider".
+  // A choice in a sheet: touching a row applies it and closes the sheet;
+  // closing without touching changes nothing (ticket 193).
   const row = page.getByRole('button', { name: /^Éviter la même personne/ });
   await expect(row).toContainText('Pas la même que l’an dernier');
   await row.click();
-  await page.getByRole('radio', { name: 'Non, peu importe' }).check();
-  await page.getByRole('button', { name: 'Annuler' }).click();
+  const years = page.getByTestId('choice-sheet');
+  await expect(
+    years.getByRole('button', { name: /Pas la même que l’an dernier/ }),
+  ).toHaveAttribute('aria-current', 'true');
+  await page.keyboard.press('Escape');
+  await expect(years).toHaveCount(0);
   await expect(row).toContainText('Pas la même que l’an dernier');
   await row.click();
-  await page.getByRole('radio', { name: 'Non, peu importe' }).check();
-  await page.getByRole('button', { name: 'Valider' }).click();
+  await years.getByRole('button', { name: 'Non, peu importe' }).click();
+  await expect(years).toHaveCount(0);
   await expect(row).toContainText('Non, peu importe');
 
   // The pieces added with the redesign: a count, a stack, the super-admin

@@ -27,6 +27,8 @@ import { useMessagesQuery } from '~/composables/queries/useEdition';
 definePageMeta({ middleware: 'admin', layout: 'admin' });
 const route = useRoute();
 const { t, tk } = useT();
+const toast = useMessages();
+const errorMessage = useErrorMessage();
 const goBack = useGoBack();
 const slug = computed(() => String(route.params.slug));
 const id = computed(() => String(route.params.id));
@@ -171,13 +173,10 @@ const languages = computed(() =>
  */
 const onLanguage = (language: Locale) =>
   person.value &&
+  language !== person.value.language &&
   updatePerson.mutate(
     { id: person.value.id, language },
-    {
-      onSuccess: () => {
-        languageOpen.value = false;
-      },
-    },
+    { onError: (error) => toast.failed(errorMessage(error)) },
   );
 
 /**
@@ -311,10 +310,7 @@ const onValidate = () => {
       :description="t('adminGroup.personForm.languageHelp')"
       :choices="languages"
       :value="person.language"
-      :validate-label="t('common.actions.validate')"
-      :cancel-label="t('common.actions.cancel')"
-      :loading="updatePerson.isPending.value"
-      @validate="onLanguage"
+      @choose="onLanguage"
     />
   </AdminScreen>
 </template>

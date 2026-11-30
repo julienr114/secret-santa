@@ -911,8 +911,9 @@ const undone = ref(0);
       </UiList>
       <p class="px-1 text-xs text-muted">
         Panneaux : UiChoiceSheet et UiNumberSheet (un texte court s'écrit sur sa
-        ligne, plus haut ; une date ouvre sa page, AdminDatePage), tous sur
-        UiSettingSheet (Valider, Annuler, ligne d'erreur).
+        ligne, plus haut ; une date ouvre sa page, AdminDatePage), UiNumberSheet
+        sur UiSettingSheet (Valider, Annuler, ligne d'erreur) ; UiChoiceSheet
+        est une liste de boutons : toucher une ligne applique le choix et ferme.
       </p>
       <UiChoiceSheet
         v-model:open="sheetOpen.choice"
@@ -920,9 +921,7 @@ const undone = ref(0);
         description="Personne n’offre à quelqu’un qu’il a déjà eu ces dernières années."
         :choices="YEAR_CHOICES"
         :value="settings.years"
-        :validate-label="t('common.actions.validate')"
-        :cancel-label="t('common.actions.cancel')"
-        @validate="(v) => ((settings.years = v), (sheetOpen.choice = false))"
+        @choose="(v) => (settings.years = v)"
       />
       <UiNumberSheet
         v-model:open="sheetOpen.number"

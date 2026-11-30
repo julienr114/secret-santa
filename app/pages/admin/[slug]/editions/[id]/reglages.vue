@@ -227,9 +227,7 @@ const noteValue = computed(() =>
       :description="t('adminGroup.rules.excludePreviousYearsHelp')"
       :choices="yearsChoices"
       :value="shown.excludePreviousYears ?? 0"
-      :validate-label="t('common.actions.validate')"
-      :cancel-label="t('common.actions.cancel')"
-      @validate="
+      @choose="
         (years) => {
           editing = null;
           save({ excludePreviousYears: years });

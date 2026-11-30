@@ -259,12 +259,9 @@ const onSend = () =>
       :title="t('participant.myList.which.title')"
       :choices="choiceRows"
       :value="chosen"
-      :validate-label="t('participant.myList.which.continue')"
-      :cancel-label="t('common.actions.cancel')"
-      :loading="saving"
       data-testid="which-list"
       @update:open="onChoosing"
-      @validate="onChoose"
+      @choose="onChoose"
     />
   </ParticipantScreen>
 </template>

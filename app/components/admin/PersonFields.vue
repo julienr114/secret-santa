@@ -23,7 +23,6 @@ const choices = computed(() =>
  */
 const onLanguage = (language: Locale) => {
   draft.value.language = language;
-  languageOpen.value = false;
 };
 </script>
 
@@ -82,8 +81,6 @@ const onLanguage = (language: Locale) => {
     :description="t('adminGroup.personForm.languageHelp')"
     :choices="choices"
     :value="draft.language"
-    :validate-label="t('common.actions.validate')"
-    :cancel-label="t('common.actions.cancel')"
-    @validate="onLanguage"
+    @choose="onLanguage"
   />
 </template>

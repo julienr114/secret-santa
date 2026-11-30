@@ -100,8 +100,10 @@ test('its settings say whom it is for, and change it', async ({ page }) => {
   await expect(row).toContainText('Zoé');
 
   await row.click();
-  await page.getByRole('radio', { name: 'Personne' }).check();
-  await page.getByRole('button', { name: 'Valider' }).click();
+  await page
+    .getByTestId('choice-sheet')
+    .getByRole('button', { name: 'Personne' })
+    .click();
   await expect(row).toContainText('Personne');
   await page.goto(`/e/${state.slug}`);
   await hydrated(page);
@@ -110,8 +112,10 @@ test('its settings say whom it is for, and change it', async ({ page }) => {
   await page.goto(`/e/${state.slug}/reglages`);
   await hydrated(page);
   await page.getByTestId('party-for-whom').click();
-  await page.getByRole('radio', { name: /Zoé/ }).check();
-  await page.getByRole('button', { name: 'Valider' }).click();
+  await page
+    .getByTestId('choice-sheet')
+    .getByRole('button', { name: /Zoé/ })
+    .click();
   await expect(page.getByTestId('party-for-whom')).toContainText('Zoé');
 });
 

@@ -145,9 +145,13 @@ test('the admin side follows the choice made on the device', async ({
     page.getByRole('menuitem', { name: 'Se déconnecter' }),
   ).toBeVisible();
   await page.getByRole('menuitem', { name: /^Langue/ }).click();
+  // Touching a language is enough: it is set, and the sheet closes.
   const languages = page.getByRole('dialog', { name: 'Langue' });
-  await languages.getByText('Deutsch').click();
-  await languages.getByRole('button', { name: 'Valider' }).click();
+  await expect(
+    languages.getByRole('button', { name: 'Français' }),
+  ).toHaveAttribute('aria-current', 'true');
+  await languages.getByRole('button', { name: 'Deutsch' }).click();
+  await expect(languages).toHaveCount(0);
   await expect(
     page.getByRole('button', { name: 'Mein Konto', exact: true }),
   ).toBeVisible();

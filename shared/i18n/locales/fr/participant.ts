@@ -5,7 +5,6 @@ export default {
     which: {
       title: 'Quelle liste pour ton Secret Santa ?',
       new: 'Une nouvelle liste',
-      continue: 'Continuer',
     },
     ideaLabel: 'Une idée de cadeau',
     add: 'Ajouter',

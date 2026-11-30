@@ -118,7 +118,7 @@ const languages = computed(() =>
  * @returns Nothing: « Enregistré », or a failure in a toast.
  */
 const onLanguage = (language: Locale) => {
-  languageOpen.value = false;
+  if (language === person.value?.language) return;
   saveField({ language })
     .then(() => toast.done(t('common.saved')))
     .catch(onError);
@@ -223,9 +223,7 @@ const onDelete = () =>
           :description="t('adminGroup.personForm.languageHelp')"
           :choices="languages"
           :value="person.language"
-          :validate-label="t('common.actions.validate')"
-          :cancel-label="t('common.actions.cancel')"
-          @validate="onLanguage"
+          @choose="onLanguage"
         />
 
         <UiList

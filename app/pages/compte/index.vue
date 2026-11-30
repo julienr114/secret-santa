@@ -45,8 +45,7 @@ const languages = computed(() =>
  * @returns Nothing.
  */
 const onLanguage = (language: Locale) => {
-  languageOpen.value = false;
-  save({ language });
+  if (language !== (shown.value.language ?? locale.value)) save({ language });
 };
 
 // Another device is logged out with its own button.
@@ -271,9 +270,7 @@ const onLogout = () =>
       :description="t('auth.account.languageHelp')"
       :choices="languages"
       :value="shown.language ?? locale"
-      :validate-label="t('common.actions.validate')"
-      :cancel-label="t('common.actions.cancel')"
-      @validate="onLanguage"
+      @choose="onLanguage"
     />
   </AdminScreen>
 </template>

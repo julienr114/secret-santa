@@ -31,11 +31,11 @@ const languages = computed(() =>
   })),
 );
 /**
- * Sets the language chosen in the sheet.
+ * Sets the language touched in the sheet (the sheet closes by itself).
  * @param code - The language.
  */
 const choose = (code: Locale) => {
-  choosing.value = false;
+  if (code === locale.value) return;
   setLocale(code);
   emit('language', code);
 };
@@ -116,8 +116,6 @@ const menu = computed(() => [
     :title="t('common.language.label')"
     :choices="languages"
     :value="locale"
-    :validate-label="t('common.actions.validate')"
-    :cancel-label="t('common.actions.cancel')"
-    @validate="choose"
+    @choose="choose"
   />
 </template>

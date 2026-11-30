@@ -31,6 +31,18 @@ Les six tickets demandés sont faits, chacun avec `pnpm controle --e2e` passé a
 - `/ia`, `/ia/outils` et `/llms.txt` sur le téléphone et sur un écran large.
 - Une liste sans prénom de teneur ne montre jamais le début d'une adresse (maintenant « Quelqu'un »).
 
+## Réponses
+
+### Q-062 — Ouvrir aux moteurs : la langue n'est pas dans l'adresse, donc pas de `hreflang` (ticket 187)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Le ticket est fait avec la lecture ci-dessous, facile à défaire.
+- **Ce qu'on a trouvé** : le ticket veut le sitemap « avec leurs versions de langue (`hreflang`) ». Mais la langue de l'interface ne vient pas de l'adresse : c'est un cookie, sinon la langue du navigateur (`useLocale`). `/`, `/ia` et `/ia/outils` ont donc **une seule adresse** pour les trois langues, et un robot, qui n'envoie ni cookie ni langue, lit le français. Des liens `hreflang` vers des adresses qui n'existent pas seraient faux.
+- **Les choix** :
+  - A. Une adresse canonique par page, pas de `hreflang` ; titre, description et image suivent la langue du visiteur (un partage de lien affiche la carte française, puisque le robot de la messagerie ne dit pas sa langue). C'est ce qui est codé.
+  - B. Mettre la langue dans l'adresse (`/en`, `/de`, `/en/ia`…) pour les trois pages seulement, avec le sitemap et les `hreflang`. Un ticket : des routes de plus, le sélecteur de langue de la page de présentation qui change d'adresse, la langue qui suit l'adresse avant le cookie.
+- **Ce que je ferais** : A pour Noël 2026, B si on veut que la page se trouve en anglais et en allemand.
+
 ### Q-061 — Présenter le serveur MCP : deux écarts avec `ia-la-doc.md`, et les pages publiques sont toutes en `noindex` (ticket 183)
 
 - **Pour** : la conception
@@ -43,20 +55,9 @@ Les six tickets demandés sont faits, chacun avec `pnpm controle --e2e` passé a
   - A. Corriger `ia-la-doc.md` (retirer `emoji`, dire les plafonds du code) et laisser `noindex` partout pour cette version.
   - B. Ouvrir aux moteurs `/`, `/ia`, `/ia/outils` (retirer `noindex` sur ces trois pages, ajouter un sitemap et un `robots.txt`) : un choix de produit, qui change qui trouve l'application.
 - **Ce que je ferais** : A pour cette version ; B à décider avec la page de présentation, puisque c'est elle qui est visée d'abord.
+- **Réponse de la conception (28 novembre 2026)** : les deux écarts de `ia-la-doc.md`, A : `emoji` retiré, les plafonds du code écrits (voir Q-060). Pour `noindex` : voir la réponse de Julien.
+- **Réponse de Julien (28 novembre 2026)** : B. La page de présentation, `/ia` et `/ia/outils` s'ouvrent aux moteurs de recherche, avec un `robots.txt` et un sitemap ; tout le reste reste en `noindex`. Ticket 187.
 
-### Q-060 — Les lectures prises pour « Organiser », là où la spec laisse un choix (ticket 184)
-
-- **Pour** : la conception
-- **Ce qui bloque** : rien. Les cinq outils sont faits avec les lectures ci-dessous, faciles à défaire.
-- **Ce qu'on a trouvé** : `docs/spec/v3/assistant.md`, « Organiser », et `ia-la-doc.md`. Quatre points ne sont pas dits ou ne correspondent à rien dans l'application :
-  - `create_event` prend « l'emoji pour Autre » : l'application ne donne aucun emoji à un événement à sa création (il vient de sa catégorie, ✨ pour « Autre », ticket 176) et n'a aucune route pour le changer ;
-  - « Devine qui » à la création demande la fin des devinettes (un instant et un fuseau), que l'outil ne donne pas ;
-  - « Éviter la même personne » (`avoidSame`) n'est pas un réglage de l'application : le plus proche est la règle `excludePreviousYears` (1 an par défaut) ;
-  - « en plus des 50 écritures » : les écritures de « Modifier » ont leur plafond de 50.
-- **Les choix** :
-  - A. `create_event` n'a pas d'emoji ; `guessWho` met la fin des devinettes à 18 h le jour de la fête, fuseau de Paris (comme le formulaire, qui prend 18 h dans le fuseau du navigateur) ; `avoidSame` vaut `excludePreviousYears` à 1 ou 0 ; « Organiser » a son propre plafond de 50 appels par jour, à part de « Modifier ».
-  - B. Ajouter un champ `emoji` à `create_event` (une route et une règle à dessiner), et un champ `timeZone` à `create_secret_santa`.
-- **Ce que je ferais** : A ; B si une IA doit pouvoir choisir l'emoji d'un événement « Autre ».
 
 ### Q-059 — Les détails de « Comment tu t'appelles ? » que la maquette ne dit pas (ticket 180)
 
@@ -72,9 +73,24 @@ Les six tickets demandés sont faits, chacun avec `pnpm controle --e2e` passé a
   - **La longueur.** A. 60 lettres, comme tous les prénoms de l'application (`nameSchema`). B. 50 comme le dit le ticket : cela raccourcirait aussi les autres champs.
 - **Ce que je ferais** : A partout.
 - **À savoir pour la publication** : la migration `0059` refait la table `accounts` (`NOT NULL`) : elle refuse de s'appliquer s'il reste un compte sans prénom, et change alors rien. Comptage à refaire avant de la publier (voir `migrations-a-publier.md`).
+- **Réponse de la conception (28 novembre 2026)** : A partout, comme codé : une heure pour donner son prénom ; toute page renvoie à `/prenom`, puis l'accueil ou la page portée par `?next=` ; un organisateur ajouté par une adresse neuve doit avoir un prénom ; le champ « Prénom du premier organisateur » du super-admin, obligatoire dès qu'une adresse est écrite ; l'invitation et la page pour cocher passent par `/prenom` (la phrase « Sans prénom, tu coches en anonyme. » disparaît) ; 60 lettres, comme tous les prénoms. Le résidu `a-concevoir/180-…` : `git rm` par Julien.
 
 
-## Réponses
+### Q-060 — Les lectures prises pour « Organiser », là où la spec laisse un choix (ticket 184)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Les cinq outils sont faits avec les lectures ci-dessous, faciles à défaire.
+- **Ce qu'on a trouvé** : `docs/spec/v3/assistant.md`, « Organiser », et `ia-la-doc.md`. Quatre points ne sont pas dits ou ne correspondent à rien dans l'application :
+  - `create_event` prend « l'emoji pour Autre » : l'application ne donne aucun emoji à un événement à sa création (il vient de sa catégorie, ✨ pour « Autre », ticket 176) et n'a aucune route pour le changer ;
+  - « Devine qui » à la création demande la fin des devinettes (un instant et un fuseau), que l'outil ne donne pas ;
+  - « Éviter la même personne » (`avoidSame`) n'est pas un réglage de l'application : le plus proche est la règle `excludePreviousYears` (1 an par défaut) ;
+  - « en plus des 50 écritures » : les écritures de « Modifier » ont leur plafond de 50.
+- **Les choix** :
+  - A. `create_event` n'a pas d'emoji ; `guessWho` met la fin des devinettes à 18 h le jour de la fête, fuseau de Paris (comme le formulaire, qui prend 18 h dans le fuseau du navigateur) ; `avoidSame` vaut `excludePreviousYears` à 1 ou 0 ; « Organiser » a son propre plafond de 50 appels par jour, à part de « Modifier ».
+  - B. Ajouter un champ `emoji` à `create_event` (une route et une règle à dessiner), et un champ `timeZone` à `create_secret_santa`.
+- **Ce que je ferais** : A ; B si une IA doit pouvoir choisir l'emoji d'un événement « Autre ».
+- **Réponse de la conception (28 novembre 2026)** : A, comme codé. Pas d'emoji à la création (il vient de la catégorie, comme dans l'application) ; la fin des devinettes à 18 h le jour de la fête, heure de Paris ; « Éviter la même personne » = la règle des années passées à 1 an ou à 0 ; « Organiser » a son propre plafond de 50 appels par jour, dont 2 événements et 2 Secret Santa. `assistant.md` et `ia-la-doc.md` sont corrigés en ce sens.
+
 
 ### Q-057 — Une liste vide d'un autre : la cacher sur l'accueil ? Et une ligne « La liste de » sans nom (hors ticket, vu en production le 28 novembre 2026)
 

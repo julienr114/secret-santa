@@ -9,7 +9,17 @@
 // The empty email key matters: logging in and inviting send an email even
 // with the login links on, and with a real key they would leave.
 // Every address is @example.com; the super-admin is admin@example.com,
-// never a real address. It stops when its world is already there.
+// never a real address. It stops when its world is already there: it needs
+// an empty base (to start again: empty the local database, then
+// `pnpm db:migrate:local`).
+// The years already over (the two closed Secret Santa of the family) cannot
+// be made by the API any more: a year over is not changed (docs/spec/v3/
+// navigation, « year_over »). The tests move a year back by a statement on
+// the local base, and so does this script, once it has made the Secret
+// Santa the normal way. It does so only for a local server, in the state
+// directory of `wrangler` (`.wrangler/state` for `pnpm dev`; another one
+// with SEED_STATE=.wrangler/e2e-3100 for a test server). SEED_ADMIN names
+// another super-admin than admin@example.com.
 //
 // The world, one family and its friends, so that every screen of the V3
 // has something to show:
@@ -25,13 +35,47 @@
 //   clash, « Devine qui » under way, a palmarès.
 // - « Le grand Noël des cousins »: thirty members, full.
 // - An account disabled by the super-admin.
+import { execFileSync } from 'node:child_process';
+
 const BASE = process.argv[2] ?? 'http://localhost:4000';
+const STATE = process.env.SEED_STATE ?? '.wrangler/state';
 const YEAR = 2026;
 const at = (name: string) => `${name}@example.com`;
-const ADMIN = at('admin');
+// The super-admin of the world; another address with SEED_ADMIN (the test
+// server gives one of its own, so that no other file of the run meets it).
+const ADMIN = process.env.SEED_ADMIN ?? at('admin');
 
 type Call = <T>(method: string, path: string, body?: unknown) => Promise<T>;
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
+/**
+ * Moves the Secret Santa made in the current year to a year that is over,
+ * as the tests do (`seedSql`): a statement on the local base, never on a
+ * server that is not local.
+ * @param slug - The event.
+ * @param year - The year it moves to.
+ */
+const moveToYear = (slug: string, year: number) => {
+  if (new URL(BASE).hostname !== 'localhost') {
+    throw new Error('Les années passées ne se font que sur un serveur local.');
+  }
+  const quote = (value: string) => `'${value.replaceAll("'", "''")}'`;
+  execFileSync(
+    'pnpm',
+    [
+      'wrangler',
+      'd1',
+      'execute',
+      'secret-santa',
+      '--local',
+      '--persist-to',
+      STATE,
+      '--command',
+      `UPDATE party_years SET year = ${year}, date = '${year}-12-25' WHERE year = ${YEAR} AND party_id = (SELECT id FROM parties WHERE slug = ${quote(slug)});`,
+    ],
+    { stdio: 'pipe' },
+  );
+};
 
 /**
  * A browser-like client: it keeps the cookies it is given, and waits when
@@ -135,47 +179,31 @@ const makeEvent = async (
 ): Promise<string> =>
   (await as<{ slug: string }>('POST', '/api/parties', input)).slug;
 
-/**
- * Members of an event, with their address when they have an account.
- * @param as - Who organises it.
- * @param slug - The event.
- * @param people - First names, and addresses.
- * @returns Their person ids, by first name.
- */
-const addMembers = async (
-  as: Call,
-  slug: string,
-  people: readonly { firstName: string; email?: string }[],
-): Promise<Map<string, string>> => {
-  const ids = new Map<string, string>();
-  for (const person of people) {
-    const { person: made } = await as<{ person: { id: string } }>(
-      'POST',
-      `/api/admin/${slug}/persons`,
-      { firstName: person.firstName, email: person.email ?? null },
-    );
-    ids.set(person.firstName, made.id);
-  }
-  return ids;
-};
-
 type SecretSanta = {
   path: string;
+  /** The ids of the people it added, by first name. */
+  ids: Map<string, string>;
   /** The personal token of a participant, by first name. */
   token: (firstName: string) => string;
 };
 
 /**
  * A Secret Santa of an event, with the personal links of its people.
+ * Nobody enters an event but by a Secret Santa or a list (ticket 117): the
+ * people given here join the event and this Secret Santa together. A later
+ * Secret Santa of the event starts with the people of the one before.
  * @param as - Who organises it.
  * @param slug - The event.
  * @param input - Its name, year, day, and what else the form takes.
- * @returns Its path in the API, and the tokens.
+ * @param people - Who joins the event by it: first names, and addresses.
+ * @returns Its path in the API, the ids of the people it added by first
+ *   name, and the tokens.
  */
 const makeSecretSanta = async (
   as: Call,
   slug: string,
   input: Record<string, unknown> & { year: number },
+  people: readonly { firstName: string; email?: string }[] = [],
 ): Promise<SecretSanta> => {
   const { edition } = await as<{ edition: { id: string } }>(
     'POST',
@@ -183,6 +211,15 @@ const makeSecretSanta = async (
     input,
   );
   const path = `/api/admin/${slug}/editions/${edition.id}`;
+  const ids = new Map<string, string>();
+  for (const person of people) {
+    const { person: made } = await as<{ person: { id: string } }>(
+      'POST',
+      `${path}/persons`,
+      { firstName: person.firstName, email: person.email ?? null },
+    );
+    ids.set(person.firstName, made.id);
+  }
   const { participants } = await as<{
     participants: { firstName: string; participationId: string }[];
   }>('GET', path);
@@ -191,6 +228,7 @@ const makeSecretSanta = async (
   }>('GET', `${path}/messages?type=invitation`);
   return {
     path,
+    ids,
     token: (firstName) => {
       const found = participants.find((p) => p.firstName === firstName);
       const link = found ? messages[found.participationId]?.link : undefined;
@@ -316,7 +354,9 @@ const mine = await camille<{ groups: { name: string }[] }>(
   '/api/admin/groups',
 ).catch(() => ({ groups: [] }));
 if (mine.groups.some((group) => group.name === FAMILY)) {
-  console.log(`« ${FAMILY} » existe déjà : je ne touche à rien.`);
+  console.log(
+    `« ${FAMILY} » existe déjà : cette base a déjà son monde, je ne touche à rien. Pour repartir de zéro, vide la base locale (puis \`pnpm db:migrate:local\`).`,
+  );
   process.exit(0);
 }
 
@@ -340,14 +380,26 @@ const family = await makeEvent(camille, {
   date: `${YEAR}-12-25`,
   recurring: true,
 });
-const familyIds = await addMembers(camille, family, [
+const FAMILY_PEOPLE = [
   { firstName: 'Hugo', email: at('hugo') },
   { firstName: 'Mamie', email: at('mamie') },
   { firstName: 'Tonton', email: at('tonton') },
   { firstName: 'Inès', email: at('ines') },
   { firstName: 'Louis', email: at('louis') },
   { firstName: 'Rose' },
-]);
+];
+// Nobody enters an event but by a Secret Santa or a list (ticket 117): the
+// family comes in by the first Secret Santa, the oldest; the next ones start
+// with the people of the one before.
+// The two years over are made in the current year, drawn and closed, then
+// moved back (a year over cannot be made any more).
+const firstSanta = await makeSecretSanta(
+  camille,
+  family,
+  { label: 'Noël 2024', year: YEAR, eventDate: `${YEAR}-12-25` },
+  FAMILY_PEOPLE,
+);
+const familyIds = firstSanta.ids;
 const { persons } = await camille<{
   persons: { id: string; firstName: string }[];
 }>('GET', `/api/admin/${family}/persons`);
@@ -362,15 +414,17 @@ await camille('PATCH', `/api/admin/${family}/rules`, {
   excludePreviousYears: 2,
   budget: '30 € max',
 });
-for (const year of [2024, 2025]) {
-  const past = await makeSecretSanta(camille, family, {
-    label: `Noël ${year}`,
-    year,
-    eventDate: `${year}-12-25`,
-  });
-  await camille('POST', `${past.path}/draw`);
-  await camille('POST', `${past.path}/close`);
-}
+await camille('POST', `${firstSanta.path}/draw`);
+await camille('POST', `${firstSanta.path}/close`);
+moveToYear(family, 2024);
+const secondSanta = await makeSecretSanta(camille, family, {
+  label: 'Noël 2025',
+  year: YEAR,
+  eventDate: `${YEAR}-12-25`,
+});
+await camille('POST', `${secondSanta.path}/draw`);
+await camille('POST', `${secondSanta.path}/close`);
+moveToYear(family, 2025);
 const noel = await makeSecretSanta(camille, family, {
   label: `Noël ${YEAR}`,
   year: YEAR,
@@ -505,10 +559,6 @@ const birthday = await makeEvent(camille, {
   date: '2027-03-14',
   recurring: false,
 });
-await addMembers(camille, birthday, [
-  { firstName: 'Mamie', email: at('mamie') },
-  { firstName: 'Hugo', email: at('hugo') },
-]);
 const birthdayList = await listFor(camille, birthday);
 const leoBirthday = await addPerson(
   camille,
@@ -522,6 +572,17 @@ await addIdeas(camille, birthdayList, leoBirthday, [
   'Un livre sur l’espace',
 ]);
 await shareList(camille, birthdayList, { members: [birthdayName] });
+// No Secret Santa here: Mamie and Hugo come in by the list (ticket 117,
+// « Par son adresse email »).
+for (const [firstName, email] of [
+  ['Mamie', at('mamie')],
+  ['Hugo', at('hugo')],
+] as const) {
+  await camille('POST', `/api/lists/${birthdayList}/members`, {
+    firstName,
+    email,
+  });
+}
 
 console.log('« Mariage de Lou et Sacha »…');
 const wedding = await makeEvent(lou, {
@@ -554,16 +615,16 @@ const friends = await makeEvent(camille, {
   date: `${YEAR}-12-20`,
   recurring: true,
 });
-await addMembers(camille, friends, [
-  { firstName: 'Lou', email: at('lou') },
-  { firstName: 'Yanis' },
-  { firstName: 'Sacha' },
-]);
-await makeSecretSanta(camille, friends, {
-  label: `Noël ${YEAR}`,
-  year: YEAR,
-  eventDate: `${YEAR}-12-20`,
-});
+await makeSecretSanta(
+  camille,
+  friends,
+  { label: `Noël ${YEAR}`, year: YEAR, eventDate: `${YEAR}-12-20` },
+  [
+    { firstName: 'Lou', email: at('lou') },
+    { firstName: 'Yanis' },
+    { firstName: 'Sacha' },
+  ],
+);
 
 console.log('Les Secret Santa de Paul (à sa limite)…');
 const FIVE = ['Paul', 'Anaïs', 'Bruno', 'Chloé', 'Denis'];
@@ -606,12 +667,12 @@ const elsewhere = await makeEvent(paul, {
   date: '2027-02-06',
   recurring: false,
 });
-await addMembers(paul, elsewhere, others);
-const elsewhereSanta = await makeSecretSanta(paul, elsewhere, {
-  label: 'Week-end 2027',
-  year: 2027,
-  eventDate: '2027-02-06',
-});
+const elsewhereSanta = await makeSecretSanta(
+  paul,
+  elsewhere,
+  { label: 'Week-end 2027', year: 2027, eventDate: '2027-02-06' },
+  others,
+);
 await paul('POST', `${elsewhereSanta.path}/answers/start`);
 await answer(elsewhereSanta, 'Paul', 'Anaïs');
 await answer(elsewhereSanta, 'Anaïs', 'Chloé');
@@ -625,13 +686,17 @@ const neighbours = await makeEvent(paul, {
   date: `${YEAR}-12-18`,
   recurring: true,
 });
-await addMembers(paul, neighbours, others);
-const game = await makeSecretSanta(paul, neighbours, {
-  label: `Noël ${YEAR}`,
-  year: YEAR,
-  eventDate: `${YEAR}-12-18`,
-  guess: { mode: 'all', ...GAME_END },
-});
+const game = await makeSecretSanta(
+  paul,
+  neighbours,
+  {
+    label: `Noël ${YEAR}`,
+    year: YEAR,
+    eventDate: `${YEAR}-12-18`,
+    guess: { mode: 'all', ...GAME_END },
+  },
+  others,
+);
 await paul('POST', `${game.path}/draw`);
 await guess(game, 'Anaïs', 'Anaïs', 'Bruno');
 await guess(game, 'Bruno', 'Bruno', 'Denis');
@@ -643,13 +708,17 @@ const office = await makeEvent(paul, {
   date: `${YEAR}-12-17`,
   recurring: true,
 });
-await addMembers(paul, office, others);
-const reveal = await makeSecretSanta(paul, office, {
-  label: `Noël ${YEAR}`,
-  year: YEAR,
-  eventDate: `${YEAR}-12-17`,
-  guess: { mode: 'santa', ...GAME_END },
-});
+const reveal = await makeSecretSanta(
+  paul,
+  office,
+  {
+    label: `Noël ${YEAR}`,
+    year: YEAR,
+    eventDate: `${YEAR}-12-17`,
+    guess: { mode: 'santa', ...GAME_END },
+  },
+  others,
+);
 await paul('POST', `${reveal.path}/draw`);
 const pairs = Object.fromEntries(
   await Promise.all(
@@ -684,16 +753,12 @@ const cousins = await makeEvent(jeanne, {
   date: `${YEAR}-12-26`,
   recurring: true,
 });
-await addMembers(
+await makeSecretSanta(
   jeanne,
   cousins,
+  { label: `Noël ${YEAR}`, year: YEAR, eventDate: `${YEAR}-12-26` },
   COUSINS.map((firstName) => ({ firstName })),
 );
-await makeSecretSanta(jeanne, cousins, {
-  label: `Noël ${YEAR}`,
-  year: YEAR,
-  eventDate: `${YEAR}-12-26`,
-});
 
 console.log('Le super-admin…');
 const { accounts } = await admin<{ accounts: { id: string; email: string }[] }>(

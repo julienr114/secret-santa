@@ -4,16 +4,16 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 ## Ouvertes
 
-### Q-068 — Après « Comment tu t'appelles ? », où revient-on quand la page d'avant était interne (ticket 195)
+### Q-069 — Deux petites animations au défilement sur la page de présentation (hors ticket, demandées par Julien le 30 novembre 2026)
 
-En stabilisant `first-name.spec.ts`, j'ai vu que le test « toute autre page renvoie vers le prénom » ne vérifiait rien : il acceptait l'adresse `/prenom?next=/compte` elle-même. `safeNext` ne reprend que les listes, invitations et pages personnelles (`/rejoindre|p|l/<jeton>`) et `/ia` ; `/compte` ou `/admin` donnent donc toujours l'accueil après le prénom.
-
-- Lecture prise : on garde ce comportement, et le test vérifie l'accueil et « Bonjour <prénom> ».
-- Question : faut-il reprendre toute page interne (`/compte`, `/evenements/…`) ? Si oui, c'est un ticket de conception (la liste blanche protège des redirections ouvertes).
-
-
-
-
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé au plus simple, facile à défaire.
+- **Ce qu'on a trouvé** : `Landing` et `LandingDesktop` sont fixes. Julien a demandé (30 novembre 2026) : (1) les téléphones dessinés **arrivent en pivotant** et **s'arrêtent à une certaine hauteur**, et **repartent en arrière** si l'on remonte ; (2) les **bulles de l'IA apparaissent l'une après l'autre**, comme une conversation, quand la section est vue.
+- **Les choix** :
+  - A. Comme codé : un téléphone passe de 38° de rotation, 40 px plus bas et à moitié transparent, à sa pose dessinée (16°) quand son bord haut arrive à 55 % de la hauteur de la fenêtre, et revient en arrière si l'on remonte (seulement sur écran large, sans « mouvement réduit »). Les trois bulles viennent à 0,8 s l'une de l'autre, glissent de la droite en 0,3 s, et restent ; le texte est dans la page dès le début ; avec « mouvement réduit », tout est là d'un coup. Pas de réponse de l'IA, pas de points qui pulsent.
+  - B. Ajouter des réponses de l'IA après chaque bulle et trois points qui pulsent : demande de nouveaux textes dans les trois langues.
+- **Ce que je ferais** : A.
+- **Réponse de Julien (30 novembre 2026)** : le plus simple ; les téléphones repartent en arrière quand on remonte. **Codé : A.** À dessiner par la conception si elle veut figer les valeurs (angle, décalage, hauteur d'arrêt, rythme).
 
 
 ### Résumé de la série du 28 novembre 2026 (Claude Code)
@@ -44,6 +44,15 @@ Les six tickets demandés sont faits, chacun avec `pnpm controle --e2e` passé a
 - Une liste sans prénom de teneur ne montre jamais le début d'une adresse (maintenant « Quelqu'un »).
 
 ## Réponses
+
+### Q-068 — Après « Comment tu t'appelles ? », où revient-on quand la page d'avant était interne (ticket 195)
+
+En stabilisant `first-name.spec.ts`, j'ai vu que le test « toute autre page renvoie vers le prénom » ne vérifiait rien : il acceptait l'adresse `/prenom?next=/compte` elle-même. `safeNext` ne reprend que les listes, invitations et pages personnelles (`/rejoindre|p|l/<jeton>`) et `/ia` ; `/compte` ou `/admin` donnent donc toujours l'accueil après le prénom.
+
+- Lecture prise : on garde ce comportement, et le test vérifie l'accueil et « Bonjour <prénom> ».
+- Question : faut-il reprendre toute page interne (`/compte`, `/evenements/…`) ? Si oui, c'est un ticket de conception (la liste blanche protège des redirections ouvertes).
+- **Réponse de la conception (30 novembre 2026)** : oui, toute page de l'application, comme dans une app. La liste blanche est remplacée par une règle qui protège aussi des redirections ouvertes : une adresse relative à un seul `/`, relue avec l'origine de l'application, jamais `/login`, `/prenom` ni `/api`. Ticket 197. D'ici là, la lecture prise (l'accueil) reste.
+
 
 ### Q-064 — La langue dans l'adresse : les lectures prises là où le ticket 189 laisse un choix
 

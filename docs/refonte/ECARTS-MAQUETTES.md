@@ -606,3 +606,10 @@ Règle : une ligne s'ajoute ici dès qu'un écran codé s'écarte d'une maquette
 |---|---|---|
 | `Landing`, `LandingDesktop` | Le bouton « Organiser un Secret Santa » arrive sur `/e/nouvelle?pour=secret-santa` (la page « Pour quelle occasion ? ») pour tout le monde, y compris un compte qui organise déjà : la feuille « Un Secret Santa » de « Créer » n'est pas une adresse et ne peut pas porter le `next` de la connexion. | Claude Code |
 
+## Deux animations au défilement sur la page de présentation (30 novembre 2026, Q-069)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `LandingDesktop` | Les téléphones dessinés arrivent en pivotant (38° au lieu de 16°, 40 px plus bas, à moitié transparents) et se posent dans leur pose dessinée quand leur bord haut arrive à 55 % de la hauteur de la fenêtre ; ils repartent en arrière si l'on remonte. Écran large seulement, sans « mouvement réduit ». La maquette est fixe. | Julien, le 30 novembre 2026 |
+| `Landing`, `LandingDesktop` | Les trois bulles de l'IA viennent l'une après l'autre (0,8 s entre deux, glissées de la droite en 0,3 s) quand la section est vue, et restent. Le texte est dans la page dès le début ; sans script ou avec « mouvement réduit », elles sont toutes là. La maquette les montre déjà posées. | Julien, le 30 novembre 2026 |
+

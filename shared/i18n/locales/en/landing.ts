@@ -3,7 +3,7 @@ import type { Dict } from '../../types';
 export default {
   title: 'Under the Tree: Secret Santa and gift lists',
   description:
-    'Run a truly secret Secret Santa and keep gift lists for every occasion. Free, no ads, no trackers.',
+    'The surprise, without the duplicates. Run a truly secret Secret Santa and keep gift lists for every occasion. Free, no ads, no trackers.',
   tagline: 'The surprise, without the duplicates.',
   lead: 'Secret Santa and gift lists for the whole family.',
   create: 'Create an account',

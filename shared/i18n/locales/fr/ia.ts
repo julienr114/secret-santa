@@ -4,6 +4,8 @@
 // tools do not translate; the sentences and the examples do.
 export default {
   title: 'Brancher ton IA',
+  description:
+    'Branche l’IA que tu utilises déjà à Under the Tree : elle tient tes listes de cadeaux et prépare le Secret Santa, sans jamais savoir qui offre à qui.',
   intro:
     'Ton IA peut lire tes listes, y ajouter des idées, dire ce que tu offres et préparer un Secret Santa. Elle passe par ton compte, avec ta permission.',
   address: 'L’adresse à lui donner',
@@ -35,6 +37,8 @@ export default {
   more: 'Comment ça marche, en détail',
   outils: {
     title: 'Les outils de ton IA',
+    description:
+      'Les {count} outils que ton IA peut utiliser sur Under the Tree : ce que chacun fait, ce qu’il demande, et un exemple.',
     intro:
       'Under the Tree organise les cadeaux en famille : des listes partagées, où chacun coche ce qu’il offre sans que la personne le sache, et des Secret Santa.',
     intro2:

@@ -31,6 +31,7 @@
     "emoji:copy": "node --experimental-strip-types scripts/copy-emoji-images.ts",
     "cle:changer": "node --experimental-strip-types --no-warnings --import ./scripts/ts-resolve.mjs scripts/rotate-key.ts",
     "seed:v3": "node --experimental-strip-types --no-warnings scripts/seed-v3.ts",
+    "og:images": "node --experimental-strip-types --no-warnings scripts/og-images.ts",
     "landing:captures": "node --experimental-strip-types --no-warnings scripts/landing-captures.ts"
   },
   "dependencies": {

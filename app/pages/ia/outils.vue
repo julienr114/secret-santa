@@ -12,7 +12,12 @@ import {
 // translate; what each does and its example do.
 const { t, tk } = useT();
 const contact = useContact();
-useHead({ title: () => `${t('ia.outils.title')} — ${t('common.appName')}` });
+usePublicSeo({
+  path: '/ia/outils',
+  title: () => `${t('ia.outils.title')} — ${t('common.appName')}`,
+  description: () =>
+    t('ia.outils.description', { count: Object.keys(TOOL_DOC).length }),
+});
 const question = computed(() => around(t('ia.question', { link: '\u0000' })));
 const WORDS = ['list', 'line', 'claim'] as const;
 const REFUSALS = [

@@ -13,7 +13,11 @@ const contact = useContact();
 const address = computed(
   () => `${String(useRuntimeConfig().public.baseUrl ?? '')}/mcp`,
 );
-useHead({ title: () => `${t('ia.title')} — ${t('common.appName')}` });
+usePublicSeo({
+  path: '/ia',
+  title: () => `${t('ia.title')} — ${t('common.appName')}`,
+  description: () => t('ia.description'),
+});
 const question = computed(() => around(t('ia.question', { link: '\u0000' })));
 const NEVER = ['draw', 'email', 'send', 'delete'] as const;
 const ICON_OF = {

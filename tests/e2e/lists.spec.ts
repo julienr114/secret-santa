@@ -128,6 +128,12 @@ test('a list is written in its document, and shared', async ({ page }) => {
   await expect(leo.getByTestId('idea-text').first()).not.toContainText(':');
   // The arrows and the tab key go from line to line, saving on the way.
   await leo.getByTestId('idea-text').first().click();
+  // The field of the first line is open and has the focus before the key
+  // is pressed: on a slow machine the key came before it.
+  await expect(leo.getByTestId('idea-field').first()).toBeFocused();
+  await expect(leo.getByTestId('idea-field').first()).toHaveValue(
+    /Circuit de billes/,
+  );
   await page.keyboard.press('ArrowDown');
   await expect(leo.getByTestId('idea-field').first()).toBeFocused();
   await expect(leo.getByTestId('idea-field').first()).toHaveValue(

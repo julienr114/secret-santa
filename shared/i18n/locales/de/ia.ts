@@ -3,6 +3,8 @@
 // nie eine Marke. Die technischen Namen der Werkzeuge werden nicht übersetzt.
 export default {
   title: 'Deine KI verbinden',
+  description:
+    'Verbinde die KI, die du schon nutzt, mit Under the Tree: Sie führt deine Wunschlisten und bereitet das Wichteln vor, ohne je zu wissen, wer wen beschenkt.',
   intro:
     'Deine KI kann deine Listen lesen, Ideen hinzufügen, sagen, was du schenkst, und ein Wichteln vorbereiten. Sie läuft über dein Konto, mit deiner Erlaubnis.',
   address: 'Die Adresse für sie',
@@ -34,6 +36,8 @@ export default {
   more: 'Wie es funktioniert, im Detail',
   outils: {
     title: 'Die Werkzeuge deiner KI',
+    description:
+      'Die {count} Werkzeuge, die deine KI bei Under the Tree nutzen kann: was jedes tut, was es braucht, und ein Beispiel.',
     intro:
       'Under the Tree organisiert Geschenke in der Familie: geteilte Listen, auf denen jede Person abhakt, was sie schenkt, ohne dass die beschenkte Person es weiß, und Wichteln.',
     intro2:

@@ -3,7 +3,7 @@ import type { Dict } from '../../types';
 export default {
   title: 'Under the Tree: Wichteln und Wunschlisten',
   description:
-    'Organisiere ein wirklich geheimes Wichteln und führe Wunschlisten für jeden Anlass. Kostenlos, ohne Werbung, ohne Tracker.',
+    'Die Überraschung, ohne doppelte Geschenke. Organisiere ein wirklich geheimes Wichteln und führe Wunschlisten für jeden Anlass. Kostenlos, ohne Werbung, ohne Tracker.',
   tagline: 'Die Überraschung, ohne doppelte Geschenke.',
   lead: 'Wichteln und Wunschlisten für die ganze Familie.',
   create: 'Konto erstellen',

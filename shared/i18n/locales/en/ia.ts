@@ -3,6 +3,8 @@
 // a brand. The technical names of the tools are not translated.
 export default {
   title: 'Connect your AI',
+  description:
+    'Connect the AI you already use to Under the Tree: it keeps your gift lists and prepares the Secret Santa, and never knows who gives to whom.',
   intro:
     'Your AI can read your lists, add ideas to them, say what you give and prepare a Secret Santa. It goes through your account, with your permission.',
   address: 'The address to give it',
@@ -33,6 +35,8 @@ export default {
   more: 'How it works, in detail',
   outils: {
     title: 'The tools of your AI',
+    description:
+      'The {count} tools your AI can use on Under the Tree: what each one does, what it asks for, and an example.',
     intro:
       'Under the Tree organises gifts for families: shared lists, where everyone ticks what they give without the person knowing, and Secret Santas.',
     intro2:

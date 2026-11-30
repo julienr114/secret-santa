@@ -4,7 +4,7 @@
 export default {
   title: 'Under the Tree : le Secret Santa et les listes de cadeaux',
   description:
-    'Organise un Secret Santa vraiment secret et tiens des listes de cadeaux pour toutes les occasions. Gratuit, sans publicité, sans traceur.',
+    'La surprise, sans les doublons. Organise un Secret Santa vraiment secret et tiens des listes de cadeaux pour toutes les occasions. Gratuit, sans publicité, sans traceur.',
   tagline: 'La surprise, sans les doublons.',
   lead: 'Le Secret Santa et les listes de cadeaux de toute la famille.',
   create: 'Créer un compte',

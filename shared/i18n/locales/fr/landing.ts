@@ -9,6 +9,8 @@ export default {
   lead: 'Le Secret Santa et les listes de cadeaux de toute la famille.',
   create: 'Créer un compte',
   login: 'Se connecter',
+  organise: 'Organiser un Secret Santa',
+  makeList: 'Faire ma liste de cadeaux',
   skip: 'Aller au contenu',
   menu: 'Menu principal',
   personalLink: {
@@ -22,6 +24,7 @@ export default {
     p1: 'Pas soi-même, pas son conjoint, pas la même personne que l’an dernier.',
     p2: 'Le lien part par email, ou par WhatsApp pour ceux qui n’en ont pas.',
     p3: 'Tout est noté dans un journal ouvert à tous. La triche ne passe pas.',
+    p4: 'De {min} à {max} participants, et jusqu’à {limit} Secret Santa organisés à la fois.',
   },
   ideas: {
     kicker: 'Les idées',

@@ -8,6 +8,8 @@ export default {
   lead: 'Wichteln und Wunschlisten für die ganze Familie.',
   create: 'Konto erstellen',
   login: 'Anmelden',
+  organise: 'Ein Wichteln organisieren',
+  makeList: 'Meine Wunschliste anlegen',
   skip: 'Zum Inhalt springen',
   menu: 'Hauptmenü',
   personalLink: {
@@ -21,6 +23,7 @@ export default {
     p1: 'Nicht sich selbst, nicht den Partner, nicht dieselbe Person wie letztes Jahr.',
     p2: 'Der Link kommt per E-Mail, oder per WhatsApp für alle ohne Adresse.',
     p3: 'Alles steht in einem Protokoll, das alle lesen können. Schummeln fliegt auf.',
+    p4: 'Von {min} bis {max} Teilnehmenden, und bis zu {limit} gleichzeitig organisierte Wichteln.',
   },
   ideas: {
     kicker: 'Die Ideen',

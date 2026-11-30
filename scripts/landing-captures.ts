@@ -12,9 +12,10 @@
 // The pictures go to public/landing/<name>-<language>.jpg. It uses the
 // installed Google Chrome. They are taken at
 // twice the size (780 × 1432), shown at 390 px: sharp on a large screen.
-// It also reads the colour of the top of each picture, and keeps it in
-// public/landing/bars.json: the status bar of the phone drawn around the
-// picture takes it (ticket 190).
+// It also reads the colour of the top and of the bottom of each picture,
+// and keeps them in public/landing/bars.json: the status bar of the phone
+// drawn around the picture takes the first (ticket 190), the zone of its
+// home line the second (ticket 196).
 //
 // It clicks nothing: no « Découvrir », no result of a draw is ever opened,
 // only pages that are read.
@@ -24,7 +25,7 @@ import { chromium, type BrowserContext, type Page } from '@playwright/test';
 import fr from '../shared/i18n/locales/fr/landing.ts';
 import en from '../shared/i18n/locales/en/landing.ts';
 import de from '../shared/i18n/locales/de/landing.ts';
-import { medianColor, toHex, type Rgb } from '../shared/utils/statusBar.ts';
+import { edgeColor } from './landing-edges.ts';
 
 const BASE = process.argv[2] ?? 'http://localhost:4000';
 const OUT = join('public', 'landing');
@@ -38,7 +39,7 @@ const at = (name: string) => `${name}@example.com`;
 const localized = (path: string, locale: string) =>
   locale === 'fr' ? path : `/${locale}${path === '/' ? '/' : path}`;
 /** The colour of the top of each picture, by name and language. */
-const bars: Record<string, string> = {};
+const bars: Record<string, { top: string; bottom: string }> = {};
 
 mkdirSync(OUT, { recursive: true });
 
@@ -111,38 +112,12 @@ const shoot = async (
     type: 'jpeg',
     quality: 82,
   });
-  bars[`${file}-${locale}`] = await topColor(page, picture);
-  console.log(`${file}-${locale}.jpg  ${bars[`${file}-${locale}`]}`);
-};
-
-/**
- * The colour of the top of a picture, read in the picture itself: the
- * median of pixels along its first rows, so that a title or an icon does
- * not move it.
- * @param page - Any page: it only decodes the picture.
- * @param picture - The JPEG.
- * @returns The colour, `#rrggbb`.
- */
-const topColor = async (page: Page, picture: Buffer): Promise<string> => {
-  const samples = await page.evaluate(async (base64) => {
-    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
-    const bitmap = await createImageBitmap(new Blob([bytes]));
-    const canvas = new OffscreenCanvas(bitmap.width, 6);
-    const context = canvas.getContext('2d');
-    if (!context) return [];
-    context.drawImage(bitmap, 0, 0);
-    const columns = Array.from(
-      { length: Math.floor(bitmap.width / 24) },
-      (_, index) => 2 + index * 24,
-    );
-    return columns.flatMap((x) =>
-      [0, 2, 4].map((y) => {
-        const [r = 0, g = 0, b = 0] = context.getImageData(x, y, 1, 1).data;
-        return { r, g, b };
-      }),
-    );
-  }, picture.toString('base64'));
-  return toHex(medianColor(samples as Rgb[]));
+  const edges = {
+    top: await edgeColor(page, picture, 'top'),
+    bottom: await edgeColor(page, picture, 'bottom'),
+  };
+  bars[`${file}-${locale}`] = edges;
+  console.log(`${file}-${locale}.jpg  ${edges.top}  ${edges.bottom}`);
 };
 
 // The installed Google Chrome, as the end-to-end tests use it locally.
@@ -226,7 +201,7 @@ try {
   await camille.close();
   await lou.close();
   await paul.close();
-  // The colour of the top of each picture, for the phones of the page.
+  // The colours of the top and of the bottom of each picture, for the phones.
   writeFileSync(
     join(OUT, 'bars.json'),
     `${JSON.stringify(

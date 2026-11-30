@@ -8,6 +8,8 @@ export default {
   lead: 'Secret Santa and gift lists for the whole family.',
   create: 'Create an account',
   login: 'Log in',
+  organise: 'Organise a Secret Santa',
+  makeList: 'Make my gift list',
   skip: 'Skip to the content',
   menu: 'Main menu',
   personalLink: {
@@ -21,6 +23,7 @@ export default {
     p1: 'Not yourself, not your partner, not the same person as last year.',
     p2: 'The link goes out by email, or by WhatsApp for those without one.',
     p3: 'Everything is noted in a journal open to all. Cheating doesn’t get through.',
+    p4: 'From {min} to {max} participants, and up to {limit} Secret Santas organised at once.',
   },
   ideas: {
     kicker: 'Ideas',

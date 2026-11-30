@@ -94,10 +94,13 @@ export const canClaim = (
 /**
  * Where a login may lead back to: an invitation, a personal page, or a
  * gift list, maybe with the idea to tick once back (README 22.19), or the
- * page `/ia` (ticket 188).
+ * page `/ia` (ticket 188), or one of the two things the presentation page
+ * leads to once the account exists (ticket 196): the first step of a
+ * Secret Santa (« Pour quelle occasion ? ») or the creation of a list. Those
+ * two exactly, and nothing else of the app.
  */
 const NEXT_SHAPE =
-  /^(\/(rejoindre|p|l)\/[A-Za-z0-9_-]{16,43}(\?cocher=[A-Za-z0-9_-]{16,43})?|\/ia)$/;
+  /^(\/(rejoindre|p|l)\/[A-Za-z0-9_-]{16,43}(\?cocher=[A-Za-z0-9_-]{16,43})?|\/ia|\/e\/nouvelle\?pour=secret-santa|\/listes\/nouvelle)$/;
 
 /**
  * The page to go back to after logging in, if it is one of ours.

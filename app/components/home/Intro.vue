@@ -8,14 +8,34 @@
 // there from the start (ticket 133), and since ticket 185 it is a section like
 // the others, right after « Les listes ».
 import { barIsSolid } from '#shared/utils/landingBar';
+import { MIN_PARTICIPANTS } from '#server/utils/draw';
+import { MAX_PARTY_MEMBERS } from '#server/utils/parties';
+import { SECRET_SANTA_LIMIT } from '#server/utils/quota';
 import bars from '../../../public/landing/bars.json';
 const { t, tk, locale, setLocale } = useT();
+/** What the Secret Santa allows, from the code: the fourth point of its card. */
+const LIMITS = {
+  min: MIN_PARTICIPANTS,
+  max: MAX_PARTY_MEMBERS,
+  limit: SECRET_SANTA_LIMIT,
+};
+/** Where the two buttons lead once the account exists (ticket 196). */
+const AFTER = {
+  organise: '/e/nouvelle?pour=secret-santa',
+  list: '/listes/nouvelle',
+} as const;
+const signupTo = (next: string) => ({
+  path: '/login',
+  query: { mode: 'signup', next },
+});
 
 /** The pictures of the large screen: made by scripts/landing-captures.ts. */
 const shot = (name: string) => `/landing/${name}-${locale.value}.jpg`;
-/** The colour of the top of a picture, read in it by the same script. */
-const barOf = (name: string): string | undefined =>
-  (bars as Record<string, string>)[`${name}-${locale.value}`];
+/** The colours of the top and of the bottom of a picture, read in it. */
+const barsOf = (name: string): { top: string; bottom: string } | undefined =>
+  (bars as Record<string, { top: string; bottom: string }>)[
+    `${name}-${locale.value}`
+  ];
 
 type Block = {
   key: 'santa' | 'ideas' | 'game' | 'lists';
@@ -33,7 +53,7 @@ const BLOCKS: readonly Block[] = [
     key: 'santa',
     emoji: '✉️',
     shade: 'coral',
-    points: ['p1', 'p2', 'p3'],
+    points: ['p1', 'p2', 'p3', 'p4'],
     phoneFirst: true,
     halo: '255,208,200',
     shot: 'santa',
@@ -178,19 +198,19 @@ onMounted(() => {
           </div>
           <div class="flex flex-col gap-2.5 lg:flex-row lg:gap-3">
             <UButton
-              to="/login?mode=signup"
+              :to="signupTo(AFTER.organise)"
               block
               class="h-13 justify-center rounded-2xl text-[17px] font-bold lg:w-auto lg:px-7"
-              :label="t('landing.create')"
-              data-testid="landing-create"
+              :label="t('landing.organise')"
+              data-testid="landing-organise"
             />
             <UButton
-              to="/login"
+              :to="signupTo(AFTER.list)"
               block
               variant="outline"
               class="h-12 justify-center rounded-2xl text-base font-bold lg:h-13 lg:w-auto lg:px-7"
-              :label="t('landing.login')"
-              data-testid="landing-login"
+              :label="t('landing.makeList')"
+              data-testid="landing-make-list"
             />
           </div>
           <div
@@ -216,7 +236,8 @@ onMounted(() => {
               size="sm"
               facing="right"
               :src="shot('home')"
-              :bar="barOf('home')"
+              :bar="barsOf('home')?.top"
+              :bottom="barsOf('home')?.bottom"
               :alt="t('landing.shots.home')"
             />
           </div>
@@ -224,7 +245,8 @@ onMounted(() => {
             size="sm"
             facing="left"
             :src="shot('palmares')"
-            :bar="barOf('palmares')"
+            :bar="barsOf('palmares')?.top"
+            :bottom="barsOf('palmares')?.bottom"
             :alt="t('landing.shots.palmares')"
           />
         </div>
@@ -274,7 +296,7 @@ onMounted(() => {
               >
                 <UIcon name="i-lucide-check" class="size-3.5" />
               </span>
-              <span>{{ tk(`landing.${block.key}.${point}`) }}</span>
+              <span>{{ tk(`landing.${block.key}.${point}`, LIMITS) }}</span>
             </li>
           </ul>
         </div>
@@ -288,7 +310,8 @@ onMounted(() => {
           <HomePhone
             :facing="block.phoneFirst ? 'right' : 'left'"
             :src="shot(block.shot)"
-            :bar="barOf(block.shot)"
+            :bar="barsOf(block.shot)?.top"
+            :bottom="barsOf(block.shot)?.bottom"
             :alt="tk(`landing.shots.${block.shotAlt}`)"
           />
         </div>
@@ -496,17 +519,19 @@ onMounted(() => {
         </div>
         <div class="flex flex-col gap-2.5 lg:flex-row lg:gap-3">
           <UButton
-            to="/login?mode=signup"
+            :to="signupTo(AFTER.organise)"
             block
             class="h-13 justify-center rounded-2xl text-[17px] font-bold lg:w-auto lg:px-7"
-            :label="t('landing.create')"
+            :label="t('landing.organise')"
+            data-testid="landing-ready-organise"
           />
           <UButton
-            to="/login"
+            :to="signupTo(AFTER.list)"
             block
             variant="outline"
             class="h-12 justify-center rounded-2xl text-base font-bold lg:h-13 lg:w-auto lg:px-7"
-            :label="t('landing.login')"
+            :label="t('landing.makeList')"
+            data-testid="landing-ready-make-list"
           />
         </div>
       </section>

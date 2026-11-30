@@ -1,17 +1,62 @@
 {
-  "bylink-de": "#fff6f1",
-  "bylink-en": "#fff6f1",
-  "bylink-fr": "#fff6f1",
-  "home-de": "#fff6f1",
-  "home-en": "#fff6f1",
-  "home-fr": "#fff6f1",
-  "list-de": "#fff6f1",
-  "list-en": "#fff6f1",
-  "list-fr": "#fff6f1",
-  "palmares-de": "#085a43",
-  "palmares-en": "#085a43",
-  "palmares-fr": "#085a43",
-  "santa-de": "#fff6f1",
-  "santa-en": "#fff6f1",
-  "santa-fr": "#fff6f1"
+  "bylink-de": {
+    "top": "#fff6f1",
+    "bottom": "#ffffff"
+  },
+  "bylink-en": {
+    "top": "#fff6f1",
+    "bottom": "#ffffff"
+  },
+  "bylink-fr": {
+    "top": "#fff6f1",
+    "bottom": "#ffffff"
+  },
+  "home-de": {
+    "top": "#fff6f1",
+    "bottom": "#ffffff"
+  },
+  "home-en": {
+    "top": "#fff6f1",
+    "bottom": "#ffffff"
+  },
+  "home-fr": {
+    "top": "#fff6f1",
+    "bottom": "#ffffff"
+  },
+  "list-de": {
+    "top": "#fff6f1",
+    "bottom": "#ffffff"
+  },
+  "list-en": {
+    "top": "#fff6f1",
+    "bottom": "#ffffff"
+  },
+  "list-fr": {
+    "top": "#fff6f1",
+    "bottom": "#ffffff"
+  },
+  "palmares-de": {
+    "top": "#085a43",
+    "bottom": "#085a43"
+  },
+  "palmares-en": {
+    "top": "#085a43",
+    "bottom": "#085a43"
+  },
+  "palmares-fr": {
+    "top": "#085a43",
+    "bottom": "#085a43"
+  },
+  "santa-de": {
+    "top": "#fff6f1",
+    "bottom": "#ffffff"
+  },
+  "santa-en": {
+    "top": "#fff6f1",
+    "bottom": "#ffffff"
+  },
+  "santa-fr": {
+    "top": "#fff6f1",
+    "bottom": "#ffffff"
+  }
 }

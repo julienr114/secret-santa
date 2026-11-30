@@ -119,6 +119,25 @@ describe('safeNext', () => {
     expect(safeNext('/iabc')).toBeNull();
   });
 
+  it('keeps the two destinations of the presentation page (ticket 196), and only those exactly', () => {
+    expect(safeNext('/e/nouvelle?pour=secret-santa')).toBe(
+      '/e/nouvelle?pour=secret-santa',
+    );
+    expect(safeNext('/listes/nouvelle')).toBe('/listes/nouvelle');
+    expect(safeNext('/en/listes/nouvelle')).toBe('/en/listes/nouvelle');
+    expect(safeNext('/de/e/nouvelle?pour=secret-santa')).toBe(
+      '/de/e/nouvelle?pour=secret-santa',
+    );
+    // Nothing else of the app, and no other way to the same pages.
+    expect(safeNext('/e/nouvelle')).toBeNull();
+    expect(safeNext('/e/nouvelle?pour=liste')).toBeNull();
+    expect(safeNext('/e/nouvelle?pour=secret-santa&x=1')).toBeNull();
+    expect(safeNext('/listes/nouvelle?reprendre=x')).toBeNull();
+    expect(safeNext('/listes/nouvelle/')).toBeNull();
+    expect(safeNext('/compte')).toBeNull();
+    expect(safeNext('/admin')).toBeNull();
+  });
+
   it('keeps the same pages in another language (ticket 189), and nothing else', () => {
     expect(safeNext('/de/ia')).toBe('/de/ia');
     expect(safeNext(`/en/p/${'a'.repeat(43)}`)).toBe(`/en/p/${'a'.repeat(43)}`);

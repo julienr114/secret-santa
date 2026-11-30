@@ -7,9 +7,12 @@
 // parent hides it on a phone, and the image is loaded when it is seen.
 // The status bar takes the colour of the top of the capture, read in the
 // picture (`public/landing/bars.json`, ticket 190), and its writing is
-// white on a dark colour, dark on a light one.
+// white on a dark colour, dark on a light one. The capture keeps its true
+// proportions, never cut at the bottom (ticket 196): under it, a small zone
+// of the colour of its bottom holds the line of the home, so that the line
+// does not sit on the tab bar of the capture.
 // Decorative: the text beside it says the same.
-import { barInk } from '#shared/utils/statusBar';
+import { barInk, phoneScreen } from '#shared/utils/statusBar';
 const props = withDefaults(
   defineProps<{
     /** The capture, 390 px wide. */
@@ -20,14 +23,16 @@ const props = withDefaults(
     facing?: 'right' | 'left';
     /** The colour of the top of the capture, `#rrggbb`. */
     bar?: string;
+    /** The colour of the bottom of the capture, `#rrggbb`. */
+    bottom?: string;
   }>(),
-  { alt: '', size: 'md', facing: 'right', bar: '#fff6f1' },
+  { alt: '', size: 'md', facing: 'right', bar: '#fff6f1', bottom: '#ffffff' },
 );
 const light = computed(() => barInk(props.bar) === 'light');
+const lightBottom = computed(() => barInk(props.bottom) === 'light');
 const SIZES = {
   sm: {
     w: 220,
-    h: 430,
     edge: 42,
     bezel: 6,
     screen: 33,
@@ -39,7 +44,6 @@ const SIZES = {
   },
   md: {
     w: 240,
-    h: 440,
     edge: 46,
     bezel: 7,
     screen: 36,
@@ -51,6 +55,7 @@ const SIZES = {
   },
 } as const;
 const m = computed(() => SIZES[props.size]);
+const screen = computed(() => phoneScreen(m.value.w, m.value.bar));
 const right = computed(() => props.facing === 'right');
 const frame = computed(() => ({
   padding: '3px',
@@ -89,7 +94,7 @@ const TOPS = ['17%', '26%', '37%'];
           :style="{
             backgroundColor: bar,
             width: `${m.w}px`,
-            height: `${m.h}px`,
+            height: `${screen.total}px`,
             borderRadius: `${m.screen}px`,
           }"
         >
@@ -118,8 +123,24 @@ const TOPS = ['17%', '26%', '37%'];
             height="716"
             loading="lazy"
             decoding="async"
-            class="min-h-0 w-full grow object-cover object-top"
+            class="block w-full shrink-0"
+            :style="{ height: `${screen.image}px` }"
           />
+          <div
+            class="relative shrink-0"
+            :style="{ backgroundColor: bottom, height: `${screen.home}px` }"
+            data-testid="phone-home-zone"
+          >
+            <span
+              class="absolute left-1/2 h-1 rounded-full opacity-35"
+              :class="lightBottom ? 'bg-white' : 'bg-plum-900'"
+              :style="{
+                bottom: `${Math.max(2, Math.round(screen.home * 0.3))}px`,
+                width: `${m.home}px`,
+                marginLeft: `-${m.home / 2}px`,
+              }"
+            />
+          </div>
           <span
             class="absolute left-1/2 rounded-full bg-[#0d0614]"
             :style="{
@@ -127,15 +148,6 @@ const TOPS = ['17%', '26%', '37%'];
               width: `${m.island[0]}px`,
               height: `${m.island[1]}px`,
               marginLeft: `-${m.island[0] / 2}px`,
-            }"
-          />
-          <span
-            class="absolute left-1/2 h-1 rounded-full opacity-35"
-            :class="light ? 'bg-white' : 'bg-plum-900'"
-            :style="{
-              bottom: '6px',
-              width: `${m.home}px`,
-              marginLeft: `-${m.home / 2}px`,
             }"
           />
           <span

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { barInk, fromHex, luminance, medianColor, toHex } from './statusBar';
+import {
+  barInk,
+  fromHex,
+  luminance,
+  medianColor,
+  phoneScreen,
+  toHex,
+} from './statusBar';
 
 describe('medianColor', () => {
   it('keeps the colour most samples share, whatever a few pixels do', () => {
@@ -53,5 +60,22 @@ describe('barInk', () => {
 
   it('writes in dark when the text is not a colour', () => {
     expect(barInk('nothing')).toBe('dark');
+  });
+});
+
+describe('phoneScreen', () => {
+  it('keeps the capture at its true height: 716 px for 390 px of width', () => {
+    expect(phoneScreen(390, 28).image).toBe(716);
+    expect(phoneScreen(240, 28).image).toBe(441);
+  });
+
+  it('adds a zone of about 6 % of the width for the home line', () => {
+    expect(phoneScreen(240, 28).home).toBe(14);
+    expect(phoneScreen(220, 26).home).toBe(13);
+  });
+
+  it('is the status bar, the capture and the zone together', () => {
+    const { image, home, total } = phoneScreen(240, 28);
+    expect(total).toBe(28 + image + home);
   });
 });

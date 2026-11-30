@@ -321,13 +321,14 @@ test('without a session, the home page presents the application, and the login i
   await expect(heading(page).filter({ visible: true })).toHaveText(
     'Under the Tree',
   );
-  await expect(page.getByTestId('landing-create')).toHaveAttribute(
+  // The two buttons of the body say what one comes to do (ticket 196).
+  await expect(page.getByTestId('landing-organise')).toHaveAttribute(
     'href',
-    '/login?mode=signup',
+    /^\/login\?mode=signup&next=/,
   );
-  await expect(page.getByTestId('landing-login')).toHaveAttribute(
+  await expect(page.getByTestId('landing-make-list')).toHaveAttribute(
     'href',
-    '/login',
+    /^\/login\?mode=signup&next=/,
   );
   await expect(page.getByTestId('landing-personal-link')).toContainText(
     'Un lien reçu par email ?',
@@ -403,7 +404,7 @@ test('without a session, the home page presents the application, and the login i
   await expect(capture).toHaveCount(1);
   await expect(capture).toBeHidden();
   // The way in: the login, with a way back to this page.
-  await page.getByTestId('landing-login').click();
+  await page.getByTestId('landing-login-top').click();
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByLabel('Adresse email')).toBeVisible();
   await page.getByTestId('auth-back').click();
@@ -444,7 +445,7 @@ test('the presentation page leads to the public pages and says no more than it h
   await expect(page.getByText('Bientôt')).toHaveCount(0);
   // The language is changed at the foot, and kept.
   await page.getByTestId('landing-languages').getByText('English').click();
-  await expect(page.getByTestId('landing-create')).toHaveText(
-    'Create an account',
+  await expect(page.getByTestId('landing-organise')).toHaveText(
+    'Organise a Secret Santa',
   );
 });

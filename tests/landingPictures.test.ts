@@ -9,7 +9,7 @@ const NAMES = ['home', 'santa', 'list', 'bylink', 'palmares'];
 const LOCALES = ['fr', 'en', 'de'];
 const bars = JSON.parse(
   readFileSync('public/landing/bars.json', 'utf8'),
-) as Record<string, string>;
+) as Record<string, { top: string; bottom: string }>;
 
 describe('public/landing/bars.json', () => {
   it('has one entry per picture, and no entry without a picture', () => {
@@ -22,16 +22,28 @@ describe('public/landing/bars.json', () => {
     }
   });
 
-  it('holds real colours', () => {
-    for (const [key, color] of Object.entries(bars)) {
-      expect(fromHex(color), key).not.toBeNull();
+  it('holds real colours, of the top and of the bottom (ticket 196)', () => {
+    for (const [key, colors] of Object.entries(bars)) {
+      expect(fromHex(colors.top), `${key} top`).not.toBeNull();
+      expect(fromHex(colors.bottom), `${key} bottom`).not.toBeNull();
     }
   });
 
   it('gives the dark green of the awards a white writing, the cream of the app a dark one', () => {
     for (const locale of LOCALES) {
-      expect(barInk(bars[`palmares-${locale}`] ?? ''), locale).toBe('light');
-      expect(barInk(bars[`home-${locale}`] ?? ''), locale).toBe('dark');
+      expect(barInk(bars[`palmares-${locale}`]?.top ?? ''), locale).toBe(
+        'light',
+      );
+      expect(barInk(bars[`home-${locale}`]?.top ?? ''), locale).toBe('dark');
+    }
+  });
+});
+
+describe('the bottom of the pictures', () => {
+  it('is the green of the awards under them, and the white of the tab bar under the others', () => {
+    for (const locale of LOCALES) {
+      expect(bars[`palmares-${locale}`]?.bottom, locale).toBe('#085a43');
+      expect(bars[`home-${locale}`]?.bottom, locale).toBe('#ffffff');
     }
   });
 });

@@ -95,3 +95,24 @@ export const barInk = (hex: string): BarInk => {
   const dark = luminance({ r: 0x2b, g: 0x1b, b: 0x3d });
   return contrast(bar, 1) >= contrast(bar, dark) ? 'light' : 'dark';
 };
+
+/** The height of a capture shown at 390 px wide, in the app's own pixels. */
+export const CAPTURE_HEIGHT = 716;
+/** The width the captures are made for. */
+export const CAPTURE_WIDTH = 390;
+
+/**
+ * The parts of a phone's screen drawn around a capture (ticket 196): the
+ * status bar, the capture at its true proportions (it is not cut at the
+ * bottom any more), and a small zone for the home line, of the colour of
+ * the bottom of the capture, so that the line never sits on its tab bar.
+ * @param width - The width of the screen, in pixels.
+ * @param statusBar - The height of the status bar, in pixels.
+ * @returns The height of the capture, of the zone of the home line, and
+ *   of the whole screen.
+ */
+export const phoneScreen = (width: number, statusBar: number) => {
+  const image = Math.round((CAPTURE_HEIGHT * width) / CAPTURE_WIDTH);
+  const home = Math.round(width * 0.06);
+  return { image, home, total: statusBar + image + home };
+};

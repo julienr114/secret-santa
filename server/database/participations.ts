@@ -4,6 +4,7 @@ import type { Db } from './client';
 import { secretSantas, parties, participations, persons } from './schema';
 import { decrypt } from '#server/utils/crypto';
 import { appUrl } from '#server/http/context';
+import type { Locale } from '#shared/i18n';
 
 /** A participation of the given group, with its edition and person. */
 export const findParticipation = async (
@@ -53,7 +54,9 @@ export const personalLink = async (
   event: H3Event,
   participation: { tokenEnc: string; tokenIv: string },
   dataKey: CryptoKey,
-): Promise<string> => appUrl(event, await personalPath(participation, dataKey));
+  locale: Locale = 'fr',
+): Promise<string> =>
+  appUrl(event, await personalPath(participation, dataKey), locale);
 
 /**
  * The participation behind a personal link, with its edition, person and

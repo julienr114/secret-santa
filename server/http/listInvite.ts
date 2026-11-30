@@ -54,7 +54,11 @@ export const sendHolderInvite = async (
 ): Promise<string> => {
   const me = await findAccountById(db, invite.byAccountId);
   const invited = await findAccountByEmail(db, invite.email);
-  const link = appUrl(event, `/invitation/${invite.token}`);
+  const link = appUrl(
+    event,
+    `/invitation/${invite.token}`,
+    invited?.language ?? me?.language ?? 'fr',
+  );
   // In the app too, if the address has an account (ticket 120).
   await tellInvited(
     db,

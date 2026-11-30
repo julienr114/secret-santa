@@ -18,6 +18,7 @@ import { unwrap } from '#server/http/errors';
 import { validatedBody } from '#server/http/validate';
 import { guessesOpen } from '#server/utils/guesses';
 import { NOTE_MAX, buildEmail } from '#server/utils/messages';
+import { localeOf } from '#shared/i18n';
 
 // « Envoyer un rappel » (README 22.17, DevineRappel): as often as the
 // organiser wants (Correction 15), an email to those who have not made a
@@ -80,7 +81,12 @@ export default defineEventHandler(async (event) => {
               sender,
               santaName,
               editionLabel: edition.label,
-              link: await personalLink(event, row, dataKey),
+              link: await personalLink(
+                event,
+                row,
+                dataKey,
+                localeOf(person.language),
+              ),
               guessEndsAt: edition.guessEndsAt,
               guessTimeZone: edition.guessTimeZone,
               guessMode: edition.guessMode as 'none' | 'santa' | 'all',

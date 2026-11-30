@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { localizedPath } from '#shared/utils/localizedPath';
 import { buildInviteMessage, invitePlace } from '#server/utils/invite';
 import { formatEventDate } from '#server/utils/rules';
 import { MAX_PARTY_MEMBERS } from '#server/utils/parties';
@@ -54,7 +55,7 @@ const opening = useBusy(() => mutation.isPending.value);
 const code = computed(() => (preparing.value ? invite.value?.code : null));
 const url = computed(() =>
   code.value && import.meta.client
-    ? `${window.location.origin}/rejoindre/${code.value}`
+    ? `${window.location.origin}${localizedPath(`/rejoindre/${code.value}`, locale.value)}`
     : '',
 );
 const message = computed(() =>

@@ -124,6 +124,7 @@ export const autoRemind = async (
       const page = appUrl(
         undefined,
         `${await personalPath(member.participation, ctx.dataKey)}/devine`,
+        localeOf(member.person.language),
       );
       return {
         ...buildGuessAutoReminderEmail(
@@ -209,6 +210,7 @@ export const organizerPoint = async (
           link: appUrl(
             undefined,
             `/admin/${group.slug}/editions/${edition.id}`,
+            localeOf(r.language),
           ),
           guessEndsAt: edition.guessEndsAt!,
           guessTimeZone: edition.guessTimeZone,
@@ -261,6 +263,7 @@ export const organizerEnd = async (
           link: appUrl(
             undefined,
             `/admin/${group.slug}/editions/${edition.id}`,
+            localeOf(r.language),
           ),
           guessEndsAt: edition.guessEndsAt!,
           guessTimeZone: edition.guessTimeZone,

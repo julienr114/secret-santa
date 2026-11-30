@@ -53,7 +53,7 @@ export default defineNitroPlugin((nitroApp) => {
                   [
                     {
                       ...buildInactiveEmail(
-                        appUrl(undefined, '/'),
+                        appUrl(undefined, '/', localeOf(account.language)),
                         localeOf(account.language),
                       ),
                       to: account.email,

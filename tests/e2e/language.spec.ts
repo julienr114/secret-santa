@@ -84,6 +84,8 @@ test('a personal page follows the preferred language, and can change it', async 
   await hydrated(page);
   await expect(heading(page)).toHaveText('Hallo Greta!');
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  // The old link has no language: it goes to the address in hers (ticket 189).
+  await expect(page).toHaveURL(/\/de\/p\//);
   await expect(page.getByText('Noch ein wenig Geduld')).toBeVisible();
 
   await page.getByRole('link', { name: /Protokoll des Events/ }).click();
@@ -97,6 +99,7 @@ test('a personal page follows the preferred language, and can change it', async 
   await page.getByRole('button', { name: 'Sprache ändern' }).click();
   await page.getByRole('menuitemcheckbox', { name: 'English' }).click();
   await expect(heading(page)).toHaveText('Hi Greta!');
+  await expect(page).toHaveURL(/\/en\/p\//);
   await expect.poll(async () => (await messageOf('Greta')).language).toBe('en');
   expect((await messageOf('Greta')).text).toMatch(/^Hi Greta! 🎁/);
 

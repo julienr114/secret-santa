@@ -10,17 +10,17 @@ describe('llmsTxt', () => {
   it('links the home, the AI pages, the data, the rules and the contact', () => {
     const text = llmsTxt(settings);
     for (const link of [
-      '(https://under-the-tree.party/)',
-      '(https://under-the-tree.party/ia)',
-      '(https://under-the-tree.party/ia/outils)',
-      '(https://under-the-tree.party/confidentialite)',
-      '(https://under-the-tree.party/regles-d-usage)',
+      '(https://under-the-tree.party/en)',
+      '(https://under-the-tree.party/en/ia)',
+      '(https://under-the-tree.party/en/ia/outils)',
+      '(https://under-the-tree.party/en/confidentialite)',
+      '(https://under-the-tree.party/en/regles-d-usage)',
       'https://under-the-tree.party/mcp',
     ]) {
       expect(text).toContain(link);
     }
     expect(text).toContain('contact@under-the-tree.party');
-    expect(text).not.toContain('//ia');
+    expect(text).not.toContain('party//');
   });
 
   it('is short, in English, and without a brand', () => {

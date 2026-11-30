@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { ListDocument } from '#server/http/lists';
 import { linkLetsIn } from '#server/utils/listSharing';
+import { localizedPath } from '#shared/utils/localizedPath';
 import {
   shareDepth,
   shareLevelOf,
@@ -32,7 +33,7 @@ const props = defineProps<{
   doc: ListDocument;
   readonly?: boolean;
 }>();
-const { t } = useT();
+const { t, locale } = useT();
 const toast = useMessages();
 
 const sharing = computed(() => props.doc.sharing);
@@ -78,7 +79,7 @@ const icon = computed(
 const letsIn = computed(() => linkLetsIn(sharing.value.stage));
 const url = computed(() =>
   props.doc.list.shareToken && import.meta.client
-    ? `${window.location.origin}/l/${props.doc.list.shareToken}`
+    ? `${window.location.origin}${localizedPath(`/l/${props.doc.list.shareToken}`, locale.value)}`
     : '',
 );
 const route = useRoute();

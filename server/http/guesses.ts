@@ -150,6 +150,7 @@ export const afterReveal = async (
             link: appUrl(
               ctx.event,
               `${await personalPath(participation, ctx.dataKey)}/devine`,
+              localeOf(person.language),
             ),
           },
           localeOf(person.language),

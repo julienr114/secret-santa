@@ -60,7 +60,10 @@ export default defineEventHandler(async (event) => {
       event,
       [
         {
-          ...buildReportAck(appUrl(event, '/'), localeOf(body.locale)),
+          ...buildReportAck(
+            appUrl(event, '/', localeOf(body.locale)),
+            localeOf(body.locale),
+          ),
           to: body.email,
           locale: localeOf(body.locale),
         },

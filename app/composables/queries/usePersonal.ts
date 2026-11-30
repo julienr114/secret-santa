@@ -184,8 +184,14 @@ const usePersonalRead = <T extends { language: Locale }>(
       refetchInterval?.(q.state.data as T | undefined) ?? false,
   });
   const { locale } = useLocale();
+  const switchPath = useSwitchLocalePath();
+  // The language of a page is its address. A link sent before the language
+  // was in the address has no prefix: it goes to the address of the
+  // participant's language, once.
   const follow = (data: T | undefined) => {
-    if (data) locale.value = data.language;
+    if (data && locale.value === 'fr' && data.language !== 'fr') {
+      void navigateTo(switchPath(data.language), { replace: true });
+    }
   };
   onServerPrefetch(async () => {
     if (enabled()) await query.suspense().catch(() => undefined);

@@ -55,8 +55,11 @@ export const tellDecision = async (
               decision === 'stop_link'
                 ? `/listes/${report.targetId}?pourquoi=1`
                 : '/',
+              locale,
             ),
-            rulesLink: contactEmail ? appUrl(event, '/regles-d-usage') : null,
+            rulesLink: contactEmail
+              ? appUrl(event, '/regles-d-usage', locale)
+              : null,
             contact: Boolean(contactEmail),
           },
           locale,
@@ -70,7 +73,7 @@ export const tellDecision = async (
   if (report.replyEmail) {
     const locale = localeOf(report.locale);
     emails.push({
-      ...buildReportAnswer(decision, appUrl(event, '/'), locale),
+      ...buildReportAnswer(decision, appUrl(event, '/', locale), locale),
       to: report.replyEmail,
       locale,
       ...(contactEmail ? { replyTo: contactEmail } : {}),

@@ -114,7 +114,7 @@ const warnSuperAdmins = async (
       }),
       translate(locale, 'notify.capWarning.next'),
     ],
-    link: appUrl(event, '/admin'),
+    link: appUrl(event, '/admin', locale),
   });
   await postBatch(
     event,
@@ -171,6 +171,7 @@ const footed = async (
             link: appUrl(
               event,
               `/signaler/${await signReport(email.sentBy, secret)}`,
+              email.locale ?? 'fr',
             ),
             by: email.sentBy.name,
           }
@@ -178,12 +179,14 @@ const footed = async (
       const foot = withFoot(
         email,
         {
-          stop: appUrl(event, `/arreter/${token}`),
+          stop: appUrl(event, `/arreter/${token}`, email.locale ?? 'fr'),
           report,
           first: seen.has(print) ? undefined : { by: email.by ?? null },
           // The page « Tes données, en clair » exists only with the contact
           // address (ticket 131).
-          data: contactEmail ? appUrl(event, '/confidentialite') : undefined,
+          data: contactEmail
+            ? appUrl(event, '/confidentialite', email.locale ?? 'fr')
+            : undefined,
         },
         email.locale ?? 'fr',
       );

@@ -1,7 +1,10 @@
 // `/llms.txt` (ticket 183): what Under the Tree says of itself to the AIs
 // that read the web, in English, in markdown. The pages that need the
 // contact address of the configuration (the data, the rules) are only
-// linked with it, as they answer 404 without it. Pure.
+// linked with it, as they answer 404 without it. The pages are linked in
+// English (`/en`, `/en/ia`…): the language is in the address (ticket 189). Pure.
+
+import { localizedUrl } from '#shared/utils/localizedPath';
 
 /**
  * The text of `/llms.txt`.
@@ -16,6 +19,7 @@ export const llmsTxt = (settings: {
   contactEmail: string;
 }): string => {
   const base = settings.baseUrl.replace(/\/+$/, '');
+  const page = (path: string) => localizedUrl(base, path, 'en');
   const lines = [
     '# Under the Tree',
     '',
@@ -31,13 +35,13 @@ export const llmsTxt = (settings: {
     '',
     '## Pages',
     '',
-    `- [Home](${base}/): what Under the Tree is`,
-    `- [Connect your AI](${base}/ia): the address, the permissions, what an AI can never do`,
-    `- [The 18 tools](${base}/ia/outils): each tool, what it asks, an example`,
+    `- [Home](${page('/')}): what Under the Tree is`,
+    `- [Connect your AI](${page('/ia')}): the address, the permissions, what an AI can never do`,
+    `- [The 18 tools](${page('/ia/outils')}): each tool, what it asks, an example`,
     ...(settings.contactEmail
       ? [
-          `- [Your data, in plain words](${base}/confidentialite)`,
-          `- [Rules of use](${base}/regles-d-usage)`,
+          `- [Your data, in plain words](${page('/confidentialite')})`,
+          `- [Rules of use](${page('/regles-d-usage')})`,
           '',
           '## Contact',
           '',

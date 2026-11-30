@@ -112,12 +112,18 @@ test('robots.txt opens the three pages, closes the rest and points to the sitema
   expect(text).toContain('Allow: /$');
   expect(text).toContain('Allow: /ia\n');
   expect(text).toContain('Allow: /ia/outils');
+  // In the other languages too.
+  for (const prefix of ['/en', '/de']) {
+    expect(text).toContain(`Allow: ${prefix}$`);
+    expect(text).toContain(`Allow: ${prefix}/ia\n`);
+    expect(text).toContain(`Allow: ${prefix}/ia/outils`);
+  }
   expect(text).toContain('Disallow: /\n');
   expect(text).toMatch(/Sitemap: https?:\/\/[^\s]+\/sitemap\.xml/);
   expect(text).toContain('/llms.txt');
 });
 
-test('sitemap.xml has the three pages and no address with a token', async ({
+test('sitemap.xml has the three pages in three languages, and no address with a token', async ({
   request,
 }) => {
   const response = await request.get('/sitemap.xml');
@@ -125,12 +131,21 @@ test('sitemap.xml has the three pages and no address with a token', async ({
   expect(response.headers()['content-type']).toContain('xml');
   const xml = await response.text();
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  expect(locs).toHaveLength(3);
+  expect(locs).toHaveLength(9);
   expect(locs.map((loc) => new URL(loc!).pathname)).toEqual([
     '/',
+    '/en',
+    '/de',
     '/ia',
+    '/en/ia',
+    '/de/ia',
     '/ia/outils',
+    '/en/ia/outils',
+    '/de/ia/outils',
   ]);
+  // Each version points to the three, and French is the default.
+  expect(xml).toContain('hreflang="x-default"');
+  expect(xml.match(/<xhtml:link /g)).toHaveLength(36);
   for (const closed of [
     '/l/',
     '/p/',

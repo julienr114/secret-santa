@@ -12,6 +12,7 @@ import {
   messageTypesFor,
 } from '#server/utils/messages';
 import { eq } from 'drizzle-orm';
+import { localeOf } from '#shared/i18n';
 
 // Texts ready to share, one per participant, read without side effects.
 // The app loads them beforehand so the phone share sheet can open right on
@@ -41,7 +42,12 @@ export default defineEventHandler(async (event) => {
   const entries = await Promise.all(
     rows.map(async (row) => {
       const person = people.find((p) => p.participationId === row.id);
-      const link = await personalLink(event, row, dataKey);
+      const link = await personalLink(
+        event,
+        row,
+        dataKey,
+        localeOf(person?.language),
+      );
       const text = unwrap(
         buildMessage(
           type,

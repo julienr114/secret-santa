@@ -1,4 +1,4 @@
-import { canonicalOf } from '#shared/utils/seo';
+import { alternatesOf, canonicalOf } from '#shared/utils/seo';
 
 /**
  * What a page made to be found says to search engines and to the places
@@ -19,7 +19,8 @@ export const usePublicSeo = (settings: {
 }) => {
   const { locale } = useT();
   const baseUrl = String(useRuntimeConfig().public.baseUrl ?? '');
-  const url = canonicalOf(baseUrl, settings.path);
+  // The address of the page in its language, and its versions in the others.
+  const url = canonicalOf(baseUrl, settings.path, locale.value);
   const image = `${baseUrl.replace(/\/+$/, '')}/landing/og-${locale.value}.png`;
   // The title goes first, over the one the frame of the screen sets after
   // the page (« Under the Tree » alone).
@@ -38,5 +39,14 @@ export const usePublicSeo = (settings: {
     twitterDescription: settings.description,
     twitterImage: image,
   });
-  useHead({ link: [{ rel: 'canonical', href: url }] });
+  useHead({
+    link: [
+      { rel: 'canonical', href: url },
+      ...alternatesOf(baseUrl, settings.path).map((one) => ({
+        rel: 'alternate' as const,
+        hreflang: one.hreflang,
+        href: one.href,
+      })),
+    ],
+  });
 };

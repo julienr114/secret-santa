@@ -88,6 +88,7 @@ export default defineNitroPlugin((nitroApp) => {
                   link: appUrl(
                     undefined,
                     `/admin/${group.slug}/editions/${edition.id}`,
+                    locale,
                   ),
                 },
                 locale,

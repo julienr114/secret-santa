@@ -4,6 +4,7 @@ import { namesInOne } from '~/utils/givers';
 import type { IdeaLine, PersonLine } from '#server/http/lists';
 import { formatEventDate } from '#server/utils/rules';
 import { tourKindOf } from '#shared/utils/listTour';
+import { stripLocale } from '#shared/utils/localizedPath';
 import {
   LIST_COLORS,
   LIST_ICON_GROUP_KEYS,
@@ -614,9 +615,9 @@ const answerConfirm = (ok: boolean) => {
 onBeforeRouteLeave((to) => {
   const current = doc.value;
   // Its own pages (its message, a person's tastes) are still the list.
+  const bare = stripLocale(to.path).path;
   const within =
-    to.path.startsWith(`/listes/${id.value}/`) ||
-    to.path.startsWith('/famille/');
+    bare.startsWith(`/listes/${id.value}/`) || bare.startsWith('/famille/');
   if (
     current &&
     // Deleting a list is for those who manage it.

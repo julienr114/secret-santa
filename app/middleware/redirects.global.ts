@@ -1,3 +1,4 @@
+import { stripLocale } from '#shared/utils/localizedPath';
 import {
   gonePathOf,
   hintsPathOf,
@@ -15,13 +16,16 @@ import {
 // (ticket 116), the pages nothing replaces to the nearest (ticket 113),
 // links in emails already sent included, with their query.
 export default defineNuxtRouteMiddleware((to) => {
+  // The language is in the address: the old paths are read without it,
+  // and the new one gets it back (the navigation is localized).
+  const { path } = stripLocale(to.path);
   const moved =
-    partyPathOf(to.path) ??
-    invitationPathOf(to.path) ??
-    hintsPathOf(to.path) ??
-    pastPathOf(to.path) ??
-    listsPathOf(to.path) ??
-    gonePathOf(to.path);
+    partyPathOf(path) ??
+    invitationPathOf(path) ??
+    hintsPathOf(path) ??
+    pastPathOf(path) ??
+    listsPathOf(path) ??
+    gonePathOf(path);
   return moved
     ? navigateTo({ path: moved, query: to.query }, { redirectCode: 301 })
     : undefined;

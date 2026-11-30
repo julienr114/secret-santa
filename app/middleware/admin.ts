@@ -1,4 +1,5 @@
 import { HOME, LOGIN } from '~/composables/queries/useSession';
+import { stripLocale } from '#shared/utils/localizedPath';
 
 // Pages of a logged-in account. Creating a group is open to any account:
 // the server checks its quota. The rest of /admin is for organisers and
@@ -15,17 +16,17 @@ const SUPER_ONLY = [
 export default defineNuxtRouteMiddleware(async (to) => {
   const { loggedIn, user, fetch } = useUserSession();
   if (!loggedIn.value) return navigateTo(LOGIN);
-  if (!to.path.startsWith('/admin') || to.path === NEW_GROUP) return undefined;
+  // The language is in the address: the paths are read without it.
+  const path = stripLocale(to.path).path;
+  if (!path.startsWith('/admin') || path === NEW_GROUP) return undefined;
   // The role may have changed since the session was read: a member who
   // was just made an organiser must not be turned away.
   if (user.value?.role === 'member') await fetch();
   if (!loggedIn.value) return navigateTo(LOGIN);
   // The administration's home is /admin itself, not what lies under it.
   const superOnly =
-    to.path === '/admin' ||
-    SUPER_ONLY.some(
-      (path) => to.path === path || to.path.startsWith(`${path}/`),
-    );
+    path === '/admin' ||
+    SUPER_ONLY.some((one) => path === one || path.startsWith(`${one}/`));
   return user.value?.role === 'member' ||
     (superOnly && user.value?.role !== 'super_admin')
     ? navigateTo(HOME)

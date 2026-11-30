@@ -3,6 +3,8 @@ import type { H3Event } from 'h3';
 import { LINK_REQUESTS_MAX_PER_IP } from '#server/utils/accounts';
 import { importDataKey } from '#server/utils/crypto';
 import { LINK_LIMITS } from '#server/utils/limits';
+import type { Locale } from '#shared/i18n';
+import { localizedPath } from '#shared/utils/localizedPath';
 
 // Per-request dependencies injected into the pure core.
 
@@ -101,10 +103,16 @@ export const ipHashOf = async (event: H3Event): Promise<string> => {
  * An absolute address of the app, for links sent by email.
  * @param event - The request, used when no base URL is configured.
  * @param path - Path starting with a slash.
+ * @param locale - The language of the one who reads it: its address has the
+ *   prefix of the language (ticket 189), none for French.
  * @returns The full URL.
  */
-export const appUrl = (event: H3Event | undefined, path: string): string => {
+export const appUrl = (
+  event: H3Event | undefined,
+  path: string,
+  locale: Locale = 'fr',
+): string => {
   const base =
     secretsOf(event).baseUrl || (event ? getRequestURL(event).origin : '');
-  return `${base.replace(/\/$/, '')}${path}`;
+  return `${base.replace(/\/$/, '')}${localizedPath(path, locale)}`;
 };

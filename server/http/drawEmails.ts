@@ -24,6 +24,7 @@ import {
   reachOf,
   type Reach,
 } from '#server/utils/drawEmails';
+import { localeOf } from '#shared/i18n';
 
 // Au tirage, l'application prévient chacun (ticket 169): the message of
 // the draw, from the app, to each participant it reaches by email, in
@@ -137,7 +138,12 @@ export const sendDrawEmails = async (
               sender: null,
               santaName,
               editionLabel: edition.label,
-              link: await personalLink(event, row, dataKey),
+              link: await personalLink(
+                event,
+                row,
+                dataKey,
+                localeOf(person.language),
+              ),
               budget: rules.budget,
               eventDate: rules.eventDate,
               guessEndsAt:

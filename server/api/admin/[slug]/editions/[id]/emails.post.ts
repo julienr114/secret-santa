@@ -27,6 +27,7 @@ import {
   emailTargets,
   emailTypesFor,
 } from '#server/utils/messages';
+import { localeOf } from '#shared/i18n';
 
 // Bulk sending by email. Sharing from the phone stays the default way; this only saves the
 // guardian from sharing every link by hand. Sent to people with an
@@ -113,7 +114,12 @@ export default defineEventHandler(async (event) => {
             sender,
             santaName,
             editionLabel: edition.label,
-            link: await personalLink(event, row, dataKey),
+            link: await personalLink(
+              event,
+              row,
+              dataKey,
+              localeOf(person.language),
+            ),
             budget: rules.budget,
             eventDate: rules.eventDate,
             // « Devine qui » is on: a line in « Tirage fait » (22.17).

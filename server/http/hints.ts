@@ -61,7 +61,7 @@ export const emailParticipant = async (
   if (!ownEmailGoes(choices.get(row.person.email.toLowerCase()) ?? null)) {
     return false;
   }
-  const link = `${await personalLink(event, row.participation, await dataKeyOf(event))}${path}`;
+  const link = `${await personalLink(event, row.participation, await dataKeyOf(event), localeOf(row.person.language))}${path}`;
   const sent = await sendEmails(
     event,
     [

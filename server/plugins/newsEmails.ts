@@ -44,7 +44,7 @@ export default defineNitroPlugin((nitroApp) => {
       sendNewsEmails(db, {
         dataKey: key.value,
         now,
-        url: (path) => appUrl(undefined, path),
+        url: (path, locale) => appUrl(undefined, path, locale),
         send: (emails) => sendEmails(undefined, emails, { db }),
       });
     // The run of the morning leaves its trace for the dashboard (ticket

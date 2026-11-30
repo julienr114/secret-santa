@@ -4,6 +4,8 @@
 // that parent, going back keeps the history tidy; otherwise the parent
 // opens.
 
+import { stripLocale } from './localizedPath';
+
 /**
  * How « Retour » reaches the parent of a screen.
  * @param previous - The page before in the browser's history, if known.
@@ -13,7 +15,10 @@
 export const backMove = (
   previous: string | null | undefined,
   parent: string,
-): 'history' | 'navigate' => (previous === parent ? 'history' : 'navigate');
+): 'history' | 'navigate' =>
+  previous && stripLocale(previous).path === stripLocale(parent).path
+    ? 'history'
+    : 'navigate';
 
 /** The pages of a group, moved to its party (ticket 104). */
 const MOVED = {
@@ -68,7 +73,8 @@ const ADMIN_PAGES = NOT_A_GROUP.map((page) => `/admin/${page}`);
  * @param path - The path of the screen.
  * @returns The tab shown in colour.
  */
-export const tabOf = (path: string): Tab => {
+export const tabOf = (fullPath: string): Tab => {
+  const path = stripLocale(fullPath).path;
   const under = (start: string) =>
     path === start || path.startsWith(`${start}/`);
   if (under('/quoi-de-neuf')) return 'news';
@@ -178,7 +184,7 @@ const PLACES: readonly (readonly [Place, RegExp])[] = [
  * @returns The place, or null for any other page.
  */
 export const placeOf = (fullPath: string): Place | null => {
-  const path = fullPath.split(/[?#]/)[0] ?? '';
+  const path = stripLocale(fullPath).path.split(/[?#]/)[0] ?? '';
   return PLACES.find(([, shape]) => shape.test(path))?.[0] ?? null;
 };
 

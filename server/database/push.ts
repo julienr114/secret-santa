@@ -12,6 +12,7 @@ import {
   type DeviceKeys,
 } from '#server/utils/webPush';
 import { localeOf, translateKey } from '#shared/i18n';
+import { localizedPath } from '#shared/utils/localizedPath';
 import { newsText } from '#shared/utils/news';
 
 // The notifications of the phone (ticket 124): a device subscribes and
@@ -189,7 +190,10 @@ export const sendNewsPushes = async (
           id: row.id,
           words: translateKey(localeOf(account.language), key, params),
           place: section.title,
-          to: line.to,
+          to: localizedPath(
+            line.to ?? '/quoi-de-neuf',
+            localeOf(account.language),
+          ),
         },
         counts?.badge ?? 0,
         counts?.waiting ?? [row.id],

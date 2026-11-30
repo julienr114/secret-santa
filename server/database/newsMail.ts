@@ -44,7 +44,8 @@ export const sendNewsEmails = async (
   tools: {
     dataKey: CryptoKey;
     now: string;
-    url: (path: string) => string;
+    /** The address of a page, in the language of the one who reads it. */
+    url: (path: string, locale: Locale) => string;
     send: (
       emails: (Email & { to: string; locale?: Locale })[],
     ) => Promise<unknown>;
@@ -135,8 +136,12 @@ export const sendNewsEmails = async (
     tools.dataKey,
     now,
   );
-  const settings = tools.url('/compte/me-prevenir');
-  const linkOf = (to: string | null) => tools.url(to ?? '/quoi-de-neuf');
+  // Every address is in the language of the account that reads it (ticket
+  // 189).
+  const settingsOf = (locale: Locale) =>
+    tools.url('/compte/me-prevenir', locale);
+  const linkOf = (to: string | null, locale: Locale) =>
+    tools.url(to ?? '/quoi-de-neuf', locale);
   /** A news of an account, in its section. */
   const placed = (accountId: string, newsId: string) => {
     const section = sections
@@ -157,9 +162,9 @@ export const sendNewsEmails = async (
             news: {
               ...found.line,
               place: found.section.title,
-              link: linkOf(found.line.to),
+              link: linkOf(found.line.to, localeOf(owner.language)),
             },
-            settings,
+            settings: settingsOf(localeOf(owner.language)),
           },
           localeOf(owner.language),
         ),
@@ -172,6 +177,7 @@ export const sendNewsEmails = async (
   const blockOf = (
     section: NewsSection,
     ids: ReadonlySet<string>,
+    locale: Locale,
   ): SummaryBlock[] => {
     const lines = section.news.filter((line) => ids.has(line.id));
     if (lines.length === 0) return [];
@@ -180,8 +186,8 @@ export const sendNewsEmails = async (
         title: section.title,
         opens: section.slug ? 'party' : 'list',
         link: section.slug
-          ? tools.url(`/e/${section.slug}`)
-          : linkOf(lines[0]!.to),
+          ? tools.url(`/e/${section.slug}`, locale)
+          : linkOf(lines[0]!.to, locale),
         news: lines,
       },
     ];
@@ -193,15 +199,17 @@ export const sendNewsEmails = async (
         .map((one) => one.id)
         .filter((id) => claimed.has(id)),
     );
+    if (!owner) return [];
+    const locale = localeOf(owner.language);
     const blocks = (sections.get(accountId) ?? []).flatMap((section) =>
-      blockOf(section, ids),
+      blockOf(section, ids, locale),
     );
-    if (!owner || blocks.length === 0) return [];
+    if (blocks.length === 0) return [];
     return [
       {
         ...buildSummaryEmail(
-          { firstName: owner.firstName, blocks, settings },
-          localeOf(owner.language),
+          { firstName: owner.firstName, blocks, settings: settingsOf(locale) },
+          locale,
         ),
         to: owner.email,
         locale: localeOf(owner.language),

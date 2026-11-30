@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { stripLocale } from '#shared/utils/localizedPath';
 import { byName, fullName } from '#server/utils/people';
 import { listView } from '#shared/utils/lists';
 import { participantChanges, toggleChosen } from '#shared/utils/participants';
@@ -56,7 +57,8 @@ const current = computed(() => participants.value.map((p) => p.id));
 const ticked = useChosenParticipants(id);
 const chosen = computed(() => ticked.value ?? current.value);
 onBeforeRouteLeave((to) => {
-  if (!to.path.endsWith('/nouvelle-personne')) ticked.value = null;
+  if (!stripLocale(to.path).path.endsWith('/nouvelle-personne'))
+    ticked.value = null;
 });
 /**
  * Whether a member is ticked.

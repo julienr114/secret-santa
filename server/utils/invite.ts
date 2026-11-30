@@ -3,6 +3,7 @@ import { membersLeft } from './parties';
 import { formatEventDate } from './rules';
 import { translate, type Locale } from '#shared/i18n';
 import { randomBytes, toBase64Url } from './crypto';
+import { stripLocale } from '#shared/utils/localizedPath';
 
 // Signing up to a Secret Santa by its invitation link (ticket 116; an
 // event has no link), and linking a draw opened by its personal link to an
@@ -104,7 +105,11 @@ const NEXT_SHAPE =
  * @returns The path, or null when it is missing or not allowed.
  */
 export const safeNext = (next: unknown): string | null =>
-  typeof next === 'string' && NEXT_SHAPE.test(next) ? next : null;
+  // The language of the page is in its address (ticket 189): `/de/ia` is
+  // as good as `/ia`.
+  typeof next === 'string' && NEXT_SHAPE.test(stripLocale(next).path)
+    ? next
+    : null;
 
 /** Longest message an organiser may write on the invitation page. */
 export const INVITE_MESSAGE_MAX = 500;

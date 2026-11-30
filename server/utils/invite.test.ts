@@ -119,6 +119,14 @@ describe('safeNext', () => {
     expect(safeNext('/iabc')).toBeNull();
   });
 
+  it('keeps the same pages in another language (ticket 189), and nothing else', () => {
+    expect(safeNext('/de/ia')).toBe('/de/ia');
+    expect(safeNext(`/en/p/${'a'.repeat(43)}`)).toBe(`/en/p/${'a'.repeat(43)}`);
+    expect(safeNext('/en/ia/outils')).toBeNull();
+    expect(safeNext('/de/admin/comptes')).toBeNull();
+    expect(safeNext('/de//evil.example')).toBeNull();
+  });
+
   it('refuses anything else', () => {
     expect(safeNext('https://evil.example/p/x')).toBeNull();
     expect(safeNext('//evil.example')).toBeNull();

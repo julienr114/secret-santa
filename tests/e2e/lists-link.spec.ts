@@ -263,12 +263,16 @@ test('no longer public: the link says nothing of the list, the ticks stay', asyn
     'Cette liste n’est pas ouverte à tout le monde',
   );
   await expect(page.getByTestId('list-login')).not.toContainText('Noël 2026');
-  await expect(
-    page.getByRole('link', { name: 'Se connecter' }),
-  ).toHaveAttribute(
-    'href',
-    `/login?next=${encodeURIComponent(`/l/${state.token}`)}`,
+  // The page to come back to is in the address, written as the router
+  // writes a query (a slash may stay a slash): read, not compared as text.
+  const login = new URL(
+    (await page
+      .getByRole('link', { name: 'Se connecter' })
+      .getAttribute('href')) ?? '',
+    'http://localhost',
   );
+  expect(login.pathname).toBe('/login');
+  expect(login.searchParams.get('next')).toBe(`/l/${state.token}`);
   // Logged in: not shared with you (V3ListeFermeeConnecte).
   await apiLogin(page.request, TONTON);
   await page.goto(`/l/${state.token}`);

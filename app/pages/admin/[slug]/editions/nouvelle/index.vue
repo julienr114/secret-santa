@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { stripLocale } from '#shared/utils/localizedPath';
 import { formatEventDate } from '#server/utils/rules';
 import { instantOf } from '#shared/utils/dates';
 import {
@@ -84,7 +85,8 @@ watch(
 );
 const base = computed(() => `/admin/${slug.value}/editions/nouvelle`);
 onBeforeRouteLeave((to) => {
-  if (!to.path.startsWith(`${base.value}/`)) draft.value = null;
+  if (!stripLocale(to.path).path.startsWith(`${base.value}/`))
+    draft.value = null;
 });
 
 const none = computed(() => t('adminEdition.newEdition.messageNone'));

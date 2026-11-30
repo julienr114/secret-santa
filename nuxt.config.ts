@@ -46,6 +46,18 @@ const securityHeaders = {
   'Strict-Transport-Security': 'max-age=31536000',
 };
 
+// The rules of a page with a secret in its address, for each language
+// (the French one has no prefix).
+const personalPages = (roots: string[]) =>
+  Object.fromEntries(
+    roots.flatMap((root) =>
+      ['', '/en', '/de'].map((prefix) => [
+        `${prefix}${root}/**`,
+        { headers: personalHeaders },
+      ]),
+    ),
+  );
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-13',
   devServer: { port: 4000 },
@@ -58,7 +70,32 @@ export default defineNuxtConfig({
     // itself, and keeps the rooms in memory (`server/routes/live/[id].ts`).
     nitro: { experimental: { websocket: true } },
   },
-  modules: ['@nuxt/eslint', 'nuxt-auth-utils', '@nuxt/ui'],
+  modules: ['@nuxt/eslint', 'nuxt-auth-utils', '@nuxt/ui', '@nuxtjs/i18n'],
+  // The language is in the address (ticket 189): French at the root, the
+  // others with their prefix, `/en/…` and `/de/…`. The module only does the
+  // routes and the choice of the language; the texts stay in
+  // `shared/i18n` and `useT`, so its messages are empty. Its cookie keeps
+  // the last language, and is read at the root only; the browser's language
+  // is read there too, when nothing was chosen yet. The cookie the app had
+  // before (`locale`) is read once by `server/middleware/locale.ts`.
+  i18n: {
+    strategy: 'prefix_except_default',
+    defaultLocale: 'fr',
+    locales: [
+      { code: 'fr', language: 'fr-FR' },
+      { code: 'en', language: 'en-GB' },
+      { code: 'de', language: 'de-DE' },
+    ],
+    detectBrowserLanguage: {
+      useCookie: true,
+      cookieKey: 'i18n_redirected',
+      redirectOn: 'root',
+      fallbackLocale: 'fr',
+    },
+    bundle: { compositionOnly: true, runtimeOnly: true, fullInstall: false },
+    // The texts are not the module's: nothing to load, nothing to compile.
+    skipSettingLocaleOnNavigate: false,
+  },
   // Secrets come from the environment (NUXT_* variables, Cloudflare secrets
   // in production). See README section 15.
   runtimeConfig: {
@@ -175,20 +212,18 @@ export default defineNuxtConfig({
   },
   routeRules: {
     '/**': { headers: securityHeaders },
-    '/p/**': { headers: personalHeaders },
+    // The pages with a secret in their address, in the three languages
+    // (ticket 189: `/en/l/…`, `/de/l/…`, as well as `/l/…`).
+    ...personalPages(['/p', '/l', '/login', '/rejoindre', '/invitation']),
     '/api/p/**': { headers: personalHeaders },
     // The link of a list is a secret in a URL too (Correction 23): opening
     // the link of an idea must not send it to that shop in a Referer.
-    '/l/**': { headers: personalHeaders },
     '/api/l/**': { headers: personalHeaders },
-    // A login link is a credential in a URL, like a personal link.
-    '/login/**': { headers: personalHeaders },
-    // An invitation link is shared, but still no business of search engines.
-    '/rejoindre/**': { headers: personalHeaders },
-    '/api/invite/**': { headers: personalHeaders },
+    // A login link is a credential in a URL, like a personal link. An
+    // invitation link is shared, but still no business of search engines.
     // The link of an invitation to hold a list is worth a login for the
     // address invited (lot 25 bis).
-    '/invitation/**': { headers: personalHeaders },
+    '/api/invite/**': { headers: personalHeaders },
     '/api/invitations/**': { headers: personalHeaders },
     '/api/auth/**': { headers: personalHeaders },
   },

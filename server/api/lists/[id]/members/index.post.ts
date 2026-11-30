@@ -50,7 +50,7 @@ export default defineEventHandler(async (event) => {
     },
     now,
   );
-  const link = appUrl(event, `/l/${list.shareToken}`);
+  const link = appUrl(event, `/l/${list.shareToken}`, me?.language ?? 'fr');
   // An account is told by its news, by email as it chose (ticket 121);
   // an address without one, by this email.
   if (!invited) {

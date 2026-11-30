@@ -1,6 +1,5 @@
 import {
   isLocale,
-  localeFromHeader,
   santaKey,
   translateKey,
   type Locale,
@@ -8,29 +7,25 @@ import {
   type Params,
 } from '#shared/i18n';
 
-// The language of the interface (plan v7). On the admin side it is the
-// visitor's choice, kept in a cookie, or the browser's language the first
-// time. On a personal page it follows the participant's preferred
-// language (see usePersonal). Texts live in shared/i18n.
-
-const ONE_YEAR = 60 * 60 * 24 * 365;
+// The language of the interface (plan v7, ticket 189): it is in the
+// address, French at the root and `/en/…`, `/de/…` for the others, and the
+// module `@nuxtjs/i18n` reads it from there. The visitor's choice is kept
+// in the cookie `locale`, and the browser's language is read once, at the
+// root, when nothing was chosen. On a personal page, an old link without
+// prefix goes to the address of the participant's language (usePersonal).
+// Texts live in shared/i18n.
 
 export const useLocale = () => {
-  const cookie = useCookie<string | null>('locale', {
-    maxAge: ONE_YEAR,
-    sameSite: 'lax',
-  });
-  const locale = useState<Locale>('locale', () =>
-    isLocale(cookie.value)
-      ? cookie.value
-      : localeFromHeader(
-          useRequestHeaders(['accept-language'])['accept-language'],
-        ),
+  const i18n = useNuxtApp().$i18n;
+  const locale = computed<Locale>(() =>
+    isLocale(i18n.locale.value) ? i18n.locale.value : 'fr',
   );
-  /** Changes the language and remembers it on this device. */
+  /**
+   * Changes the language: goes to the same page in the other language and
+   * remembers the choice on this device.
+   */
   const setLocale = (next: Locale) => {
-    locale.value = next;
-    cookie.value = next;
+    void i18n.setLocale(next);
   };
   return { locale, setLocale };
 };

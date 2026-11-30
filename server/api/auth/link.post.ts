@@ -148,6 +148,7 @@ export default defineEventHandler(async (event) => {
   const link = appUrl(
     event,
     `/login/${token}${back ? `?next=${encodeURIComponent(back)}` : ''}`,
+    target.language,
   );
   // A failed send changes nothing to the answer: the user asks again.
   await sendEmails(

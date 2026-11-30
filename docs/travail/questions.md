@@ -4,6 +4,18 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 ## Ouvertes
 
+### Q-066 — Une nouveauté recomptée après la notification : pas d'email, et pas de nouvelle notification (ticket 191)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé avec la lecture A, facile à défaire.
+- **Ce qu'on a trouvé** : une nouveauté qui se regroupe (« 3 cadeaux ont été cochés », « 3 idées de plus ») est une seule ligne dont le compte monte. Une fois partie sur un téléphone, `pushed_at` est posé : le compte qui monte ensuite ne repart pas sur le téléphone (une seule notification par nouveauté, ticket 124). Jusqu'ici, le compte qui montait remettait l'email à zéro (`emailed_at`) et l'email partait, après la notification : un doublon. Le ticket dit « une nouveauté regroupée ne compte que ce qui n'est pas parti » ; une ligne n'a qu'un compte, pas de part « partie » et de part « pas partie ».
+- **Les choix** :
+  - A. Ce qu'un téléphone a reçu ne repart plus par email, même si le compte monte ensuite : la nouveauté est sortie une fois (c'est ce qui est codé). Les cadeaux cochés ensuite se lisent dans « Quoi de neuf », le prochain résumé n'en parle pas.
+  - B. Quand le compte monte après la notification, la nouveauté repart sur le téléphone avec son nouveau compte (la notification se remplace) : plus de notifications, jamais d'email.
+  - C. Quand le compte monte, la part nouvelle part par email : demande une colonne de plus (le compte au moment de la notification).
+- **Ce que je ferais** : A pour cette version : le moins de bruit, et ce qui presse (l'enveloppe, une invitation) ne se regroupe presque jamais.
+- **Codé** : A (`tests/newsOnce.test.ts`, « stays quiet by email when counted again after the phone took it »).
+
 ### Q-065 — « Même l'organisateur ne sait pas qui offre à qui » sur la page de présentation (ticket 190)
 
 - **Pour** : la conception

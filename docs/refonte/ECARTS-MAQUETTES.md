@@ -586,3 +586,10 @@ Règle : une ligne s'ajoute ici dès qu'un écran codé s'écarte d'une maquette
 |---|---|---|
 | `Landing`, `LandingDesktop` | La phrase est « Chacun découvre son nom sur son téléphone. Même l'organisateur ne sait pas qui offre à qui, sauf s'il regarde un résultat : tout le monde le voit. » : la maquette s'arrête à « …offre à qui. », ce qu'interdit la règle de Julien du 25 novembre 2026 (ticket 131) sans la précision de l'accès de dernier recours. | Claude Code (Q-065), à confirmer par la conception |
 
+## Une nouveauté n'arrive qu'une fois (30 novembre 2026, ticket 191)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `NotifReglage` | La phrase de « Ce qui presse » est celle du ticket 191 : « Ton enveloppe t'attend, une invitation, quelqu'un te demande des idées : ces emails-là partent tout de suite, même avec le résumé. Sur un téléphone où les notifications sont activées, ils arrivent là, et pas par email. » La maquette dit encore « …partent quand même tout de suite, sauf si tu as déjà vu la nouveauté. ». | Julien, le 30 novembre 2026 |
+| `NotifReglage` | « Tout de suite » dit toujours « Un email à chaque nouveauté » : avec un téléphone qui reçoit les notifications, ce qui presse arrive là et pas par email, le reste (ce qui ne va jamais sur un téléphone) part par email. La phrase de ce choix n'a pas changé (la conception peut la préciser). | Claude Code, à confirmer par la conception |
+

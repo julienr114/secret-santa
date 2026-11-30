@@ -4,16 +4,22 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 ## Ouvertes
 
-### Q-063 — La barre du haut de la page de présentation reste en haut, avec « Se connecter », sur téléphone aussi (hors ticket, demandé par Julien le 30 novembre 2026)
+### Q-064 — La langue dans l'adresse : les lectures prises là où le ticket 189 laisse un choix
 
 - **Pour** : la conception
-- **Ce qui bloque** : rien. Codé avec la lecture ci-dessous, facile à défaire.
-- **Ce qu'on a trouvé** : `Landing` (téléphone) a une barre non collée, le nom au centre et « FR » à droite, sans « Se connecter » ; `LandingDesktop` a « Se connecter » et « Créer un compte » dans sa barre, non collée non plus.
-- **Les choix** :
-  - A. La barre est collée en haut (téléphone et ordinateur), fondue dans le fond tout en haut de la page et blanche dès qu'on défile (Julien, 30 novembre 2026) ; sur téléphone : le nom à gauche, « FR » et « Se connecter » à droite (le nom au centre ne laisse pas la place) ; sur ordinateur, comme la maquette, avec « Créer un compte ». Un lien « Aller au contenu » en premier pour le clavier, un repère de navigation nommé, des cibles de 44 px.
-  - B. Collée seulement sur ordinateur.
+- **Ce qui bloque** : rien. Tout est codé avec les lectures ci-dessous, faciles à défaire.
+- **Ce qu'on a trouvé** : le ticket dit « le cookie et la langue du navigateur ne servent plus qu'à la première visite de la racine » et « `?lang=` ou le cookie d'avant redirigent une fois ». Il ne dit pas :
+  - ce que devient le cookie d'avant (`locale`) ;
+  - ce que fait un compte connecté dont la langue (ses réglages) n'est pas celle de l'adresse ;
+  - la langue de l'application installée (`start_url` du manifeste) ;
+  - le type de redirection.
+- **Les choix et ce qui est codé** :
+  - **A (codé)** : le module `@nuxtjs/i18n` garde la dernière langue dans son cookie `i18n_redirected`, lu **à la racine seulement** (la racine `/` mène à `/en` ou `/de` si la personne a déjà choisi, ou si son navigateur le demande et qu'aucun choix n'a eu lieu). L'ancien cookie `locale` mène **une fois** (302) à l'adresse préfixée, puis est effacé et remplacé. `?lang=en` mène (301) à l'adresse en anglais. Un robot, sans cookie, lit le français. B : garder `locale` comme cookie du module (une adresse française avec un cookie allemand mènerait toujours à `/de/…` : la langue ne serait plus dans l'adresse seule).
+  - **Compte connecté** : l'adresse fait foi (A) ; la langue des réglages sert aux emails et aux notifications, avec des adresses préfixées. Le sélecteur de langue change l'adresse **et** les réglages (inchangé). Un lien personnel sans préfixe (`/p/…`) va à l'adresse dans la langue de la personne (réglages du lien).
+  - **Application installée** : `start_url` reste `/` (une adresse par manifeste) ; la racine mène à la dernière langue choisie par le cookie du module.
+  - **Redirections** : 301 pour `?lang=` (le résultat ne dépend de rien d'autre), 302 pour le cookie (dépend de la personne).
 - **Ce que je ferais** : A.
-- **Réponse de Julien (30 novembre 2026)** : sur la page de présentation, le menu doit rester bloqué en haut, avec « Se connecter » toujours là, et être accessible. **Codé : A.** À dessiner par la conception : la barre du téléphone, collée, avec « Se connecter ».
+
 
 ### Résumé de la série du 28 novembre 2026 (Claude Code)
 
@@ -43,6 +49,19 @@ Les six tickets demandés sont faits, chacun avec `pnpm controle --e2e` passé a
 - Une liste sans prénom de teneur ne montre jamais le début d'une adresse (maintenant « Quelqu'un »).
 
 ## Réponses
+
+### Q-063 — La barre du haut de la page de présentation reste en haut, avec « Se connecter », sur téléphone aussi (hors ticket, demandé par Julien le 30 novembre 2026)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé avec la lecture ci-dessous, facile à défaire.
+- **Ce qu'on a trouvé** : `Landing` (téléphone) a une barre non collée, le nom au centre et « FR » à droite, sans « Se connecter » ; `LandingDesktop` a « Se connecter » et « Créer un compte » dans sa barre, non collée non plus.
+- **Les choix** :
+  - A. La barre est collée en haut (téléphone et ordinateur), fondue dans le fond tout en haut de la page et blanche dès qu'on défile (Julien, 30 novembre 2026) ; sur téléphone : le nom à gauche, « FR » et « Se connecter » à droite (le nom au centre ne laisse pas la place) ; sur ordinateur, comme la maquette, avec « Créer un compte ». Un lien « Aller au contenu » en premier pour le clavier, un repère de navigation nommé, des cibles de 44 px.
+  - B. Collée seulement sur ordinateur.
+- **Ce que je ferais** : A.
+- **Réponse de Julien (30 novembre 2026)** : sur la page de présentation, le menu doit rester bloqué en haut, avec « Se connecter » toujours là, et être accessible. **Codé : A.** À dessiner par la conception : la barre du téléphone, collée, avec « Se connecter ».
+- **Réponse de la conception (30 novembre 2026)** : A, comme codé. Dessiné : `Landing` (la barre en haut de page, fondue dans le fond : le nom à gauche, « FR » et « Se connecter » à droite, un bouton à bordure de 44 px) et `V3LandingDefile` (la même barre quand on a défilé : fond blanc, un trait fin et une ombre légère dessous). Rien d'autre ne change.
+
 
 ### Note de la conception pour le ticket 188 (30 novembre 2026)
 

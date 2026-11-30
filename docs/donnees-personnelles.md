@@ -55,7 +55,7 @@ Leurs contrats de sous-traitance et le pays des serveurs : à vérifier et à no
 
 ## Ce qui n'est jamais demandé ni gardé
 
-Un mot de passe, un numéro de téléphone, une position. Aucune publicité, aucun traceur, aucune revente. Un seul cookie, celui de la session.
+Un mot de passe, un numéro de téléphone, une position. Aucune publicité, aucun traceur, aucune revente. Deux cookies, sans traceur : celui de la session, et celui de la dernière langue choisie (`i18n_redirected`, lu à la racine seulement, un an). L'ancien cookie de langue (`locale`) est remplacé à la première visite.
 
 ## En cas de fuite
 

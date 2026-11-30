@@ -106,6 +106,17 @@ flowchart LR
   classDef sans stroke-dasharray: 5 5
 ```
 
+## La langue est dans l'adresse (ticket 189)
+
+Le français est à la racine, les autres langues ont leur préfixe : `/`, `/en`, `/de` ; `/ia`, `/en/ia`, `/de/ia` ; et ainsi de suite, pour **toutes** les pages (publiques, de l'application, à jeton). Les mots des adresses ne changent pas (`/en/confidentialite`). Ce fichier écrit les adresses **sans** préfixe : « `/listes/[id]` » veut dire aussi `/en/listes/[id]` et `/de/listes/[id]`.
+
+- **Une seule source pour la langue d'une page : l'adresse.** Le module `@nuxtjs/i18n` lit le préfixe ; les textes restent dans `shared/i18n` (`useT`).
+- **Les liens** : un lien écrit `/ia` sur une page en allemand mène à `/de/ia` et s'affiche ainsi (`app/components/NuxtLink.ts`, `app/plugins/00.locale-links.ts`). « Retour », les onglets et les comparaisons de chemin lisent l'adresse sans son préfixe (`stripLocale`).
+- **Le sélecteur de langue** mène à la même page dans l'autre langue et retient le choix (cookie `i18n_redirected`). Ce cookie, comme la langue du navigateur, ne sert qu'à la première visite de `/`.
+- **Les anciennes adresses** restent valides : `?lang=en` mène, pour de bon (301), à l'adresse en anglais ; l'ancien cookie `locale` mène une fois (302) à l'adresse dans sa langue, puis s'efface ; un lien personnel sans préfixe (`/p/…`) va à l'adresse dans la langue de la personne.
+- **Ce qui sort de l'application** (emails, notifications du téléphone, liens à copier, `llms.txt`, plan du site) porte l'adresse dans la langue de celui qui la lit (`localizedPath`, `localizedUrl`).
+- **Les moteurs** : `/`, `/ia` et `/ia/outils` existent dans les trois langues, avec leur adresse canonique et leurs liens `hreflang` (le français est la version par défaut) ; tout le reste reste en `noindex`.
+
 ## La règle du bouton « Retour »
 
 Décidée par Julien le 18 novembre 2026.

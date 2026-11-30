@@ -24,13 +24,33 @@ describe('emailWhen', () => {
     expect(emailWhen(urgent, { mode: 'summary', phone: false })).toBe('now');
   });
 
-  it('waits ten minutes for what presses when a phone is told', () => {
+  it('lets the phones go first for what presses, whatever the choice', () => {
     expect(emailWhen(urgent, { mode: 'summary', phone: true })).toBe('wait');
+    // Ticket 191: « Tout de suite » waits for the phones too.
+    expect(emailWhen(urgent, { mode: 'instant', phone: true })).toBe('wait');
   });
 
-  it('sends everything at once with « Tout de suite »', () => {
+  it('sends everything at once with « Tout de suite », without a phone', () => {
     expect(emailWhen(news, { mode: 'instant', phone: false })).toBe('now');
-    expect(emailWhen(urgent, { mode: 'instant', phone: true })).toBe('now');
+    expect(emailWhen(urgent, { mode: 'instant', phone: false })).toBe('now');
+  });
+
+  it('sends the rest at once with « Tout de suite », even with a phone', () => {
+    // What does not press never goes to a phone.
+    expect(emailWhen(news, { mode: 'instant', phone: true })).toBe('now');
+  });
+
+  it('sends nothing that a phone took, whatever the choice', () => {
+    const took = { pushed: true };
+    expect(
+      emailWhen({ ...urgent, ...took }, { mode: 'instant', phone: true }),
+    ).toBe('none');
+    expect(
+      emailWhen({ ...urgent, ...took }, { mode: 'summary', phone: true }),
+    ).toBe('none');
+    expect(
+      emailWhen({ ...news, ...took }, { mode: 'summary', phone: true }),
+    ).toBe('none');
   });
 
   it('sends nothing with « Aucun email », even what presses', () => {
@@ -302,7 +322,7 @@ describe('the emails of a list I follow (ticket 122)', () => {
   });
 });
 
-describe('the phone first (ticket 124)', () => {
+describe('the phone first (tickets 124, 191)', () => {
   const urgent = {
     id: 'e',
     accountId: 'hugo',
@@ -314,32 +334,76 @@ describe('the phone first (ticket 124)', () => {
     summarySentOn: null,
     phone: true,
   };
+  const ids = (news: Parameters<typeof planNewsEmails>[0]) => (now: string) =>
+    planNewsEmails(news, now).single.map((one) => one.id);
 
-  it('emails what presses ten minutes after the phone was told', () => {
+  it('never emails what a phone took, nor after ten minutes, nor later', () => {
+    const took = [
+      {
+        ...urgent,
+        pushedAt: '2026-11-24T10:00:00.000Z',
+        pushDeliveredAt: '2026-11-24T10:00:00.000Z',
+      },
+    ];
+    for (const mode of ['summary', 'instant'] as const) {
+      const waiting = took.map((one) => ({ ...one, mode }));
+      expect(ids(waiting)('2026-11-24T10:00:00.000Z')).toEqual([]);
+      expect(ids(waiting)('2026-11-24T10:10:00.000Z')).toEqual([]);
+      expect(ids(waiting)('2026-11-24T12:00:00.000Z')).toEqual([]);
+      // Nor in the summary of the next morning.
+      expect(
+        planNewsEmails(waiting, '2026-11-25T08:00:00.000Z').summaries.size,
+      ).toBe(0);
+    }
+  });
+
+  it('emails what presses at once when the phones were tried and none took it', () => {
+    const tried = [{ ...urgent, pushedAt: '2026-11-24T10:00:00.000Z' }];
+    expect(ids(tried)('2026-11-24T10:00:00.000Z')).toEqual(['e']);
     expect(
-      planNewsEmails(
-        [{ ...urgent, pushedAt: null }],
-        '2026-11-24T10:20:00.000Z',
-      ).single,
-    ).toEqual([]);
-    // A phone never told holds it thirty minutes at most.
-    expect(
-      planNewsEmails(
-        [{ ...urgent, pushedAt: null }],
-        '2026-11-24T10:30:00.000Z',
-      ).single.map((news) => news.id),
+      ids(tried.map((one) => ({ ...one, mode: 'instant' as const })))(
+        '2026-11-24T10:00:00.000Z',
+      ),
     ).toEqual(['e']);
+  });
+
+  it('keeps thirty minutes for the phones never tried', () => {
+    const never = [{ ...urgent, pushedAt: null }];
+    expect(ids(never)('2026-11-24T10:20:00.000Z')).toEqual([]);
+    expect(ids(never)('2026-11-24T10:29:00.000Z')).toEqual([]);
+    expect(ids(never)('2026-11-24T10:30:00.000Z')).toEqual(['e']);
+    // With « Tout de suite » too: it no longer goes at once.
     expect(
-      planNewsEmails(
-        [{ ...urgent, pushedAt: '2026-11-24T10:15:00.000Z' }],
-        '2026-11-24T10:20:00.000Z',
-      ).single,
+      ids(never.map((one) => ({ ...one, mode: 'instant' as const })))(
+        '2026-11-24T10:00:00.000Z',
+      ),
     ).toEqual([]);
-    expect(
-      planNewsEmails(
-        [{ ...urgent, pushedAt: '2026-11-24T10:15:00.000Z' }],
-        '2026-11-24T10:30:00.000Z',
-      ).single.map((news) => news.id),
-    ).toEqual(['e']);
+  });
+
+  it('does not change without a phone', () => {
+    const none = [{ ...urgent, phone: false }];
+    expect(ids(none)('2026-11-24T10:00:00.000Z')).toEqual(['e']);
+  });
+
+  it('puts in the summary only what no phone took', () => {
+    const waiting = [
+      {
+        ...urgent,
+        id: 'rest',
+        kind: 'ticked' as const,
+        level: 'other' as const,
+        at: '2026-11-23T18:00:00.000Z',
+      },
+      {
+        ...urgent,
+        id: 'took',
+        kind: 'ticked' as const,
+        level: 'other' as const,
+        at: '2026-11-23T18:00:00.000Z',
+        pushDeliveredAt: '2026-11-23T18:00:00.000Z',
+      },
+    ];
+    const plan = planNewsEmails(waiting, '2026-11-24T08:00:00.000Z');
+    expect(plan.summaries.get('hugo')?.map((one) => one.id)).toEqual(['rest']);
   });
 });

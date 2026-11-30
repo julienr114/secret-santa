@@ -32,7 +32,7 @@ export default {
     unfollowList: '{title} nicht mehr folgen',
     urgent: 'Was eilt',
     urgentText:
-      'Dein Umschlag wartet, eine Einladung, jemand bittet dich um Geschenkideen: Mit der Zusammenfassung gehen diese E-Mails trotzdem sofort raus, außer du hast die Neuigkeit schon gesehen.',
+      'Dein Umschlag wartet, eine Einladung, jemand bittet dich um Geschenkideen: Diese E-Mails gehen sofort raus, auch mit der Zusammenfassung. Auf einem Handy mit aktivierten Benachrichtigungen kommen sie dort an, und nicht per E-Mail.',
   },
   kind: {
     santa_deleted: 'Das Wichteln wurde gelöscht',

@@ -29,7 +29,7 @@ export default {
     unfollowList: 'Stop following {title}',
     urgent: 'What’s urgent',
     urgentText:
-      'Your envelope is waiting, an invitation, someone asking you for gift ideas: with the summary, those emails still go right away, unless you’ve already seen the news.',
+      'Your envelope is waiting, an invitation, someone asking you for gift ideas: those emails go right away, even with the summary. On a phone where notifications are on, they arrive there, and not by email.',
   },
   kind: {
     santa_deleted: 'The Secret Santa was deleted',

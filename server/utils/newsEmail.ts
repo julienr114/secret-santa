@@ -15,31 +15,38 @@ import {
 // Pure. Never a result of a draw, never who asks for ideas: the news do
 // not hold them.
 
-/** When the person is told on a phone, what presses waits this long. */
+/** The wait of the phones, ten minutes; the net is three times this. */
 export const PHONE_WAIT_MS = 10 * 60_000;
 
 /** The summary goes from this hour on (UTC), once a day. */
 export const SUMMARY_HOUR_UTC = 8;
 
 /**
- * How a news goes by email: `now`, at once; `wait`, ten minutes after,
- * if still not seen (a phone was told first); `summary`, in the next
- * summary of the morning; `none`, not by email.
+ * How a news goes by email: `now`, at once; `wait`, only if no phone took
+ * it (a phone is told first: it goes at once when the phones were tried
+ * and none took it, thirty minutes after it happened when they were not
+ * tried); `summary`, in the next summary of the morning; `none`, not by
+ * email.
  */
 export type EmailWhen = 'now' | 'wait' | 'summary' | 'none';
 
 /**
- * Whether, and when, a news goes by email (README 22.22): with « Aucun
- * email », never; with « Tout de suite », at once; with « Un résumé le
- * matin », what presses at once (ten minutes after when a phone is
- * told), the rest in the summary. A news seen, or gone already, does not
- * go; nor one whose kind has its own email, or none yet.
+ * Whether, and when, a news goes by email (README 22.22; ticket 191: a
+ * news leaves the app once). With « Aucun email », never. A news that a
+ * phone took does not go by email, whatever the choice. What presses
+ * goes to the phones first: with a phone of the account, its email waits
+ * (it goes only if no phone took it), with « Tout de suite » as with the
+ * summary. Without a phone, « Tout de suite » sends at once, and the
+ * summary sends what presses at once and the rest the next morning. A
+ * news seen, or gone already, does not go; nor one whose kind has its
+ * own email, or none yet.
  * @param news - Its kind, its level, and where it is.
  * @param news.kind - What happened.
  * @param news.level - What presses, or the rest.
  * @param news.mailable - Whether it may go (the organiser may say no).
  * @param news.seen - Whether it was seen.
  * @param news.emailed - Whether it went already.
+ * @param news.pushed - Whether a phone took it.
  * @param account - The choice of the account, and whether a phone of
  *   theirs is told (ticket 124).
  * @param account.mode - « Par email ».
@@ -53,6 +60,7 @@ export const emailWhen = (
     mailable: boolean;
     seen: boolean;
     emailed: boolean;
+    pushed?: boolean;
   },
   account: { mode: EmailNews; phone: boolean },
 ): EmailWhen => {
@@ -61,12 +69,15 @@ export const emailWhen = (
     NEWS_EMAIL[news.kind] !== 'news' ||
     !news.mailable ||
     news.seen ||
-    news.emailed
+    news.emailed ||
+    news.pushed
   ) {
     return 'none';
   }
+  // What presses goes to the phones first: its email is only the net.
+  if (news.level === 'urgent' && account.phone) return 'wait';
   if (account.mode === 'instant') return 'now';
-  if (news.level === 'urgent') return account.phone ? 'wait' : 'now';
+  if (news.level === 'urgent') return 'now';
   return 'summary';
 };
 
@@ -316,8 +327,10 @@ export type WaitingNews = {
   summarySentOn: string | null;
   /** A phone of the account is told (ticket 124). */
   phone?: boolean;
-  /** When it went to the phones, if it did: the wait counts from there. */
+  /** When the phones of the account were tried, if they were. */
   pushedAt?: string | null;
+  /** When a phone took it, if one did (ticket 191): it does not go by email. */
+  pushDeliveredAt?: string | null;
 };
 
 /**
@@ -337,19 +350,24 @@ export const planNewsEmails = (
   const timed = waiting.map((news) => ({
     news,
     when: emailWhen(
-      { ...news, seen: false, emailed: false },
+      {
+        ...news,
+        seen: false,
+        emailed: false,
+        pushed: Boolean(news.pushDeliveredAt),
+      },
       { mode: news.mode, phone: news.phone ?? false },
     ),
   }));
-  // What presses waits ten minutes after the phone was told; a phone
-  // never told (its keys gone, its service down) holds it thirty minutes
-  // at most.
+  // What presses goes to the phones first (ticket 191). Its email goes
+  // when the phones were tried and none took it (a service down, a
+  // subscription gone), and thirty minutes after it happened when they
+  // were never tried (the keys of the app missing): the net.
   const single = timed
     .filter(({ news, when }) =>
       when === 'wait'
-        ? news.pushedAt
-          ? goesNow(when, news.pushedAt, now)
-          : Date.parse(now) - Date.parse(news.at) >= 3 * PHONE_WAIT_MS
+        ? Boolean(news.pushedAt) ||
+          Date.parse(now) - Date.parse(news.at) >= 3 * PHONE_WAIT_MS
         : goesNow(when, news.at, now),
     )
     .map(({ news }) => news)

@@ -17,7 +17,9 @@ import { newsText } from '#shared/utils/news';
 
 // The notifications of the phone (ticket 124): a device subscribes and
 // unsubscribes; what presses goes to the phones of the account at the
-// next run of the scheduled task, each news once, marked before it goes.
+// next run of the scheduled task, each news once, marked before it goes,
+// and marked again once a phone took it (ticket 191: then it does not go
+// by email).
 // A device its push service no longer knows is forgotten.
 
 /** The news one run sends to phones at most. */
@@ -113,6 +115,8 @@ export const sendNewsPushes = async (
         eq(news.level, 'urgent'),
         isNull(news.seenAt),
         isNull(news.pushedAt),
+        // What went by email already does not go to a phone too (ticket 191).
+        isNull(news.emailedAt),
         isNull(accounts.disabledAt),
         exists(
           db
@@ -176,7 +180,9 @@ export const sendNewsPushes = async (
       ),
     ).then((pairs) => new Map(pairs)),
   ]);
-  const sent = await Promise.all(
+  // One result per news: how many phones took it (ticket 191: a news that
+  // a phone took does not go by email).
+  const results = await Promise.all(
     rows.flatMap(({ news: row, account }) => {
       const section = sections
         .get(account.id)
@@ -198,36 +204,50 @@ export const sendNewsPushes = async (
         counts?.badge ?? 0,
         counts?.waiting ?? [row.id],
       );
-      return devices
-        .filter((device) => device.accountId === account.id)
-        .map(async (device) => {
-          const status = await tools
-            .post(
-              device.endpoint,
-              {
-                Authorization: await vapidHeader(
-                  { endpoint: device.endpoint, ...tools.vapid },
-                  Math.floor(Date.parse(tools.now) / 1000),
-                ),
-                'Content-Encoding': 'aes128gcm',
-                'Content-Type': 'application/octet-stream',
-                TTL: String(24 * 60 * 60),
-                Urgency: 'high',
-              },
-              await encryptForDevice(JSON.stringify(message), {
-                p256dh: device.p256dh,
-                auth: device.auth,
-              }),
-            )
-            .catch(() => 0);
-          if (deviceGone(status)) {
-            await db
-              .delete(pushSubscriptions)
-              .where(eq(pushSubscriptions.id, device.id));
-          }
-          return status >= 200 && status < 300 ? 1 : 0;
-        });
+      return [
+        Promise.all(
+          devices
+            .filter((device) => device.accountId === account.id)
+            .map(async (device) => {
+              const status = await tools
+                .post(
+                  device.endpoint,
+                  {
+                    Authorization: await vapidHeader(
+                      { endpoint: device.endpoint, ...tools.vapid },
+                      Math.floor(Date.parse(tools.now) / 1000),
+                    ),
+                    'Content-Encoding': 'aes128gcm',
+                    'Content-Type': 'application/octet-stream',
+                    TTL: String(24 * 60 * 60),
+                    Urgency: 'high',
+                  },
+                  await encryptForDevice(JSON.stringify(message), {
+                    p256dh: device.p256dh,
+                    auth: device.auth,
+                  }),
+                )
+                .catch(() => 0);
+              if (deviceGone(status)) {
+                await db
+                  .delete(pushSubscriptions)
+                  .where(eq(pushSubscriptions.id, device.id));
+              }
+              return status >= 200 && status < 300 ? 1 : 0;
+            }),
+        ).then((oks) => ({
+          id: row.id,
+          took: oks.reduce<number>((sum, one) => sum + one, 0),
+        })),
+      ];
     }),
   );
-  return sent.reduce<number>((sum, one) => sum + one, 0);
+  const delivered = results.filter((one) => one.took > 0).map((one) => one.id);
+  if (delivered.length > 0) {
+    await db
+      .update(news)
+      .set({ pushDeliveredAt: tools.now })
+      .where(inArray(news.id, delivered));
+  }
+  return results.reduce<number>((sum, one) => sum + one.took, 0);
 };

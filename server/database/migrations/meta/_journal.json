@@ -428,6 +428,13 @@
       "when": 1795878991945,
       "tag": "0060_v3_assistant_organize",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "6",
+      "when": 1796037807410,
+      "tag": "0061_v3_news_push_delivered",
+      "breakpoints": true
     }
   ]
 }

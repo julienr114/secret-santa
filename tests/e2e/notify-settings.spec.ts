@@ -23,6 +23,14 @@ test('the email choice, from « Quoi de neuf » to « Mon compte »', async ({
   ).toBeChecked();
   // With the summary, what presses goes at once anyway: said below.
   await expect(page.getByText('Ce qui presse')).toBeVisible();
+  // A phone with the notifications on gets them there, and not by email
+  // (ticket 191).
+  await expect(
+    page.getByText(
+      'Sur un téléphone où les notifications sont activées, ils arrivent là, et pas par email.',
+      { exact: false },
+    ),
+  ).toBeVisible();
   const saved = page.waitForResponse(
     (r) => r.url().endsWith('/api/auth/profile') && r.ok(),
   );

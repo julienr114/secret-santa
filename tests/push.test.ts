@@ -113,6 +113,43 @@ describe('the notifications of the phone', () => {
     expect(await run()).toBe(0);
   });
 
+  it('notes that a phone took a news, and not when the service refused it', async () => {
+    const { db, sqlite, run } = await setup();
+    await addNews(
+      db,
+      newsFor(['ah'], { kind: 'envelope', targetId: 's1', partyId: 'p1' }),
+      NOW,
+    );
+    const row = () =>
+      sqlite
+        .prepare(
+          'SELECT pushed_at AS tried, push_delivered_at AS took FROM news',
+        )
+        .get();
+    // Tried, and the service is down: nothing was received (ticket 191).
+    await run(500);
+    expect(row()).toEqual({ tried: NOW, took: null });
+    // A news that nothing took is not pushed again by the next run: it goes by email.
+    expect(await run(201)).toBe(0);
+  });
+
+  it('notes the phone that took it (ticket 191)', async () => {
+    const { db, sqlite, run } = await setup();
+    await addNews(
+      db,
+      newsFor(['ah'], { kind: 'envelope', targetId: 's1', partyId: 'p1' }),
+      NOW,
+    );
+    await run(201);
+    expect(
+      sqlite
+        .prepare(
+          'SELECT pushed_at AS tried, push_delivered_at AS took FROM news',
+        )
+        .get(),
+    ).toEqual({ tried: NOW, took: NOW });
+  });
+
   it('forgets a phone its push service no longer knows', async () => {
     const { db, sqlite, run } = await setup();
     await addNews(

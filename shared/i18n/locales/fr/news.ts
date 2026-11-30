@@ -33,7 +33,7 @@ export default {
     unfollowList: 'Ne plus suivre {title}',
     urgent: 'Ce qui presse',
     urgentText:
-      'Ton enveloppe t’attend, une invitation, quelqu’un te demande des idées : avec le résumé, ces emails-là partent quand même tout de suite, sauf si tu as déjà vu la nouveauté.',
+      'Ton enveloppe t’attend, une invitation, quelqu’un te demande des idées : ces emails-là partent tout de suite, même avec le résumé. Sur un téléphone où les notifications sont activées, ils arrivent là, et pas par email.',
   },
   kind: {
     santa_deleted: 'Le Secret Santa a été supprimé',

@@ -1154,8 +1154,13 @@ export const news = sqliteTable(
     // when it went; counted again, it may go again.
     mailable: integer('mailable', { mode: 'boolean' }).notNull().default(true),
     emailedAt: text('emailed_at'),
-    // Ticket 124: when it went to the phones of the account.
+    // Ticket 124: when it went to the phones of the account (claimed
+    // before it leaves, so that two runs never send it twice).
     pushedAt: text('pushed_at'),
+    // Ticket 191: when at least one phone of the account took it (its push
+    // service answered « accepted »). A news that left by a phone does not
+    // go by email.
+    pushDeliveredAt: text('push_delivered_at'),
     // Ticket 178: when the account wiped it from « Quoi de neuf ». Wiping
     // counts as seen; it does not come back.
     clearedAt: text('cleared_at'),

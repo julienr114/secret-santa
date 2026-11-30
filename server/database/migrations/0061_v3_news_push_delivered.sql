@@ -1,0 +1,1 @@
+ALTER TABLE `news` ADD `push_delivered_at` text;

@@ -17,7 +17,9 @@ import { NEWS_EMAIL, NEWS_KINDS } from '#shared/utils/news';
 // the morning on, the summary of each account. Each news is marked sent
 // before its email leaves, and a summary once a day: two runs never send
 // the same twice. A failed send loses an email, never the news, which
-// stays in « Quoi de neuf ».
+// stays in « Quoi de neuf ». A news leaves the app once (ticket 191): what a
+// phone took does not go by email; the email is the way when no phone took
+// it.
 
 /** The news read by one run, the oldest first. */
 const WAITING_READ = 300;
@@ -67,6 +69,8 @@ export const sendNewsEmails = async (
         eq(news.mailable, true),
         isNull(news.seenAt),
         isNull(news.emailedAt),
+        // What a phone took does not go by email (ticket 191).
+        isNull(news.pushDeliveredAt),
         inArray(news.kind, MAILED_KINDS),
         isNull(accounts.disabledAt),
         ne(accounts.emailNews, 'none'),
@@ -86,6 +90,7 @@ export const sendNewsEmails = async (
       summarySentOn: account.summarySentOn,
       phone: Boolean(phone),
       pushedAt: row.pushedAt,
+      pushDeliveredAt: row.pushDeliveredAt,
     })),
     now,
   );

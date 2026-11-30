@@ -1,10 +1,6 @@
 # Les migrations à publier
 
-La production est à `0060_v3_assistant_organize` (`0059` et `0060` appliquées par Julien le 30 novembre 2026). Les migrations faites ensuite s'ajoutent ici, dans l'ordre, et Julien les publie avec `pnpm db:migrate`, **puis** le code (`pnpm deploy:prod`).
-
-| Ordre | Migration | Ticket | Ce qu'elle change |
-|---|---|---|---|
-| 1 | `0061_v3_news_push_delivered` | 191 | Une colonne `news.push_delivered_at` : quand au moins un téléphone du compte a reçu une nouveauté (le service de notifications a répondu « accepté »). Une nouveauté partie ainsi ne part plus par email. **Avant le code : sans elle, l'envoi des nouveautés (notifications et emails) échoue.** Les nouveautés d'avant n'ont pas cette date : à la première exécution, celles qui n'ont pas encore été vues et qui sont déjà parties sur un téléphone (`pushed_at` rempli) restent sans date, donc l'email peut encore les envoyer une fois ; elles se règlent d'elles-mêmes dès que ce qui presse est lu. |
+La production est à `0061_v3_news_push_delivered` (`0059` à `0061` appliquées par Julien le 30 novembre 2026, code déployé le même jour, version `98f29492`). Aucune migration n'attend. Les suivantes s'ajoutent ici, dans l'ordre, et Julien les publie avec `pnpm db:migrate`, **puis** le code (`pnpm deploy:prod`).
 
 Fait par Julien (27 novembre 2026) : le webhook de Resend vers `https://under-the-tree.party/api/email/events` pour `email.bounced` et `email.complained`, et son secret dans `NUXT_RESEND_WEBHOOK_SECRET`.
 

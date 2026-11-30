@@ -544,3 +544,10 @@ Règle : une ligne s'ajoute ici dès qu'un écran codé s'écarte d'une maquette
 | `LandingDesktop` | Sur ordinateur, les bulles sont rendues deux fois (une seule visible selon la largeur) pour tenir à la fois la carte du téléphone, où elles s'insèrent entre le texte et la phrase « Tu retrouves tout… », et la colonne de gauche de l'ordinateur. | Seul |
 | `Landing` | L'image de l'emoji 💬 (`public/emoji/1f4ac.png`) est copiée à la main : `pnpm emoji:copy` ne tourne plus (alias `#shared/i18n` que Node ne résout pas, déjà cassé avant le ticket 125). | Seul |
 
+## Ouvrir aux moteurs de recherche (ticket 187)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| — | La carte de partage (`public/landing/og-<langue>.png`, 1200 × 630) montre le sapin en emoji (l'image de 64 px agrandie à 128 px : l'application n'a pas de plus grande) à côté du nom, puis l'accroche et sa ligne. Elle se refait sans serveur par `pnpm og:images`. | Seul |
+| — | Pas de `hreflang` dans le sitemap : la langue ne vient pas de l'adresse (Q-062). | Seul |
+

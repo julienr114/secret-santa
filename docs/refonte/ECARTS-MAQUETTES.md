@@ -593,3 +593,10 @@ Règle : une ligne s'ajoute ici dès qu'un écran codé s'écarte d'une maquette
 | `NotifReglage` | La phrase de « Ce qui presse » est celle du ticket 191 : « Ton enveloppe t'attend, une invitation, quelqu'un te demande des idées : ces emails-là partent tout de suite, même avec le résumé. Sur un téléphone où les notifications sont activées, ils arrivent là, et pas par email. » La maquette dit encore « …partent quand même tout de suite, sauf si tu as déjà vu la nouveauté. ». | Julien, le 30 novembre 2026 |
 | `NotifReglage` | « Tout de suite » dit toujours « Un email à chaque nouveauté » : avec un téléphone qui reçoit les notifications, ce qui presse arrive là et pas par email, le reste (ce qui ne va jamais sur un téléphone) part par email. La phrase de ce choix n'a pas changé (la conception peut la préciser). | Claude Code, à confirmer par la conception |
 
+## Un choix dans un panneau : toucher suffit (30 novembre 2026, ticket 193)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `V3ChoixLangue` | `UiChoiceSheet` est partout une liste de boutons de 56 px au moins (17 px, un trait fin entre deux, `border-divider`), le choix en cours en gras `text-primary-ink` avec une coche rouge à droite et `aria-current="true"`. La maquette ne montre que des libellés : une ligne peut aussi porter un mot d'aide (13 px, gris, sous le libellé) et une icône avant la coche, comme les anciens choix du panneau (années à éviter, liste du Secret Santa). | Seul |
+| `V3ChoixLangue` | Le panneau garde la poignée et le titre de `UiSheet` (32 px d'arrondi en haut) ; il se ferme en le glissant, en touchant à côté ou avec « Échap ». Le focus arrive sur la ligne en cours. | Seul |
+

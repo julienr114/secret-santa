@@ -8,6 +8,8 @@ export default {
   lead: 'Wichteln und Wunschlisten für die ganze Familie.',
   create: 'Konto erstellen',
   login: 'Anmelden',
+  skip: 'Zum Inhalt springen',
+  menu: 'Hauptmenü',
   personalLink: {
     title: 'Einen persönlichen Link bekommen?',
     body: 'Öffne ihn direkt: Er funktioniert ohne Konto.',

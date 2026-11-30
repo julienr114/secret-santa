@@ -7,6 +7,7 @@
 // columns. Every block describes what exists, and the one on the AI is
 // there from the start (ticket 133), and since ticket 185 it is a section like
 // the others, right after « Les listes ».
+import { barIsSolid } from '#shared/utils/landingBar';
 const { t, tk, locale, setLocale } = useT();
 
 /** The pictures of the large screen: made by scripts/landing-captures.ts. */
@@ -75,38 +76,72 @@ const ALSO = [
 ] as const;
 const EXAMPLES = ['e1', 'e2', 'e3'] as const;
 const contact = useContact();
+// The bar blends into the page at the top and turns white once one reads.
+const solid = ref(false);
+onMounted(() => {
+  const update = () => {
+    solid.value = barIsSolid(window.scrollY);
+  };
+  update();
+  window.addEventListener('scroll', update, { passive: true });
+  onBeforeUnmount(() => window.removeEventListener('scroll', update));
+});
 </script>
 
 <template>
   <div class="flex min-h-dvh flex-col" data-testid="landing">
-    <header
-      class="mx-auto grid h-14 w-full max-w-[1128px] shrink-0 grid-cols-[1fr_auto_1fr] items-center px-3 pt-[env(safe-area-inset-top)] lg:flex lg:h-18 lg:justify-between lg:px-6"
+    <!-- The bar stays at the top while one reads (Julien, 30 November 2026):
+         « Se connecter » is always there, on the phone too. A link to skip
+         to the content comes first, for the keyboard. -->
+    <a
+      href="#contenu"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-default focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-primary focus:ring-2 focus:ring-primary"
+      data-testid="landing-skip"
+      >{{ t('landing.skip') }}</a
     >
-      <span class="lg:hidden" />
-      <p
-        class="flex items-center gap-1.5 font-display text-lg font-bold text-primary lg:text-[22px]"
+    <div
+      class="sticky top-0 z-30 border-b transition-[background-color,border-color,box-shadow] duration-200 motion-reduce:transition-none"
+      :class="
+        solid
+          ? 'border-default bg-default shadow-sm'
+          : 'border-transparent bg-transparent'
+      "
+      :data-solid="solid"
+      data-testid="landing-bar"
+    >
+      <header
+        class="mx-auto flex h-14 w-full max-w-[1128px] items-center justify-between px-3 pt-[env(safe-area-inset-top)] lg:h-18 lg:px-6"
       >
-        ✦ {{ t('common.appName') }}
-      </p>
-      <div class="flex items-center justify-self-end lg:gap-5">
-        <LanguageSwitch @change="setLocale" />
-        <NuxtLink
-          to="/login"
-          class="hidden min-h-11 items-center text-base font-bold text-primary lg:flex"
-          data-testid="landing-login-top"
-          >{{ t('landing.login') }}</NuxtLink
+        <p
+          class="flex items-center gap-1.5 font-display text-lg font-bold text-primary lg:text-[22px]"
         >
-        <UButton
-          to="/login?mode=signup"
-          class="hidden h-11 rounded-2xl px-5 text-base font-bold lg:inline-flex"
-          :label="t('landing.create')"
-          data-testid="landing-create-top"
-        />
-      </div>
-    </header>
+          ✦ {{ t('common.appName') }}
+        </p>
+        <nav
+          class="flex items-center gap-1 lg:gap-5"
+          :aria-label="t('landing.menu')"
+        >
+          <LanguageSwitch @change="setLocale" />
+          <NuxtLink
+            to="/login"
+            class="flex min-h-11 items-center px-2 text-base font-bold text-primary"
+            data-testid="landing-login-top"
+            >{{ t('landing.login') }}</NuxtLink
+          >
+          <UButton
+            to="/login?mode=signup"
+            class="hidden h-11 rounded-2xl px-5 text-base font-bold lg:inline-flex"
+            :label="t('landing.create')"
+            data-testid="landing-create-top"
+          />
+        </nav>
+      </header>
+    </div>
 
     <main
-      class="mx-auto flex w-full max-w-md grow flex-col gap-5 px-4 pt-6 pb-6 lg:max-w-[1128px] lg:gap-22 lg:px-6 lg:pt-10 lg:pb-8"
+      id="contenu"
+      tabindex="-1"
+      class="mx-auto flex w-full max-w-md grow scroll-mt-20 outline-none flex-col gap-5 px-4 pt-6 pb-6 lg:max-w-[1128px] lg:gap-22 lg:px-6 lg:pt-10 lg:pb-8"
     >
       <section
         class="flex flex-col gap-5 lg:grid lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-12"

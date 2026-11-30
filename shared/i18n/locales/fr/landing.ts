@@ -9,6 +9,8 @@ export default {
   lead: 'Le Secret Santa et les listes de cadeaux de toute la famille.',
   create: 'Créer un compte',
   login: 'Se connecter',
+  skip: 'Aller au contenu',
+  menu: 'Menu principal',
   personalLink: {
     title: 'Tu as reçu un lien personnel ?',
     body: 'Ouvre-le directement : il fonctionne sans compte.',

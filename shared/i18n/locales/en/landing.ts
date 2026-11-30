@@ -8,6 +8,8 @@ export default {
   lead: 'Secret Santa and gift lists for the whole family.',
   create: 'Create an account',
   login: 'Log in',
+  skip: 'Skip to the content',
+  menu: 'Main menu',
   personalLink: {
     title: 'Got a personal link?',
     body: 'Open it directly: it works without an account.',

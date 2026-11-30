@@ -280,6 +280,38 @@ test('a client that asks too much reads why, and what to do', async ({
   );
 });
 
+test('the bar of the landing page stays at the top, with « Se connecter », and is reachable by keyboard', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await hydrated(page);
+  const bar = page.getByTestId('landing-bar');
+  await expect(bar).toHaveCSS('position', 'sticky');
+  // At the very top it blends into the page; it turns white once one reads.
+  await expect(bar).toHaveAttribute('data-solid', 'false');
+  await expect(bar).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await page.evaluate(() => window.scrollTo(0, 300));
+  await expect(bar).toHaveAttribute('data-solid', 'true');
+  await expect(bar).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(bar).toHaveAttribute('data-solid', 'false');
+  // Far down the page, the bar and its login are still in the window.
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(page.getByTestId('landing-login-top')).toBeInViewport();
+  const box = await page.getByTestId('landing-login-top').boundingBox();
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  // The keyboard: a link to the content first, then the menu.
+  await page.keyboard.press('Tab');
+  await expect(page.getByTestId('landing-skip')).toBeFocused();
+  await expect(page.getByTestId('landing-skip')).toBeInViewport();
+  await expect(
+    page.getByRole('navigation', { name: 'Menu principal' }),
+  ).toBeVisible();
+  await page.getByTestId('landing-login-top').click();
+  await expect(page).toHaveURL(/\/login$/);
+});
+
 test('without a session, the home page presents the application, and the login is at /login', async ({
   page,
 }) => {

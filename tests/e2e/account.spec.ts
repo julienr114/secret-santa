@@ -300,10 +300,31 @@ test('without a session, the home page presents the application, and the login i
   await expect(page.getByTestId('landing-personal-link')).toContainText(
     'Tu as reçu un lien personnel ?',
   );
-  // The AI is there from the start, and the draw stays secret.
-  await expect(page.getByTestId('landing-ai')).toContainText(
-    'aucune IA ne saura qui offre à qui',
+  // The hook, and no small title above the sections (ticket 185).
+  const landing = page.getByTestId('landing');
+  await expect(landing).toContainText('La surprise, sans les doublons.');
+  await expect(landing).toContainText(
+    'Le Secret Santa et les listes de cadeaux de toute la famille.',
   );
+  await expect(landing).not.toContainText('Ce qu’on y fait');
+  // The AI is a section like the others, right after the lists, and the
+  // block « Demande-le à ton IA préférée » at the bottom is gone.
+  const ai = page.getByTestId('landing-ai');
+  await expect(ai).toContainText('Ton IA');
+  await expect(ai).toContainText('Tu lui dis, elle s’en occupe');
+  await expect(ai).toContainText('Tu retrouves tout dans l’application.');
+  await expect(landing).not.toContainText('Demande-le à ton IA préférée');
+  await expect(page.getByTestId('landing-ai-link')).toHaveAttribute(
+    'href',
+    '/ia',
+  );
+  const order = await landing
+    .locator('[data-testid^="landing-"]')
+    .evaluateAll((nodes) =>
+      nodes.map((node) => node.getAttribute('data-testid')),
+    );
+  expect(order.indexOf('landing-lists')).toBeGreaterThan(-1);
+  expect(order.indexOf('landing-ai')).toBe(order.indexOf('landing-lists') + 1);
   // No phone and no capture on a phone.
   const capture = page
     .getByTestId('landing-santa')

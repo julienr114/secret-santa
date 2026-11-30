@@ -4,15 +4,14 @@ export default {
   title: 'Under the Tree: Secret Santa and gift lists',
   description:
     'Run a truly secret Secret Santa and keep gift lists for every occasion. Free, no ads, no trackers.',
-  tagline: 'Secret Santa and gift lists, for every occasion.',
-  lead: 'Everyone finds out in secret who they give to. Nobody cheats, and nobody gives the same thing twice.',
+  tagline: 'The surprise, without the duplicates.',
+  lead: 'Secret Santa and gift lists for the whole family.',
   create: 'Create an account',
   login: 'Log in',
   personalLink: {
     title: 'Got a personal link?',
     body: 'Open it directly: it works without an account.',
   },
-  what: 'What you do with it',
   santa: {
     kicker: 'Secret Santa',
     title: 'A truly secret draw',
@@ -73,13 +72,14 @@ export default {
     },
   },
   ai: {
-    title: 'Ask your favourite AI',
-    text: 'Under the Tree plugs into the AI you already use. You talk to it, it takes care of the list.',
+    kicker: 'Your AI',
+    title: 'You tell it, it takes care of it',
+    text: 'Plug in the AI you already use. You talk to it, it keeps the lists and prepares the Secret Santa.',
     examples: 'Examples of requests',
-    e1: '“Add a 16-inch bike to Leo’s list.”',
-    e2: '“What’s left to give Grandma?”',
-    e3: '“Say I’m giving the balance bike.”',
-    secret: 'The draw stays secret: no AI will know who gives to whom.',
+    e1: 'Add a 16-inch bike to Leo’s list.',
+    e2: 'What’s left to give Grandma?',
+    e3: 'Organise the Christmas Secret Santa, budget €30.',
+    found: 'You find everything in the app.',
   },
   ready: {
     title: 'Ready for this year?',

@@ -4,15 +4,14 @@ export default {
   title: 'Under the Tree: Wichteln und Wunschlisten',
   description:
     'Organisiere ein wirklich geheimes Wichteln und führe Wunschlisten für jeden Anlass. Kostenlos, ohne Werbung, ohne Tracker.',
-  tagline: 'Wichteln und Wunschlisten, für jeden Anlass.',
-  lead: 'Jede Person erfährt im Geheimen, wen sie beschenkt. Niemand schummelt, und niemand schenkt dasselbe doppelt.',
+  tagline: 'Die Überraschung, ohne doppelte Geschenke.',
+  lead: 'Wichteln und Wunschlisten für die ganze Familie.',
   create: 'Konto erstellen',
   login: 'Anmelden',
   personalLink: {
     title: 'Einen persönlichen Link bekommen?',
     body: 'Öffne ihn direkt: Er funktioniert ohne Konto.',
   },
-  what: 'Was du damit machst',
   santa: {
     kicker: 'Das Wichteln',
     title: 'Eine wirklich geheime Auslosung',
@@ -73,13 +72,14 @@ export default {
     },
   },
   ai: {
-    title: 'Frag deine Lieblings-KI',
-    text: 'Under the Tree verbindet sich mit der KI, die du schon nutzt. Du sprichst mit ihr, sie kümmert sich um die Liste.',
+    kicker: 'Deine KI',
+    title: 'Du sagst es ihr, sie kümmert sich darum',
+    text: 'Verbinde die KI, die du schon nutzt. Du sprichst mit ihr, sie führt die Listen und bereitet das Wichteln vor.',
     examples: 'Beispiele für Anfragen',
-    e1: '„Setz ein 16-Zoll-Fahrrad auf Leos Liste.“',
-    e2: '„Was fehlt noch für Oma?“',
-    e3: '„Sag, dass ich das Laufrad schenke.“',
-    secret: 'Die Auslosung bleibt geheim: Keine KI erfährt, wer wen beschenkt.',
+    e1: 'Setz ein 16-Zoll-Fahrrad auf Leos Liste.',
+    e2: 'Was fehlt noch für Oma?',
+    e3: 'Organisiere das Weihnachts-Wichteln, Budget 30 €.',
+    found: 'Du findest alles in der App wieder.',
   },
   ready: {
     title: 'Bereit für dieses Jahr?',

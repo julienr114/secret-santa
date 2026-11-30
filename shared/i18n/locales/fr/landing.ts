@@ -5,16 +5,14 @@ export default {
   title: 'Under the Tree : le Secret Santa et les listes de cadeaux',
   description:
     'Organise un Secret Santa vraiment secret et tiens des listes de cadeaux pour toutes les occasions. Gratuit, sans publicité, sans traceur.',
-  tagline:
-    'Le Secret Santa et les listes de cadeaux, pour toutes les occasions.',
-  lead: 'Chacun découvre en secret à qui il offre. Personne ne triche, et personne n’offre deux fois la même chose.',
+  tagline: 'La surprise, sans les doublons.',
+  lead: 'Le Secret Santa et les listes de cadeaux de toute la famille.',
   create: 'Créer un compte',
   login: 'Se connecter',
   personalLink: {
     title: 'Tu as reçu un lien personnel ?',
     body: 'Ouvre-le directement : il fonctionne sans compte.',
   },
-  what: 'Ce qu’on y fait',
   santa: {
     kicker: 'Le Secret Santa',
     title: 'Un tirage vraiment secret',
@@ -75,14 +73,14 @@ export default {
     },
   },
   ai: {
-    title: 'Demande-le à ton IA préférée',
-    text: 'Under the Tree se branche sur l’IA que tu utilises déjà. Tu lui parles, elle s’occupe de la liste.',
+    kicker: 'Ton IA',
+    title: 'Tu lui dis, elle s’en occupe',
+    text: 'Branche l’IA que tu utilises déjà. Tu lui parles, elle tient les listes et prépare le Secret Santa.',
     examples: 'Exemples de demandes',
-    e1: '« Ajoute un vélo 16 pouces à la liste de Léo. »',
-    e2: '« Qu’est-ce qu’il reste à offrir à Mamie ? »',
-    e3: '« Dis que j’offre la draisienne. »',
-    secret:
-      'Le tirage, lui, reste secret : aucune IA ne saura qui offre à qui.',
+    e1: 'Ajoute un vélo 16 pouces à la liste de Léo.',
+    e2: 'Qu’est-ce qu’il reste à offrir à Mamie ?',
+    e3: 'Organise le Secret Santa de Noël, budget 30 €.',
+    found: 'Tu retrouves tout dans l’application.',
   },
   ready: {
     title: 'Prêt pour cette année ?',

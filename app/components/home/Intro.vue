@@ -5,7 +5,8 @@
 // blocks are cards; on a large screen the blocks alternate text and a
 // phone drawn around a capture of the app, and « Et aussi » takes three
 // columns. Every block describes what exists, and the one on the AI is
-// there from the start (ticket 133).
+// there from the start (ticket 133), and since ticket 185 it is a section like
+// the others, right after « Les listes ».
 const { t, tk, locale, setLocale } = useT();
 
 /** The pictures of the large screen: made by scripts/landing-captures.ts. */
@@ -121,7 +122,7 @@ const contact = useContact();
               {{ t('common.appName') }}
             </h1>
             <p
-              class="font-display text-xl leading-tight font-semibold lg:hidden"
+              class="font-display text-[26px] leading-[1.15] font-bold lg:hidden"
             >
               {{ t('landing.tagline') }}
             </p>
@@ -189,12 +190,6 @@ const contact = useContact();
         </div>
       </section>
 
-      <h2
-        class="mt-3 px-1 text-xs font-bold tracking-[0.04em] text-toned uppercase lg:hidden"
-      >
-        {{ t('landing.what') }}
-      </h2>
-
       <section
         v-for="block in BLOCKS"
         :key="block.key"
@@ -255,6 +250,88 @@ const contact = useContact();
             :src="shot(block.shot)"
             :alt="tk(`landing.shots.${block.shotAlt}`)"
           />
+        </div>
+      </section>
+
+      <section
+        class="flex flex-col gap-3.5 rounded-[28px] bg-default p-5 shadow-card lg:grid lg:grid-cols-2 lg:items-center lg:gap-16 lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none"
+        data-testid="landing-ai"
+      >
+        <div class="flex flex-col gap-3.5 lg:order-2 lg:gap-4">
+          <div
+            class="flex items-center gap-3.5 lg:flex-col lg:items-start lg:gap-4"
+          >
+            <HomeTile emoji="💬" shade="lilac" large />
+            <div class="flex min-w-0 flex-col gap-1 lg:gap-1.5">
+              <p
+                class="text-xs font-bold tracking-[0.04em] text-primary uppercase"
+              >
+                {{ t('landing.ai.kicker') }}
+              </p>
+              <h2
+                class="font-display text-[22px] leading-[1.2] font-semibold lg:text-[34px] lg:leading-[1.15] lg:font-bold"
+              >
+                {{ t('landing.ai.title') }}
+              </h2>
+            </div>
+          </div>
+          <p
+            class="text-[15px] leading-[1.45] text-toned lg:text-lg lg:leading-normal"
+          >
+            {{ t('landing.ai.text') }}
+          </p>
+          <div
+            class="flex flex-col gap-2 lg:hidden"
+            role="group"
+            :aria-label="t('landing.ai.examples')"
+          >
+            <p
+              v-for="example in EXAMPLES"
+              :key="example"
+              class="max-w-75 self-start rounded-[18px_18px_18px_6px] bg-lilac-50 px-3.5 py-2.5 text-[15px] leading-[1.4]"
+            >
+              {{ tk(`landing.ai.${example}`) }}
+            </p>
+          </div>
+          <p class="text-sm leading-[1.45] text-toned lg:text-base">
+            {{ t('landing.ai.found') }}
+          </p>
+          <NuxtLink
+            to="/ia"
+            class="flex min-h-11 items-center gap-1 self-start text-[15px] font-bold lg:text-base"
+            data-testid="landing-ai-link"
+          >
+            {{ t('ia.title') }}
+            <UIcon
+              name="i-lucide-chevron-right"
+              class="size-4.5 text-dimmed"
+              aria-hidden="true"
+            />
+          </NuxtLink>
+        </div>
+        <div
+          class="hidden justify-center py-7 lg:order-1 lg:flex"
+          style="
+            background: radial-gradient(
+              closest-side,
+              rgba(230, 214, 248, 0.95) 0%,
+              rgba(230, 214, 248, 0) 100%
+            );
+          "
+        >
+          <div
+            class="flex flex-col gap-3"
+            role="group"
+            :aria-label="t('landing.ai.examples')"
+          >
+            <p
+              v-for="example in EXAMPLES"
+              :key="example"
+              class="max-w-80 self-start rounded-[18px_18px_18px_6px] bg-lilac-50 px-3.5 py-2.5 text-base leading-[1.4]"
+            >
+              {{ tk(`landing.ai.${example}`) }}
+            </p>
+          </div>
         </div>
       </section>
 
@@ -345,46 +422,6 @@ const contact = useContact();
             </span>
           </li>
         </ul>
-      </section>
-
-      <section
-        class="mt-3 flex flex-col gap-3.5 rounded-[18px] border border-lilac-300 bg-lilac-100 p-5 lg:mx-auto lg:w-full lg:max-w-3xl lg:p-8"
-        data-testid="landing-ai"
-      >
-        <h2 class="font-display text-[22px] leading-[1.2] font-semibold">
-          {{ t('landing.ai.title') }}
-        </h2>
-        <p class="text-[15px] leading-[1.45] text-lilac-700">
-          {{ t('landing.ai.text') }}
-        </p>
-        <div
-          class="flex flex-col gap-2"
-          role="group"
-          :aria-label="t('landing.ai.examples')"
-        >
-          <p
-            v-for="example in EXAMPLES"
-            :key="example"
-            class="max-w-70 self-start rounded-[24px_24px_24px_6px] bg-default px-3.5 py-2.5 text-[15px] leading-[1.4]"
-          >
-            {{ tk(`landing.ai.${example}`) }}
-          </p>
-        </div>
-        <p class="text-sm leading-[1.4] text-lilac-700">
-          {{ t('landing.ai.secret') }}
-        </p>
-        <NuxtLink
-          to="/ia"
-          class="flex min-h-11 items-center gap-1 self-start text-[15px] font-bold text-lilac-700"
-          data-testid="landing-ai-link"
-        >
-          {{ t('ia.title') }}
-          <UIcon
-            name="i-lucide-chevron-right"
-            class="size-4"
-            aria-hidden="true"
-          />
-        </NuxtLink>
       </section>
 
       <section

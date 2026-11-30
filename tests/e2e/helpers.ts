@@ -211,3 +211,25 @@ export const typeDate = async (page: Page, testid: string, digits: string) => {
   await segments.first().click();
   await page.keyboard.type(digits);
 };
+
+/**
+ * Waits until the server answers `path` with what is expected, instead of
+ * reading it once: a gesture of the page reaches the server a moment after
+ * it (ticket 195).
+ *
+ * @param api - A request context logged in as the person.
+ * @param path - The API path, e.g. `/api/lists/<id>`.
+ * @param expected - The status the server must answer.
+ * @returns Once the server answers it.
+ */
+export const serverAnswers = async (
+  api: APIRequestContext,
+  path: string,
+  expected: number,
+) => {
+  await expect
+    .poll(async () => (await api.get(path)).status(), {
+      message: `${path} should answer ${expected}`,
+    })
+    .toBe(expected);
+};

@@ -70,6 +70,7 @@ const finger = async (page: Page) => {
       to: { x: number; y: number },
     ) => {
       await send('touchStart', from);
+      // A long press is a duration: the finger stays down 450 ms to lift.
       await page.waitForTimeout(450);
       await expect(page.getByTestId('drag-ghost')).toBeVisible();
       for (const step of [1, 2, 3, 4, 5, 6]) {

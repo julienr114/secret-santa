@@ -66,9 +66,13 @@ test('ten events on a small screen: the bar stays on top, its content scrolls', 
     )
     .toBe(true);
   await page.mouse.wheel(0, 2000);
-  expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
-  expect(await content.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
-  expect((await bar.boundingBox())!.y).toBeCloseTo(top, 0);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrolled);
+  await expect
+    .poll(() => content.evaluate((el) => el.scrollTop))
+    .toBeGreaterThan(0);
+  await expect
+    .poll(async () => (await bar.boundingBox())!.y)
+    .toBeCloseTo(top, 0);
   await expect(last).toBeInViewport();
   // Adding the last event saves it at once; the bar stays unrolled.
   await last.click();

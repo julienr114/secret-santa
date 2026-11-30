@@ -8,7 +8,7 @@
 // lint and types, then only the unit tests related to the files changed
 // since `main` (committed or not), and only the end-to-end files named.
 // Before saying « fini », `--e2e`, the whole of it, once.
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -161,6 +161,23 @@ const e2e = (files: string[]) => {
   pass('les parcours');
 };
 
+/**
+ * The build for the end-to-end tests, started while the types and the unit
+ * tests run (ticket 195): it needs neither. The run then finds it built.
+ */
+const buildInTheMeantime = (): Promise<number | null> =>
+  new Promise((resolve) => {
+    const child = spawn(
+      'node',
+      ['--experimental-strip-types', '--no-warnings', 'scripts/e2e.ts'],
+      {
+        env: { ...process.env, E2E_BUILD_ONLY: '1' },
+        stdio: ['ignore', 'ignore', 'inherit'],
+      },
+    );
+    child.on('close', resolve);
+  });
+
 const quick = process.argv.includes('--vite');
 const named = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
 const started = performance.now();
@@ -170,6 +187,8 @@ timed('les textes', () => {
   checkWords(dictionaries);
   checkHardCodedTexts();
 });
+const building =
+  !quick && process.argv.includes('--e2e') ? buildInTheMeantime() : null;
 timed('lint', () => run('lint'));
 timed('types', () => run('typecheck'));
 if (quick) {
@@ -186,7 +205,10 @@ if (quick) {
   process.exit(0);
 }
 timed('tests unitaires', () => run('test'));
-if (process.argv.includes('--e2e')) e2e([]);
+if (building) {
+  if ((await building) !== 0) fail('La construction a échoué', []);
+  e2e([]);
+}
 console.log(
   `\npnpm controle : tout est passé (${((performance.now() - started) / 1000).toFixed(0)} s).`,
 );

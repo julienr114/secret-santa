@@ -370,7 +370,7 @@ test('guardian adds people, an exclusion, and runs an edition to the end', async
   await expect(
     page.getByText('Le Secret Santa Noël 2026 est clôturé'),
   ).toBeVisible();
-  expect(await page.getByTestId('journal').innerText()).not.toMatch(/offre/);
+  await expect(page.getByTestId('journal')).not.toContainText(/offre/);
   // An alert says what it means; the journal says what it is for.
   await page
     .getByRole('button', { name: 'Qu’est-ce que ça veut dire ?' })

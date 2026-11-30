@@ -611,9 +611,21 @@ const answerConfirm = (ok: boolean) => {
   confirm.value = null;
 };
 
-// A draft left with nothing in it goes, once the list itself is left.
-onBeforeRouteLeave((to) => {
-  const current = doc.value;
+// A draft left with nothing in it goes, once the list itself is left. Left
+// before the list was read, the page cannot say whether it is worth keeping:
+// it waits for it a moment (ticket 195), and leaves anyway if it does not
+// come.
+const READ_WAIT_MS = 1500;
+const readBeforeLeaving = async () => {
+  if (doc.value) return doc.value;
+  await Promise.race([
+    query.suspense().catch(() => undefined),
+    new Promise((resolve) => setTimeout(resolve, READ_WAIT_MS)),
+  ]);
+  return doc.value;
+};
+onBeforeRouteLeave(async (to) => {
+  const current = await readBeforeLeaving();
   // Its own pages (its message, a person's tastes) are still the list.
   const bare = stripLocale(to.path).path;
   const within =

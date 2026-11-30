@@ -6,31 +6,32 @@ import { apiLogin, hydrated } from './helpers';
 // its title), its links keep it, the choice of the language keeps the page,
 // and the old ways (`?lang=`, the cookie, the browser at the root) lead to
 // the address that says it.
-const lang = (page: import('@playwright/test').Page) =>
-  page.locator('html').getAttribute('lang');
+/** The language the page says, waited for: it follows the address a moment after. */
+const langIs = (page: import('@playwright/test').Page, lang: string) =>
+  expect(page.locator('html')).toHaveAttribute('lang', lang);
 
 test('each public page answers in the language of its address', async ({
   page,
 }) => {
   await page.goto('/en');
   await hydrated(page);
-  expect(await lang(page)).toBe('en');
+  await langIs(page, 'en');
   await expect(page.getByTestId('landing')).toContainText(
     'The surprise, without the duplicates.',
   );
   await page.goto('/de/ia');
   await hydrated(page);
-  expect(await lang(page)).toBe('de');
+  await langIs(page, 'de');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('KI');
   await page.goto('/en/login');
   await hydrated(page);
-  expect(await lang(page)).toBe('en');
+  await langIs(page, 'en');
   await expect(page.getByRole('heading', { level: 1 })).not.toContainText(
     'Ton adresse',
   );
   await page.goto('/ia');
   await hydrated(page);
-  expect(await lang(page)).toBe('fr');
+  await langIs(page, 'fr');
 });
 
 test('its links keep the language, as they are written and as they lead', async ({
@@ -88,12 +89,11 @@ test('the choice of the language keeps the page', async ({ page }) => {
   await page.getByRole('button', { name: /language/i }).click();
   await page.getByRole('menuitemcheckbox', { name: 'Deutsch' }).click();
   await expect(page).toHaveURL(/\/de\/ia$/);
-  // The attribute follows the address a moment after it: it is waited for.
-  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  await langIs(page, 'de');
   await page.getByRole('button', { name: /Sprache/i }).click();
   await page.getByRole('menuitemcheckbox', { name: 'Français' }).click();
   await expect(page).toHaveURL(/\/ia$/);
-  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  await langIs(page, 'fr');
   // Kept: the root now opens in French, whatever the browser says.
   await page.goto('/');
   await expect(page).toHaveURL(/\/$/);

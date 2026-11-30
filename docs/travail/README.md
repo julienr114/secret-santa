@@ -48,6 +48,20 @@ Un ticket ne recopie pas la spec : il y renvoie. Si le ticket et la spec se cont
 
 Personne n'écrit dans le fichier de l'autre : plus de conflit sur un plan commun.
 
+## Écrire un parcours stable
+
+Un parcours qui échoue une fois sur vingt coûte plus qu'il ne rapporte. Les règles (surveillées par `tests/e2eGuard.test.ts`) :
+
+- **Jamais de lecture immédiate d'un état asynchrone** : pas de `expect(await locator.textContent())`. Utiliser `await expect(locator).toHaveText(…)`, ou `expect.poll(() => …)` quand il n'y a pas d'assertion Playwright pour ça (taille, `naturalWidth`, réponse d'API).
+- **Après un geste qui part au serveur, attendre la réponse** (`page.waitForResponse`) ou poller l'API avant de quitter la page ou de lire l'état.
+- **Pas d'attente fixe** : `waitForTimeout` n'est admis qu'avec un commentaire qui dit pourquoi aucun signal ne peut être attendu. Un délai de l'application (ex. 7 s) se saute avec `page.clock.install()` puis `page.clock.fastForward(…)`. `networkidle` est interdit (sauf `csp.spec.ts`).
+- **Une assertion doit pouvoir échouer** : vérifier un état final précis (URL entière, titre), pas une expression qui correspond aussi à l'état de départ (ticket 195 : `/\/compte$/` correspondait à `/prenom?next=/compte`).
+- **Des adresses à soi** : chaque fichier crée ses comptes (`<nom>@example.com`), jamais ceux d'un autre ; les bases sont partagées entre les fichiers d'un même serveur.
+- **Des tests indépendants**, ou bien `test.describe.configure({ mode: 'serial' })` en tête du fichier, et on le dit : un test qui lit ce qu'un précédent a créé n'est pas lançable seul avec `-g`.
+- **Préparer par l'API** (`apiLogin`, requêtes) ce qui n'est pas ce que le parcours vérifie : l'interface ne sert qu'à ce qu'on teste.
+
+Quand un test échoue, `pnpm controle --e2e` donne `fichier:ligne` et la commande pour relancer le fichier entier.
+
 ## Les questions
 
 `questions.md` a deux parties : les questions ouvertes, les réponses données. Une question dit le ticket, ce qui bloque, les choix possibles et celui que l'on ferait. Une question ouverte ne bloque que ce qu'elle touche : le reste du ticket avance.

@@ -56,8 +56,11 @@ const seed = (baseURL: string): string =>
     },
   );
 
-/** One statement read on the local base of this run. */
-const rows = (sql: string): Record<string, unknown>[] => {
+/**
+ * Statements read on the local base of this run, in ONE call of wrangler
+ * (each call costs seconds): one list of rows per statement, in order.
+ */
+const read = (...sql: string[]): Record<string, unknown>[][] => {
   const out = execFileSync(
     'pnpm',
     [
@@ -70,64 +73,73 @@ const rows = (sql: string): Record<string, unknown>[] => {
       STATE,
       '--json',
       '--command',
-      sql,
+      sql.map((one) => `${one};`).join('\n'),
     ],
     { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
   );
-  return JSON.parse(out.slice(out.indexOf('[')))[0].results;
+  const parsed = JSON.parse(out.slice(out.indexOf('['))) as {
+    results: Record<string, unknown>[];
+  }[];
+  return parsed.map((one) => one.results);
 };
-
-const count = (sql: string): number =>
-  Number(Object.values(rows(sql)[0] ?? {})[0]);
+const first = (rows: Record<string, unknown>[] | undefined): number =>
+  Number(Object.values(rows?.[0] ?? {})[0]);
 
 test('the seed makes its world on an empty base, and goes through it once only', async ({
   baseURL,
 }) => {
   // Its own accounts are not there yet: nobody else uses these addresses.
   expect(
-    count(
-      `SELECT COUNT(*) FROM accounts WHERE email IN (${quoted([...WORLD, ADMIN])})`,
+    first(
+      read(
+        `SELECT COUNT(*) FROM accounts WHERE email IN (${quoted([...WORLD, ADMIN])})`,
+      )[0],
     ),
     'the base already holds accounts of the world of the seed',
   ).toBe(0);
 
-  const first = seed(baseURL!);
-  expect(first).toContain('Prêt');
+  const output = seed(baseURL!);
+  expect(output).toContain('Prêt');
   // No result of a draw is ever written by the script.
-  expect(first).not.toMatch(/offre à|gives to/i);
+  expect(output).not.toMatch(/offre à|gives to/i);
 
-  // The events, the Secret Santa by where they stand, the lists.
-  expect(count(`SELECT COUNT(*) FROM parties WHERE id IN ${EVENTS}`)).toBe(8);
-  expect(
-    rows(
-      `SELECT status, COUNT(*) AS n FROM secret_santas WHERE party_id IN ${EVENTS} GROUP BY status ORDER BY status`,
+  const countOf = (table: string, where: string) =>
+    `SELECT COUNT(*) FROM ${table} WHERE ${where}`;
+  const [events, santas, years, lists, claims, cousins] = read(
+    countOf('parties', `id IN ${EVENTS}`),
+    `SELECT status, COUNT(*) AS n FROM secret_santas WHERE party_id IN ${EVENTS} GROUP BY status ORDER BY status`,
+    `SELECT y.year AS year FROM secret_santas s JOIN party_years y ON y.id = s.year_id WHERE s.party_id IN (SELECT id FROM parties WHERE name = 'Famille Camille, Chez Mamie' AND created_by IN ${accounts(at(['camille']))}) ORDER BY y.year`,
+    countOf('gift_lists', `id IN ${LISTS}`),
+    countOf('gift_claims', `list_id IN ${LISTS}`),
+    countOf(
+      'persons',
+      `active = 1 AND party_id IN (SELECT id FROM parties WHERE name = 'Le grand Noël des cousins' AND created_by IN ${accounts(at(['jeanne']))})`,
     ),
-  ).toEqual([
+  ) as [
+    Record<string, unknown>[],
+    Record<string, unknown>[],
+    Record<string, unknown>[],
+    Record<string, unknown>[],
+    Record<string, unknown>[],
+    Record<string, unknown>[],
+  ];
+  // The events, the Secret Santa by where they stand, the lists.
+  expect(first(events)).toBe(8);
+  expect(santas).toEqual([
     { status: 'closed', n: 2 },
     { status: 'drawn', n: 3 },
     { status: 'preparing', n: 3 },
   ]);
   // The family has its two years over, and its year to come.
-  expect(
-    rows(
-      `SELECT y.year AS year FROM secret_santas s JOIN party_years y ON y.id = s.year_id WHERE s.party_id IN (SELECT id FROM parties WHERE name = 'Famille Camille, Chez Mamie' AND created_by IN ${accounts(at(['camille']))}) ORDER BY y.year`,
-    ).map((row) => row.year),
-  ).toEqual([2024, 2025, 2026]);
-  expect(count(`SELECT COUNT(*) FROM gift_lists WHERE id IN ${LISTS}`)).toBe(7);
-  expect(
-    count(`SELECT COUNT(*) FROM gift_claims WHERE list_id IN ${LISTS}`),
-  ).toBe(8);
+  expect(years.map((row) => row.year)).toEqual([2024, 2025, 2026]);
+  expect(first(lists)).toBe(7);
+  expect(first(claims)).toBe(8);
   // « Le grand Noël des cousins » is full.
-  expect(
-    count(
-      `SELECT COUNT(*) FROM persons WHERE active = 1 AND party_id IN (SELECT id FROM parties WHERE name = 'Le grand Noël des cousins' AND created_by IN ${accounts(at(['jeanne']))})`,
-    ),
-  ).toBe(30);
+  expect(first(cousins)).toBe(30);
 
   // A second run says the world is there and changes nothing.
-  const before = count(`SELECT COUNT(*) FROM parties WHERE id IN ${EVENTS}`);
   expect(seed(baseURL!)).toContain('existe déjà');
-  expect(count(`SELECT COUNT(*) FROM parties WHERE id IN ${EVENTS}`)).toBe(
-    before,
+  expect(first(read(countOf('parties', `id IN ${EVENTS}`))[0])).toBe(
+    first(events),
   );
 });

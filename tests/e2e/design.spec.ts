@@ -60,9 +60,9 @@ test('the style guide shows the edition components', async ({ page }) => {
   // loads (lot 15).
   const emoji = page.locator('img[src^="/emoji/"]').first();
   await expect(emoji).toBeVisible();
-  expect(
-    await emoji.evaluate((img: HTMLImageElement) => img.naturalWidth),
-  ).toBe(64);
+  await expect
+    .poll(() => emoji.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBe(64);
 
   // Ten people or fewer: no search.
   await page.getByRole('button', { name: 'UiPersonPicker (5)' }).click();

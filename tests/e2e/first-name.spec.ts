@@ -147,7 +147,13 @@ test('every other page sends a proved address back to its first name', async ({
   await expect(page).toHaveURL(/\/prenom\?next=(%2F|\/)compte/);
   await page.getByLabel('Ton prénom').fill('Noé');
   await page.getByTestId('first-name-submit').click();
-  await expect(page).toHaveURL(/\/compte$/);
+  // `/compte` is not a page a login leads back to (`safeNext`: a list, an
+  // invitation, a personal page, `/ia`): the home opens, named. The URL is
+  // read without its query: `/prenom?next=/compte` also ends with `/compte`,
+  // and a test that took it for the account page passed before the page
+  // had moved and failed after (ticket 195).
+  await expect(page).toHaveURL(/^[^?]*\/$/);
+  await expect(heading(page)).toHaveText('Bonjour Noé');
 });
 
 test('« Créer un compte » gives the first name at once: no second question', async ({

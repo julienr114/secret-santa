@@ -26,7 +26,7 @@ Elle fait les textes, le lint et les types, puis **seulement les tests unitaires
 pnpm controle --e2e
 ```
 
-Tous les parcours, sur plusieurs serveurs en parallèle (`scripts/e2e.ts`) : l'application est construite une fois (pas du tout si rien n'a changé hors de `tests/` et `docs/` depuis la dernière), puis `E2E_SERVERS` serveurs (3 par défaut) se partagent les fichiers, chacun avec sa base jetable (`.wrangler/e2e-<port>`). Un fichier n'est jamais coupé entre deux serveurs. Chaque étape dit son temps.
+Tous les parcours, sur plusieurs serveurs en parallèle (`scripts/e2e.ts`) : l'application est construite une fois (pas du tout si rien n'a changé hors de `tests/` et `docs/` depuis la dernière), puis `E2E_SERVERS` serveurs (3 par défaut) se partagent les fichiers, chacun avec sa base jetable (`.wrangler/e2e-<port>`). Un fichier n'est jamais coupé entre deux serveurs. Chaque étape dit son temps. Les fichiers sont partagés selon leur durée mesurée (`scripts/e2e-durations.json`, remis à jour après un passage complet réussi) ; la construction se fait pendant les types et les tests unitaires. Un échec affiche fichier:ligne, la première ligne du message et la commande pour relancer le fichier entier (les tests d'un fichier se suivent : `-g` seul peut échouer pour une autre raison). `E2E_RETRIES=1` donne un second essai et liste chaque test qui en a eu besoin ; `E2E_MAX_FLAKY` (0 par défaut) fixe le seuil d'échec.
 
 `pnpm test:e2e` tout court lance un seul serveur : c'est l'outil pour déboguer un fichier (`pnpm test:e2e tests/e2e/home.spec.ts`).
 

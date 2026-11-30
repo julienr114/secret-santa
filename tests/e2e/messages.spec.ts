@@ -9,6 +9,7 @@ test('a message is a dark bar, one at a time; « Annuler » undoes, an error sta
   page,
 }) => {
   test.setTimeout(60_000);
+  await page.clock.install();
   await loginAsSuper(page, 'super-design@example.com');
   await page.goto('/admin/guide-de-style');
   await hydrated(page);
@@ -103,7 +104,9 @@ test('a message is a dark bar, one at a time; « Annuler » undoes, an error sta
   await expect(
     page.locator('[role="alert"][aria-live="assertive"]'),
   ).toContainText('n’est pas parti');
-  await page.waitForTimeout(7000);
+  // Seven seconds go by at once (the clock of the page): what did not work
+  // is still there, no real wait.
+  await page.clock.fastForward(7000);
   await expect(failed).toBeVisible();
   await page.getByRole('button', { name: 'Fermer' }).click();
   await expect(failed).toHaveCount(0);

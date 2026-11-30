@@ -5,8 +5,12 @@ import { apiLogin, hydrated } from './helpers';
 // `/ia/outils` may be indexed, with a title, a description, an address and
 // a picture; every other page keeps its `noindex`; `/robots.txt` and
 // `/sitemap.xml` say the same.
-const robots = (page: Page) =>
-  page.locator('meta[name="robots"]').getAttribute('content');
+/** What the page tells the robots, waited for as every read of the page. */
+const robotsAre = (page: Page, content: string, message?: string) =>
+  expect(page.locator('meta[name="robots"]'), message).toHaveAttribute(
+    'content',
+    content,
+  );
 const meta = (page: Page, key: string) =>
   page.locator(`meta[property="${key}"], meta[name="${key}"]`).first();
 
@@ -29,7 +33,7 @@ for (const { path, title, hook } of OPEN) {
     // Not hidden by a header either.
     expect(response?.headers()['x-robots-tag']).toBeUndefined();
     await hydrated(page);
-    expect(await robots(page)).toBe('index, follow');
+    await robotsAre(page, 'index, follow');
     await expect(page).toHaveTitle(title);
     await expect(meta(page, 'description')).toHaveAttribute(
       'content',
@@ -80,7 +84,7 @@ test('every other page keeps its noindex', async ({ page }) => {
     '/signaler',
   ]) {
     await page.goto(path);
-    expect(await robots(page), path).toBe('noindex');
+    await robotsAre(page, 'noindex', path);
   }
 });
 
@@ -90,7 +94,7 @@ test('the home of an account is not indexed, only the presentation is', async ({
   await apiLogin(page.request, 'search-engines@example.com');
   await page.goto('/');
   await hydrated(page);
-  expect(await robots(page)).toBe('noindex');
+  await robotsAre(page, 'noindex');
 });
 
 test('a link by a token is closed in its answer, whatever the page', async ({

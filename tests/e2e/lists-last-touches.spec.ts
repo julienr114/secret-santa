@@ -139,7 +139,9 @@ test('each person in two columns, a thread, and their tastes in a paragraph', as
   await expect(tastes).toContainText(
     'À éviter : les peluches, il en a trop. Côté cadeaux, Léo préfère quelque chose à garder plutôt qu’à consommer. Léo aime la surprise.',
   );
-  expect((await tastes.boundingBox())?.height ?? 0).toBeGreaterThan(folded);
+  await expect
+    .poll(async () => (await tastes.boundingBox())?.height ?? 0)
+    .toBeGreaterThan(folded);
   // Not kept from one visit to the next.
   await page.reload();
   await hydrated(page);
@@ -311,9 +313,9 @@ test('at 320 px wide, nothing goes past the edge', async () => {
     await page.goto(path);
     await hydrated(page);
     await expect(page.getByText('Circuit de billes')).toBeVisible();
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth),
-    ).toBeLessThanOrEqual(320);
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+      .toBeLessThanOrEqual(320);
     await page.close();
   }
 });

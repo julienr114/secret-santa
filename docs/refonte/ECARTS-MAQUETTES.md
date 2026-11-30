@@ -613,3 +613,10 @@ Règle : une ligne s'ajoute ici dès qu'un écran codé s'écarte d'une maquette
 | `LandingDesktop` | Les téléphones dessinés arrivent en pivotant (38° au lieu de 16°, 40 px plus bas, à moitié transparents) et se posent dans leur pose dessinée quand leur bord haut arrive à 55 % de la hauteur de la fenêtre ; ils repartent en arrière si l'on remonte. Écran large seulement, sans « mouvement réduit ». La maquette est fixe. | Julien, le 30 novembre 2026 |
 | `Landing`, `LandingDesktop` | Les trois bulles de l'IA viennent l'une après l'autre (0,8 s entre deux, glissées de la droite en 0,3 s) quand la section est vue, et restent. Le texte est dans la page dès le début ; sans script ou avec « mouvement réduit », elles sont toutes là. La maquette les montre déjà posées. | Julien, le 30 novembre 2026 |
 
+## Les animations de la page de présentation, suite (30 novembre 2026, tickets 198 et 199)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `LandingDesktop` | À la sortie par le haut (bord haut sous 15 % de la hauteur), un téléphone pivote dans l'autre sens (38°), monte de 36 px et s'efface à moitié ; il flotte aussi avec le défilement (8 px, 1,2°, décalé d'un téléphone à l'autre), les deux du haut compris. Même condition qu'à l'arrivée : écran large, sans « mouvement réduit ». La maquette est fixe. | Julien, le 30 novembre 2026 |
+| `Landing`, `LandingDesktop` | Les trois bulles de l'IA font place à une conversation en boucle : la demande se tape à la main dans un champ, part en bulle violette, trois points, la réponse en bulle claire (trois réponses ajoutées, `landing.ai.r1` à `r3`), pause, échange suivant, effacement après le troisième. Elle ne tourne que vue à 60 % et onglet visible ; avec « mouvement réduit » ou sans script, les trois échanges sont posés. Les échanges sont aussi écrits hors de l'animation pour les lecteurs d'écran. La maquette montre trois bulles. | Julien, le 30 novembre 2026 |
+| `Landing`, `LandingDesktop` | La barre du haut n'a plus de choix de langue (celui du pied de page reste). | Julien, le 30 novembre 2026 |

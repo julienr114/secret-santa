@@ -56,4 +56,6 @@ Julien, le 30 novembre 2026, après avoir vu les premières animations au défil
 
 ## Compte rendu
 
-À remplir par Claude Code à la fin.
+Fait. `scrollReveal.ts` donne une seule pose réversible (arrivée, sortie dans l'autre sens, flottement déphasé, bornes testées) ; `useScrollFrame` est l'unique écoute du défilement (une lecture par image) ; `Phone.vue` la lit. `landingChat.ts` (`chatState`, `chatView`, testés à chaque frontière) conduit `Chat.vue` : saisie à la main, envoi, points, réponse, pause, effacement, boucle, seulement vue à 60 % et onglet visible ; les trois échanges sont aussi écrits dans la page (`landing-ai-text`), posés avec « mouvement réduit ». Réponses `landing.ai.r1`–`r3` en trois langues ; l'ancienne clé `examples` et les bulles successives retirées. Playwright lit `data-step`, `data-exchange`, `data-typed`, `data-exit`, `data-rise` sans attente fixe ; le tour complet de la boucle (effacement, retour au premier) est prouvé par Vitest, pas par Playwright (trop long).
+
+**Contrôle** : `pnpm controle --e2e` passé le 30 novembre 2026, groupé avec l'autre ticket du lot (198 et 199 : 1423 tests unitaires, 350 parcours en trois parties, 293 s). Plusieurs passages avaient échoué avant, pour des raisons sans rapport avec le code : un test de style (`flex-end` rendu `flow-end` par le navigateur), puis des conflits de ports et de dossiers temporaires entre deux contrôles lancés en même temps.

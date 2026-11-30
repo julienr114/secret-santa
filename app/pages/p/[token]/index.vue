@@ -37,7 +37,7 @@ const personal = usePersonalQuery(token);
 // home (docs/spec/v3/navigation.md). Opened by its link without a
 // session, none.
 const { loggedIn } = useUserSession();
-const parent = useParent('draw', '/');
+const parent = useParent('/');
 const back = computed(() => (loggedIn.value ? parent.value : undefined));
 // My page opened: its news are seen (ticket 120).
 useSeen(() => ({ token: token.value, target: 'santa' }));

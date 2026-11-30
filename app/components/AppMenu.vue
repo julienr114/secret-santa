@@ -20,7 +20,9 @@ const me = computed(() => account.data.value);
 
 const logout = useLogoutMutation();
 const onLogout = () =>
-  logout.mutate(undefined, { onSuccess: () => navigateTo(LOGIN) });
+  logout.mutate(undefined, {
+    onSuccess: () => navigateTo(LOGIN, { replace: true }),
+  });
 const choosing = ref(false);
 const languages = computed(() =>
   LOCALES.map((code) => ({

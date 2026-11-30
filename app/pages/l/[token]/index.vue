@@ -54,7 +54,7 @@ const errorMessage = useErrorMessage();
 const { loggedIn } = useUserSession();
 // « Retour », for someone logged in: where the list was opened from, or the
 // home (docs/spec/v3/navigation.md). Without a session, none.
-const back = useParent('list', '/');
+const back = useParent('/');
 // What the address carries from a draw (lot 27 ter): `anonyme` asks for
 // the anonymous mode, `p` is the participation of the one who gives,
 // signed. Sent along as they are: the server alone decides. Kept on

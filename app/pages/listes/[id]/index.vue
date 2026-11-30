@@ -56,7 +56,7 @@ const route = useRoute();
 const id = computed(() => String(route.params.id));
 // « Retour »: where the list was opened from, or the home
 // (docs/spec/v3/navigation.md).
-const back = useParent('list', '/');
+const back = useParent('/');
 const { t, tk, locale } = useT();
 const query = useListQuery(id);
 const update = useUpdateListMutation(id);
@@ -272,7 +272,7 @@ const onAgain = () => {
     { icon: current.list.icon, from: current.list.id },
     {
       onSuccess: ({ id: created }) =>
-        navigateTo(`/listes/${created}?nouvelle=1`),
+        navigateTo(`/listes/${created}?nouvelle=1`, { replace: true }),
       onError: (error) => toast.failed(errorMessage(error)),
     },
   );

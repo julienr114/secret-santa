@@ -60,7 +60,7 @@ const context = computed(() =>
     ? [{ label: list.data.value.list.title, to: `/listes/${id.value}` }]
     : [],
 );
-const parentOfPage = useParentOfPage();
+const leavePage = useLeavePage();
 const day = (iso: string, month = true) =>
   new Intl.DateTimeFormat(locale.value, {
     day: 'numeric',
@@ -106,13 +106,9 @@ const onRemove = (holder: Holder) =>
           ? t('lists.holders.left')
           : t('lists.holders.removed', { name: holder.name }),
       );
-      // The list I left is no longer mine to open: where « Retour » would
-      // have led from it.
-      if (holder.me) {
-        return navigateTo(parentOfPage(`/listes/${id.value}`, '/'), {
-          replace: true,
-        });
-      }
+      // The list I left is no longer mine to open: the screen before it,
+      // the list and its pages left behind.
+      if (holder.me) return leavePage(`/listes/${id.value}`, '/');
     },
     onError,
   });

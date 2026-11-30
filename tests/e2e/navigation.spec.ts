@@ -200,3 +200,115 @@ test('`/listes` typed by hand: the home', async ({ page }) => {
   await expect(page).toHaveURL(/\/$/);
   await expect(heading(page)).toHaveText('Bonjour Hugo');
 });
+
+// « Retour » like an app (ticket 192, docs/decisions/2026-11-30-retour-comme-
+// une-app.md): the button and the gesture of the phone always lead to the
+// same place, the screen before.
+const LEAVES = [
+  ['« Retour »', (page: Page) => back(page).click()],
+  ['the gesture of the phone', (page: Page) => page.goBack()],
+] as const;
+
+// One login for both ways of leaving: an address is sent only so many
+// links an hour.
+test('a page of input validated is left behind, and the screens before come back in order, by « Retour » and by the gesture', async ({
+  page,
+}) => {
+  await apiLogin(page.request, CAMILLE);
+  for (const [how, leave] of LEAVES) {
+    await page.goto(`/e/${state.slug}`);
+    await hydrated(page);
+    await page.getByTestId('party-list').first().click();
+    await expect(page).toHaveURL(new RegExp(`/listes/${state.listId}$`));
+    const leo = page.getByTestId('list-person').filter({ hasText: 'Léo' });
+    await leo.getByTestId('person-menu').click();
+    await page.getByRole('menuitem', { name: 'Sa fiche et ses goûts' }).click();
+    await expect(heading(page), how).toHaveText('Léo');
+    await page.locator('a[href*="/taille"]').first().click();
+    await page.getByTestId('member-field').fill('6 ans');
+    await page.getByRole('button', { name: 'Valider' }).click();
+    // « Valider » goes back to the page of Léo, the input page is no more.
+    await expect(heading(page), how).toHaveText('Léo');
+    await expect(page).not.toHaveURL(/\/taille/);
+    await leave(page);
+    await expect(page, how).toHaveURL(new RegExp(`/listes/${state.listId}$`));
+    await leave(page);
+    await expect(page, how).toHaveURL(new RegExp(`/e/${state.slug}$`));
+  }
+});
+
+test('a list opened by an address typed leads to its default parent, which replaces it', async ({
+  page,
+}) => {
+  await apiLogin(page.request, CAMILLE);
+  await page.goto('/quoi-de-neuf');
+  await hydrated(page);
+  await page.goto(`/listes/${state.listId}`);
+  await hydrated(page);
+  // Nothing before it in the visit: « Retour » opens the default parent.
+  await back(page).click();
+  await expect(heading(page)).toHaveText('Bonjour Camille');
+  // The gesture does not lead back to the list that was left.
+  await page.goBack();
+  await expect(page).not.toHaveURL(new RegExp(`/listes/${state.listId}`));
+});
+
+test('the tabs do not pile up in the history', async ({ page }) => {
+  await apiLogin(page.request, 'back-tabs@example.com');
+  await page.goto('/');
+  await hydrated(page);
+  const bar = page.getByTestId('tab-bar');
+  await bar.getByRole('link', { name: 'Quoi de neuf' }).click();
+  await expect(page).toHaveURL(/\/quoi-de-neuf$/);
+  await bar.getByRole('link', { name: 'Accueil' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  // « Quoi de neuf » is not in the way of the gesture of the phone.
+  await page.goBack();
+  await expect(page).not.toHaveURL(/\/quoi-de-neuf/);
+});
+
+test('touching the tab one is on goes back to the top of its page', async ({
+  page,
+}) => {
+  await apiLogin(page.request, 'back-top@example.com');
+  await page.goto('/');
+  await hydrated(page);
+  await page.evaluate(() => window.scrollTo(0, 400));
+  const bar = page.getByTestId('tab-bar');
+  await bar.getByRole('link', { name: 'Accueil' }).click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test('making a list for an event: the list is the screen, and the gesture of the phone goes back to the home', async ({
+  page,
+}) => {
+  await apiLogin(page.request, 'back-new@example.com');
+  const year = new Date().getFullYear() + 1;
+  await page.request.post('/api/parties', {
+    data: {
+      category: 'christmas',
+      name: 'Fête Retour',
+      date: `${year}-12-25`,
+      recurring: true,
+      memberIds: [],
+    },
+  });
+  await page.goto('/');
+  await hydrated(page);
+  await page
+    .getByTestId('tab-bar')
+    .getByRole('button', { name: 'Créer' })
+    .click();
+  const sheet = page.getByRole('dialog', { name: 'Créer' });
+  await sheet.getByTestId('create-list').click();
+  // The sheet keeps its place and changes its title: « Pour quelle occasion ? ».
+  await page
+    .getByRole('dialog', { name: 'Pour quelle occasion ?' })
+    .getByRole('button', { name: 'Continuer' })
+    .click();
+  await expect(page).toHaveURL(/\/listes\/[^/?]+/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});

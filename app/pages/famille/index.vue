@@ -18,7 +18,7 @@ const toast = useMessages();
 const errorMessage = useErrorMessage();
 const query = useFamilyQuery();
 const create = useCreateMemberMutation();
-const back = useParent('people', '/');
+const back = useParent('/');
 const members = computed(() => query.data.value?.members ?? []);
 useHead({ title: () => `${t('lists.family.title')} — ${t('common.appName')}` });
 

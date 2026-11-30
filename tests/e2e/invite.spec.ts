@@ -130,9 +130,11 @@ test('the organiser opens the link of a Secret Santa from its participants', asy
   await expect(
     page.getByRole('button', { name: /^Places restantes/ }),
   ).toContainText('2');
+  // « Retour » goes back to the screen before (ticket 192): the page the
+  // link was asked from, not the parent in the tree.
   await page.getByRole('button', { name: 'Retour' }).click();
   await expect(page).toHaveURL(
-    new RegExp(`/admin/${SLUG}/editions/${state.editionId}$`),
+    new RegExp(`/admin/${SLUG}/editions/${state.editionId}/ajouter$`),
   );
 
   // The old address of the event's link leads to its members.

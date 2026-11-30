@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { tabOf, type Tab } from '#shared/utils/navigation';
+import { isTabPage, tabOf, type Tab } from '#shared/utils/navigation';
 import { staleNotifications } from '#shared/utils/notifications';
 import { useNewsCountQuery } from '~/composables/queries/useNews';
 import { useAdminBadgeQuery } from '~/composables/queries/useAdmin';
@@ -71,6 +71,20 @@ const links = computed(() => ({
     label: t('common.tabs.admin'),
   },
 }));
+/**
+ * A touch on a tab (docs/spec/v3/navigation.md, règle 4): the page of the
+ * tab replaces the one shown, so the tabs do not pile up in the history;
+ * on the tab's own page, the page goes back to its top instead, gently
+ * unless the person asked for less movement.
+ * @param event - The touch.
+ * @param to - The page of the tab.
+ */
+const onTab = (event: Event, to: string) => {
+  if (!isTabPage(route.path, to)) return;
+  event.preventDefault();
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+};
 const isSuper = computed(() => user.value?.role === 'super_admin');
 // The badge of « Admin »: what waits for a decision (ticket 127).
 const adminBadge = useAdminBadgeQuery(isSuper);
@@ -99,6 +113,8 @@ const TAB =
       <li>
         <NuxtLink
           :to="links.home.to"
+          replace
+          data-testid="tab-home"
           :class="[
             TAB,
             current === 'home'
@@ -106,6 +122,7 @@ const TAB =
               : 'font-semibold text-toned',
           ]"
           :aria-current="current === 'home' ? 'page' : undefined"
+          @click="onTab($event, links.home.to)"
         >
           <UIcon :name="links.home.icon" class="size-5" />
           {{ links.home.label }}
@@ -125,6 +142,8 @@ const TAB =
       <li v-for="tab in after" :key="tab">
         <NuxtLink
           :to="links[tab].to"
+          replace
+          :data-testid="`tab-${tab}`"
           :class="[
             TAB,
             current === tab
@@ -132,6 +151,7 @@ const TAB =
               : 'font-semibold text-toned',
           ]"
           :aria-current="current === tab ? 'page' : undefined"
+          @click="onTab($event, links[tab].to)"
         >
           <span class="relative flex">
             <UIcon :name="links[tab].icon" class="size-5" />

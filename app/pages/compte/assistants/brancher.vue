@@ -14,11 +14,11 @@ definePageMeta({
   layout: 'admin',
   middleware: async () => {
     const { loggedIn, user, fetch } = useUserSession();
-    if (!loggedIn.value) return navigateTo('/login');
+    if (!loggedIn.value) return navigateTo('/login', { replace: true });
     if (user.value?.role === 'member') await fetch();
     return user.value?.role === 'super_admin'
       ? undefined
-      : navigateTo('/compte/assistants');
+      : navigateTo('/compte/assistants', { replace: true });
   },
 });
 const { t } = useT();

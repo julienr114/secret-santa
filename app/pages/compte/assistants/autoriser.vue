@@ -16,7 +16,9 @@ definePageMeta({
   middleware: (to) => {
     const { loggedIn } = useUserSession();
     if (!loggedIn.value) {
-      return navigateTo(`${LOGIN}?next=${encodeURIComponent(to.fullPath)}`);
+      return navigateTo(`${LOGIN}?next=${encodeURIComponent(to.fullPath)}`, {
+        replace: true,
+      });
     }
     return undefined;
   },

@@ -45,7 +45,7 @@ watch(
   async (code) => {
     if (code !== 401 || import.meta.server) return;
     await clear();
-    await navigateTo(LOGIN);
+    await navigateTo(LOGIN, { replace: true });
   },
   { immediate: true },
 );

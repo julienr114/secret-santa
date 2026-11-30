@@ -21,7 +21,7 @@ const route = useRoute();
 const slug = computed(() => String(route.params.slug));
 const page = usePartyQuery(slug);
 // « Retour »: the home, or « Quoi de neuf » when opened from there.
-const back = useParent('event', '/');
+const back = useParent('/');
 const data = computed(() => page.data.value);
 // The event opened: its news are seen (ticket 120).
 useSeen(() =>
@@ -104,7 +104,7 @@ const onLeave = () =>
       const name = data.value?.party.name ?? '';
       leaving.value = false;
       toast.done(t('party.leave.done', { name }));
-      await navigateTo('/');
+      await navigateTo('/', { replace: true });
     },
     onError: (error) => toast.failed(errorMessage(error)),
   });

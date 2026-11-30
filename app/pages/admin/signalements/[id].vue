@@ -16,6 +16,7 @@ const id = computed(() => String(route.params.id));
 const { t, tk, locale } = useT();
 const toast = useMessages();
 const errorMessage = useErrorMessage();
+const goBack = useGoBack();
 const queryClient = useQueryClient();
 useHead({
   title: () => `${t('moderation.admin.title')} — ${t('common.appName')}`,
@@ -81,7 +82,8 @@ const send = async (what: Decision) => {
     );
     reason.value = '';
     await queryClient.invalidateQueries({ queryKey: ['admin', 'reports'] });
-    if (what !== 'reopen') await navigateTo('/admin/signalements');
+    // The decision is made: back to the queue, the screen before.
+    if (what !== 'reopen') await goBack('/admin/signalements');
   } catch (error) {
     toast.failed(errorMessage(error));
   } finally {

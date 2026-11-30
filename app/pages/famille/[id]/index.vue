@@ -39,7 +39,7 @@ const update = useUpdateMemberMutation(id);
 const member = computed(() => query.data.value?.member);
 // « Retour »: the list, my page of a Secret Santa or « Mes proches » it
 // was opened from; else the list named in the address, else « Mes proches ».
-const back = useParent('person', () =>
+const back = useParent(() =>
   listId.value ? `/listes/${listId.value}` : '/famille',
 );
 useHead({

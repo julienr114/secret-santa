@@ -74,7 +74,7 @@ const label = computed(
 useHead({ title: () => `${label.value} — ${t('common.appName')}` });
 // « Retour »: its event, or the home or « Quoi de neuf » when opened from
 // there.
-const back = useParent('edition', () => `/e/${slug.value}`);
+const back = useParent(() => `/e/${slug.value}`);
 const screen = computed(() => ({ back: back.value }));
 const subtitle = computed(() =>
   [

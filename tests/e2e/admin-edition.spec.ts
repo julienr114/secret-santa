@@ -196,11 +196,10 @@ test('guardian adds people, an exclusion, and runs an edition to the end', async
   // Before the draw, a tap on Hugo opens his page in the group.
   await page.getByText('Hugo', { exact: true }).click();
   await expect(page).toHaveURL(/\/membres\//);
-  // « Retour » goes up the tree: to the members, not to the edition.
+  // « Retour » goes back to the screen before (ticket 192): the edition,
+  // where Hugo was tapped, not the members of the tree above.
   await page.getByRole('button', { name: 'Retour' }).click();
-  await expect(page).toHaveURL(/\/membres$/);
-  await page.goBack();
-  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`${editionUrl}$`));
   await hydrated(page);
 
   await page.getByRole('button', { name: 'Lancer le tirage' }).click();

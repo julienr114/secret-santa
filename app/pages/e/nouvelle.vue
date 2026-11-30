@@ -105,11 +105,11 @@ const { createFor } = useListOccasion();
  */
 const after = async (slug: string) => {
   if (route.query.pour === 'secret-santa') {
-    return navigateTo(`/admin/${slug}/editions/nouvelle`);
+    return navigateTo(`/admin/${slug}/editions/nouvelle`, { replace: true });
   }
   return route.query.pour === 'liste'
     ? createFor(slug)
-    : navigateTo(`/e/${slug}`);
+    : navigateTo(`/e/${slug}`, { replace: true });
 };
 const submit = () => {
   if (!ready.value || !form.value.category || !date.value) return;

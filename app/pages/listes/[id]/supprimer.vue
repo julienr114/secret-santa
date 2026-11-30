@@ -18,7 +18,7 @@ const { t } = useT();
 const toast = useMessages();
 const errorMessage = useErrorMessage();
 const goBack = useGoBack();
-const parentOfPage = useParentOfPage();
+const leavePage = useLeavePage();
 const query = useListQuery(id);
 const remove = useDeleteListForGoodMutation();
 const doc = computed(() => query.data.value);
@@ -48,10 +48,8 @@ const onRemove = () =>
   remove.mutate(id.value, {
     onSuccess: () => {
       toast.done(t('lists.delete.done'));
-      // Where « Retour » would have led from the list.
-      return navigateTo(parentOfPage(`/listes/${id.value}`, '/'), {
-        replace: true,
-      });
+      // The screen before the list, the list and this page left behind.
+      return leavePage(`/listes/${id.value}`, '/');
     },
     onError: (error) => toast.failed(errorMessage(error)),
   });

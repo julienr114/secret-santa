@@ -31,7 +31,9 @@ watch(digits, async (code) => {
     {
       onSuccess: async (result) => {
         await refreshSession();
-        await navigateTo(afterLogin(result, props.next ?? null));
+        await navigateTo(afterLogin(result, props.next ?? null), {
+          replace: true,
+        });
       },
       onError: () => {
         typed.value = '';

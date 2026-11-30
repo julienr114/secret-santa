@@ -32,7 +32,7 @@ useHead({
   title: () =>
     `${title.value} — ${data.value?.party.name ?? ''} — ${t('common.appName')}`,
 });
-const back = useParent('year', () =>
+const back = useParent(() =>
   route.query.depuis === 'evenement'
     ? `/e/${slug.value}`
     : '/evenements-passes',

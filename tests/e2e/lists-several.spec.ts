@@ -207,6 +207,14 @@ test('linked to his account, Hugo writes his own ideas, and only his', async () 
   expect(JSON.stringify(seen)).not.toContain(HUGO);
 
   // Camille finds his idea in her document; his name is not hers to write.
+  // His idea is on the server first: on a slow machine she read before it.
+  await expect
+    .poll(async () =>
+      JSON.stringify(
+        await (await hugo.request.get(`/api/l/${state.token}`)).json(),
+      ),
+    )
+    .toContain('Un bon couteau');
   await camille.goto(`/listes/${state.listId}`);
   await hydrated(camille);
   // (Léo's section names Hugo too, who gives him a gift.)

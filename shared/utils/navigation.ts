@@ -1,24 +1,8 @@
-// « Retour » goes up the tree of pages, never simply back in the browser's
-// history (decided by Julien on 18 November 2026): every screen names its
-// parent (docs/ARBORESCENCE.md). When the page before in the history is
-// that parent, going back keeps the history tidy; otherwise the parent
-// opens.
+// The pages of the application: their old addresses, their tabs, the levels
+// of the bar of a list. « Retour » itself is in `visit.ts` and
+// `app/composables/useGoBack.ts` (docs/spec/v3/navigation.md).
 
 import { stripLocale } from './localizedPath';
-
-/**
- * How « Retour » reaches the parent of a screen.
- * @param previous - The page before in the browser's history, if known.
- * @param parent - The parent of the screen in the tree (path and query).
- * @returns `history` to go back, `navigate` to open the parent.
- */
-export const backMove = (
-  previous: string | null | undefined,
-  parent: string,
-): 'history' | 'navigate' =>
-  previous && stripLocale(previous).path === stripLocale(parent).path
-    ? 'history'
-    : 'navigate';
 
 /** The pages of a group, moved to its party (ticket 104). */
 const MOVED = {
@@ -79,6 +63,18 @@ export const tabOf = (fullPath: string): Tab => {
     path === start || path.startsWith(`${start}/`);
   if (under('/quoi-de-neuf')) return 'news';
   return path === '/admin' || ADMIN_PAGES.some(under) ? 'admin' : 'home';
+};
+
+/**
+ * Whether a screen is the page of a tab itself, not one under it.
+ * @param fullPath - The path of the screen.
+ * @param tabPath - The page of the tab (`/`, `/quoi-de-neuf`, `/admin`).
+ * @returns True on the tab's own page.
+ */
+export const isTabPage = (fullPath: string, tabPath: string): boolean => {
+  const trim = (path: string) =>
+    path.length > 1 ? path.replace(/\/$/, '') : path;
+  return trim(stripLocale(fullPath).path) === trim(tabPath);
 };
 
 /**
@@ -151,86 +147,6 @@ export const invitationPathOf = (path: string): string | null => {
   const match =
     /^\/e\/([^/]+)\/(?:invitation(?:\/.*)?|membres\/nouvelle\/?)$/.exec(path);
   return match ? `/e/${match[1]}/membres` : null;
-};
-
-/** The pages « Retour » can lead back to, when a page has several parents. */
-export type Place =
-  | 'home'
-  | 'news'
-  | 'elsewhere'
-  | 'past'
-  | 'event'
-  | 'year'
-  | 'list'
-  | 'draw'
-  | 'people';
-
-/** Each place, by the shape of its path (without its query). */
-const PLACES: readonly (readonly [Place, RegExp])[] = [
-  ['home', /^\/$/],
-  ['news', /^\/quoi-de-neuf$/],
-  ['elsewhere', /^\/offert-ailleurs$/],
-  ['past', /^\/evenements-passes$/],
-  ['event', /^\/e\/(?!nouvelle$)[^/]+$/],
-  ['year', /^\/e\/[^/]+\/annees\/[^/]+$/],
-  ['list', /^\/(listes\/(?!nouvelle$)|l\/)[^/]+$/],
-  ['draw', /^\/p\/[^/]+$/],
-  ['people', /^\/famille$/],
-];
-
-/**
- * Which of the places a page is, read from its address.
- * @param fullPath - The path, with its query.
- * @returns The place, or null for any other page.
- */
-export const placeOf = (fullPath: string): Place | null => {
-  const path = stripLocale(fullPath).path.split(/[?#]/)[0] ?? '';
-  return PLACES.find(([, shape]) => shape.test(path))?.[0] ?? null;
-};
-
-/** The pages with several parents (docs/spec/v3/navigation.md). */
-export type Page =
-  'event' | 'list' | 'draw' | 'edition' | 'people' | 'person' | 'year';
-
-/**
- * The parents of each page with several, line by line as the table of
- * docs/spec/v3/navigation.md (« Retour », quand une page a plusieurs
- * parents). Its default parent depends on the page: the caller gives it.
- */
-export const PARENTS: Record<Page, readonly Place[]> = {
-  event: ['home', 'news'],
-  list: ['home', 'event', 'news', 'elsewhere', 'year'],
-  draw: ['home', 'event', 'news', 'year'],
-  edition: ['home', 'event', 'news'],
-  people: ['list'],
-  person: ['list', 'draw', 'people'],
-  year: ['past', 'event'],
-};
-
-/**
- * Where « Retour » leads from a page with several parents: the one I come
- * from, when it is one of them; back from one of its own pages (a list's
- * holders, a person's tastes), the parent I came from first, remembered
- * for the visit; otherwise (an email, a link, an address typed, the page
- * reloaded, a page that is not its parent) the default one. Only a page
- * I have just seen can be remembered: « Retour » never opens one I may
- * not see.
- * @param page - The page.
- * @param previous - The page before in the history, if any.
- * @param remembered - The parent remembered for this page, if any.
- * @param fallback - Its default parent.
- * @returns The path of the parent, with its query.
- */
-export const parentOf = (
-  page: Page,
-  previous: string | null | undefined,
-  remembered: string | null | undefined,
-  fallback: string,
-): string => {
-  if (!previous) return fallback;
-  const place = placeOf(previous);
-  if (place === null) return remembered ?? fallback;
-  return PARENTS[page].includes(place) ? previous : fallback;
 };
 
 /**

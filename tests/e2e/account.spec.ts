@@ -287,6 +287,11 @@ test('the bar of the landing page stays at the top, with « Se connecter », and
   await hydrated(page);
   const bar = page.getByTestId('landing-bar');
   await expect(bar).toHaveCSS('position', 'sticky');
+  // The language is chosen at the foot of the page, not up here (ticket 198).
+  await expect(
+    bar.getByRole('button', { name: 'Changer de langue' }),
+  ).toHaveCount(0);
+  await expect(page.getByTestId('landing-languages')).toBeAttached();
   // At the very top it blends into the page; it turns white once one reads.
   await expect(bar).toHaveAttribute('data-solid', 'false');
   await expect(bar).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
@@ -379,12 +384,11 @@ test('without a session, the home page presents the application, and the login i
   for (const name of ['Claude', 'ChatGPT', 'Le Chat', 'MCP']) {
     await expect(ai).toContainText(name);
   }
-  // The examples are messages sent: on the right, dark violet, white text.
-  const bubble = ai.getByRole('group').first().locator('p').first();
-  await expect(bubble).toHaveCSS('background-color', 'rgb(95, 55, 166)');
-  await expect(bubble).toHaveCSS('color', 'rgb(255, 255, 255)');
-  await expect(bubble).toHaveCSS('align-self', 'flow-end');
-  await expect(bubble).toHaveCSS('border-bottom-right-radius', '6px');
+  // The three exchanges are written in the page, apart from the animation
+  // (the look of the bubbles is checked in landing-motion.spec.ts).
+  await expect(page.getByTestId('landing-ai-text')).toContainText(
+    'Ajoute un vélo 16 pouces à la liste de Léo.',
+  );
   await expect(landing).not.toContainText('Demande-le à ton IA préférée');
   await expect(page.getByTestId('landing-ai-link')).toHaveAttribute(
     'href',

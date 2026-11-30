@@ -8,12 +8,11 @@
 // there from the start (ticket 133), and since ticket 185 it is a section like
 // the others, right after « Les listes ».
 import { barIsSolid } from '#shared/utils/landingBar';
-import { bubbleDelay } from '#shared/utils/scrollReveal';
 import { MIN_PARTICIPANTS } from '#server/utils/draw';
 import { MAX_PARTY_MEMBERS } from '#server/utils/parties';
 import { SECRET_SANTA_LIMIT } from '#server/utils/quota';
 import bars from '../../../public/landing/bars.json';
-const { t, tk, locale, setLocale } = useT();
+const { t, tk, locale } = useT();
 /** What the Secret Santa allows, from the code: the fourth point of its card. */
 const LIMITS = {
   min: MIN_PARTICIPANTS,
@@ -99,49 +98,7 @@ const ALSO = [
   { key: 'yearly', icon: 'i-lucide-history' },
   { key: 'languages', icon: 'i-lucide-languages' },
 ] as const;
-const EXAMPLES = ['e1', 'e2', 'e3'] as const;
-// The bubbles of the AI come one after another when the section is seen
-// (Julien, 30 November 2026), and stay. All there from the start (no
-// script, or « reduce motion »): the text is in the page for everyone.
-const revealed = ref<number>(EXAMPLES.length);
-const phoneBubbles = ref<HTMLElement | null>(null);
-const deskBubbles = ref<HTMLElement | null>(null);
-onMounted(() => {
-  if (
-    !('IntersectionObserver' in window) ||
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
-    return;
-  }
-  revealed.value = 0;
-  const timers: number[] = [];
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      observer.disconnect();
-      EXAMPLES.forEach((_, index) => {
-        timers.push(
-          window.setTimeout(() => {
-            revealed.value = index + 1;
-          }, bubbleDelay(index)),
-        );
-      });
-    },
-    { threshold: 0.6 },
-  );
-  for (const group of [phoneBubbles.value, deskBubbles.value]) {
-    if (group) observer.observe(group);
-  }
-  onBeforeUnmount(() => {
-    observer.disconnect();
-    timers.forEach((timer) => window.clearTimeout(timer));
-  });
-});
-/** How a bubble looks before its turn and after. */
-const bubbleClass = (index: number) =>
-  index < revealed.value
-    ? 'translate-x-0 opacity-100'
-    : 'translate-x-4 opacity-0';
+const CHAT = ['e1', 'e2', 'e3'] as const;
 const contact = useContact();
 // The bar blends into the page at the top and turns white once one reads.
 const solid = ref(false);
@@ -188,7 +145,6 @@ onMounted(() => {
           class="flex items-center gap-1 lg:gap-5"
           :aria-label="t('landing.menu')"
         >
-          <LanguageSwitch @change="setLocale" />
           <NuxtLink
             to="/login"
             class="flex min-h-11 items-center px-2 text-base font-bold text-primary"
@@ -278,6 +234,7 @@ onMounted(() => {
             <HomePhone
               size="sm"
               facing="right"
+              :phase="0"
               :src="shot('home')"
               :bar="barsOf('home')?.top"
               :bottom="barsOf('home')?.bottom"
@@ -287,6 +244,7 @@ onMounted(() => {
           <HomePhone
             size="sm"
             facing="left"
+            :phase="2.1"
             :src="shot('palmares')"
             :bar="barsOf('palmares')?.top"
             :bottom="barsOf('palmares')?.bottom"
@@ -296,7 +254,7 @@ onMounted(() => {
       </section>
 
       <section
-        v-for="block in BLOCKS"
+        v-for="(block, blockIndex) in BLOCKS"
         :key="block.key"
         class="flex flex-col gap-3.5 rounded-[28px] bg-default p-5 shadow-card lg:grid lg:grid-cols-2 lg:items-center lg:gap-16 lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none"
         :data-testid="`landing-${block.key}`"
@@ -352,6 +310,7 @@ onMounted(() => {
         >
           <HomePhone
             :facing="block.phoneFirst ? 'right' : 'left'"
+            :phase="1 + blockIndex * 1.7"
             :src="shot(block.shot)"
             :bar="barsOf(block.shot)?.top"
             :bottom="barsOf(block.shot)?.bottom"
@@ -387,23 +346,14 @@ onMounted(() => {
           >
             {{ t('landing.ai.text') }}
           </p>
-          <div
-            ref="phoneBubbles"
-            class="flex flex-col gap-2 lg:hidden"
-            role="group"
-            :aria-label="t('landing.ai.examples')"
-            :data-revealed="revealed"
-            data-testid="landing-ai-bubbles"
-          >
-            <p
-              v-for="(example, index) in EXAMPLES"
-              :key="example"
-              class="max-w-62.5 self-end rounded-[18px_18px_6px_18px] bg-lilac-800 px-3.5 py-2.5 text-[15px] leading-[1.4] font-bold text-white transition duration-300 motion-reduce:transition-none"
-              :class="bubbleClass(index)"
-            >
-              {{ tk(`landing.ai.${example}`) }}
-            </p>
-          </div>
+          <HomeChat class="lg:hidden" />
+          <!-- The three exchanges, for everyone: the animation is decorative. -->
+          <ul class="sr-only" data-testid="landing-ai-text">
+            <li v-for="(ask, index) in CHAT" :key="ask">
+              {{ tk(`landing.ai.${ask}`) }}
+              {{ tk(`landing.ai.r${index + 1}`) }}
+            </li>
+          </ul>
           <p class="text-sm leading-[1.45] text-toned lg:text-base">
             {{ t('landing.ai.found') }}
           </p>
@@ -430,23 +380,7 @@ onMounted(() => {
             );
           "
         >
-          <div
-            ref="deskBubbles"
-            class="flex flex-col gap-3"
-            role="group"
-            :aria-label="t('landing.ai.examples')"
-            :data-revealed="revealed"
-            data-testid="landing-ai-bubbles-large"
-          >
-            <p
-              v-for="(example, index) in EXAMPLES"
-              :key="example"
-              class="max-w-80 self-end rounded-[18px_18px_6px_18px] bg-lilac-800 px-3.5 py-2.5 text-base leading-[1.4] font-bold text-white transition duration-300 motion-reduce:transition-none"
-              :class="bubbleClass(index)"
-            >
-              {{ tk(`landing.ai.${example}`) }}
-            </p>
-          </div>
+          <HomeChat large />
         </div>
       </section>
 

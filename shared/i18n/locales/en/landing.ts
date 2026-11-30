@@ -80,10 +80,12 @@ export default {
     kicker: 'The AI',
     title: 'One sentence, and it’s done',
     text: 'An AI plugged into Under the Tree fills in the lists and prepares the Secret Santa. With Claude, ChatGPT, Le Chat, or any other MCP-compatible AI.',
-    examples: 'Examples of requests',
     e1: 'Add a 16-inch bike to Leo’s list.',
     e2: 'What’s left to give Grandma?',
     e3: 'Organise the Christmas Secret Santa, budget €30.',
+    r1: 'Added to Leo’s list.',
+    r2: 'Two ideas left: the blanket and the cookbook.',
+    r3: 'Done: the participants are in, the budget is €30. The draw stays up to you.',
     found: 'Everything is then found in the app.',
   },
   ready: {

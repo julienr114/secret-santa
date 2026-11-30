@@ -81,10 +81,12 @@ export default {
     kicker: 'L’IA',
     title: 'Une phrase, et c’est fait',
     text: 'Une IA branchée sur Under the Tree remplit les listes et prépare le Secret Santa. Avec Claude, ChatGPT, Le Chat, ou toute autre IA compatible MCP.',
-    examples: 'Exemples de demandes',
     e1: 'Ajoute un vélo 16 pouces à la liste de Léo.',
     e2: 'Qu’est-ce qu’il reste à offrir à Mamie\u00a0?',
     e3: 'Organise le Secret Santa de Noël, budget 30 €.',
+    r1: 'C’est ajouté à la liste de Léo.',
+    r2: 'Il reste deux idées : le plaid et le livre de cuisine.',
+    r3: 'C’est prêt : les participants sont là, le budget est à 30 €. Le tirage reste à toi.',
     found: 'Tout se retrouve ensuite dans l’application.',
   },
   ready: {

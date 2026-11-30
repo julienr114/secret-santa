@@ -13,7 +13,7 @@
 // does not sit on the tab bar of the capture.
 // Decorative: the text beside it says the same.
 import { barInk, phoneScreen } from '#shared/utils/statusBar';
-import { phonePose, scrollProgress } from '#shared/utils/scrollReveal';
+import { phonePose } from '#shared/utils/scrollReveal';
 const props = withDefaults(
   defineProps<{
     /** The capture, 390 px wide. */
@@ -26,8 +26,17 @@ const props = withDefaults(
     bar?: string;
     /** The colour of the bottom of the capture, `#rrggbb`. */
     bottom?: string;
+    /** Where it is in the swaying, so that two phones do not move as one. */
+    phase?: number;
   }>(),
-  { alt: '', size: 'md', facing: 'right', bar: '#fff6f1', bottom: '#ffffff' },
+  {
+    alt: '',
+    size: 'md',
+    facing: 'right',
+    bar: '#fff6f1',
+    bottom: '#ffffff',
+    phase: 0,
+  },
 );
 const light = computed(() => barInk(props.bar) === 'light');
 const lightBottom = computed(() => barInk(props.bottom) === 'light');
@@ -59,40 +68,23 @@ const m = computed(() => SIZES[props.size]);
 const screen = computed(() => phoneScreen(m.value.w, m.value.bar));
 const right = computed(() => props.facing === 'right');
 // It comes into place as one scrolls (Julien, 30 November 2026): it turns,
-// rises and fades in, stops at 55 % of the window's height, and goes back if
-// one scrolls up. In place from the start (no script, a small screen, or
-// « reduce motion »): the drawn pose.
+// rises and fades in, stops at 55 % of the window's height, turns the other
+// way and fades as it leaves by the top, and floats a little with the
+// scroll, the two at the top of the page too (ticket 199). Everything goes
+// back if one scrolls up. In place from the start (no script, a small
+// screen, or « reduce motion »): the drawn pose.
 const root = ref<HTMLElement | null>(null);
-const progress = ref(1);
-const moving = ref(false);
-const pose = computed(() =>
-  phonePose(progress.value, props.facing === 'right' ? 'right' : 'left'),
-);
-onMounted(() => {
-  const wanted = window.matchMedia(
-    '(min-width: 1024px) and (prefers-reduced-motion: no-preference)',
-  );
-  if (!wanted.matches) return;
-  const frameId = ref(0);
-  const update = () => {
-    frameId.value = 0;
-    if (!root.value) return;
-    progress.value = scrollProgress(
-      root.value.getBoundingClientRect().top,
-      window.innerHeight,
-    );
-    moving.value = progress.value < 1;
-  };
-  const onScroll = () => {
-    if (!frameId.value) frameId.value = window.requestAnimationFrame(update);
-  };
-  update();
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll, { passive: true });
-  onBeforeUnmount(() => {
-    window.removeEventListener('scroll', onScroll);
-    window.removeEventListener('resize', onScroll);
-    if (frameId.value) window.cancelAnimationFrame(frameId.value);
+const { wanted, frame: scroll } = useScrollFrame();
+const pose = computed(() => {
+  // Reading the frame is what makes the pose come again at each image.
+  const current = scroll.value;
+  if (!wanted.value || !root.value) return null;
+  return phonePose({
+    top: root.value.getBoundingClientRect().top,
+    viewport: current.viewport,
+    scrollY: current.scrollY,
+    facing: props.facing === 'right' ? 'right' : 'left',
+    phase: props.phase,
   });
 });
 const frame = computed(() => ({
@@ -103,9 +95,9 @@ const frame = computed(() => ({
   boxShadow: right.value
     ? '0 1px 2px rgba(43, 27, 61, 0.3), -20px 34px 60px -18px rgba(90, 40, 60, 0.45), -10px 14px 24px -10px rgba(43, 27, 61, 0.28)'
     : '0 1px 2px rgba(43, 27, 61, 0.3), 20px 34px 60px -18px rgba(90, 40, 60, 0.45), 10px 14px 24px -10px rgba(43, 27, 61, 0.28)',
-  transform: pose.value.transform,
-  opacity: pose.value.opacity,
-  willChange: moving.value ? 'transform, opacity' : undefined,
+  transform: pose.value?.transform,
+  opacity: pose.value?.opacity,
+  willChange: pose.value ? 'transform, opacity' : undefined,
 }));
 const TOPS = ['17%', '26%', '37%'];
 </script>
@@ -114,7 +106,9 @@ const TOPS = ['17%', '26%', '37%'];
   <div
     ref="root"
     class="shrink-0 [perspective:1600px]"
-    :data-progress="progress.toFixed(2)"
+    :data-progress="pose ? pose.arrival.toFixed(2) : '1.00'"
+    :data-exit="pose ? pose.exit.toFixed(2) : '0.00'"
+    :data-rise="pose ? pose.rise.toFixed(1) : '0.0'"
     aria-hidden="true"
     inert
   >

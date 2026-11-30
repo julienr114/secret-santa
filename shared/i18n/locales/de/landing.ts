@@ -80,10 +80,12 @@ export default {
     kicker: 'Die KI',
     title: 'Ein Satz, und es ist erledigt',
     text: 'Eine KI, die mit Under the Tree verbunden ist, füllt die Listen und bereitet das Wichteln vor. Mit Claude, ChatGPT, Le Chat oder jeder anderen KI, die MCP kann.',
-    examples: 'Beispiele für Anfragen',
     e1: 'Setz ein 16-Zoll-Fahrrad auf Leos Liste.',
     e2: 'Was fehlt noch für Oma?',
     e3: 'Organisiere das Weihnachts-Wichteln, Budget 30 €.',
+    r1: 'Zu Leos Liste hinzugefügt.',
+    r2: 'Es bleiben zwei Ideen: die Decke und das Kochbuch.',
+    r3: 'Fertig: Die Teilnehmenden sind drin, das Budget liegt bei 30 €. Die Auslosung bleibt bei dir.',
     found: 'Alles findet sich danach in der App wieder.',
   },
   ready: {

@@ -1,10 +1,10 @@
 # Arborescence des écrans
 
-Ce fichier décrit l'arbre des pages de l'application : qui est le parent de qui, et donc où mène « Retour ». **À tenir à jour à chaque nouvel écran** : une ligne dans le bon tableau, avec son parent, et le `back` de la page qui le dit dans le code.
+Ce fichier décrit l'arbre des pages de l'application : qui est le parent par défaut de qui, et donc où mène « Retour » quand il n'y a pas d'écran d'avant. **À tenir à jour à chaque nouvel écran** : une ligne dans le bon tableau, avec son parent, et le `back` de la page qui le dit dans le code.
 
 ## Vue d'ensemble
 
-Chaque flèche va d'un écran vers ses enfants ; « Retour » la remonte. Les écrans en pointillés n'ont pas de « Retour » : on y arrive par un lien. Le schéma s'affiche sur GitHub et dans l'aperçu Markdown de VS Code ; les tableaux plus bas donnent les adresses et les panneaux.
+Chaque flèche va d'un écran vers ses enfants ; elle dit le parent par défaut : « Retour » y mène quand il n'y a pas d'écran d'avant dans l'application (sinon il revient à l'écran d'avant). Les écrans en pointillés n'ont pas de « Retour » : on y arrive par un lien. Le schéma s'affiche sur GitHub et dans l'aperçu Markdown de VS Code ; les tableaux plus bas donnent les adresses et les panneaux.
 
 ```mermaid
 flowchart LR
@@ -119,26 +119,19 @@ Le français est à la racine, les autres langues ont leur préfixe : `/`, `/en`
 
 ## La règle du bouton « Retour »
 
-Décidée par Julien le 18 novembre 2026.
+Décidée par Julien le 30 novembre 2026 (`docs/decisions/2026-11-30-retour-comme-une-app.md`, `docs/spec/v3/navigation.md`, ticket 192). Elle remplace la règle du 18 novembre 2026 et celle du 21 novembre 2026.
 
-- « Retour » remonte d'un cran dans cet arbre, vers le **parent logique** de l'écran. Ce n'est pas le retour du navigateur : un écran ouvert depuis l'accueil, un email ou un lien partagé remonte quand même à son parent.
-- Chaque page déclare son parent dans `back` (`AdminScreen`, `ParticipantScreen`), et les actions qui ramènent après un enregistrement (« Valider », « Enregistrer ») vont au même parent.
-- `useGoBack` (`app/composables/useGoBack.ts`) applique la règle avec `backMove` (`shared/utils/navigation.ts`, testé) : si la page précédente de l'historique est justement ce parent, le navigateur revient en arrière, pour ne pas empiler deux fois la même page ; sinon le parent s'ouvre.
-- Les panneaux du bas (`UiSheet`) ne sont pas des écrans : ils se ferment, ils ne remontent pas. Ils sont indiqués sous l'écran qui les ouvre.
-- Le retour du navigateur, lui, garde son comportement habituel.
-
-### Quand une page a plusieurs parents
-
-Ajouté le 21 novembre 2026 (`docs/spec/v3/navigation.md`, ticket 114). Une liste, un événement, ma page d'un Secret Santa, celle de l'organisateur, « Mes proches », la fiche d'un proche et une année passée se montrent à plusieurs endroits : « Retour » mène à **celui d'où je viens**, si c'est l'un de leurs parents (le tableau de `navigation.md`), sinon au parent par défaut (un email, un lien, une adresse tapée, la page rechargée).
-
-- `parentOf` et `PARENTS` (`shared/utils/navigation.ts`, testés ligne par ligne) disent, pour la page d'avant dans l'historique, si elle est un parent ; `useParent` (`app/composables/useParent.ts`) la lit une fois la page montrée.
-- Le parent d'où je viens est retenu pour la visite : revenu d'une page fille (ses teneurs, la fiche d'un proche, un réglage), « Retour » y mène encore. Un rechargement l'oublie. Rien ne vient de l'adresse : « Retour » n'ouvre qu'une page que je viens de voir.
-- Un geste qui ferme la page (supprimer une liste, cesser de la tenir) mène là où « Retour » aurait mené depuis elle (`useParentOfPage`).
+- **« Retour » ramène à l'écran d'avant dans l'application**, comme le geste du téléphone : `useGoBack` (`app/composables/useGoBack.ts`) fait `router.back()` dès que cette visite a un écran d'avant. Le savoir de façon sûre vient de la piste de la visite (`shared/utils/visit.ts`, `app/composables/useVisit.ts`, `app/plugins/01.visit.client.ts`) : chaque écran montré y est noté avec sa place dans l'historique ; un rechargement la recommence, et l'historique d'avant la visite (ou d'un autre site) n'y compte pas.
+- **Sans écran d'avant** (un email, un lien, une adresse tapée, la page rechargée), « Retour » ouvre le **parent par défaut** (la colonne « Parent » des tableaux plus bas ; `useParent` le donne à la page) **en remplaçant** la page : le geste du téléphone ne revient pas dessus.
+- **Un écran terminé ne reste pas dans l'historique** : après une création, `replace` vers ce qui vient d'être créé ; « Valider » d'une page de saisie revient à l'écran d'avant ; la connexion, `/prenom`, les redirections et les anciennes adresses remplacent la page.
+- **Les onglets ne s'empilent pas** (`replace`) ; toucher l'onglet où l'on est remonte en haut de sa page.
+- **Après un geste qui ferme la page** (supprimer une liste, cesser de la tenir) : `useLeavePage` revient à l'écran d'avant la page, sinon ouvre son parent par défaut en remplaçant.
+- Les panneaux du bas (`UiSheet`) ne sont pas des écrans : ils se ferment, ils ne remontent pas. Les niveaux de la barre de partage d'une liste (`?partage=`) ont leur propre entrée d'historique. **Un panneau du bas ne prend pas encore d'entrée d'historique** : voir Q-067.
 - Sans session, ma page d'un Secret Santa et une liste par son lien n'ont pas de « Retour ».
 
 ## Accueil et compte
 
-| Écran | Adresse | Parent (« Retour ») | Panneaux |
+| Écran | Adresse | Parent par défaut | Panneaux |
 |---|---|---|---|
 La barre du bas (« Accueil », « Créer », « Quoi de neuf », et « Admin » pour le super-admin) est sur chaque écran de qui est connecté : « Quoi de neuf » et « Admin » s'allument sur leurs pages, toute autre page est sous « Accueil » (`tabOf`). « Créer » ouvre son panneau. « Une liste » change le panneau en son « Pour quelle occasion ? » (ticket 106) : un de mes événements crée la liste pour lui et l'ouvre (`/listes/[id]`) ; « Une autre occasion », ou aucun événement à moi, mène à `/e/nouvelle?pour=liste`, qui crée l'événement puis la liste. « Un Secret Santa » change le panneau en son « Pour quelle occasion ? » (ticket 105) : une fête que j'organise mène au formulaire (`/admin/[fête]/editions/nouvelle`), « Une autre occasion » à `/e/nouvelle?pour=secret-santa`. Sans fête à moi, il mène droit à `/e/nouvelle?pour=secret-santa` ; à ma limite, à `/secret-santa/limite` ; quand le super-admin a suspendu les nouveaux Secret Santa, à `/secret-santa/pause` (ticket 109). Le menu du compte s'ouvre sur mon icône, en haut à droite de chaque écran : « Mon compte », « Langue » (panneau du bas), « Se déconnecter ».
 
@@ -178,7 +171,7 @@ L'accueil (ticket 103) : l'en-tête d'une carte ouvre la fête (`/e/[fête]`), r
 
 ## Administration (super-admin)
 
-| Écran | Adresse | Parent | Panneaux |
+| Écran | Adresse | Parent par défaut | Panneaux |
 |---|---|---|---|
 | Administration (ticket 127) | `/admin` | Accueil | Les quatre interrupteurs d'urgence. Les tuiles : « comptes » mène à `/admin/comptes`, « événements » à `/admin/groupes`, « emails envoyés » descend aux plafonds, « listes » ne mène nulle part ; la période (7 jours, 30 jours, 12 mois) change la ligne sous les tuiles |
 | Toutes les fêtes | `/admin/groupes` | Administration | |
@@ -195,7 +188,7 @@ L'accueil (ticket 103) : l'en-tête d'une carte ouvre la fête (`/e/[fête]`), r
 
 Les anciennes adresses du groupe (`/admin/[groupe]`, `…/personnes`, `…/reglages`, `…/organisateurs`, `…/exclusions`, `…/journal`) mènent à celles de l’événement ; `…/invitation` mène à ses Membres, un événement n'ayant plus de lien d'invitation (ticket 116), comme `/e/[fête]/membres/nouvelle`, personne ne s'ajoutant plus à un événement lui-même (ticket 117), et `/f/…` (l’adresse d’avant le ticket 102) à `/e/…` (`partyPathOf`, `app/middleware/redirects.global.ts`). Chaque adresse de la V2 mène à une page, redirections enchaînées (`tests/routes.test.ts`, ticket 113). Les Secret Santa restent sous `/admin/[fête]/editions`.
 
-| Écran | Adresse | Parent | Panneaux |
+| Écran | Adresse | Parent par défaut | Panneaux |
 |---|---|---|---|
 | Pour quelle occasion ? (« Continuer » crée l'événement, puis mène au Secret Santa ou à la liste ; plus d'étape « membres », ticket 117) | `/e/nouvelle` | Accueil | |
 | La fête | `/e/[fête]` | Accueil ; « Quoi de neuf » quand on en vient | Quitter cette fête (puis l'accueil) |
@@ -214,7 +207,7 @@ Les anciennes adresses du groupe (`/admin/[groupe]`, `…/personnes`, `…/regla
 
 ## Une édition (organisateur)
 
-| Écran | Adresse | Parent | Panneaux |
+| Écran | Adresse | Parent par défaut | Panneaux |
 |---|---|---|---|
 | Un nouveau Secret Santa (« Le Secret Santa 2027 ») | `/admin/[fête]/editions/nouvelle` | La fête | |
 | Une ligne du nouveau Secret Santa (gardée dans le formulaire, `useNewEditionDraft`) | `…/editions/nouvelle/[date, budget, mot, message]` (le nom s'écrit sur sa ligne, ticket 162 ; « Devine qui » se choisit sur la carte du formulaire, ticket 150) | Le nouveau Secret Santa | |
@@ -241,7 +234,7 @@ Les anciennes adresses du groupe (`/admin/[groupe]`, `…/personnes`, `…/regla
 
 ## Un tirage (participant, par son lien personnel)
 
-| Écran | Adresse | Parent | Panneaux |
+| Écran | Adresse | Parent par défaut | Panneaux |
 |---|---|---|---|
 | La page du tirage | `/p/[jeton]` | Connecté : d'où l'on vient (l'accueil, la fête, « Quoi de neuf », une année passée), sinon l'accueil ; sans session, pas de « Retour » | Mon icône, À qui offres-tu un cadeau ? |
 | Ma liste de cadeaux (connecté avec mon adresse : ouvre ma liste pour l'événement, `/listes/[id]`, ou une nouvelle où je suis déjà ; quand je tiens des listes de l'année où je figure, « Quelle liste pour ton Secret Santa ? » d'abord, ticket 136 ; sinon « Ton adresse email, pour écrire ta liste ») | `/p/[jeton]/liste` | La page du tirage | Quelle liste pour ton Secret Santa ? (« Annuler » ramène à la page du tirage) |
@@ -255,7 +248,7 @@ Les anciennes adresses du groupe (`/admin/[groupe]`, `…/personnes`, `…/regla
 
 L'onglet « Listes » a disparu de la barre du bas (ticket 103), sa page aussi (ticket 114) : `/listes` mène à l'accueil. Une liste s'ouvre depuis l'accueil, la page d'un événement, « Quoi de neuf », « Ce que j'offre ailleurs » ou une année passée.
 
-| Écran | Adresse | Parent | Panneaux |
+| Écran | Adresse | Parent par défaut | Panneaux |
 |---|---|---|---|
 | Créer une liste de cadeaux (crée le brouillon, puis ouvre la liste sur sa visite, `?visite=creer`) | `/listes/nouvelle` (`?pour=[événement]` : pour cet événement) | Accueil | |
 | La liste (le document ; sa barre du haut se déroule sur place, sans panneau, ticket 135 : l'adresse et « Qui voit ta liste ? » ; plus loin dans la barre, sans quitter la liste, « Quelqu'un d'autre » (`?partage=inviter`, ouvert aussi par « À ma liste de cadeaux » des Membres), « Reprendre ceux de » (`?partage=reprendre`) et les confirmations (`?partage=confirmer`), où « ‹ » et le retour du téléphone reculent d'un niveau, tickets 139 et 141 ; sous mon prénom, « Secret Santa · Famille Camille » mène à ma page du tirage, `/p/[jeton]`, ticket 136) | `/listes/[id]` (`?nouvelle=1` à sa création) | D'où l'on vient (l'accueil, un de ses événements, « Quoi de neuf », « Ce que j'offre ailleurs », une année passée), sinon l'accueil | l'icône de la liste, la date, quelqu'un d'autre, le lien d'une idée, supprimer une idée cochée, « Qui l'offre ? » et son « Quelqu'un d'autre » (ticket 098) |
@@ -274,7 +267,7 @@ L'onglet « Listes » a disparu de la barre du bas (ticket 103), sa page aussi (
 
 ### Une liste par son lien (lot 22), avec ou sans compte
 
-| Écran | Adresse | Parent | Panneaux |
+| Écran | Adresse | Parent par défaut | Panneaux |
 |---|---|---|---|
 | La liste, par son lien | `/l/[jeton]` (`?cocher=` au retour du lien magique ; `?depuis=[événement]` depuis un événement, avec la pastille qui y ramène ; depuis la carte du résultat, `?anonyme=1&p=…&personne=[proche]`, la liste filtrée sur la personne tirée, et `&tout=1` pour « Toute la liste », ticket 136) | Connecté : comme la liste, d'où l'on vient, sinon l'accueil ; sans session, pas de « Retour » | Changer (seul, à plusieurs, au complet), Se joindre. Fermée : « Se connecter » (`/login?next=`) sans session, sinon « pas partagée avec toi ». Connecté, son lien fait entrer dans son événement quand elle est partagée avec tous ses membres (ticket 117) : la liste s'ouvre |
 | Ton adresse, pour cocher | `/l/[jeton]/connexion?cocher=` | La liste, par son lien | |

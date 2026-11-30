@@ -4,6 +4,18 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 ## Ouvertes
 
+### Q-067 — Un panneau du bas prend-il une entrée d'historique, et comment (ticket 192)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Tout le ticket 192 est fait sauf la règle 5 pour les panneaux du bas (`UiSheet`) : le geste retour ne les ferme pas encore, il quitte la page. La barre de partage d'une liste (`?partage=`) le fait déjà.
+- **Ce qu'on a trouvé** : j'ai écrit et essayé le mécanisme (une entrée d'historique à l'ouverture, retirée par le bouton, dans `UiSheet`), puis je l'ai **retiré** : il casse des parcours que la règle ne dit pas. (1) Un panneau qui navigue pendant qu'il est ouvert (`CreateSheet` vers le formulaire, un lien dans un panneau) laisse deux entrées pour la même page, ou défait sa propre navigation si l'on ferme et navigue d'un même geste. (2) L'écran d'un événement (`/admin/[slug]/editions/[id]`) restaure le panneau d'envoi par l'adresse (`?envoyer=`) : « Personnaliser le message » ouvre une page, et « Valider » doit ramener au panneau ouvert ; avec une entrée de panneau, l'entrée qui porte `?envoyer=` est consommée par la navigation. (3) Des panneaux s'ouvrent l'un sur l'autre (un panneau, puis le choix dans le panneau) : les ouvertures et fermetures successives font des allers-retours d'historique qui doivent se suivre un par un, et un `page.goto` juste après une fermeture est interrompu.
+- **Les choix** :
+  - A. Pas d'entrée d'historique pour les panneaux du bas : le geste retour quitte la page comme avant, le bouton « Annuler » du panneau le ferme. Seule la barre de partage garde ses niveaux. Simple, sans risque, un peu moins « app ».
+  - B. Une entrée par panneau, seulement pour ceux qui n'ouvrent pas d'autre page et ne sont pas restaurés par l'adresse (une liste de ceux-là reste à établir), avec une file d'ouvertures et de fermetures.
+  - C. Déplacer tous les panneaux dans l'adresse (`?panneau=`), comme la barre de partage : chaque panneau devient une entrée comme les autres, avec le même coût d'adresse sur chaque écran.
+- **Ce que je ferais** : A pour cette version, puis B panneau par panneau si le geste retour qui quitte la page gêne en pratique.
+- **Lecture prise** : A (rien n'est codé pour les panneaux).
+
 ### Q-066 — Une nouveauté recomptée après la notification : pas d'email, et pas de nouvelle notification (ticket 191)
 
 - **Pour** : la conception

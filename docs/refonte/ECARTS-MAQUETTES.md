@@ -536,3 +536,11 @@ Règle : une ligne s'ajoute ici dès qu'un écran codé s'écarte d'une maquette
 | `BrancherIAOutils` | Les limites disent « 50 appels d'Organiser dont 2 événements et 2 Secret Santa par jour et par IA », ce que fait le code, et non « 50 écritures » comme la source. `create_event` n'a pas de paramètre `emoji` : l'application n'en donne pas (Q-060, Q-061). | Seul |
 | `BrancherIA` | « Tes données, en clair » et la ligne de contact ne se montrent qu'avec l'adresse de contact configurée (leurs pages répondent 404 sans elle). Le pied est celui des pages publiques (`HomePublicNav`). | Seul |
 
+## La page de présentation, l'accroche et l'IA (ticket 185)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `Landing`, `LandingDesktop` | Les bulles de la section IA prennent `bg-lilac-50` (#f8f3fe) au lieu de #f3ecfb : la teinte la plus proche des jetons. | Seul |
+| `LandingDesktop` | Sur ordinateur, les bulles sont rendues deux fois (une seule visible selon la largeur) pour tenir à la fois la carte du téléphone, où elles s'insèrent entre le texte et la phrase « Tu retrouves tout… », et la colonne de gauche de l'ordinateur. | Seul |
+| `Landing` | L'image de l'emoji 💬 (`public/emoji/1f4ac.png`) est copiée à la main : `pnpm emoji:copy` ne tourne plus (alias `#shared/i18n` que Node ne résout pas, déjà cassé avant le ticket 125). | Seul |
+

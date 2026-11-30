@@ -79,8 +79,8 @@ export default {
       one: '{count} gift given to {name}',
       other: '{count} gifts given to {name}',
     },
-    game: 'Devine qui',
-    palmares: 'The palmarès',
+    game: 'Guess the Giver',
+    palmares: 'The awards',
   },
   leave: {
     row: 'Leave this event',

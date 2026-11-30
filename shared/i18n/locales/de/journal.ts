@@ -39,13 +39,13 @@ export default {
     },
     answers_abandoned:
       'Der Organisator hat die Antworten verworfen, um mit der App auszulosen',
-    guesses_enabled: 'Devine qui: Das Tippspiel ist eröffnet',
-    guesses_closed: 'Devine qui: Die Tipps sind geschlossen',
-    guess_results_ready: 'Devine qui: Die Rangliste ist da',
+    guesses_enabled: 'Rate den Wichtel: Das Tippspiel ist eröffnet',
+    guesses_closed: 'Rate den Wichtel: Die Tipps sind geschlossen',
+    guess_results_ready: 'Rate den Wichtel: Die Siegerehrung ist da',
     guess_auto_reminder_sent: {
-      one: 'Devine qui: Eine automatische Erinnerung ging an {count} Person',
+      one: 'Rate den Wichtel: Eine automatische Erinnerung ging an {count} Person',
       other:
-        'Devine qui: Eine automatische Erinnerung ging an {count} Personen',
+        'Rate den Wichtel: Eine automatische Erinnerung ging an {count} Personen',
     },
     guess_reminder_sent: {
       one: 'Der Organisator hat {count} Person an das Spiel erinnert',

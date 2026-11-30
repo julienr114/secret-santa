@@ -221,7 +221,7 @@ const lineOf = (idea: {
 
 const first = <T>(rows: T[]): T | undefined => rows[0];
 
-/** Where the end of « Devine qui » is read, when an AI sets it: the app's own. */
+/** Where the end of "Guess the Giver" is read, when an AI sets it: the app's own. */
 const GAME_ZONE = 'Europe/Paris';
 
 /**
@@ -273,7 +273,7 @@ const preparedSanta = async (ctx: Ctx, santaId: string) => {
 const ORGANISER = 'guardian' as const;
 
 /**
- * « Devine qui » as an AI says it, with the end of the guesses on the day
+ * "Guess the Giver" as an AI says it, with the end of the guesses on the day
  * of the party, as the form of the application sets it.
  * @param mode - `none`, `who_gives_me` or `all_pairs`.
  * @param date - The day of the party (ISO).
@@ -305,7 +305,7 @@ const santaFields = {
     .enum(['none', 'who_gives_me', 'all_pairs'])
     .optional()
     .describe(
-      'The game "Devine qui": "none", "who_gives_me" (each guesses who gives to them) or "all_pairs" (everyone guesses every pair).',
+      'The game "Guess the Giver": "none", "who_gives_me" (each guesses who gives to them) or "all_pairs" (everyone guesses every pair).',
     ),
   avoidSame: z
     .boolean()
@@ -1129,7 +1129,7 @@ export const TOOL_SPECS = {
 
   update_secret_santa: tool({
     description:
-      'Changes the settings of a Secret Santa that is not drawn yet, in an event the account organises: name, day, budget, the word for the participants, « Devine qui » and « avoid the same person ». Only what is given changes. Nothing is sent.',
+      'Changes the settings of a Secret Santa that is not drawn yet, in an event the account organises: name, day, budget, the word for the participants, "Guess the Giver" and « avoid the same person ». Only what is given changes. Nothing is sent.',
     input: z
       .object({ secretSantaId: SANTA_ID, ...santaFields })
       .refine(

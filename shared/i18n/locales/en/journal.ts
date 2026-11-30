@@ -36,12 +36,12 @@ export default {
         'The organizer validated the answers: the draw counts for {count} participants',
     },
     answers_abandoned: 'The organizer dropped the answers to draw with the app',
-    guesses_enabled: 'Devine qui: the guessing game is open',
-    guesses_closed: 'Devine qui: the guesses are closed',
-    guess_results_ready: 'Devine qui: the results are in',
+    guesses_enabled: 'Guess the Giver: the guessing game is open',
+    guesses_closed: 'Guess the Giver: the guesses are closed',
+    guess_results_ready: 'Guess the Giver: the results are in',
     guess_auto_reminder_sent: {
-      one: 'Devine qui: an automatic reminder went to {count} person',
-      other: 'Devine qui: an automatic reminder went to {count} people',
+      one: 'Guess the Giver: an automatic reminder went to {count} person',
+      other: 'Guess the Giver: an automatic reminder went to {count} people',
     },
     guess_reminder_sent: {
       one: 'The organizer reminded {count} person of the game',

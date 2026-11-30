@@ -79,8 +79,8 @@ export default {
       one: '{count} Geschenk an {name} verschenkt',
       other: '{count} Geschenke an {name} verschenkt',
     },
-    game: 'Devine qui',
-    palmares: 'Die Rangliste',
+    game: 'Rate den Wichtel',
+    palmares: 'Die Siegerehrung',
   },
   leave: {
     row: 'Dieses Event verlassen',

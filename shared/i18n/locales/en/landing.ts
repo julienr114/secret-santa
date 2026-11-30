@@ -27,7 +27,7 @@ export default {
   },
   game: {
     kicker: 'The game',
-    title: 'Guess who',
+    title: 'Guess the Giver',
     text: 'Before the big day, everyone bets on who gives to whom. On the day, the results come in pictures: the detective, the best hidden, the ideal suspect.',
   },
   lists: {
@@ -92,7 +92,7 @@ export default {
   },
   shots: {
     home: 'The home of an account',
-    palmares: 'The results of “Guess who”',
+    palmares: 'The awards of “Guess the Giver”',
     santa: 'A Secret Santa under way',
     list: 'A list with its titles and its stars',
     byLink: 'A list opened by its link',

@@ -164,7 +164,7 @@ export default {
     jobs: {
       morning_summary: 'Morgenübersicht',
       reminders: 'Erinnerungen vor dem Tag',
-      guesses: 'Rate mal',
+      guesses: 'Rate den Wichtel',
       purge: 'Inaktive Konten',
     },
     jobUnits: {

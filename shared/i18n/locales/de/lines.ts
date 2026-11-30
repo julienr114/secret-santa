@@ -25,14 +25,14 @@ export default {
     over: 'Beendet',
   },
   game: {
-    title: 'Devine qui',
+    title: 'Rate den Wichtel',
     play: 'Du bist dran',
     until: 'bis {end}',
     played: 'Du hast getippt',
     answerDay: 'Auflösung am großen Tag',
     waiting: 'Auflösung am großen Tag',
-    palmaresNew: 'Die Rangliste ist da',
-    palmares: 'Die Rangliste',
+    palmaresNew: 'Die Siegerehrung ist da',
+    palmares: 'Die Siegerehrung',
   },
   list: {
     mine: 'Meine Geschenkliste',

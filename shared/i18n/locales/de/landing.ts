@@ -27,8 +27,8 @@ export default {
   },
   game: {
     kicker: 'Das Spiel',
-    title: 'Rate mal, wer',
-    text: 'Vor dem großen Tag tippt jede Person, wer wen beschenkt. Am Tag selbst kommt die Auswertung in Bildern: der Detektiv, die Bestversteckte, der ideale Verdächtige.',
+    title: 'Rate den Wichtel',
+    text: 'Vor dem großen Tag tippt jede Person, wer wen beschenkt. Am Tag selbst kommt die Siegerehrung in Bildern: der Detektiv, die Bestversteckte, der ideale Verdächtige.',
   },
   lists: {
     kicker: 'Die Listen',
@@ -92,7 +92,7 @@ export default {
   },
   shots: {
     home: 'Die Startseite eines Kontos',
-    palmares: 'Die Auswertung von „Rate mal, wer“',
+    palmares: 'Die Siegerehrung von „Rate den Wichtel“',
     santa: 'Ein laufendes Wichteln',
     list: 'Eine Liste mit ihren Titeln und Sternen',
     byLink: 'Eine Liste, über ihren Link geöffnet',

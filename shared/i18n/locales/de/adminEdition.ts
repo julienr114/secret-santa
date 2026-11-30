@@ -356,7 +356,7 @@ export default {
     },
     drawSheet: {
       gameOff:
-        '« Devine qui » wird ausgeschaltet: Zu dritt weiß jeder schon, wer ihn beschenkt.',
+        '„Rate den Wichtel“ wird ausgeschaltet: Zu dritt weiß jeder schon, wer ihn beschenkt.',
       drawing: 'Auslosung läuft…',
       title: 'Auslosung starten?',
       description: 'Ein letzter Blick vor der Auslosung.',
@@ -618,11 +618,11 @@ export default {
     group: {
       subtitle: 'Eine Nachricht für alle',
       days: {
-        one: 'Nur noch ein Tag, um Devine qui zu spielen! 🔍',
-        other: 'Nur noch {count} Tage, um Devine qui zu spielen! 🔍',
+        one: 'Nur noch ein Tag, um Rate den Wichtel zu spielen! 🔍',
+        other: 'Nur noch {count} Tage, um Rate den Wichtel zu spielen! 🔍',
       },
-      lastDay: 'Letzter Tag, um Devine qui zu spielen! 🔍',
-      until: 'Devine qui läuft bis {end}! 🔍',
+      lastDay: 'Letzter Tag, um Rate den Wichtel zu spielen! 🔍',
+      until: 'Rate den Wichtel läuft bis {end}! 🔍',
       count: {
         one: '{count} von {total} hat schon getippt.',
         other: '{count} von {total} haben schon getippt.',
@@ -654,7 +654,7 @@ export default {
     },
   },
   guess: {
-    title: 'Devine qui',
+    title: 'Rate den Wichtel',
     tagline: 'Das Spiel, das dem Secret Santa Würze gibt.',
     choice: {
       none: 'Ohne',
@@ -665,7 +665,7 @@ export default {
       none: 'Kein Spiel: Das Geheimnis bleibt ganz.',
       santa:
         'Alle versuchen zu entlarven, wer sie beschenkt. Das Urteil am großen Tag.',
-      all: 'Alle ermitteln: Wer beschenkt wen? Am großen Tag fallen die Masken, und die Rangliste kürt die besten Detektive.',
+      all: 'Alle ermitteln: Wer beschenkt wen? Am großen Tag fallen die Masken, und die Siegerehrung kürt die besten Detektive.',
     },
     description:
       'Ein Tippspiel: Wer beschenkt wen? Die Antworten gibt es am großen Tag.',

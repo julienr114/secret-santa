@@ -25,14 +25,14 @@ export default {
     over: 'Finished',
   },
   game: {
-    title: 'Devine qui',
+    title: 'Guess the Giver',
     play: 'Your turn',
     until: 'until {end}',
     played: 'You’ve played',
     answerDay: 'answers on the day',
     waiting: 'Answers on the day',
-    palmaresNew: 'The palmarès is here',
-    palmares: 'The palmarès',
+    palmaresNew: 'The awards are here',
+    palmares: 'The awards',
   },
   list: {
     mine: 'My gift list',

@@ -144,7 +144,7 @@ export default {
         play: 'Gib deinen Tipp ab',
         played: 'Tipp abgegeben',
         waiting: 'Antwort am großen Tag',
-        palmares: 'Die Rangliste wartet',
+        palmares: 'Die Siegerehrung wartet',
         answers: 'Die Antworten ansehen',
       },
     },
@@ -228,7 +228,7 @@ export default {
     saved: 'Ist notiert',
   },
   game: {
-    title: 'Devine qui',
+    title: 'Rate den Wichtel',
     introSanta: 'Ein einziger Tipp, den du bis {end} ändern kannst.',
     introAll: 'Wer beschenkt wen? So viele Tipps, wie du willst, bis {end}.',
     closedSince: 'Die Tipps sind seit {end} geschlossen.',
@@ -307,12 +307,12 @@ export default {
       other:
         'Die Antworten kommen, wenn deine Organisatoren die Auslosung aufdecken. Mit einer Überraschung.',
     },
-    answersTitle: 'Devine qui: die Antworten',
+    answersTitle: 'Rate den Wichtel: die Antworten',
     answersWaiting:
       'Die Auslosung ist aufgedeckt. Die Antworten warten auf dich.',
     answersSeen: 'Die Auslosung ist aufgedeckt. Das waren deine Tipps wert.',
-    discover: 'Die Rangliste entdecken',
-    rewatch: 'Die Rangliste noch einmal ansehen',
+    discover: 'Die Siegerehrung entdecken',
+    rewatch: 'Die Siegerehrung noch einmal ansehen',
     palmaresHint: 'Dein Wichtel, der Detektiv, die am besten Versteckten…',
     palmaresHintNeutral:
       'Wer dich beschenkt, der Detektiv, die am besten Versteckten…',
@@ -327,7 +327,7 @@ export default {
     theirSantaWas: 'Der von {name}: {giver}',
     right: 'Gut erkannt',
     youSaid: 'Du sagtest {name}',
-    arrived: 'Die Rangliste von Devine qui ist da',
+    arrived: 'Die Siegerehrung von Rate den Wichtel ist da',
     arrivedBody: 'Wer hat wen beschenkt, und wer hatte es erraten?',
     seeMyResult: 'Noch einmal sehen, wen ich beschenkt habe',
     discoverMyResult: 'Entdecken, wen ich beschenkt habe',
@@ -453,7 +453,7 @@ export default {
       },
     },
     story: {
-      header: 'Devine qui · {label}',
+      header: 'Rate den Wichtel · {label}',
       progress: 'Bild {index} von {count}',
       close: 'Schließen',
       openingEyebrow: 'Die Antworten sind da',

@@ -55,12 +55,12 @@ export default {
     joined_gift:
       '{name} beteiligt sich an deinem Gemeinschaftsgeschenk: {detail}',
     revealed: 'Die Auslosung ist aufgedeckt: wer wen beschenkt hat',
-    palmares: 'Die Rangliste von Devine qui ist da',
+    palmares: 'Die Siegerehrung von Rate den Wichtel ist da',
     joined: '{name} hat sich über den Link angemeldet',
     joinedIn: '{name} hat sich über den Link angemeldet ({detail})',
     all_viewed: 'Alle haben ihr Los entdeckt',
     santa_added: '{name} hat dich zum Wichteln hinzugefügt',
-    game_open: 'Devine qui: Du bist dran',
+    game_open: 'Rate den Wichtel: Du bist dran',
     list_shared: '{name} hat die eigene Liste mit dir geteilt',
     followed_ideas: {
       one: '{count} neue Idee für {name}',

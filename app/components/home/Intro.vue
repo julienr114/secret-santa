@@ -8,6 +8,7 @@
 // there from the start (ticket 133), and since ticket 185 it is a section like
 // the others, right after « Les listes ».
 import { barIsSolid } from '#shared/utils/landingBar';
+import { bubbleDelay } from '#shared/utils/scrollReveal';
 import { MIN_PARTICIPANTS } from '#server/utils/draw';
 import { MAX_PARTY_MEMBERS } from '#server/utils/parties';
 import { SECRET_SANTA_LIMIT } from '#server/utils/quota';
@@ -99,6 +100,48 @@ const ALSO = [
   { key: 'languages', icon: 'i-lucide-languages' },
 ] as const;
 const EXAMPLES = ['e1', 'e2', 'e3'] as const;
+// The bubbles of the AI come one after another when the section is seen
+// (Julien, 30 November 2026), and stay. All there from the start (no
+// script, or « reduce motion »): the text is in the page for everyone.
+const revealed = ref<number>(EXAMPLES.length);
+const phoneBubbles = ref<HTMLElement | null>(null);
+const deskBubbles = ref<HTMLElement | null>(null);
+onMounted(() => {
+  if (
+    !('IntersectionObserver' in window) ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    return;
+  }
+  revealed.value = 0;
+  const timers: number[] = [];
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      EXAMPLES.forEach((_, index) => {
+        timers.push(
+          window.setTimeout(() => {
+            revealed.value = index + 1;
+          }, bubbleDelay(index)),
+        );
+      });
+    },
+    { threshold: 0.6 },
+  );
+  for (const group of [phoneBubbles.value, deskBubbles.value]) {
+    if (group) observer.observe(group);
+  }
+  onBeforeUnmount(() => {
+    observer.disconnect();
+    timers.forEach((timer) => window.clearTimeout(timer));
+  });
+});
+/** How a bubble looks before its turn and after. */
+const bubbleClass = (index: number) =>
+  index < revealed.value
+    ? 'translate-x-0 opacity-100'
+    : 'translate-x-4 opacity-0';
 const contact = useContact();
 // The bar blends into the page at the top and turns white once one reads.
 const solid = ref(false);
@@ -345,14 +388,18 @@ onMounted(() => {
             {{ t('landing.ai.text') }}
           </p>
           <div
+            ref="phoneBubbles"
             class="flex flex-col gap-2 lg:hidden"
             role="group"
             :aria-label="t('landing.ai.examples')"
+            :data-revealed="revealed"
+            data-testid="landing-ai-bubbles"
           >
             <p
-              v-for="example in EXAMPLES"
+              v-for="(example, index) in EXAMPLES"
               :key="example"
-              class="max-w-62.5 self-end rounded-[18px_18px_6px_18px] bg-lilac-800 px-3.5 py-2.5 text-[15px] leading-[1.4] font-bold text-white"
+              class="max-w-62.5 self-end rounded-[18px_18px_6px_18px] bg-lilac-800 px-3.5 py-2.5 text-[15px] leading-[1.4] font-bold text-white transition duration-300 motion-reduce:transition-none"
+              :class="bubbleClass(index)"
             >
               {{ tk(`landing.ai.${example}`) }}
             </p>
@@ -384,14 +431,18 @@ onMounted(() => {
           "
         >
           <div
+            ref="deskBubbles"
             class="flex flex-col gap-3"
             role="group"
             :aria-label="t('landing.ai.examples')"
+            :data-revealed="revealed"
+            data-testid="landing-ai-bubbles-large"
           >
             <p
-              v-for="example in EXAMPLES"
+              v-for="(example, index) in EXAMPLES"
               :key="example"
-              class="max-w-80 self-end rounded-[18px_18px_6px_18px] bg-lilac-800 px-3.5 py-2.5 text-base leading-[1.4] font-bold text-white"
+              class="max-w-80 self-end rounded-[18px_18px_6px_18px] bg-lilac-800 px-3.5 py-2.5 text-base leading-[1.4] font-bold text-white transition duration-300 motion-reduce:transition-none"
+              :class="bubbleClass(index)"
             >
               {{ tk(`landing.ai.${example}`) }}
             </p>

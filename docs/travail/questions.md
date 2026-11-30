@@ -4,6 +4,17 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 ## Ouvertes
 
+### Q-065 — « Même l'organisateur ne sait pas qui offre à qui » sur la page de présentation (ticket 190)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé comme le ticket et la maquette `Landing` le disent.
+- **Ce qu'on a trouvé** : le ticket 190 et `Landing` écrivent « Chacun découvre son nom sur son téléphone. Même l'organisateur ne sait pas qui offre à qui. ». Le ticket 131 et le README 22.26 interdisaient « même l'organisateur ne voit pas » sans la précision de l'accès de dernier recours (un résultat à la fois, que tous les membres lisent dans le journal). La page garde « Tout est noté dans un journal ouvert à tous. La triche ne passe pas. » juste dessous, mais ne dit plus l'accès de dernier recours.
+- **Les choix** :
+  - A. Garder la phrase du ticket (la page de présentation promet un secret simple ; « Tes données, en clair » dit la précision).
+  - B. Rendre la précision courte : « Même l'organisateur ne sait pas qui offre à qui, sauf à regarder un résultat, et tout le monde le voit. ».
+- **Ce que je ferais** : B, pour ne pas promettre plus que l'application ne tient.
+- **Codé** : **B**, par le coordinateur : la règle de Julien (ticket 131, README 22.26 : « aucun écran ne dit « même l'organisateur ne voit pas » sans cette précision, page de présentation comprise ») l'emporte sur le tableau du ticket 190 ; la page ne promet pas plus que l'application ne tient. Facile à défaire : une phrase par langue dans `landing.ts` (`santa.text`).
+
 ### Q-064 — La langue dans l'adresse : les lectures prises là où le ticket 189 laisse un choix
 
 - **Pour** : la conception

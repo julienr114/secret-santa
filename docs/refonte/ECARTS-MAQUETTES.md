@@ -568,3 +568,21 @@ Règle : une ligne s'ajoute ici dès qu'un écran codé s'écarte d'une maquette
 | `BrancherIAOutils` | La page garde, sous ses deux paragraphes, les trois lignes que `/ia` n'a plus : « Adresse », « Protocole » et « Connexion » (la source `ia-la-doc.md` les a ; la maquette ne les dessine pas). | Seul |
 | `BrancherIA` | `?next=/ia` est ajouté à la liste des retours autorisés après une connexion (`safeNext`), seulement ce chemin exact. | Seul |
 
+## La page de présentation : vrais écrans, bulles, mots plus légers (ticket 190)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `Landing`, `LandingDesktop` | « Le jeu » dit « La petite touche de fun en plus… » (le texte de la maquette) et non « Le petit truc en plus » (le tableau du ticket) : la maquette, republiée après, est la référence. | Seul |
+| `LandingDesktop` | Le second téléphone du bloc « Devine qui » montre la même capture que celui du haut (la première image du palmarès, « Qui offrait à qui ? »). Les images suivantes montrent qui a gagné quoi : elles restent une surprise. | Julien, le 30 novembre 2026 |
+| `Landing` | Les bulles de l'IA sont des messages envoyés : à droite, `bg-lilac-800` (`#5f37a6`), blanc en gras, coin en bas à droite à 6 px, 250 px au plus, comme sur `/ia` (ticket 188). | Julien, le 30 novembre 2026 |
+| `LandingDesktop` | La barre d'état de chaque téléphone prend la couleur du haut de sa capture, lue dans l'image (`public/landing/bars.json`) : le vert du palmarès (`#085a43`) sous une barre verte, la crème de l'application sous une barre crème. Le texte de la barre se choisit par contraste. | Julien, le 30 novembre 2026 |
+| `Landing` | Dans « Les données », « Qui a fait ça › » est à côté de « Tes données, en clair › », sur la même ligne (il se replie sur deux lignes si la place manque). | Julien, le 30 novembre 2026 |
+| `LandingDesktop` | « Et aussi » : cinq cartes, trois en haut et deux centrées en bas. | Julien, le 30 novembre 2026 |
+| `Landing` | « Qu'est-ce qu'il reste à offrir à Mamie ? » garde une espace insécable avant le point d'interrogation, pour que le « ? » ne reste pas seul sur une ligne. | Seul |
+
+## « Un tirage vraiment secret » dit l'accès de dernier recours (30 novembre 2026, Q-065)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `Landing`, `LandingDesktop` | La phrase est « Chacun découvre son nom sur son téléphone. Même l'organisateur ne sait pas qui offre à qui, sauf s'il regarde un résultat : tout le monde le voit. » : la maquette s'arrête à « …offre à qui. », ce qu'interdit la règle de Julien du 25 novembre 2026 (ticket 131) sans la précision de l'accès de dernier recours. | Claude Code (Q-065), à confirmer par la conception |
+

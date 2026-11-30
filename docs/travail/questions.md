@@ -4,56 +4,16 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 ## Ouvertes
 
-### Q-067 — Un panneau du bas prend-il une entrée d'historique, et comment (ticket 192)
+### Q-068 — Après « Comment tu t'appelles ? », où revient-on quand la page d'avant était interne (ticket 195)
 
-- **Pour** : la conception
-- **Ce qui bloque** : rien. Tout le ticket 192 est fait sauf la règle 5 pour les panneaux du bas (`UiSheet`) : le geste retour ne les ferme pas encore, il quitte la page. La barre de partage d'une liste (`?partage=`) le fait déjà.
-- **Ce qu'on a trouvé** : j'ai écrit et essayé le mécanisme (une entrée d'historique à l'ouverture, retirée par le bouton, dans `UiSheet`), puis je l'ai **retiré** : il casse des parcours que la règle ne dit pas. (1) Un panneau qui navigue pendant qu'il est ouvert (`CreateSheet` vers le formulaire, un lien dans un panneau) laisse deux entrées pour la même page, ou défait sa propre navigation si l'on ferme et navigue d'un même geste. (2) L'écran d'un événement (`/admin/[slug]/editions/[id]`) restaure le panneau d'envoi par l'adresse (`?envoyer=`) : « Personnaliser le message » ouvre une page, et « Valider » doit ramener au panneau ouvert ; avec une entrée de panneau, l'entrée qui porte `?envoyer=` est consommée par la navigation. (3) Des panneaux s'ouvrent l'un sur l'autre (un panneau, puis le choix dans le panneau) : les ouvertures et fermetures successives font des allers-retours d'historique qui doivent se suivre un par un, et un `page.goto` juste après une fermeture est interrompu.
-- **Les choix** :
-  - A. Pas d'entrée d'historique pour les panneaux du bas : le geste retour quitte la page comme avant, le bouton « Annuler » du panneau le ferme. Seule la barre de partage garde ses niveaux. Simple, sans risque, un peu moins « app ».
-  - B. Une entrée par panneau, seulement pour ceux qui n'ouvrent pas d'autre page et ne sont pas restaurés par l'adresse (une liste de ceux-là reste à établir), avec une file d'ouvertures et de fermetures.
-  - C. Déplacer tous les panneaux dans l'adresse (`?panneau=`), comme la barre de partage : chaque panneau devient une entrée comme les autres, avec le même coût d'adresse sur chaque écran.
-- **Ce que je ferais** : A pour cette version, puis B panneau par panneau si le geste retour qui quitte la page gêne en pratique.
-- **Lecture prise** : A (rien n'est codé pour les panneaux).
+En stabilisant `first-name.spec.ts`, j'ai vu que le test « toute autre page renvoie vers le prénom » ne vérifiait rien : il acceptait l'adresse `/prenom?next=/compte` elle-même. `safeNext` ne reprend que les listes, invitations et pages personnelles (`/rejoindre|p|l/<jeton>`) et `/ia` ; `/compte` ou `/admin` donnent donc toujours l'accueil après le prénom.
 
-### Q-066 — Une nouveauté recomptée après la notification : pas d'email, et pas de nouvelle notification (ticket 191)
+- Lecture prise : on garde ce comportement, et le test vérifie l'accueil et « Bonjour <prénom> ».
+- Question : faut-il reprendre toute page interne (`/compte`, `/evenements/…`) ? Si oui, c'est un ticket de conception (la liste blanche protège des redirections ouvertes).
 
-- **Pour** : la conception
-- **Ce qui bloque** : rien. Codé avec la lecture A, facile à défaire.
-- **Ce qu'on a trouvé** : une nouveauté qui se regroupe (« 3 cadeaux ont été cochés », « 3 idées de plus ») est une seule ligne dont le compte monte. Une fois partie sur un téléphone, `pushed_at` est posé : le compte qui monte ensuite ne repart pas sur le téléphone (une seule notification par nouveauté, ticket 124). Jusqu'ici, le compte qui montait remettait l'email à zéro (`emailed_at`) et l'email partait, après la notification : un doublon. Le ticket dit « une nouveauté regroupée ne compte que ce qui n'est pas parti » ; une ligne n'a qu'un compte, pas de part « partie » et de part « pas partie ».
-- **Les choix** :
-  - A. Ce qu'un téléphone a reçu ne repart plus par email, même si le compte monte ensuite : la nouveauté est sortie une fois (c'est ce qui est codé). Les cadeaux cochés ensuite se lisent dans « Quoi de neuf », le prochain résumé n'en parle pas.
-  - B. Quand le compte monte après la notification, la nouveauté repart sur le téléphone avec son nouveau compte (la notification se remplace) : plus de notifications, jamais d'email.
-  - C. Quand le compte monte, la part nouvelle part par email : demande une colonne de plus (le compte au moment de la notification).
-- **Ce que je ferais** : A pour cette version : le moins de bruit, et ce qui presse (l'enveloppe, une invitation) ne se regroupe presque jamais.
-- **Codé** : A (`tests/newsOnce.test.ts`, « stays quiet by email when counted again after the phone took it »).
 
-### Q-065 — « Même l'organisateur ne sait pas qui offre à qui » sur la page de présentation (ticket 190)
 
-- **Pour** : la conception
-- **Ce qui bloque** : rien. Codé comme le ticket et la maquette `Landing` le disent.
-- **Ce qu'on a trouvé** : le ticket 190 et `Landing` écrivent « Chacun découvre son nom sur son téléphone. Même l'organisateur ne sait pas qui offre à qui. ». Le ticket 131 et le README 22.26 interdisaient « même l'organisateur ne voit pas » sans la précision de l'accès de dernier recours (un résultat à la fois, que tous les membres lisent dans le journal). La page garde « Tout est noté dans un journal ouvert à tous. La triche ne passe pas. » juste dessous, mais ne dit plus l'accès de dernier recours.
-- **Les choix** :
-  - A. Garder la phrase du ticket (la page de présentation promet un secret simple ; « Tes données, en clair » dit la précision).
-  - B. Rendre la précision courte : « Même l'organisateur ne sait pas qui offre à qui, sauf à regarder un résultat, et tout le monde le voit. ».
-- **Ce que je ferais** : B, pour ne pas promettre plus que l'application ne tient.
-- **Codé** : **B**, par le coordinateur : la règle de Julien (ticket 131, README 22.26 : « aucun écran ne dit « même l'organisateur ne voit pas » sans cette précision, page de présentation comprise ») l'emporte sur le tableau du ticket 190 ; la page ne promet pas plus que l'application ne tient. Facile à défaire : une phrase par langue dans `landing.ts` (`santa.text`).
 
-### Q-064 — La langue dans l'adresse : les lectures prises là où le ticket 189 laisse un choix
-
-- **Pour** : la conception
-- **Ce qui bloque** : rien. Tout est codé avec les lectures ci-dessous, faciles à défaire.
-- **Ce qu'on a trouvé** : le ticket dit « le cookie et la langue du navigateur ne servent plus qu'à la première visite de la racine » et « `?lang=` ou le cookie d'avant redirigent une fois ». Il ne dit pas :
-  - ce que devient le cookie d'avant (`locale`) ;
-  - ce que fait un compte connecté dont la langue (ses réglages) n'est pas celle de l'adresse ;
-  - la langue de l'application installée (`start_url` du manifeste) ;
-  - le type de redirection.
-- **Les choix et ce qui est codé** :
-  - **A (codé)** : le module `@nuxtjs/i18n` garde la dernière langue dans son cookie `i18n_redirected`, lu **à la racine seulement** (la racine `/` mène à `/en` ou `/de` si la personne a déjà choisi, ou si son navigateur le demande et qu'aucun choix n'a eu lieu). L'ancien cookie `locale` mène **une fois** (302) à l'adresse préfixée, puis est effacé et remplacé. `?lang=en` mène (301) à l'adresse en anglais. Un robot, sans cookie, lit le français. B : garder `locale` comme cookie du module (une adresse française avec un cookie allemand mènerait toujours à `/de/…` : la langue ne serait plus dans l'adresse seule).
-  - **Compte connecté** : l'adresse fait foi (A) ; la langue des réglages sert aux emails et aux notifications, avec des adresses préfixées. Le sélecteur de langue change l'adresse **et** les réglages (inchangé). Un lien personnel sans préfixe (`/p/…`) va à l'adresse dans la langue de la personne (réglages du lien).
-  - **Application installée** : `start_url` reste `/` (une adresse par manifeste) ; la racine mène à la dernière langue choisie par le cookie du module.
-  - **Redirections** : 301 pour `?lang=` (le résultat ne dépend de rien d'autre), 302 pour le cookie (dépend de la personne).
-- **Ce que je ferais** : A.
 
 
 ### Résumé de la série du 28 novembre 2026 (Claude Code)
@@ -84,6 +44,65 @@ Les six tickets demandés sont faits, chacun avec `pnpm controle --e2e` passé a
 - Une liste sans prénom de teneur ne montre jamais le début d'une adresse (maintenant « Quelqu'un »).
 
 ## Réponses
+
+### Q-064 — La langue dans l'adresse : les lectures prises là où le ticket 189 laisse un choix
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Tout est codé avec les lectures ci-dessous, faciles à défaire.
+- **Ce qu'on a trouvé** : le ticket dit « le cookie et la langue du navigateur ne servent plus qu'à la première visite de la racine » et « `?lang=` ou le cookie d'avant redirigent une fois ». Il ne dit pas :
+  - ce que devient le cookie d'avant (`locale`) ;
+  - ce que fait un compte connecté dont la langue (ses réglages) n'est pas celle de l'adresse ;
+  - la langue de l'application installée (`start_url` du manifeste) ;
+  - le type de redirection.
+- **Les choix et ce qui est codé** :
+  - **A (codé)** : le module `@nuxtjs/i18n` garde la dernière langue dans son cookie `i18n_redirected`, lu **à la racine seulement** (la racine `/` mène à `/en` ou `/de` si la personne a déjà choisi, ou si son navigateur le demande et qu'aucun choix n'a eu lieu). L'ancien cookie `locale` mène **une fois** (302) à l'adresse préfixée, puis est effacé et remplacé. `?lang=en` mène (301) à l'adresse en anglais. Un robot, sans cookie, lit le français. B : garder `locale` comme cookie du module (une adresse française avec un cookie allemand mènerait toujours à `/de/…` : la langue ne serait plus dans l'adresse seule).
+  - **Compte connecté** : l'adresse fait foi (A) ; la langue des réglages sert aux emails et aux notifications, avec des adresses préfixées. Le sélecteur de langue change l'adresse **et** les réglages (inchangé). Un lien personnel sans préfixe (`/p/…`) va à l'adresse dans la langue de la personne (réglages du lien).
+  - **Application installée** : `start_url` reste `/` (une adresse par manifeste) ; la racine mène à la dernière langue choisie par le cookie du module.
+  - **Redirections** : 301 pour `?lang=` (le résultat ne dépend de rien d'autre), 302 pour le cookie (dépend de la personne).
+- **Ce que je ferais** : A.
+- **Réponse de la conception (30 novembre 2026)** : A, comme codé, sur tous les points.
+
+
+### Q-065 — « Même l'organisateur ne sait pas qui offre à qui » sur la page de présentation (ticket 190)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé comme le ticket et la maquette `Landing` le disent.
+- **Ce qu'on a trouvé** : le ticket 190 et `Landing` écrivent « Chacun découvre son nom sur son téléphone. Même l'organisateur ne sait pas qui offre à qui. ». Le ticket 131 et le README 22.26 interdisaient « même l'organisateur ne voit pas » sans la précision de l'accès de dernier recours (un résultat à la fois, que tous les membres lisent dans le journal). La page garde « Tout est noté dans un journal ouvert à tous. La triche ne passe pas. » juste dessous, mais ne dit plus l'accès de dernier recours.
+- **Les choix** :
+  - A. Garder la phrase du ticket (la page de présentation promet un secret simple ; « Tes données, en clair » dit la précision).
+  - B. Rendre la précision courte : « Même l'organisateur ne sait pas qui offre à qui, sauf à regarder un résultat, et tout le monde le voit. ».
+- **Ce que je ferais** : B, pour ne pas promettre plus que l'application ne tient.
+- **Codé** : **B**, par le coordinateur : la règle de Julien (ticket 131, README 22.26 : « aucun écran ne dit « même l'organisateur ne voit pas » sans cette précision, page de présentation comprise ») l'emporte sur le tableau du ticket 190 ; la page ne promet pas plus que l'application ne tient. Facile à défaire : une phrase par langue dans `landing.ts` (`santa.text`).
+- **Réponse de la conception (30 novembre 2026)** : B, comme codé : la règle du ticket 131 l'emporte, c'était une erreur du tableau du ticket 190. Les maquettes `Landing`, `LandingDesktop` et `V3LandingDefile` disent maintenant la même chose que l'application.
+
+
+### Q-066 — Une nouveauté recomptée après la notification : pas d'email, et pas de nouvelle notification (ticket 191)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé avec la lecture A, facile à défaire.
+- **Ce qu'on a trouvé** : une nouveauté qui se regroupe (« 3 cadeaux ont été cochés », « 3 idées de plus ») est une seule ligne dont le compte monte. Une fois partie sur un téléphone, `pushed_at` est posé : le compte qui monte ensuite ne repart pas sur le téléphone (une seule notification par nouveauté, ticket 124). Jusqu'ici, le compte qui montait remettait l'email à zéro (`emailed_at`) et l'email partait, après la notification : un doublon. Le ticket dit « une nouveauté regroupée ne compte que ce qui n'est pas parti » ; une ligne n'a qu'un compte, pas de part « partie » et de part « pas partie ».
+- **Les choix** :
+  - A. Ce qu'un téléphone a reçu ne repart plus par email, même si le compte monte ensuite : la nouveauté est sortie une fois (c'est ce qui est codé). Les cadeaux cochés ensuite se lisent dans « Quoi de neuf », le prochain résumé n'en parle pas.
+  - B. Quand le compte monte après la notification, la nouveauté repart sur le téléphone avec son nouveau compte (la notification se remplace) : plus de notifications, jamais d'email.
+  - C. Quand le compte monte, la part nouvelle part par email : demande une colonne de plus (le compte au moment de la notification).
+- **Ce que je ferais** : A pour cette version : le moins de bruit, et ce qui presse (l'enveloppe, une invitation) ne se regroupe presque jamais.
+- **Codé** : A (`tests/newsOnce.test.ts`, « stays quiet by email when counted again after the phone took it »).
+- **Réponse de la conception (30 novembre 2026)** : A, comme codé. Une nouveauté partie sur un téléphone est sortie : son compte qui monte ensuite se lit dans « Quoi de neuf », sans email ni nouvelle notification.
+
+
+### Q-067 — Un panneau du bas prend-il une entrée d'historique, et comment (ticket 192)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Tout le ticket 192 est fait sauf la règle 5 pour les panneaux du bas (`UiSheet`) : le geste retour ne les ferme pas encore, il quitte la page. La barre de partage d'une liste (`?partage=`) le fait déjà.
+- **Ce qu'on a trouvé** : j'ai écrit et essayé le mécanisme (une entrée d'historique à l'ouverture, retirée par le bouton, dans `UiSheet`), puis je l'ai **retiré** : il casse des parcours que la règle ne dit pas. (1) Un panneau qui navigue pendant qu'il est ouvert (`CreateSheet` vers le formulaire, un lien dans un panneau) laisse deux entrées pour la même page, ou défait sa propre navigation si l'on ferme et navigue d'un même geste. (2) L'écran d'un événement (`/admin/[slug]/editions/[id]`) restaure le panneau d'envoi par l'adresse (`?envoyer=`) : « Personnaliser le message » ouvre une page, et « Valider » doit ramener au panneau ouvert ; avec une entrée de panneau, l'entrée qui porte `?envoyer=` est consommée par la navigation. (3) Des panneaux s'ouvrent l'un sur l'autre (un panneau, puis le choix dans le panneau) : les ouvertures et fermetures successives font des allers-retours d'historique qui doivent se suivre un par un, et un `page.goto` juste après une fermeture est interrompu.
+- **Les choix** :
+  - A. Pas d'entrée d'historique pour les panneaux du bas : le geste retour quitte la page comme avant, le bouton « Annuler » du panneau le ferme. Seule la barre de partage garde ses niveaux. Simple, sans risque, un peu moins « app ».
+  - B. Une entrée par panneau, seulement pour ceux qui n'ouvrent pas d'autre page et ne sont pas restaurés par l'adresse (une liste de ceux-là reste à établir), avec une file d'ouvertures et de fermetures.
+  - C. Déplacer tous les panneaux dans l'adresse (`?panneau=`), comme la barre de partage : chaque panneau devient une entrée comme les autres, avec le même coût d'adresse sur chaque écran.
+- **Ce que je ferais** : A pour cette version, puis B panneau par panneau si le geste retour qui quitte la page gêne en pratique.
+- **Lecture prise** : A (rien n'est codé pour les panneaux).
+- **Réponse de la conception (30 novembre 2026)** : A. Les panneaux du bas ne prennent pas d'entrée d'historique : le geste retour quitte la page, le panneau se ferme en le glissant, en touchant à côté ou par son bouton. Seule la barre de partage d'une liste garde ses niveaux dans l'adresse. `navigation.md` (règle 5) est corrigé. B, panneau par panneau, plus tard si le geste gêne en pratique.
+
 
 ### Q-063 — La barre du haut de la page de présentation reste en haut, avec « Se connecter », sur téléphone aussi (hors ticket, demandé par Julien le 30 novembre 2026)
 

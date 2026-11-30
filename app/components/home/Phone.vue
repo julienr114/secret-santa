@@ -5,7 +5,11 @@
 // island and the bar at the bottom, a light glare on the glass. Tilted in
 // perspective, towards the text it sits beside. Large screens only: the
 // parent hides it on a phone, and the image is loaded when it is seen.
+// The status bar takes the colour of the top of the capture, read in the
+// picture (`public/landing/bars.json`, ticket 190), and its writing is
+// white on a dark colour, dark on a light one.
 // Decorative: the text beside it says the same.
+import { barInk } from '#shared/utils/statusBar';
 const props = withDefaults(
   defineProps<{
     /** The capture, 390 px wide. */
@@ -14,11 +18,12 @@ const props = withDefaults(
     size?: 'sm' | 'md';
     /** Which way the phone turns: towards the right, or towards the left. */
     facing?: 'right' | 'left';
-    /** A dark screen: the status bar is white. */
-    dark?: boolean;
+    /** The colour of the top of the capture, `#rrggbb`. */
+    bar?: string;
   }>(),
-  { alt: '', size: 'md', facing: 'right', dark: false },
+  { alt: '', size: 'md', facing: 'right', bar: '#fff6f1' },
 );
+const light = computed(() => barInk(props.bar) === 'light');
 const SIZES = {
   sm: {
     w: 220,
@@ -81,8 +86,8 @@ const TOPS = ['17%', '26%', '37%'];
       >
         <div
           class="relative flex flex-col overflow-hidden"
-          :class="dark ? 'bg-coral-700' : 'bg-page'"
           :style="{
+            backgroundColor: bar,
             width: `${m.w}px`,
             height: `${m.h}px`,
             borderRadius: `${m.screen}px`,
@@ -90,8 +95,9 @@ const TOPS = ['17%', '26%', '37%'];
         >
           <div
             class="flex shrink-0 items-center justify-between font-sans font-bold"
-            :class="dark ? 'text-white' : 'text-default'"
+            :class="light ? 'text-white' : 'text-default'"
             :style="{
+              backgroundColor: bar,
               height: `${m.bar}px`,
               padding: `5px ${m.bar - 7}px 0`,
               fontSize: `${m.text}px`,
@@ -125,7 +131,7 @@ const TOPS = ['17%', '26%', '37%'];
           />
           <span
             class="absolute left-1/2 h-1 rounded-full opacity-35"
-            :class="dark ? 'bg-white' : 'bg-plum-900'"
+            :class="light ? 'bg-white' : 'bg-plum-900'"
             :style="{
               bottom: '6px',
               width: `${m.home}px`,

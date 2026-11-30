@@ -330,7 +330,10 @@ test('without a session, the home page presents the application, and the login i
     '/login',
   );
   await expect(page.getByTestId('landing-personal-link')).toContainText(
-    'Tu as reçu un lien personnel ?',
+    'Un lien reçu par email ?',
+  );
+  await expect(page.getByTestId('landing-personal-link')).toContainText(
+    'Il s’ouvre tel quel, sans compte.',
   );
   // The hook, and no small title above the sections (ticket 185).
   const landing = page.getByTestId('landing');
@@ -339,12 +342,48 @@ test('without a session, the home page presents the application, and the login i
     'Le Secret Santa et les listes de cadeaux de toute la famille.',
   );
   await expect(landing).not.toContainText('Ce qu’on y fait');
+  await expect(landing).not.toContainText('Tu as reçu un lien personnel ?');
+  // Lighter words (ticket 190): the ones that were stiff are gone.
+  await expect(page.getByTestId('landing-lists')).toContainText(
+    'Une liste pour chaque fête',
+  );
+  await expect(page.getByTestId('landing-data')).toContainText('Rien à vendre');
+  await expect(page.getByTestId('landing-ready')).toContainText(
+    'Prêt pour Noël ?',
+  );
+  // « Devine qui » keeps the surprise of its awards.
+  const game = page.getByTestId('landing-game');
+  await expect(game).toContainText('Devine qui');
+  for (const word of ['détective', 'mieux caché', 'suspect idéal']) {
+    await expect(landing).not.toContainText(word);
+  }
+  // Next to « Tes données, en clair », the page of the one who made it.
+  await expect(page.getByTestId('landing-data-link')).toHaveAttribute(
+    'href',
+    '/confidentialite',
+  );
+  await expect(page.getByTestId('landing-data-about')).toHaveAttribute(
+    'href',
+    '/a-propos',
+  );
   // The AI is a section like the others, right after the lists, and the
   // block « Demande-le à ton IA préférée » at the bottom is gone.
   const ai = page.getByTestId('landing-ai');
-  await expect(ai).toContainText('Ton IA');
-  await expect(ai).toContainText('Tu lui dis, elle s’en occupe');
-  await expect(ai).toContainText('Tu retrouves tout dans l’application.');
+  await expect(ai).toContainText('L’IA');
+  await expect(ai).toContainText('Une phrase, et c’est fait');
+  await expect(ai).toContainText(
+    'Tout se retrouve ensuite dans l’application.',
+  );
+  // The AIs it works with are named, to say so and nothing else.
+  for (const name of ['Claude', 'ChatGPT', 'Le Chat', 'MCP']) {
+    await expect(ai).toContainText(name);
+  }
+  // The examples are messages sent: on the right, dark violet, white text.
+  const bubble = ai.getByRole('group').first().locator('p').first();
+  await expect(bubble).toHaveCSS('background-color', 'rgb(95, 55, 166)');
+  await expect(bubble).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(bubble).toHaveCSS('align-self', 'flow-end');
+  await expect(bubble).toHaveCSS('border-bottom-right-radius', '6px');
   await expect(landing).not.toContainText('Demande-le à ton IA préférée');
   await expect(page.getByTestId('landing-ai-link')).toHaveAttribute(
     'href',

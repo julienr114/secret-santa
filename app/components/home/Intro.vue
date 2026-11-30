@@ -8,10 +8,14 @@
 // there from the start (ticket 133), and since ticket 185 it is a section like
 // the others, right after « Les listes ».
 import { barIsSolid } from '#shared/utils/landingBar';
+import bars from '../../../public/landing/bars.json';
 const { t, tk, locale, setLocale } = useT();
 
 /** The pictures of the large screen: made by scripts/landing-captures.ts. */
 const shot = (name: string) => `/landing/${name}-${locale.value}.jpg`;
+/** The colour of the top of a picture, read in it by the same script. */
+const barOf = (name: string): string | undefined =>
+  (bars as Record<string, string>)[`${name}-${locale.value}`];
 
 type Block = {
   key: 'santa' | 'ideas' | 'game' | 'lists';
@@ -52,7 +56,7 @@ const BLOCKS: readonly Block[] = [
     points: [],
     phoneFirst: true,
     halo: '230,214,248',
-    shot: 'palmares2',
+    shot: 'palmares',
     shotAlt: 'palmares',
   },
   {
@@ -212,14 +216,15 @@ onMounted(() => {
               size="sm"
               facing="right"
               :src="shot('home')"
+              :bar="barOf('home')"
               :alt="t('landing.shots.home')"
             />
           </div>
           <HomePhone
             size="sm"
             facing="left"
-            dark
             :src="shot('palmares')"
+            :bar="barOf('palmares')"
             :alt="t('landing.shots.palmares')"
           />
         </div>
@@ -283,6 +288,7 @@ onMounted(() => {
           <HomePhone
             :facing="block.phoneFirst ? 'right' : 'left'"
             :src="shot(block.shot)"
+            :bar="barOf(block.shot)"
             :alt="tk(`landing.shots.${block.shotAlt}`)"
           />
         </div>
@@ -323,7 +329,7 @@ onMounted(() => {
             <p
               v-for="example in EXAMPLES"
               :key="example"
-              class="max-w-75 self-start rounded-[18px_18px_18px_6px] bg-lilac-50 px-3.5 py-2.5 text-[15px] leading-[1.4]"
+              class="max-w-62.5 self-end rounded-[18px_18px_6px_18px] bg-lilac-800 px-3.5 py-2.5 text-[15px] leading-[1.4] font-bold text-white"
             >
               {{ tk(`landing.ai.${example}`) }}
             </p>
@@ -362,7 +368,7 @@ onMounted(() => {
             <p
               v-for="example in EXAMPLES"
               :key="example"
-              class="max-w-80 self-start rounded-[18px_18px_18px_6px] bg-lilac-50 px-3.5 py-2.5 text-base leading-[1.4]"
+              class="max-w-80 self-end rounded-[18px_18px_6px_18px] bg-lilac-800 px-3.5 py-2.5 text-base leading-[1.4] font-bold text-white"
             >
               {{ tk(`landing.ai.${example}`) }}
             </p>
@@ -397,18 +403,33 @@ onMounted(() => {
           >
             {{ t('landing.data.text') }}
           </p>
-          <NuxtLink
-            v-if="contact"
-            to="/confidentialite"
-            class="flex min-h-11 items-center gap-1 self-start text-[15px] font-bold lg:text-base"
-          >
-            {{ t('data.privacy.title') }}
-            <UIcon
-              name="i-lucide-chevron-right"
-              class="size-4.5 text-dimmed"
-              aria-hidden="true"
-            />
-          </NuxtLink>
+          <div class="flex flex-wrap items-center gap-x-5">
+            <NuxtLink
+              v-if="contact"
+              to="/confidentialite"
+              class="flex min-h-11 items-center gap-1 text-[15px] font-bold lg:text-base"
+              data-testid="landing-data-link"
+            >
+              {{ t('data.privacy.title') }}
+              <UIcon
+                name="i-lucide-chevron-right"
+                class="size-4.5 text-dimmed"
+                aria-hidden="true"
+              />
+            </NuxtLink>
+            <NuxtLink
+              to="/a-propos"
+              class="flex min-h-11 items-center gap-1 text-[15px] font-bold lg:text-base"
+              data-testid="landing-data-about"
+            >
+              {{ t('landing.footer.about') }}
+              <UIcon
+                name="i-lucide-chevron-right"
+                class="size-4.5 text-dimmed"
+                aria-hidden="true"
+              />
+            </NuxtLink>
+          </div>
         </div>
         <ul class="flex flex-col gap-2.5">
           <li
@@ -434,12 +455,12 @@ onMounted(() => {
           {{ t('landing.also.title') }}
         </h2>
         <ul
-          class="-mx-4 flex flex-col border-y border-divider bg-default lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-4 lg:border-0 lg:bg-transparent"
+          class="-mx-4 flex flex-col border-y border-divider bg-default lg:mx-0 lg:flex-row lg:flex-wrap lg:justify-center lg:gap-4 lg:border-0 lg:bg-transparent"
         >
           <li
             v-for="item in ALSO"
             :key="item.key"
-            class="flex items-start gap-3 border-t border-divider px-4 py-3.5 first:border-t-0 lg:rounded-[28px] lg:border-0 lg:bg-default lg:p-5 lg:shadow-card"
+            class="flex items-start gap-3 border-t border-divider px-4 py-3.5 first:border-t-0 lg:w-[calc((100%-2rem)/3)] lg:rounded-[28px] lg:border-0 lg:bg-default lg:p-5 lg:shadow-card"
           >
             <span
               class="flex size-9 shrink-0 items-center justify-center rounded-full bg-coral-100 text-primary"

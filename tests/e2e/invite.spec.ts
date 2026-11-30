@@ -298,9 +298,13 @@ test('with an address already known, one tap sends the login link', async ({
   // Back on the draw: it is already in the account, named Bob.
   await expect(page).toHaveURL(new RegExp(`${personal}$`));
   await expect(card).toHaveCount(0);
-  await page.goto('/');
-  await hydrated(page);
-  await expect(heading(page)).toHaveText('Bonjour Bob');
+  // The home of the account: read again until the session is there, since
+  // on a slow machine the first reading came before it (a landing page).
+  await expect(async () => {
+    await page.goto('/');
+    await hydrated(page);
+    await expect(heading(page)).toHaveText('Bonjour Bob', { timeout: 3000 });
+  }).toPass({ timeout: 20_000 });
 });
 
 test('the link stops at its places, then at its last day', async ({

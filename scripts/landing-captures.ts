@@ -1,7 +1,7 @@
 // The pictures of the presentation page on a large screen (ticket 125):
 // real screens of the V3 at 390 px, taken from the demo data, in the three
-// languages, and the card shown when the link is shared. Never a real
-// account: everything is read from `pnpm seed:v3` (every address is
+// languages. The card shown when the link is shared is made by
+// `pnpm og:images`. Never a real account: everything is read from `pnpm seed:v3` (every address is
 // @example.com).
 //
 // Usage, on a local base seeded by `pnpm seed:v3` (never the real one):
@@ -9,22 +9,36 @@
 //   NUXT_SUPER_ADMIN_EMAILS=admin@example.com pnpm dev
 //   pnpm seed:v3
 //   pnpm landing:captures [base URL]
-// The pictures go to public/landing/<name>-<language>.jpg and
-// og-<language>.png. It uses the installed Google Chrome.
+// The pictures go to public/landing/<name>-<language>.jpg. It uses the
+// installed Google Chrome. They are taken at
+// twice the size (780 × 1432), shown at 390 px: sharp on a large screen.
+// It also reads the colour of the top of each picture, and keeps it in
+// public/landing/bars.json: the status bar of the phone drawn around the
+// picture takes it (ticket 190).
 //
 // It clicks nothing: no « Découvrir », no result of a draw is ever opened,
 // only pages that are read.
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, type BrowserContext, type Page } from '@playwright/test';
 import fr from '../shared/i18n/locales/fr/landing.ts';
 import en from '../shared/i18n/locales/en/landing.ts';
 import de from '../shared/i18n/locales/de/landing.ts';
+import { medianColor, toHex, type Rgb } from '../shared/utils/statusBar.ts';
 
 const BASE = process.argv[2] ?? 'http://localhost:4000';
 const OUT = join('public', 'landing');
 const LOCALES = { fr, en, de } as const;
 const at = (name: string) => `${name}@example.com`;
+/**
+ * The address of a page in a language (ticket 189): French at the root,
+ * the others with their prefix. Written here: this script runs on its own,
+ * and the app's own function reads an alias Node does not know.
+ */
+const localized = (path: string, locale: string) =>
+  locale === 'fr' ? path : `/${locale}${path === '/' ? '/' : path}`;
+/** The colour of the top of each picture, by name and language. */
+const bars: Record<string, string> = {};
 
 mkdirSync(OUT, { recursive: true });
 
@@ -72,7 +86,10 @@ const shoot = async (
   locale: string,
   taps = 0,
 ) => {
-  await page.goto(`${BASE}${path}`, { waitUntil: 'networkidle' });
+  // The language is in the address (ticket 189): `/en/...`, `/de/...`.
+  await page.goto(`${BASE}${localized(path, locale)}`, {
+    waitUntil: 'networkidle',
+  });
   await page.waitForFunction(() =>
     Boolean(
       (document.querySelector('#__nuxt') as { __vue_app__?: unknown } | null)
@@ -89,12 +106,43 @@ const shoot = async (
     await page.waitForTimeout(500);
   }, Promise.resolve());
   await page.waitForTimeout(900);
-  await page.screenshot({
+  const picture = await page.screenshot({
     path: join(OUT, `${file}-${locale}.jpg`),
     type: 'jpeg',
     quality: 82,
   });
-  console.log(`${file}-${locale}.jpg`);
+  bars[`${file}-${locale}`] = await topColor(page, picture);
+  console.log(`${file}-${locale}.jpg  ${bars[`${file}-${locale}`]}`);
+};
+
+/**
+ * The colour of the top of a picture, read in the picture itself: the
+ * median of pixels along its first rows, so that a title or an icon does
+ * not move it.
+ * @param page - Any page: it only decodes the picture.
+ * @param picture - The JPEG.
+ * @returns The colour, `#rrggbb`.
+ */
+const topColor = async (page: Page, picture: Buffer): Promise<string> => {
+  const samples = await page.evaluate(async (base64) => {
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    const bitmap = await createImageBitmap(new Blob([bytes]));
+    const canvas = new OffscreenCanvas(bitmap.width, 6);
+    const context = canvas.getContext('2d');
+    if (!context) return [];
+    context.drawImage(bitmap, 0, 0);
+    const columns = Array.from(
+      { length: Math.floor(bitmap.width / 24) },
+      (_, index) => 2 + index * 24,
+    );
+    return columns.flatMap((x) =>
+      [0, 2, 4].map((y) => {
+        const [r = 0, g = 0, b = 0] = context.getImageData(x, y, 1, 1).data;
+        return { r, g, b };
+      }),
+    );
+  }, picture.toString('base64'));
+  return toHex(medianColor(samples as Rgb[]));
 };
 
 // The installed Google Chrome, as the end-to-end tests use it locally.
@@ -104,15 +152,12 @@ const browser = await chromium.launch({ channel: 'chrome' });
 const session = async (email: string): Promise<BrowserContext> => {
   const context = await browser.newContext({
     viewport: { width: 390, height: 716 },
-    deviceScaleFactor: 1,
+    // Twice the pixels, shown at 390 px: sharp (ticket 190).
+    deviceScaleFactor: 2,
   });
   await login(context, email);
   return context;
 };
-/** Sets the language of the interface for the next pages of a context. */
-const speak = (context: BrowserContext, locale: string) =>
-  context.addCookies([{ name: 'locale', value: locale, url: BASE }]);
-
 try {
   // Camille organises the family and holds lists; Lou holds the public
   // list of the wedding; Paul organises the Secret Santa of the office,
@@ -160,8 +205,6 @@ try {
   const edition = detail?.editions?.[0];
 
   for (const locale of Object.keys(LOCALES)) {
-    await speak(camille, locale);
-    await speak(paul, locale);
     await shoot(camillePage, '/', 'home', locale);
     if (family) await shoot(camillePage, `/e/${family.slug}`, 'santa', locale);
     if (mine) await shoot(camillePage, `/listes/${mine.id}`, 'list', locale);
@@ -175,28 +218,25 @@ try {
     }
     if (office && edition) {
       const path = `/admin/${office.slug}/editions/${edition.id}/palmares`;
+      // Only the first slide of the awards: « Qui offrait à qui ? ». The
+      // next ones show who won what, and that stays a surprise (ticket 190).
       await shoot(paulPage, path, 'palmares', locale);
-      await shoot(paulPage, path, 'palmares2', locale, 3);
     }
   }
   await camille.close();
   await lou.close();
   await paul.close();
-
-  // The card shown when the link is shared: the tagline over the tiles.
-  const card = await browser.newPage({
-    viewport: { width: 1200, height: 630 },
-  });
-  for (const [locale, words] of Object.entries(LOCALES)) {
-    await card.setContent(`<!doctype html><meta charset="utf-8"><body style="margin:0;width:1200px;height:630px;box-sizing:border-box;padding:72px;background:#fff6f1;color:#2b1b3d;font-family:system-ui,sans-serif;display:flex;flex-direction:column;justify-content:space-between">
-<div style="font-size:40px;font-weight:700;color:#c93425">✦ Under the Tree</div>
-<div><div style="font-size:68px;line-height:1.08;font-weight:800;color:#c93425;max-width:980px">${words.tagline}</div>
-<div style="margin-top:28px;font-size:32px;line-height:1.4;color:#6b5a7a;max-width:900px">${words.lead}</div></div>
-<div style="display:flex;gap:18px"><img src="${BASE}/emoji/2709-fe0f.png" width="64" height="64"><img src="${BASE}/emoji/1f3f7-fe0f.png" width="64" height="64"><img src="${BASE}/emoji/1f575-fe0f.png" width="64" height="64"><img src="${BASE}/emoji/1f381.png" width="64" height="64"></div></body>`);
-    await card.waitForLoadState('networkidle');
-    await card.screenshot({ path: join(OUT, `og-${locale}.png`), type: 'png' });
-    console.log(`og-${locale}.png`);
-  }
+  // The colour of the top of each picture, for the phones of the page.
+  writeFileSync(
+    join(OUT, 'bars.json'),
+    `${JSON.stringify(
+      Object.fromEntries(
+        Object.entries(bars).toSorted(([a], [b]) => a.localeCompare(b)),
+      ),
+      null,
+      2,
+    )}\n`,
+  );
 } finally {
   await browser.close();
 }

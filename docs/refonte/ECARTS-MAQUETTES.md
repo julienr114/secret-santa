@@ -551,3 +551,10 @@ Règle : une ligne s'ajoute ici dès qu'un écran codé s'écarte d'une maquette
 | — | La carte de partage (`public/landing/og-<langue>.png`, 1200 × 630) montre le sapin en emoji (l'image de 64 px agrandie à 128 px : l'application n'a pas de plus grande) à côté du nom, puis l'accroche et sa ligne. Elle se refait sans serveur par `pnpm og:images`. | Seul |
 | — | Pas de `hreflang` dans le sitemap : la langue ne vient pas de l'adresse (Q-062). | Seul |
 
+## La barre de la page de présentation reste en haut (30 novembre 2026, Q-063)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `Landing` | Sur téléphone, la barre est collée en haut et porte « Se connecter » : le nom est à gauche (et non au centre), « FR » et « Se connecter » à droite. Sa maquette n'a ni l'un ni l'autre. Un lien « Aller au contenu » vient en premier pour le clavier, et la barre est aussi fondue en haut de page, blanche dès qu'on défile, et les liens sont dans un repère « Menu principal ». | Julien, le 30 novembre 2026 |
+| `LandingDesktop` | La barre est collée en haut. Tout en haut de la page elle est fondue dans le fond, sans filet ; dès qu'on défile elle passe blanche, avec un filet et une légère ombre, pour bien lire (fondu de 200 ms, sans animation si la personne les réduit). Son contenu ne change pas. | Julien, le 30 novembre 2026 |
+

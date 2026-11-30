@@ -4,6 +4,17 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 ## Ouvertes
 
+### Q-063 — La barre du haut de la page de présentation reste en haut, avec « Se connecter », sur téléphone aussi (hors ticket, demandé par Julien le 30 novembre 2026)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé avec la lecture ci-dessous, facile à défaire.
+- **Ce qu'on a trouvé** : `Landing` (téléphone) a une barre non collée, le nom au centre et « FR » à droite, sans « Se connecter » ; `LandingDesktop` a « Se connecter » et « Créer un compte » dans sa barre, non collée non plus.
+- **Les choix** :
+  - A. La barre est collée en haut (téléphone et ordinateur), fondue dans le fond tout en haut de la page et blanche dès qu'on défile (Julien, 30 novembre 2026) ; sur téléphone : le nom à gauche, « FR » et « Se connecter » à droite (le nom au centre ne laisse pas la place) ; sur ordinateur, comme la maquette, avec « Créer un compte ». Un lien « Aller au contenu » en premier pour le clavier, un repère de navigation nommé, des cibles de 44 px.
+  - B. Collée seulement sur ordinateur.
+- **Ce que je ferais** : A.
+- **Réponse de Julien (30 novembre 2026)** : sur la page de présentation, le menu doit rester bloqué en haut, avec « Se connecter » toujours là, et être accessible. **Codé : A.** À dessiner par la conception : la barre du téléphone, collée, avec « Se connecter ».
+
 ### Résumé de la série du 28 novembre 2026 (Claude Code)
 
 Les six tickets demandés sont faits, chacun avec `pnpm controle --e2e` passé avant son commit (dernier passage : 1273 tests unitaires, 303 parcours). Rien n'est poussé ni déployé par moi ; aucune migration n'est appliquée à distance.
@@ -42,6 +53,9 @@ Les six tickets demandés sont faits, chacun avec `pnpm controle --e2e` passé a
   - A. Une adresse canonique par page, pas de `hreflang` ; titre, description et image suivent la langue du visiteur (un partage de lien affiche la carte française, puisque le robot de la messagerie ne dit pas sa langue). C'est ce qui est codé.
   - B. Mettre la langue dans l'adresse (`/en`, `/de`, `/en/ia`…) pour les trois pages seulement, avec le sitemap et les `hreflang`. Un ticket : des routes de plus, le sélecteur de langue de la page de présentation qui change d'adresse, la langue qui suit l'adresse avant le cookie.
 - **Ce que je ferais** : A pour Noël 2026, B si on veut que la page se trouve en anglais et en allemand.
+- **Réponse de la conception (30 novembre 2026)** : A, comme codé, pour Noël 2026 : une adresse par page, pas de `hreflang` ; le robot lit le français. B (la langue dans l'adresse pour les trois pages publiques) est noté dans `prochaine-version.md`, à faire si on veut être trouvé en anglais et en allemand.
+- **Réponse de Julien (30 novembre 2026)** : B, maintenant, et proprement : la langue dans l'adresse. Ticket 189.
+
 
 ### Q-061 — Présenter le serveur MCP : deux écarts avec `ia-la-doc.md`, et les pages publiques sont toutes en `noindex` (ticket 183)
 

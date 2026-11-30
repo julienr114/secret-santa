@@ -600,3 +600,9 @@ Règle : une ligne s'ajoute ici dès qu'un écran codé s'écarte d'une maquette
 | `V3ChoixLangue` | `UiChoiceSheet` est partout une liste de boutons de 56 px au moins (17 px, un trait fin entre deux, `border-divider`), le choix en cours en gras `text-primary-ink` avec une coche rouge à droite et `aria-current="true"`. La maquette ne montre que des libellés : une ligne peut aussi porter un mot d'aide (13 px, gris, sous le libellé) et une icône avant la coche, comme les anciens choix du panneau (années à éviter, liste du Secret Santa). | Seul |
 | `V3ChoixLangue` | Le panneau garde la poignée et le titre de `UiSheet` (32 px d'arrondi en haut) ; il se ferme en le glissant, en touchant à côté ou avec « Échap ». Le focus arrive sur la ligne en cours. | Seul |
 
+## « Organiser un Secret Santa » mène à « Pour quelle occasion ? » (30 novembre 2026, ticket 196)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `Landing`, `LandingDesktop` | Le bouton « Organiser un Secret Santa » arrive sur `/e/nouvelle?pour=secret-santa` (la page « Pour quelle occasion ? ») pour tout le monde, y compris un compte qui organise déjà : la feuille « Un Secret Santa » de « Créer » n'est pas une adresse et ne peut pas porter le `next` de la connexion. | Claude Code |
+

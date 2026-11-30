@@ -7,6 +7,7 @@ import {
 import { formatDay } from '~/utils/labels';
 import { copyText } from '~/utils/copyText';
 import { sentenceOf } from '#shared/utils/assistantCalls';
+import { permissionKeysOf } from '#shared/utils/assistantPerms';
 
 // « Mes IA » (ticket 133, CompteAssistants), from « Mon compte »: the AIs
 // plugged to the account with their permissions and « Débrancher », what
@@ -32,12 +33,9 @@ const when = (iso: string) =>
   }).format(new Date(iso));
 /** « Lire et modifier » : what it was given. */
 const permissions = (assistant: PluggedAssistant) =>
-  new Intl.ListFormat(locale.value, { type: 'conjunction' }).format([
-    t('assistant.perms.read'),
-    ...(assistant.canWrite ? [t('assistant.perms.write')] : []),
-    ...(assistant.canClaim ? [t('assistant.perms.claim')] : []),
-    ...(assistant.canOrganize ? [t('assistant.perms.organize')] : []),
-  ]);
+  new Intl.ListFormat(locale.value, { type: 'conjunction' }).format(
+    permissionKeysOf(assistant).map((key) => t(`assistant.perms.${key}`)),
+  );
 const lineOf = (assistant: PluggedAssistant) =>
   t('assistant.line', {
     perms: permissions(assistant),

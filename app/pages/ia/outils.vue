@@ -12,6 +12,9 @@ import {
 // translate; what each does and its example do.
 const { t, tk } = useT();
 const contact = useContact();
+const address = computed(
+  () => `${String(useRuntimeConfig().public.baseUrl ?? '')}/mcp`,
+);
 usePublicSeo({
   path: '/ia/outils',
   title: () => `${t('ia.outils.title')} — ${t('common.appName')}`,
@@ -40,9 +43,34 @@ const asked = (name: keyof typeof TOOL_DOC) => {
   <AuthScreen>
     <div class="flex flex-col gap-9">
       <div class="flex flex-col gap-3">
+        <p
+          class="px-1 font-sans text-xs font-bold tracking-[0.04em] text-toned uppercase"
+          data-testid="ia-eyebrow"
+        >
+          {{ t('ia.outils.eyebrow') }}
+        </p>
         <UiPageTitle>{{ t('ia.outils.title') }}</UiPageTitle>
         <p class="text-base leading-[1.5]">{{ t('ia.outils.intro') }}</p>
         <p class="text-base leading-[1.5]">{{ t('ia.outils.intro2') }}</p>
+        <!-- What `/ia` no longer says (ticket 188): where, how, and the way
+             in. -->
+        <dl
+          class="flex flex-col gap-1.5 text-[15px] leading-[1.45]"
+          data-testid="ia-context"
+        >
+          <div class="flex flex-col">
+            <dt class="text-toned">{{ t('ia.outils.address') }}</dt>
+            <dd class="font-mono text-[13px] break-all">{{ address }}</dd>
+          </div>
+          <div class="flex flex-col">
+            <dt class="text-toned">{{ t('ia.outils.protocol') }}</dt>
+            <dd>{{ t('ia.outils.protocolValue') }}</dd>
+          </div>
+          <div class="flex flex-col">
+            <dt class="text-toned">{{ t('ia.outils.connection') }}</dt>
+            <dd>{{ t('ia.outils.connectionValue') }}</dd>
+          </div>
+        </dl>
       </div>
       <section class="flex flex-col gap-3" data-testid="ia-words">
         <UiSectionTitle icon="i-lucide-book-open">{{

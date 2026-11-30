@@ -17,7 +17,7 @@ const OPEN = [
     hook: 'La surprise, sans les doublons.',
   },
   { path: '/ia', title: /Brancher ton IA/, hook: 'Branche l’IA' },
-  { path: '/ia/outils', title: /Les outils de ton IA/, hook: 'outils' },
+  { path: '/ia/outils', title: /Le serveur MCP/, hook: 'outils' },
 ];
 
 for (const { path, title, hook } of OPEN) {

@@ -596,8 +596,16 @@ test('« Mes proches »: everyone, and someone deleted', async ({ page }) => {
   await expect(mamie).toBeVisible();
   await mamie.getByTestId('family-cross').click();
   await expect(mamie).toHaveCount(0);
-  // Leaving the list sends it: Mamie is gone from « Mes proches ».
+  // Leaving the list sends it: Mamie is gone from « Mes proches ». The
+  // deletion is sent as the list is left: the test waits for its answer,
+  // so that a slow machine does not read « Mes proches » before it.
+  const deleted = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'DELETE' &&
+      response.url().includes('/api/family/'),
+  );
   await add.getByRole('link', { name: 'Mes proches' }).click();
+  await deleted;
   await expect(heading(page)).toHaveText('Mes proches');
   await expect(members.filter({ hasText: 'Léo' })).toBeVisible();
   await expect(members.filter({ hasText: 'Mamie' })).toHaveCount(0);

@@ -92,10 +92,11 @@ export const canClaim = (
 
 /**
  * Where a login may lead back to: an invitation, a personal page, or a
- * gift list, maybe with the idea to tick once back (README 22.19).
+ * gift list, maybe with the idea to tick once back (README 22.19), or the
+ * page `/ia` (ticket 188).
  */
 const NEXT_SHAPE =
-  /^\/(rejoindre|p|l)\/[A-Za-z0-9_-]{16,43}(\?cocher=[A-Za-z0-9_-]{16,43})?$/;
+  /^(\/(rejoindre|p|l)\/[A-Za-z0-9_-]{16,43}(\?cocher=[A-Za-z0-9_-]{16,43})?|\/ia)$/;
 
 /**
  * The page to go back to after logging in, if it is one of ours.

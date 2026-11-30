@@ -32,10 +32,11 @@ export type AssistantsDoc = {
 };
 
 /** The assistants plugged to my account, and what they did. */
-export const useAssistantsQuery = () =>
+export const useAssistantsQuery = (enabled: MaybeRefOrGetter<boolean> = true) =>
   useApiQuery<AssistantsDoc>(
     () => keys.assistants(),
     () => '/api/assistants',
+    enabled,
   );
 
 /** « Autoriser »: plugs one, and gives its token, once. */

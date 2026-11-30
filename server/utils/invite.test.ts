@@ -112,6 +112,13 @@ describe('safeNext', () => {
     expect(safeNext(`/l/${'b'.repeat(21)}?cocher=x`)).toBeNull();
   });
 
+  it('keeps the page of the AI (ticket 188), and only that exact path', () => {
+    expect(safeNext('/ia')).toBe('/ia');
+    expect(safeNext('/ia/outils')).toBeNull();
+    expect(safeNext('/ia?x=1')).toBeNull();
+    expect(safeNext('/iabc')).toBeNull();
+  });
+
   it('refuses anything else', () => {
     expect(safeNext('https://evil.example/p/x')).toBeNull();
     expect(safeNext('//evil.example')).toBeNull();

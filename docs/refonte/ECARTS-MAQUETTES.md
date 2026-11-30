@@ -558,3 +558,13 @@ Règle : une ligne s'ajoute ici dès qu'un écran codé s'écarte d'une maquette
 | `Landing` | Sur téléphone, la barre est collée en haut et porte « Se connecter » : le nom est à gauche (et non au centre), « FR » et « Se connecter » à droite. Sa maquette n'a ni l'un ni l'autre. Un lien « Aller au contenu » vient en premier pour le clavier, et la barre est aussi fondue en haut de page, blanche dès qu'on défile, et les liens sont dans un repère « Menu principal ». | Julien, le 30 novembre 2026 |
 | `LandingDesktop` | La barre est collée en haut. Tout en haut de la page elle est fondue dans le fond, sans filet ; dès qu'on défile elle passe blanche, avec un filet et une légère ombre, pour bien lire (fondu de 200 ms, sans animation si la personne les réduit). Son contenu ne change pas. | Julien, le 30 novembre 2026 |
 
+## « Brancher ton IA » en deux versions (ticket 188)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `BrancherIA`, `BrancherIAConnecte` | Les sections sont des cartes blanches de 28 px de rayon, comme la maquette, sans icône devant les titres (les pages publiques d'avant en ont : la maquette n'en a pas ici). | Seul |
+| `BrancherIAConnecte` | La liste des permissions d'une IA branchée se dit « Lire, modifier, cocher pour moi » (les noms entiers des permissions, comme « Mes IA ») : la maquette écrit « cocher ». Pour un allemand, les mots gardent leur majuscule. | Seul |
+| `BrancherIAConnecte` | Une IA qui ne s'est pas nommée s'appelle « Mon IA », comme sur l'écran d'autorisation. Pendant que la liste se charge, la carte n'affiche que son titre et le lien « Gérer dans « Mes IA » ». | Seul |
+| `BrancherIAOutils` | La page garde, sous ses deux paragraphes, les trois lignes que `/ia` n'a plus : « Adresse », « Protocole » et « Connexion » (la source `ia-la-doc.md` les a ; la maquette ne les dessine pas). | Seul |
+| `BrancherIA` | `?next=/ia` est ajouté à la liste des retours autorisés après une connexion (`safeNext`), seulement ce chemin exact. | Seul |
+

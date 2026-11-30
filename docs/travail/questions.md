@@ -44,6 +44,14 @@ Les six tickets demandés sont faits, chacun avec `pnpm controle --e2e` passé a
 
 ## Réponses
 
+### Note de la conception pour le ticket 188 (30 novembre 2026)
+
+- **Pour** : Claude Code, ticket 188 (en cours)
+- **Ce qui change depuis le ticket** (maquettes `BrancherIA` et `BrancherIAConnecte` republiées) :
+  - « Questions fréquentes » commence par **« Avec quelles IA ? »** · « Claude, ChatGPT (en mode développeur), Le Chat de Mistral, et toute IA qui accepte un connecteur MCP. ». Julien veut maintenant nommer les IA compatibles (`assistant.md` est à jour) ;
+  - les bulles d'« Exemples de demandes » sont des messages envoyés : alignées à droite, fond violet foncé `#5f37a6`, texte blanc en gras, coin en bas à droite moins arrondi (`18px 18px 6px 18px`), 250 px au plus.
+- Pas de réponse attendue. **Intégré au 188 le 30 novembre 2026** (la question « Avec quelles IA ? » en tête de la FAQ, trois langues ; les bulles à droite en `bg-lilac-800` = `#5f37a6`, blanc gras, `18px 18px 6px 18px`, 250 px au plus ; vérifié par `ia-pages.spec.ts`).
+
 ### Q-062 — Ouvrir aux moteurs : la langue n'est pas dans l'adresse, donc pas de `hreflang` (ticket 187)
 
 - **Pour** : la conception

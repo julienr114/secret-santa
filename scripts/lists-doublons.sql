@@ -1,7 +1,9 @@
 -- Les doublons d'une liste (ticket 203) : un même compte relié deux fois
 -- dans une même liste (« Anaïs » d'une famille et « Moi » d'Anaïs).
 -- Lecture seule. Julien décide quoi en faire ; rien n'est corrigé ici.
---   pnpm wrangler d1 execute secret-santa --remote --file scripts/lists-doublons.sql
+-- Avec --file, wrangler n'affiche pas les lignes d'un SELECT : coller la
+-- requête ci-dessous dans --command, sur une seule ligne.
+--   pnpm wrangler d1 execute secret-santa --remote --command "<la requête>"
 -- (en local : --local)
 SELECT
   list_id,

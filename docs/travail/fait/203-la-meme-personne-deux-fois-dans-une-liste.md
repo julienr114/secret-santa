@@ -45,7 +45,7 @@ Deux cas :
 - **« Oui, c'est moi »** : nouvelle route `POST /api/lists/:id/people/:pid/claim`. Elle relie au compte de celui qui la touche une personne de la liste non reliée, au même prénom (sans casse ni accent), et lui donne l'icône du compte ; rien n'est ajouté. Refus : 404 (pas sur la liste), 409 `not_claimable` (autre prénom, déjà un compte), 409 `already_on_list`.
 - **Invitation acceptée** : la personne de la liste qui porte l'adresse du compte est reliée à lui (`linkPeopleOfList`), sauf si ce compte est déjà sur la liste.
 - **Écran** : toucher une pastille au prénom d'une personne de la liste ouvre un panneau de choix (`doubtAbout`) : « Anaïs, c'est toi ? » pour la mienne, « … c'est la même personne ? » pour l'une de mes personnes ; trois langues. Voir Q-070 (pas de maquette).
-- **Script** : `scripts/lists-doublons.sql`, lecture seule, liste les comptes reliés deux fois dans une liste. Julien le lance (`pnpm wrangler d1 execute secret-santa --remote --file scripts/lists-doublons.sql`) et décide quoi en faire ; rien n'est corrigé.
+- **Script** : `scripts/lists-doublons.sql`, lecture seule, liste les comptes reliés deux fois dans une liste. Julien colle la requête dans `pnpm wrangler d1 execute secret-santa --remote --command "…"` (avec `--file`, wrangler n'affiche pas les lignes) et décide quoi en faire ; rien n'est corrigé.
 
 **Décidé seul.**
 - « Le même » du ticket devient « la même personne » (l'application ne connaît pas le genre).

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { FOLD_FROM, foldList, listView, stackOf } from './lists';
+import { FOLD_FROM, foldList, listView, panelIcons, stackOf } from './lists';
 
 describe('stackOf', () => {
   it('shows four items by default and counts the rest', () => {
@@ -24,6 +24,28 @@ describe('stackOf', () => {
         expect(shown.length + more).toBe(items.length);
         expect(shown).toEqual(items.slice(0, shown.length));
         expect(shown.length).toBeLessThanOrEqual(max);
+      }),
+    );
+  });
+});
+
+describe('panelIcons', () => {
+  it('shows up to three icons and nothing more', () => {
+    expect(panelIcons([])).toEqual({ shown: [], more: 0 });
+    expect(panelIcons([1, 2, 3])).toEqual({ shown: [1, 2, 3], more: 0 });
+  });
+
+  it('from four people shows two icons and the rest behind a plus', () => {
+    expect(panelIcons([1, 2, 3, 4])).toEqual({ shown: [1, 2], more: 2 });
+    expect(panelIcons([1, 2, 3, 4, 5, 6])).toEqual({ shown: [1, 2], more: 4 });
+  });
+
+  it('never loses nor invents a person, and never shows more than three', () => {
+    fc.assert(
+      fc.property(fc.array(fc.integer()), (items) => {
+        const { shown, more } = panelIcons(items);
+        expect(shown.length + more).toBe(items.length);
+        expect(shown.length + (more > 0 ? 1 : 0)).toBeLessThanOrEqual(3);
       }),
     );
   });

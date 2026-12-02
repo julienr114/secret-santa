@@ -6,6 +6,10 @@ import {
   useLeavePartyMutation,
   usePartyQuery,
 } from '~/composables/queries/useParty';
+import {
+  useReusableListsQuery,
+  useReuseListMutation,
+} from '~/composables/queries/useReuse';
 import { categoryTint } from '~/utils/categories';
 
 // The page of a party (docs/spec/v3/fete.md, maquettes V3Fete,
@@ -73,6 +77,25 @@ const leaving = ref(false);
 const leave = useLeavePartyMutation(slug);
 const toast = useMessages();
 const errorMessage = useErrorMessage();
+// « Créer une liste de cadeaux » when I hold a list in another occasion: the
+// panel « Quelle liste de cadeaux ? » (V3ListeReprendre, ticket 204). Taking
+// one up puts it in this occasion too, in its state; nothing is said, its
+// row appears.
+const reusableQuery = useReusableListsQuery(slug, () => Boolean(data.value));
+const reusable = computed(() => reusableQuery.data.value ?? []);
+const choosing = ref(false);
+const reuse = useReuseListMutation(slug);
+const onTake = (list: string) =>
+  reuse.mutate(list, {
+    onError: (error) => toast.failed(errorMessage(error)),
+  });
+const onNewList = () => navigateTo(`/listes/nouvelle?pour=${slug.value}`);
+const newListLink = computed(() =>
+  reusable.value.length > 0 ? undefined : `/listes/nouvelle?pour=${slug.value}`,
+);
+const askList = () => {
+  choosing.value = true;
+};
 const myLists = computed(
   () => data.value?.lists.filter((list) => list.mine).length ?? 0,
 );
@@ -263,12 +286,13 @@ const onLeave = () =>
                 {{ t('party.lists.none') }}
               </p>
               <UButton
-                :to="`/listes/nouvelle?pour=${slug}`"
+                :to="newListLink"
                 color="neutral"
                 variant="outline"
                 icon="i-lucide-plus"
                 class="self-start"
                 :label="t('party.lists.new')"
+                @click="newListLink ? undefined : askList()"
               />
             </template>
             <UiList v-else>
@@ -286,7 +310,8 @@ const onLeave = () =>
                 data-testid="party-list"
               />
               <UiAddRow
-                :to="`/listes/nouvelle?pour=${slug}`"
+                :to="newListLink"
+                :on-click="newListLink ? undefined : askList"
                 :label="t('party.lists.new')"
               />
             </UiList>
@@ -324,6 +349,14 @@ const onLeave = () =>
             :on-click="() => (leaving = true)"
           />
         </UiList>
+
+        <ListsReuseSheet
+          v-if="reusable.length > 0"
+          v-model:open="choosing"
+          :lists="reusable"
+          @take="onTake"
+          @create="onNewList"
+        />
 
         <UiSheet
           v-model:open="leaving"

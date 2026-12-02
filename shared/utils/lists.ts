@@ -19,6 +19,21 @@ export const stackOf = <T>(items: readonly T[], max = 4): Stack<T> => {
   };
 };
 
+/** How many icons the panel of the lists to take up shows at most. */
+export const PANEL_ICONS = 3;
+
+/**
+ * The icons of the people of a list in the panel « Quelle liste de
+ * cadeaux ? » (ticket 204): 3 at most; from 4 people, 2 icons and « +N »
+ * for everyone else, the second of the three making room for it.
+ * @param items - The icons of all its people.
+ * @returns The icons shown and the number behind « + ».
+ */
+export const panelIcons = <T>(items: readonly T[]): Stack<T> =>
+  items.length <= PANEL_ICONS
+    ? stackOf(items, PANEL_ICONS)
+    : stackOf(items, PANEL_ICONS - 1);
+
 /**
  * How many people a list holds before it folds: up to this, every row
  * shows (validated by Julien on 16 November 2026).

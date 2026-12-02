@@ -25,6 +25,10 @@ import {
   useClaimMutation,
   useRequestLinkMutation,
 } from '~/composables/queries/useAuth';
+import {
+  useDrawListMutation,
+  useDrawListQuery,
+} from '~/composables/queries/useReuse';
 
 // Personal page (README 4.3). Opening it shows nothing secret and counts
 // nothing: the result only appears after the "Découvrir" button. Once the
@@ -179,6 +183,65 @@ const onConfirmAnswer = (personId: string) =>
     onError: (error) => toast.failed(errorMessage(error)),
   });
 
+// « Ma liste de cadeaux » without a list yet, logged in: when I hold a list
+// in another occasion, the panel « Quelle liste de cadeaux ? » opens over
+// the page (V3TirageReprendre, ticket 204); else the tile goes on to a
+// new list as before. The page of the list sends me back here with
+// `?liste=choisir` when I came by its address.
+const drawList = useDrawListQuery(
+  token,
+  () => loggedIn.value && me.value?.myList === null,
+);
+const reusable = computed(() => drawList.data.value?.reusable ?? []);
+const choosing = ref(false);
+const makeList = useDrawListMutation(token);
+/**
+ * Opens the list that was taken up or made.
+ * @param made - What the server answered.
+ * @param made.id - The list.
+ * @param made.created - It was just made: its visit opens on it.
+ * @returns Once on the list.
+ */
+const openList = (made: { id: string; created: boolean }) =>
+  navigateTo(`/listes/${made.id}${made.created ? '?visite=secret' : ''}`);
+/**
+ * Puts the list taken up in this occasion, then opens it.
+ * @param from - The list.
+ * @returns Nothing: the mutation reports by itself.
+ */
+const onTake = (from: string) =>
+  makeList.mutate(
+    { from },
+    {
+      onSuccess: openList,
+      onError: (error) => toast.failed(errorMessage(error)),
+    },
+  );
+/**
+ * Makes a new list for the Secret Santa, then opens it.
+ * @returns Nothing: the mutation reports by itself.
+ */
+const onNewList = () =>
+  makeList.mutate(
+    {},
+    {
+      onSuccess: openList,
+      onError: (error) => toast.failed(errorMessage(error)),
+    },
+  );
+watch(
+  () => [route.query.liste, reusable.value.length] as const,
+  ([asked, count]) => {
+    if (asked !== 'choisir' || count === 0) return;
+    choosing.value = true;
+    void navigateTo(
+      { query: { ...route.query, liste: undefined } },
+      { replace: true },
+    );
+  },
+  { immediate: true },
+);
+
 /**
  * The things to do on the page, one tile each (README 22.16): « Ma liste
  * de cadeaux » (ticket 107), with the stage of my list for the event;
@@ -193,6 +256,12 @@ const tiles = computed(() => {
     {
       key: 'list',
       to: `/p/${token.value}/liste`,
+      onPress:
+        stage === null && reusable.value.length > 0
+          ? () => {
+              choosing.value = true;
+            }
+          : undefined,
       icon: 'i-lucide-list-checks',
       title: t('hints.list.title'),
       state: stage ? ('done' as const) : ('todo' as const),
@@ -704,6 +773,7 @@ const card = computed(() => {
           v-for="tile in allTiles"
           :key="tile.key"
           :to="tile.to"
+          :on-press="'onPress' in tile ? tile.onPress : undefined"
           :icon="tile.icon"
           :title="tile.title"
           :state="tile.state"
@@ -793,6 +863,13 @@ const card = computed(() => {
         :initial="avatar"
         :title="t('adminGroup.avatar.title')"
         @validate="confirmPicker"
+      />
+      <ListsReuseSheet
+        v-if="reusable.length > 0"
+        v-model:open="choosing"
+        :lists="reusable"
+        @take="onTake"
+        @create="onNewList"
       />
       <UiReportLink via="personal" :token="token" />
     </template>

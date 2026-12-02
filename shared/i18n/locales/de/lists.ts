@@ -122,7 +122,15 @@ export default {
     copyFailed:
       'Kopieren geht hier nicht: Markiere den Link, um ihn zu kopieren.',
     copied: 'Kopiert',
+    copiedJoin: 'Link kopiert. Wer ihn öffnet, tritt {name} bei.',
     changed: 'Neuer Link erstellt',
+  },
+  // « Quelle liste de cadeaux ? » (V3TirageReprendre, V3ListeReprendre,
+  // ticket 204): taking up a list held in another occasion.
+  reuse: {
+    title: 'Welche Wunschliste?',
+    take: 'Eine Wunschliste übernehmen',
+    create: 'Eine neue Wunschliste erstellen',
   },
   elsewhere: {
     title: 'Was ich anderswo schenke',

@@ -8,9 +8,12 @@
 // takes the whole width, on one line with a chevron; side by side
 // (`compact`), the icon goes on top and the chevron away. The texts come
 // from the parent.
-withDefaults(
+const props = withDefaults(
   defineProps<{
-    to: string;
+    /** Where it leads, unless it opens something else (`onPress`). */
+    to?: string;
+    /** Makes the tile a button that does this instead of leading away. */
+    onPress?: () => void;
     icon: string;
     title: string;
     state: 'todo' | 'done' | 'idle' | 'award';
@@ -20,14 +23,18 @@ withDefaults(
     lines?: string[];
     compact?: boolean;
   }>(),
-  { compact: false, lines: () => [] },
+  { to: undefined, onPress: undefined, compact: false, lines: () => [] },
 );
+// A string in <component :is> does not resolve global components.
+const NuxtLink = resolveComponent('NuxtLink');
 </script>
 
 <template>
-  <NuxtLink
-    :to="to"
-    class="flex rounded-2xl bg-default text-default transition-colors active:bg-muted"
+  <component
+    :is="onPress ? 'button' : NuxtLink"
+    :to="onPress ? undefined : to"
+    :type="onPress ? 'button' : undefined"
+    class="flex w-full rounded-2xl bg-default text-left text-default transition-colors active:bg-muted"
     :class="[
       compact
         ? 'min-h-33 flex-col gap-2 p-3.5'
@@ -40,6 +47,7 @@ withDefaults(
     ]"
     :data-state="state"
     data-testid="tile"
+    @click="props.onPress?.()"
   >
     <span
       class="flex size-10 shrink-0 items-center justify-center rounded-full"
@@ -88,5 +96,5 @@ withDefaults(
       class="size-5 shrink-0 text-dimmed"
       aria-hidden="true"
     />
-  </NuxtLink>
+  </component>
 </template>

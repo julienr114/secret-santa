@@ -53,11 +53,18 @@ const openMine = async () => {
 const findMine = async () => {
   opening.value = true;
   try {
-    const found = await api<{ list: string | null }>(
-      `/api/p/${token.value}/list`,
-    );
+    const found = await api<{
+      list: string | null;
+      reusable: { id: string }[];
+    }>(`/api/p/${token.value}/list`);
     if (found.list) {
       await navigateTo(`/listes/${found.list}`, { replace: true });
+      return;
+    }
+    // A list held in another occasion could be taken up: the panel
+    // « Quelle liste de cadeaux ? » is on the page of the draw (ticket 204).
+    if (found.reusable.length > 0) {
+      await navigateTo(`/p/${token.value}?liste=choisir`, { replace: true });
       return;
     }
     await openMine();

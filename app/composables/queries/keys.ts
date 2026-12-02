@@ -13,6 +13,8 @@ export const keys = {
   dashboard: (slug: string) => ['group', slug, 'dashboard'] as const,
   // The page of a party (V3, ticket 104), under its group's key.
   party: (slug: string) => ['group', slug, 'party'] as const,
+  // The lists of my other occasions it could take up (ticket 204).
+  partyReusable: (slug: string) => ['group', slug, 'reusable'] as const,
   partyCandidates: () => ['parties', 'candidates'] as const,
   // « Créer › Un Secret Santa » (ticket 105), under the home's key: what
   // changes the home changes it.
@@ -38,6 +40,8 @@ export const keys = {
   emailsPaused: () => ['emails-paused'] as const,
   // Personal link: everything under the token is refetched together.
   personal: (token: string) => ['p', token] as const,
+  // My list for the event, and those I could take up (ticket 204).
+  drawList: (token: string) => ['p', token, 'list'] as const,
   wishes: (token: string) => ['p', token, 'wishes'] as const,
   hints: (token: string) => ['p', token, 'hints'] as const,
   journal: (token: string) => ['p', token, 'journal'] as const,

@@ -151,11 +151,28 @@ const url = computed(() =>
     ? `${window.location.origin}${localizedPath(`/l/${props.doc.list.shareToken}`, locale.value)}`
     : '',
 );
-// « Copier le lien » answers where it was touched: « Copié », for a moment.
+/**
+ * The occasion its link makes you join, when it is shared with the members
+ * (V3PartageLienCopie, ticket 204): the one the list was made for, else
+ * the first it is shared in.
+ */
+const joined = computed(() =>
+  stage.value === 'members'
+    ? (shared.value.find((one) => one.id === sharing.value.madeFor) ??
+      shared.value[0])
+    : undefined,
+);
+// « Copier le lien » answers where it was touched: « Lien copié. Qui
+// l'ouvre rejoint Famille Camille. » for a list shared with the members;
+// « Copié », for a moment, for a list anyone with the link opens.
 const copied = ref(false);
 const onCopy = async () => {
   if (!(await copyText(url.value))) {
     toast.failed(t('lists.share.copyFailed'));
+    return;
+  }
+  if (joined.value) {
+    toast.done(t('lists.share.copiedJoin', { name: joined.value.name }));
     return;
   }
   copied.value = true;

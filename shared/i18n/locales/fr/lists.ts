@@ -125,7 +125,15 @@ export default {
     and: 'et',
     copyFailed: 'Copie impossible ici : sélectionne le lien pour le copier.',
     copied: 'Copié',
+    copiedJoin: 'Lien copié. Qui l’ouvre rejoint {name}.',
     changed: 'Nouveau lien créé',
+  },
+  // « Quelle liste de cadeaux ? » (V3TirageReprendre, V3ListeReprendre,
+  // ticket 204): taking up a list held in another occasion.
+  reuse: {
+    title: 'Quelle liste de cadeaux ?',
+    take: 'Reprendre une liste de cadeaux',
+    create: 'Créer une nouvelle liste de cadeaux',
   },
   elsewhere: {
     title: 'Ce que j’offre ailleurs',

@@ -38,7 +38,7 @@ Les anciennes sections de ce fichier sur « Qui voit ta liste ? » à deux choix
 | `V3PartageBrouillon` | La ligne « Ceux qui tiennent la liste » sous la barre disparaît pour ceux qui gèrent la liste (elle est dans les réglages) ; celui qui « aide à écrire », qui n'a pas de roue, la garde. | Seul |
 | `V3PartageLien` | « Quiconque a le lien » ne demande plus de confirmation à l'ouverture (« Ouvrir ne demande rien »), pas même quand la liste a des personnes sans compte : « Elle y verra aussi les prénoms, âges et tailles » n'est plus dit. | `listes.md` |
 | `V3PartageQui` (lien arrêté par l'administrateur) | La maquette n'a pas ce cas : la ligne « Quiconque a le lien » est grisée, et la phrase rouge sous le nom de la barre (« Lien public arrêté ») ouvre un panneau « Arrêté par l'administrateur » avec la raison et « Règles d'usage » / « Contester ». | Seul |
-| `FeteMembres` (« À ma liste ») | Mène à la liste (`/listes/[id]`), dont la barre copie le lien : le niveau « Quelqu'un d'autre » n'existe plus. Les écrans d'invitation par une liste (`V3ListeInviter*`) attendent le ticket 204 ; l'API (`/api/lists/[id]/members`) reste. | Seul |
+| `FeteMembres` (« À ma liste ») | Mène à la liste (`/listes/[id]`), dont la barre copie le lien : le niveau « Quelqu'un d'autre » n'existe plus. Les écrans d'invitation par une liste (`V3ListeInviter*`) ne reviennent pas (ticket 204 : le lien copié est l'invitation, « Lien copié. Qui l'ouvre rejoint … ») ; l'API (`/api/lists/[id]/members`) reste. | Seul |
 
 ## On entre par un Secret Santa ou par une liste (V3, ticket 117)
 
@@ -612,3 +612,15 @@ Les anciennes sections de ce fichier sur « Qui voit ta liste ? » à deux choix
 | `Landing`, `LandingDesktop` | Les trois bulles de l'IA font place à une conversation en boucle : la demande se tape à la main dans un champ, part en bulle violette, trois points, la réponse en bulle claire (trois réponses ajoutées, `landing.ai.r1` à `r3`), pause, échange suivant, effacement après le troisième. Elle ne tourne que vue à 60 % et onglet visible ; avec « mouvement réduit » ou sans script, les trois échanges sont posés. Les échanges sont aussi écrits hors de l'animation pour les lecteurs d'écran. La maquette montre trois bulles. | Julien, le 30 novembre 2026 |
 | `Landing`, `LandingDesktop` | La barre du haut n'a plus de choix de langue (celui du pied de page reste). | Julien, le 30 novembre 2026 |
 | (aucune) | « Ajouter quelqu'un » : toucher une pastille au prénom d'une personne déjà sur la liste ouvre un panneau de choix (« Anaïs, c'est toi ? », « Oui, c'est moi », « Non, ajouter »). Pas encore de maquette (Q-070). | ticket 203 |
+
+## Reprendre une liste de cadeaux (ticket 204)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `V3TirageReprendre`, `V3ListeReprendre` | Le panneau n'a pas d'intitulé « Ou en créer une » : sa dernière ligne dit « Créer une nouvelle liste de cadeaux » (la maquette : « Une nouvelle liste de cadeaux »), comme `listes.md`. Voir Q-077. | Seul (la spec) |
+| `V3ListeRepriseFaite` | Pas de message « « Noël 2026 » est aussi visible ici » : la ligne « Ma liste de cadeaux · aussi : … » apparaît, comme `listes.md` (« Pas de message »). Voir Q-077. | Seul (la spec) |
+| `V3TirageReprendre` | Le panneau s'ouvre à la touche de la tuile « Ma liste de cadeaux » (un bouton, pas une ligne qui mène à `V3ListeSecret`). Une fois la liste reprise, la page du tirage ouvre la liste (la maquette mène à la page de l'événement). | Seul |
+| `V3TirageReprendre`, `V3ListeReprendre` | Seules les listes publiées sont proposées : un brouillon n'est que dans l'occasion pour laquelle il est fait. Depuis mon Secret Santa, seulement celles où je figure. Voir Q-077. | Seul |
+| `V3ListeRepriseFaite` | La ligne de la liste reprise dit « Ma liste de cadeaux » ou « La liste de … » selon la règle des lignes (`lignes.md`), pas « Ma liste de cadeaux » pour toute liste que je tiens. « aussi : … » n'apparaît qu'avec des idées dessus (`heldLine`). | Seul |
+| `V3PartageLienCopie` | Le message « Lien copié. Qui l'ouvre rejoint {occasion}. » ne s'affiche que pour une liste partagée avec les membres ; pour une liste que quiconque a le lien ouvre, le bouton dit « Copié » comme avant (ce lien ne fait rejoindre personne). Voir Q-077. | Seul |
+

@@ -679,7 +679,7 @@ export const membersOf = async (db: Db, partyIds: readonly string[]) =>
  * @param accountId - My account.
  * @returns True when I am one of its people.
  */
-const amOnList = async (
+export const amOnList = async (
   db: Db,
   listId: string,
   accountId: string,

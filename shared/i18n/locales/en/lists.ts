@@ -120,7 +120,15 @@ export default {
     and: 'and',
     copyFailed: 'Could not copy here: select the link to copy it.',
     copied: 'Copied',
+    copiedJoin: 'Link copied. Whoever opens it joins {name}.',
     changed: 'New link created',
+  },
+  // « Quelle liste de cadeaux ? » (V3TirageReprendre, V3ListeReprendre,
+  // ticket 204): taking up a list held in another occasion.
+  reuse: {
+    title: 'Which gift list?',
+    take: 'Take up a gift list',
+    create: 'Create a new gift list',
   },
   elsewhere: {
     title: 'What I’m giving elsewhere',

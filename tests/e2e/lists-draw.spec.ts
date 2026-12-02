@@ -201,7 +201,7 @@ test('a list made from my Secret Santa has me on it, first, and starts from last
   await expect(block).toHaveCount(0);
   // Coming back from the Secret Santa gives the same list, no question.
   const again = await ok(await api.get(`/api/p/${state.tokens['Inès']}/list`));
-  expect(again).toEqual({ list: state.inesList });
+  expect(again).toEqual({ list: state.inesList, reusable: [] });
   await page.close();
 });
 
@@ -221,7 +221,7 @@ test('« Ma liste de cadeaux » opens the list I hold where I figure, in the eve
   state.otherList = id;
   expect(
     await ok(await api.get(`/api/p/${state.tokens['Jules']}/list`)),
-  ).toEqual({ list: id });
+  ).toEqual({ list: id, reusable: [] });
   const page = await open('Jules', `/p/${state.tokens['Jules']}/liste`);
   await expect(page).toHaveURL(new RegExp(`/listes/${id}$`));
   await page.close();

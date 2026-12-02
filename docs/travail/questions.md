@@ -6,6 +6,22 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 **Note de conception pour 201 (en cours), 2 décembre 2026, après le passage du ticket en `en-cours`** — pas une question. Julien : jamais « liste » ni « idée » seules (`vocabulaire.md`, ticket 206). Les maquettes `V3Partage*`, `V3ListeReglages` ont changé en conséquence : le panneau rouvert s'appelle **« Qui la voit ? »** (plus « Qui voit la liste ? ») ; la page s'appelle **« Réglages de la liste de cadeaux »**, fil « Listes de cadeaux · Noël 2026 », dernière ligne **« Supprimer la liste de cadeaux »** ; l'`aria-label` de la roue suit. `listes.md` est à jour.
 
+### Q-077 — Reprendre une liste de cadeaux : un brouillon ne peut pas être dans deux occasions, et trois textes où la spec et les maquettes divergent (ticket 204)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé avec les lectures ci-dessous, chacune une ligne à changer.
+- **Ce qu'on a trouvé** :
+  1. **Un brouillon n'a qu'une occasion.** `listes.md` dit « elle garde son état (un brouillon reste un brouillon) ». Mais l'état d'une liste se lit sur ses lignes `gift_list_parties` : une liste sans ligne et sans lien public est un brouillon, et c'est la seule occasion où elle est (`gift_lists.party_id`) ; une ligne dans une autre occasion la rend visible à ses membres. Mettre un brouillon dans une deuxième occasion sans qu'elle devienne publiée demande un champ de plus (migration), or le ticket dit « Migration : non ». Et la liste créée depuis « Ma liste de cadeaux » naît en brouillon (Q-071) : la plupart des listes qu'on tient ailleurs en sont une tant qu'on ne les a pas publiées.
+  2. **Le panneau** : `listes.md` dit « sans intitulé, « Créer une nouvelle liste de cadeaux » ». Les maquettes `V3TirageReprendre` et `V3ListeReprendre` mettent un intitulé « Ou en créer une » au-dessus d'une ligne « Une nouvelle liste de cadeaux ».
+  3. **Le message de la reprise** : `listes.md` dit « Pas de message : la ligne … apparaît ». `V3ListeRepriseFaite` montre un message en bas, « « Noël 2026 » est aussi visible ici ».
+  4. **Le lien copié** : « Qui l'ouvre rejoint Famille Camille. » est vrai pour une liste partagée avec les membres (« Arriver par le lien »). Pour une liste que quiconque a le lien ouvre, le lien ne fait rejoindre aucune occasion ; la spec ne dit rien. Plusieurs occasions sur la ligne d'une liste reprise : la spec n'en montre qu'une (« Pour Léo, Zoé et moi · Chez Mamie »).
+  5. **Depuis mon Secret Santa**, la spec dit « une liste que je tiens », sans dire si je dois y figurer ; or « Ma liste de cadeaux » est celle où je figure (`findMyListFor`), sans quoi la tuile redemanderait.
+- **Lecture prise** : (1) **A** : seules les listes publiées (aux membres ou à quiconque a le lien) sont proposées ; un brouillon ne l'est pas, et la route refuse (404). (2) la spec : la ligne dit « Créer une nouvelle liste de cadeaux », sans intitulé. (3) la spec : aucun message ; la ligne apparaît. (4) le message ne vient que pour une liste partagée avec les membres, avec l'occasion pour laquelle elle a été faite ; une liste que quiconque a le lien ouvre dit « Copié » comme avant ; la ligne d'une liste dans plusieurs occasions les nomme toutes, séparées par une virgule. (5) depuis mon Secret Santa, seulement les listes où je figure ; depuis l'occasion, toutes celles que je peux y mettre.
+- **Les choix pour (1)** :
+  - A. Comme codé : pas de brouillon dans le panneau ; on publie d'abord.
+  - B. Une migration : un état « brouillon » par ligne `gift_list_parties` (ou la colonne `visibility`, qui ne sert plus), et toutes les lectures qui déduisent « partagé » d'une ligne le filtrent (une trentaine d'endroits : accueil, lignes, membres, actualités, assistant).
+- **Ce que je ferais** : A pour Noël 2026, B si l'on voit en pratique que personne ne publie avant de vouloir reprendre. Pour (2) à (5), les lectures prises. Cette question règle aussi **Q-073** (« Inviter quelqu'un » : le lien copié est l'invitation, et le message est codé).
+
 ### Q-076 — Les textes où « liste » et « idée » restent seuls, faute d'une tournure qui tienne (ticket 206)
 
 - **Pour** : la conception

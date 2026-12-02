@@ -464,6 +464,11 @@ export type SharingSummary = {
    */
   occasions: Occasion[];
   /**
+   * The occasion it was made for: the one its link makes you join (ticket
+   * 204, « Lien copié. Qui l'ouvre rejoint … »).
+   */
+  madeFor: string | null;
+  /**
    * How many people see it, or would see it once published: the active
    * members of its occasions, once each, its holders aside.
    */
@@ -495,6 +500,7 @@ const sharingSummary = async (
       parties: occasions.filter((one) => one.shared).length,
     }),
     occasions,
+    madeFor: list.partyId,
     members: await membersSeeing(
       db,
       occasions.map((one) => one.id),

@@ -4,6 +4,7 @@ import type { GroupOverview } from '#server/utils/overview';
 import type { PublicGroup } from '#server/database/groups';
 import type { Avatar } from '#server/utils/avatars';
 import type { AdminAccount } from '#server/database/quota';
+import type { AdminAccountList, AdminList } from '#server/database/adminLists';
 import type { MaybeRefOrGetter } from 'vue';
 import { keys } from './keys';
 import { api, useApiMutation, useApiQuery } from './useApi';
@@ -153,4 +154,31 @@ export const useAdminBadgeQuery = (enabled: MaybeRefOrGetter<boolean>) =>
     () => keys.adminBadge(),
     () => '/api/admin/badge',
     enabled,
+  );
+
+/** The gift lists an account holds, for its sheet (ticket 202). */
+export const useAdminAccountListsQuery = (
+  accountId: MaybeRefOrGetter<string>,
+) =>
+  useApiQuery<{ lists: AdminAccountList[] }>(
+    () => keys.adminAccountLists(toValue(accountId)),
+    () => `/api/admin/accounts/${toValue(accountId)}/lists`,
+  );
+
+/** One gift list for the administration (ticket 202). */
+export const useAdminListQuery = (id: MaybeRefOrGetter<string>) =>
+  useApiQuery<AdminList>(
+    () => keys.adminList(toValue(id)),
+    () => `/api/admin/lists/${toValue(id)}`,
+  );
+
+/** The super-admin deletes a gift list for everyone, with the reason. */
+export const useDeleteAdminListMutation = () =>
+  useApiMutation<{ ok: true }, { id: string; reason: string }>(
+    ({ id, reason }) =>
+      api(`/api/admin/lists/${id}/delete`, {
+        method: 'POST',
+        body: { reason },
+      }),
+    () => [keys.adminAccountListsAll(), keys.adminReports(), keys.home()],
   );

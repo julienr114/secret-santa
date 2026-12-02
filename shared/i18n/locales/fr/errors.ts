@@ -136,6 +136,7 @@ export default {
   cannot_disable_self: 'Tu ne peux pas désactiver ton propre compte.',
   account_not_found:
     'Compte introuvable. Recharge la page : la liste de cadeaux a peut-être changé.',
+  list_not_found: 'Cette liste de cadeaux n’existe plus.',
   session_current:
     'C’est l’appareil que tu utilises : déconnecte-toi depuis le menu.',
   session_not_found:

@@ -661,3 +661,12 @@ Les anciennes sections de ce fichier sur « Qui voit ta liste ? » à deux choix
 | `LandingDesktop` (`TelV3PartageMembres`) | La capture `list` est la liste de Camille publiée pour les membres de son occasion (« Famille Camille, Chez Mamie », 7 membres) : son titre est plus long que celui de la maquette et ses membres sont ceux des données d'essai. | Seul |
 | `LandingDesktop` (`TelV3TirageVersListe`) | La capture `santa` n'est pas refaite : voir Q-086. | Seul |
 
+## Le super-admin supprime une liste de cadeaux (ticket 202)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `V3AdminCompteListes` | La ligne d'une liste dit « 6 idées de cadeaux » et non « 6 idées » (jamais « idée » seule, ticket 206). La section n'est pas montrée quand le compte ne tient aucune liste de cadeaux. | Seul (la règle du ticket 206) |
+| `V3AdminListe` | « Tenue par » ouvre la fiche du compte avec un seul teneur, « Visible dans » ouvre l'occasion avec une seule ; sinon la ligne n'a pas de chevron. « Visible dans » n'est pas montrée pour un brouillon. « 6 idées de cadeaux · 3 déjà cochées » : au zéro, « 0 déjà cochée ». Voir Q-089. | Seul |
+| `V3AdminListe` | « Voir la liste de cadeaux telle que ses membres la voient » ouvre `/l/[jeton]` ; le serveur laisse le super-admin la lire sans l'inscrire à l'événement. Pas montrée sans lien. Voir Q-088. | Seul |
+| `V3AdminListeSupprimer` | Le texte de confirmation a trois formes (idées et coches ; idées seules ; liste vide) et « recevra / recevront » ; aucun bouton d'annulation (le retour du panneau annule), comme la maquette. Voir Q-089. | Seul |
+| `V3AdminSignalementSupprimer` | La maquette ne montre ni le bouton de la quatrième décision (« Supprimer la liste de cadeaux et prévenir ») ni la phrase du bas, remplacée par celle qui dit que c'est sans retour. Le signalement décidé n'a plus « Revenir sur la décision ». Voir Q-089. | Seul |

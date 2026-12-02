@@ -23,6 +23,8 @@ const NOT_A_GROUP = [
   'envois-signales',
   // Ticket 132.
   'signalements',
+  // Ticket 202.
+  'listes',
 ];
 
 /**

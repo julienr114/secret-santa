@@ -5,7 +5,11 @@ import { findReport, journalOf, listReports } from '#server/database/reports';
 import { giftLists } from '#server/database/schema';
 import { requireSuperAdmin } from '#server/http/auth';
 import { notFound } from '#server/http/errors';
-import { decisionsFor, type ReportKind } from '#server/utils/reports';
+import {
+  canReopen,
+  decisionsFor,
+  type ReportKind,
+} from '#server/utils/reports';
 
 // « Signalement » (ticket 132, AdminSignalement): what was reported, who
 // wrote it and whether it was reported before, the page as its link
@@ -30,7 +34,7 @@ export default defineEventHandler(async (event) => {
     report.kind === 'list'
       ? ((
           await db
-            .select({ shareToken: giftLists.shareToken })
+            .select({ id: giftLists.id, shareToken: giftLists.shareToken })
             .from(giftLists)
             .where(eq(giftLists.id, report.targetId))
             .limit(1)
@@ -59,7 +63,12 @@ export default defineEventHandler(async (event) => {
       : null,
     before,
     shareToken: list?.shareToken ?? null,
-    decisions: decisionsFor(report.kind as ReportKind, owner !== null),
+    decisions: decisionsFor(
+      report.kind as ReportKind,
+      owner !== null,
+      report.kind === 'list' ? list !== null : true,
+    ),
+    reopenable: canReopen(report.status),
     journal: (await journalOf(db, report.id)).map((line) => ({
       action: line.action,
       at: line.at,

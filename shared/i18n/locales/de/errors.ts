@@ -134,6 +134,7 @@ export default {
   cannot_disable_self: 'Du kannst dein eigenes Konto nicht deaktivieren.',
   account_not_found:
     'Konto nicht gefunden. Lade die Seite neu: die Wunschliste hat sich vielleicht geändert.',
+  list_not_found: 'Diese Wunschliste gibt es nicht mehr.',
   session_current:
     'Das ist das Gerät, das du gerade nutzt: Melde dich über das Menü ab.',
   session_not_found:

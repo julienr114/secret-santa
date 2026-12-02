@@ -31,6 +31,7 @@ flowchart LR
     groupes --> nouveauGroupe["Nouveau groupe"]
     administration --> comptes["Comptes"]
     comptes --> unCompte["Un compte"]
+    unCompte --> uneListeAdmin["Une liste de cadeaux<br/><small>/admin/listes/[id]</small>"]
     administration --> guide["Guide de style"]
   end
   accueil --> administration
@@ -180,9 +181,10 @@ L'accueil (tickets 103 et 205, `V3AccueilOccasions` et ses cinq sœurs) : un pan
 | Nouveau groupe | `/admin/groupes/nouveau` | Tous les groupes (super-admin), sinon Accueil | |
 | Envois signalés (ticket 130) | `/admin/envois-signales` | Administration | Par événement, avec « Couper ses emails » |
 | Signalements (ticket 132) | `/admin/signalements` | Administration (la ligne « Signalements », avec son nombre) | Les signalements à traiter et traités |
-| Un signalement (ticket 132) | `/admin/signalements/[id]` | Signalements | Aucun : ce qui est signalé, la page, la décision (classer, arrêter le lien public, couper les emails, suspendre le compte), ou « Revenir sur la décision » |
+| Un signalement (ticket 132) | `/admin/signalements/[id]` | Signalements | Aucun : ce qui est signalé, la page, la décision (classer, arrêter le lien public, couper les emails, suspendre le compte, et pour une liste de cadeaux « Supprimer la liste de cadeaux », ticket 202, `V3AdminSignalementSupprimer`), ou « Revenir sur la décision » (pas après une suppression) |
 | Comptes | `/admin/comptes` | Administration ; les comptes désactivés : Comptes | |
-| Un compte | `/admin/comptes/[id]` | Comptes | Limite de Secret Santa, désactivation |
+| Un compte | `/admin/comptes/[id]` | Comptes | Limite de Secret Santa, désactivation ; ses « Listes de cadeaux » (ticket 202, `V3AdminCompteListes`) mènent à la page d'une liste |
+| Une liste de cadeaux, pour l'administration (ticket 202, `V3AdminListe`) | `/admin/listes/[id]` | La fiche du compte qui la tient (le premier teneur), sinon Comptes | « Supprimer la liste de cadeaux » : la raison obligatoire, panneau du bas (`V3AdminListeSupprimer`) ; après la suppression, retour à l'écran d'avant la liste. « Voir la liste de cadeaux telle que ses membres la voient » ouvre `/l/[jeton]` |
 | Guide de style | `/admin/guide-de-style` | Administration | |
 | (ancienne adresse) | `/admin/demandes` et `/admin/demandes/[id]` (les demandes, retirées au ticket 105) | mènent à l'Administration (`gonePathOf`, ticket 113) | |
 

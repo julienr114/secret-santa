@@ -127,6 +127,7 @@ describe('the tab lit on each page', () => {
       '/admin/groupes',
       '/admin/groupes/nouveau',
       '/admin/guide-de-style',
+      '/admin/listes/[id]',
       '/admin/signalements',
       '/admin/signalements/[id]',
     ]);

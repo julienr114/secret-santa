@@ -128,6 +128,7 @@ export default {
   cannot_disable_self: 'You cannot disable your own account.',
   account_not_found:
     'Account not found. Reload the page: the gift list may have changed.',
+  list_not_found: 'This gift list no longer exists.',
   session_current: 'This is the device you are using: log out from the menu.',
   session_not_found:
     'Session not found. Reload the page: the gift list may have changed.',

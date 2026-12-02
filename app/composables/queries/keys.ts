@@ -5,6 +5,13 @@ export const keys = {
   homeParties: () => ['home', 'parties'] as const,
   adminAccounts: () => ['admin', 'accounts'] as const,
   adminGroups: () => ['admin', 'groups'] as const,
+  // Ticket 202: the gift lists in the administration.
+  adminLists: () => ['admin', 'lists'] as const,
+  adminList: (id: string) => ['admin', 'lists', id] as const,
+  adminAccountListsAll: () => ['admin', 'lists', 'account'] as const,
+  adminAccountLists: (accountId: string) =>
+    ['admin', 'lists', 'account', accountId] as const,
+  adminReports: () => ['admin', 'reports'] as const,
   // The dashboard (ticket 127), one read per period; the badge of the tab.
   adminDashboards: () => ['admin', 'dashboard'] as const,
   adminDashboard: (period: string) => ['admin', 'dashboard', period] as const,

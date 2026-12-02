@@ -45,30 +45,49 @@ export const DECISIONS = [
   'stop_link',
   'cut_emails',
   'suspend',
+  'delete_list',
   'reopen',
 ] as const;
 export type Decision = (typeof DECISIONS)[number];
 
 /** Where a report stands: waiting, or the decision taken. */
 export type ReportStatus =
-  'open' | 'closed' | 'link_stopped' | 'emails_cut' | 'account_suspended';
+  | 'open'
+  | 'closed'
+  | 'link_stopped'
+  | 'emails_cut'
+  | 'account_suspended'
+  | 'list_deleted';
 
 /**
  * The decisions that make sense for what is reported: closing always; the
  * public link of a list; the emails of an event; the account of whoever
- * wrote it, when there is one.
+ * wrote it, when there is one; deleting a list that is still there
+ * (ticket 202, V3AdminSignalementSupprimer: the fourth, after the others).
  * @param kind - What is reported.
  * @param hasOwner - Whether the account that wrote it is known.
+ * @param listThere - Whether the reported list still exists.
  * @returns The decisions offered, in the order of the screen.
  */
 export const decisionsFor = (
   kind: ReportKind,
   hasOwner: boolean,
+  listThere = true,
 ): Decision[] => [
   'close',
   ...(kind === 'list' ? (['stop_link'] as const) : (['cut_emails'] as const)),
   ...(hasOwner ? (['suspend'] as const) : []),
+  ...(kind === 'list' && listThere ? (['delete_list'] as const) : []),
 ];
+
+/**
+ * Whether a decision already taken can be taken back: deleting a list
+ * cannot be undone, so its report stays decided.
+ * @param status - Where the report stands.
+ * @returns True when « Revenir sur la décision » makes sense.
+ */
+export const canReopen = (status: string): boolean =>
+  status !== 'open' && status !== 'list_deleted';
 
 /** The status a decision leaves. */
 export const STATUS_OF: Record<Exclude<Decision, 'reopen'>, ReportStatus> = {
@@ -76,6 +95,7 @@ export const STATUS_OF: Record<Exclude<Decision, 'reopen'>, ReportStatus> = {
   stop_link: 'link_stopped',
   cut_emails: 'emails_cut',
   suspend: 'account_suspended',
+  delete_list: 'list_deleted',
 };
 
 /**

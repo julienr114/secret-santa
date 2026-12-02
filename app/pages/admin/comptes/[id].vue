@@ -5,18 +5,23 @@ import {
 } from '#server/utils/quota';
 import { fullName } from '#server/utils/people';
 import {
+  useAdminAccountListsQuery,
   useAdminAccountsQuery,
   useUpdateAccountMutation,
   type AdminAccountGroup,
 } from '~/composables/queries/useAdmin';
 import { formatDay } from '~/utils/labels';
+import { namesInOne } from '~/utils/givers';
+import { lineOf } from '#shared/utils/adminLists';
+import type { AdminAccountList } from '#server/database/adminLists';
 
 // Super-admin only: one account, read and not edited (its profile is its
 // own, decided on 16 November 2026), V3AdminCompte. Who it is and its last
 // visit; how many Secret Santa it may organise at once, changed with
 // « moins » and « plus » and shown at once (docs/spec/v3/administration.md);
 // its parties, with its role, and for those it organises their members
-// and their Secret Santa; then its access.
+// and their Secret Santa; then its gift lists (ticket 202,
+// V3AdminCompteListes); then its access.
 definePageMeta({ middleware: 'admin', layout: 'admin' });
 const route = useRoute();
 const id = computed(() => String(route.params.id));
@@ -90,6 +95,23 @@ const quotaLine = computed(() => {
     .filter(Boolean)
     .join(' · ');
 });
+
+const listsQuery = useAdminAccountListsQuery(id);
+const lists = computed(() => listsQuery.data.value?.lists ?? []);
+/**
+ * The line under one of its gift lists.
+ * @param list - The gift list.
+ * @returns « Famille Camille · 6 idées de cadeaux · tenue avec Hugo ».
+ */
+const listLine = (list: AdminAccountList) =>
+  lineOf([
+    list.occasions.join(', '),
+    t('adminLists.ideas', { count: list.ideas }),
+    list.withNames.length > 0 &&
+      t('adminLists.with', {
+        names: namesInOne(list.withNames, t('adminLists.and')),
+      }),
+  ]);
 
 const { membersPart } = useGroupLine();
 /**
@@ -214,6 +236,23 @@ const setDisabled = (disabled: boolean) =>
             icon-tone="neutral"
             :title="group.name"
             :subtitle="groupLine(group)"
+          />
+        </UiList>
+
+        <UiList
+          v-if="lists.length > 0"
+          :title="t('adminLists.section')"
+          data-testid="account-lists"
+        >
+          <UiListItem
+            v-for="list in lists"
+            :key="list.id"
+            :to="`/admin/listes/${list.id}`"
+            icon="i-lucide-list-checks"
+            icon-tone="lilac"
+            :title="list.title || t('lists.resume.untitled')"
+            :subtitle="listLine(list)"
+            data-testid="account-list"
           />
         </UiList>
 

@@ -173,6 +173,13 @@ describe('the reports (ticket 132)', () => {
   });
 });
 
+describe('the gift lists of the administration (ticket 202)', () => {
+  it('stay a page of the super-admin, not an event', () => {
+    expect(partyPathOf('/admin/listes/abc')).toBeNull();
+    expect(tabOf('/admin/listes/abc')).toBe('admin');
+  });
+});
+
 describe('isTabPage', () => {
   it('is true on the page of the tab itself, in any language', () => {
     expect(isTabPage('/', '/')).toBe(true);

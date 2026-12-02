@@ -43,6 +43,8 @@ type Detail = {
   before: number;
   shareToken: string | null;
   decisions: Exclude<Decision, 'reopen'>[];
+  /** False for a deleted list: it cannot be brought back. */
+  reopenable: boolean;
 };
 const query = useApiQuery<Detail>(
   () => ['admin', 'reports', id.value],
@@ -82,6 +84,10 @@ const send = async (what: Decision) => {
     );
     reason.value = '';
     await queryClient.invalidateQueries({ queryKey: ['admin', 'reports'] });
+    // A deleted list leaves the sheets of its holders (ticket 202).
+    if (what === 'delete_list') {
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'lists'] });
+    }
     // The decision is made: back to the queue, the screen before.
     if (what !== 'reopen') await goBack('/admin/signalements');
   } catch (error) {
@@ -91,6 +97,14 @@ const send = async (what: Decision) => {
   }
 };
 const needsReason = computed(() => decision.value !== 'close');
+/** What the decision leaves, said before a gesture that is not undone. */
+const note = computed(() =>
+  decision.value === 'delete_list'
+    ? ('moderation.admin.irreversible' as const)
+    : detail.value?.report.kind === 'list'
+      ? ('moderation.admin.reversible' as const)
+      : ('moderation.admin.reversibleParty' as const),
+);
 </script>
 
 <template>
@@ -188,6 +202,7 @@ const needsReason = computed(() => decision.value !== 'close');
             {{ detail.report.decisionReason }}
           </p>
           <UButton
+            v-if="detail.reopenable"
             variant="outline"
             color="neutral"
             size="xl"
@@ -228,13 +243,7 @@ const needsReason = computed(() => decision.value !== 'close');
             @click="send(decision)"
           />
           <p v-if="needsReason" class="text-sm leading-[1.45] text-toned">
-            {{
-              t(
-                detail.report.kind === 'list'
-                  ? 'moderation.admin.reversible'
-                  : 'moderation.admin.reversibleParty',
-              )
-            }}
+            {{ t(note) }}
           </p>
         </section>
       </template>

@@ -12,6 +12,7 @@ const SUPER_ONLY = [
   '/admin/signalements',
   '/admin/comptes',
   '/admin/groupes',
+  '/admin/listes',
 ];
 
 export default defineNuxtRouteMiddleware(async (to) => {

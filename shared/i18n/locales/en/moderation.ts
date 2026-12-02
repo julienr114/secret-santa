@@ -52,6 +52,7 @@ export default {
       link_stopped: 'Link stopped',
       emails_cut: 'Emails cut',
       account_suspended: 'Account suspended',
+      list_deleted: 'Gift list deleted',
     },
     sentence: 'Report · {date}',
     reported: 'What is reported',
@@ -71,6 +72,7 @@ export default {
       stop_link: 'Stop the public link of this gift list',
       cut_emails: 'Cut the emails of this event',
       suspend: 'Suspend the account of {name}',
+      delete_list: 'Delete the gift list',
     },
     reasonLabel: 'The reason, sent to {name}',
     reasonHint:
@@ -80,9 +82,12 @@ export default {
       stop_link: 'Stop the link and tell them',
       cut_emails: 'Cut the emails and tell them',
       suspend: 'Suspend the account and tell them',
+      delete_list: 'Delete the gift list and tell them',
     },
     reversible:
       'Nothing is erased: the gift list stays with its author, its link no longer works. You can take it back.',
+    irreversible:
+      'The gift list, its gift ideas and its ticks will be lost for everyone, with no way back. Those who hold it will get an email.',
     reversibleParty:
       'Nothing is erased: the event stays, its organisers no longer send emails. You can take it back.',
     decidedOn: 'Decided on {date}: {status}',
@@ -163,6 +168,8 @@ export default {
         'The administrator read your report and cut the emails of the event.',
       suspend:
         'The administrator read your report and suspended the account of its author.',
+      delete_list:
+        'The administrator read your report and deleted the gift list.',
       thanks: 'Thank you for letting us know.',
     },
   },

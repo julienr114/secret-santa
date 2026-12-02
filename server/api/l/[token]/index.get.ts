@@ -1,5 +1,7 @@
 import { recordVisit } from '#server/database/claims';
+import { findListByToken } from '#server/database/lists';
 import { myFollowState } from '#server/database/follows';
+import { useDb } from '#server/database/client';
 import { optionalAccount } from '#server/http/auth';
 import { openMode } from '#server/http/anonymous';
 import { listOfLink } from '#server/http/listLink';
@@ -13,8 +15,24 @@ import {
 // without an account. Opened while logged in, it joins the « Listes » tab
 // of the account.
 export default defineEventHandler(async (event) => {
-  const { db, list } = await listOfLink(event);
   const user = await optionalAccount(event);
+  // The super-admin reads any list by its link, to see it as its members do
+  // (ticket 202, « Voir la liste de cadeaux telle que ses membres la
+  // voient »): read only, without becoming a member of its event, without a
+  // visit written.
+  const watching = user?.role === 'super_admin';
+  const { db, list, admin } = await listOfLink(event)
+    .then((opened) => ({ ...opened, admin: false }))
+    .catch(async (error) => {
+      const found = watching
+        ? await findListByToken(
+            useDb(event),
+            getRouterParam(event, 'token') ?? '',
+          )
+        : null;
+      if (!found) throw error;
+      return { db: useDb(event), list: found, admin: true };
+    });
   /**
    * « Mode anonyme » (lot 27 ter): the setting of whoever is logged in
    * and does not hold the list; nothing without a session.
@@ -32,9 +50,10 @@ export default defineEventHandler(async (event) => {
       follow: await myFollowState(db, accountId, list.id),
     };
   };
-  const { mode, since, follow } = user
-    ? await modeOf(user.accountId)
-    : { mode: null, since: null, follow: null };
+  const { mode, since, follow } =
+    user && !admin
+      ? await modeOf(user.accountId)
+      : { mode: null, since: null, follow: null };
   return {
     ...(await visitorDocument(db, list, user?.accountId ?? null)),
     mode,

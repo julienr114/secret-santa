@@ -53,6 +53,7 @@ export default {
       link_stopped: 'Link gestoppt',
       emails_cut: 'E-Mails abgeschaltet',
       account_suspended: 'Konto gesperrt',
+      list_deleted: 'Wunschliste gelöscht',
     },
     sentence: 'Meldung · {date}',
     reported: 'Was gemeldet wird',
@@ -72,6 +73,7 @@ export default {
       stop_link: 'Den öffentlichen Link dieser Wunschliste stoppen',
       cut_emails: 'Die E-Mails dieses Events abschalten',
       suspend: 'Das Konto von {name} sperren',
+      delete_list: 'Die Wunschliste löschen',
     },
     reasonLabel: 'Die Begründung, gesendet an {name}',
     reasonHint:
@@ -81,9 +83,12 @@ export default {
       stop_link: 'Link stoppen und informieren',
       cut_emails: 'E-Mails abschalten und informieren',
       suspend: 'Konto sperren und informieren',
+      delete_list: 'Wunschliste löschen und informieren',
     },
     reversible:
       'Nichts wird gelöscht: die Wunschliste bleibt bei ihrem Autor, ihr Link funktioniert nicht mehr. Du kannst die Entscheidung zurücknehmen.',
+    irreversible:
+      'Die Wunschliste, ihre Geschenkideen und ihre Häkchen gehen für alle verloren, ohne Rückweg. Wer sie führt, bekommt eine E-Mail.',
     reversibleParty:
       'Nichts wird gelöscht: das Event bleibt, seine Organisierenden senden keine E-Mails mehr. Du kannst die Entscheidung zurücknehmen.',
     decidedOn: 'Entschieden am {date}: {status}',
@@ -166,6 +171,8 @@ export default {
         'Die Administration hat deine Meldung gelesen und die E-Mails des Events abgeschaltet.',
       suspend:
         'Die Administration hat deine Meldung gelesen und das Konto ihres Autors gesperrt.',
+      delete_list:
+        'Die Administration hat deine Meldung gelesen und die Wunschliste gelöscht.',
       thanks: 'Danke, dass du uns Bescheid gegeben hast.',
     },
   },

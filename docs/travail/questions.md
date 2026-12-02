@@ -4,7 +4,38 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 ## Ouvertes
 
+**Note de conception pour 205 (fait), 2 décembre 2026** — pas une question. Sur l'accueil livré, le point rouge des tuiles et des boîtes est collé dans le coin, à cheval sur la flèche (capture de Julien). Règle : **avant la flèche, centré en hauteur** ; dans une demi-tuile, **en haut à droite, sur la ligne de l'icône** (`accueil-et-creation.md`, « Un Secret Santa »). Le dessin des tuiles lui-même est en cours de reprise avec Julien (les dégradés ne rendent pas bien dans l'app) : attendre avant d'y toucher plus.
+
 **Note de conception pour 201 (en cours), 2 décembre 2026, après le passage du ticket en `en-cours`** — pas une question. Julien : jamais « liste » ni « idée » seules (`vocabulaire.md`, ticket 206). Les maquettes `V3Partage*`, `V3ListeReglages` ont changé en conséquence : le panneau rouvert s'appelle **« Qui la voit ? »** (plus « Qui voit la liste ? ») ; la page s'appelle **« Réglages de la liste de cadeaux »**, fil « Listes de cadeaux · Noël 2026 », dernière ligne **« Supprimer la liste de cadeaux »** ; l'`aria-label` de la roue suit. `listes.md` est à jour.
+
+### Q-089 — Ce que les quatre maquettes de la suppression ne disent pas (ticket 202)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Tout est codé avec les lectures ci-dessous, faciles à changer.
+- **Ce qu'on a trouvé** :
+  - Les chevrons de « Tenue par » et de « Visible dans » (`V3AdminListe`) n'ont pas de cible dessinée, et la ligne dit plusieurs noms. Lecture : avec **un seul** teneur, la ligne ouvre sa fiche de compte ; avec **une seule** occasion, elle ouvre `/e/[fête]` ; avec plusieurs, la ligne est sans chevron.
+  - « 6 idées » (la ligne de la fiche d'un compte) et « 6 idées de cadeaux » (la page) : la règle du ticket 206 interdit « idée » seule. Lecture : « 6 idées de cadeaux » partout. Au zéro, le français accorde au singulier (« 0 déjà cochée »).
+  - Le texte de confirmation de `V3AdminListeSupprimer` est écrit pour six idées et trois coches. Lecture : une phrase par cas (idées et coches ; idées seules ; liste vide) et « recevra / recevront » selon le nombre de teneurs, dans les trois langues.
+  - `V3AdminSignalementSupprimer` ne montre que la quatrième décision cochée, pas son bouton ni la phrase du bas. Lecture : le bouton dit « Supprimer la liste de cadeaux et prévenir » ; sous lui, la phrase « Rien n'est effacé… » est remplacée, avant ce geste qu'on ne rattrape pas, par « La liste de cadeaux, ses idées de cadeaux et ses coches seront perdues pour tout le monde, sans retour. Ceux qui la tiennent recevront un email. » La raison reste « La raison, envoyée à Camille » (le compte qui l'a écrite), mais l'email part à **tous** ceux qui tiennent la liste.
+  - Une liste supprimée ne se rouvre pas : la ligne du signalement décidé n'a plus « Revenir sur la décision » (le serveur refuse 409), et les autres signalements encore ouverts sur la même liste ne proposent plus « Supprimer » (ils se classent).
+  - L'email dit la règle visée (et le lien vers les règles d'usage) seulement quand un signalement a mené à la suppression ; depuis la fiche d'un compte il n'y a ni règle ni signalement. L'adresse de contact est écrite dans le texte (« Écris à … »), et c'est aussi l'adresse de réponse.
+- **Ce que je ferais** : garder ces lectures.
+
+### Q-088 — « Voir la liste de cadeaux telle que ses membres la voient » (ticket 202)
+
+- **Pour** : Julien
+- **Ce qui bloque** : rien. Codé avec la lecture ci-dessous, facile à défaire.
+- **Ce qu'on a trouvé** : la ligne ouvre `/l/[jeton]`, comme « Voir la liste de cadeaux telle que le lien la montre » d'un signalement. Mais pour un compte qui n'est ni teneur ni membre, ce lien **inscrit** le compte à l'événement de la liste (il la rejoint, ticket 117) ou refuse. Un super-admin n'a pas à devenir membre d'un événement pour modérer.
+- **Choix possibles** : (a) laisser le lien tel quel (le super-admin devient membre) ; (b) le serveur laisse le super-admin lire la liste par son lien sans l'inscrire et sans écrire de visite ; (c) une vue d'administration à part.
+- **Ce que je ferais** : (b), c'est ce qui est codé (`GET /api/l/[jeton]`, le super-admin refusé ou « à rejoindre » lit quand même, en lecture seule). Les gestes d'écriture de cette page (cocher…) restent refusés pour lui.
+
+### Q-087 — Le journal de l'administration, quand il n'y a pas de signalement (ticket 202)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé avec la lecture ci-dessous, facile à déplacer.
+- **Ce qu'on a trouvé** : « l'action est notée au journal de l'administration ». Le seul journal de l'administration est celui de la modération (`moderation_log`), dont chaque ligne tient à un signalement (`report_id` obligatoire). Rien ne l'affiche en dehors de la page d'un signalement.
+- **Choix possibles** : (a) une ligne de `moderation_log` dont `report_id` vaut `list:[id de la liste]` (action `delete_list`, la raison, le super-admin, la date), gardée un an comme le reste ; (b) une migration pour un journal à part ; (c) rien de plus.
+- **Ce que je ferais** : (a), c'est ce qui est codé, sans migration. Depuis un signalement, c'est la ligne du signalement (`delete_list`) qui fait foi, sans doublon. Aucune page ne lit encore ces lignes `list:…` : il faudra un écran de journal si on veut les relire.
 
 ### Q-086 — La capture « santa » de la présentation : le résultat d'un tirage (ticket 208)
 
@@ -12,6 +43,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 - **Ce qui bloque** : la capture `santa` (`public/landing/santa-{fr,en,de}.jpg`). Le ticket demande « Tu offres un cadeau à Inès » et sa liste de cadeaux, comme `TelV3TirageVersListe`. Ce résultat ne s'affiche qu'après « Découvrir » (la page montre « Cacher mon résultat ») ; `CLAUDE.md` interdit de cliquer « Découvrir » en démo et le script `landing:captures` ne clique rien, pour qu'aucun résultat de tirage ne sorte jamais. Les anciennes captures montrent encore la page d'une occasion, qui n'existe plus pour un membre (207) : elles sont laissées telles quelles, et `shots.santa` aussi.
 - **Choix** : (a) autoriser, une fois, de cliquer « Découvrir » en local sur le compte d'essai de Camille (données d'essai, jamais un vrai compte) pour la prise de vue ; (b) une maquette fixe (un rendu de la maquette `TelV3TirageVersListe` plutôt qu'une capture de l'application) ; (c) retirer la capture `santa` de la grande page.
 - **Ce que je ferais** : (a), avec la clé d'essai vide et un serveur local jetable, seul cas où l'on ouvre un résultat.
+- **Réponse (Julien, 2 décembre 2026)** : (b), la capture vient des maquettes. Aucun clic sur « Découvrir ». Claude (conception) a rendu `TelV3TirageVersListe` en 390 × 716 à 2x, comme les autres captures, en fr, en et de (textes de `shared/i18n`, données d'essai en français comme dans les autres captures) : `docs/refonte/captures/santa-{fr,en,de}.jpg`. À copier dans `public/landing/` ; `shots.santa` à revoir s'il décrit l'ancienne page. Mise à jour du 2 décembre au soir : les captures viennent maintenant de `V3SantaRecto` (la page redessinée, ticket 212) ; elles remplacent les premières.
 
 ### Q-085 — Ce que la conception doit réécrire après « Organiser » (ticket 207)
 

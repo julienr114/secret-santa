@@ -52,6 +52,7 @@ export default {
       link_stopped: 'Lien arrêté',
       emails_cut: 'Emails coupés',
       account_suspended: 'Compte suspendu',
+      list_deleted: 'Liste de cadeaux supprimée',
     },
     sentence: 'Signalement · {date}',
     reported: 'Ce qui est signalé',
@@ -71,6 +72,7 @@ export default {
       stop_link: 'Arrêter le lien public de cette liste de cadeaux',
       cut_emails: 'Couper les emails de cet événement',
       suspend: 'Suspendre le compte de {name}',
+      delete_list: 'Supprimer la liste de cadeaux',
     },
     reasonLabel: 'La raison, envoyée à {name}',
     reasonHint:
@@ -80,9 +82,12 @@ export default {
       stop_link: 'Arrêter le lien et prévenir',
       cut_emails: 'Couper les emails et prévenir',
       suspend: 'Suspendre le compte et prévenir',
+      delete_list: 'Supprimer la liste de cadeaux et prévenir',
     },
     reversible:
       'Rien n’est effacé : la liste de cadeaux reste chez son auteur, son lien ne marche plus. Tu peux revenir dessus.',
+    irreversible:
+      'La liste de cadeaux, ses idées de cadeaux et ses coches seront perdues pour tout le monde, sans retour. Ceux qui la tiennent recevront un email.',
     reversibleParty:
       'Rien n’est effacé : l’événement reste, ses organisateurs n’envoient plus d’emails. Tu peux revenir dessus.',
     decidedOn: 'Décidé le {date} : {status}',
@@ -165,6 +170,8 @@ export default {
         'L’administrateur a lu ton signalement et a coupé les emails de l’événement.',
       suspend:
         'L’administrateur a lu ton signalement et a suspendu le compte de son auteur.',
+      delete_list:
+        'L’administrateur a lu ton signalement et a supprimé la liste de cadeaux.',
       thanks: 'Merci de nous avoir prévenus.',
     },
   },

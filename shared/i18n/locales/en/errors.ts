@@ -34,6 +34,8 @@ export default {
     'This list already has people on it: one only starts from another list in an empty one.',
   anonymous_mode:
     'Anonymous mode is on: you can only give it alone, anonymously. Turn it off at the top of the list for another choice.',
+  not_claimable: 'This person cannot be linked to your account.',
+  already_on_list: 'This person is already on the list.',
   list_shared:
     'This list is already shared: it stays without people. Stop sharing it to sort it by person.',
   several_people:

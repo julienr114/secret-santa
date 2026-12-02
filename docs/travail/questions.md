@@ -4,6 +4,16 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 ## Ouvertes
 
+### Q-070 — Le panneau « Anaïs, c'est toi ? » n'a pas de maquette (ticket 203)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé avec le panneau de choix habituel, facile à refaire.
+- **Ce qu'on a trouvé** : le ticket dit « maquettes : à faire par Claude » pour ce panneau. Elle n'existe pas encore.
+- **Les choix** :
+  - A. Comme codé : le panneau de choix du ticket 193 (une liste de boutons, toucher suffit). Titre « Anaïs, c'est toi ? », en dessous « Anaïs est déjà sur la liste. », puis « Oui, c'est moi » et « Non, ajouter ». Pour l'une de mes personnes au prénom déjà sur la liste : « Léo, c'est la même personne ? » (le ticket écrivait « le même », au masculin : l'application ne connaît pas le genre), « Oui, c'est la même personne » (rien n'est ajouté, rien n'est relié) et « Non, ajouter ».
+  - B. Une autre forme, à dessiner.
+- **Ce que je ferais** : A.
+
 ### Q-069 — Deux petites animations au défilement sur la page de présentation (hors ticket, demandées par Julien le 30 novembre 2026)
 
 - **Pour** : la conception

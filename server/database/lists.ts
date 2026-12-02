@@ -1,3 +1,4 @@
+import { sameName } from '#shared/utils/samePerson';
 import { and, asc, desc, eq, gt, inArray, isNull, ne, or } from 'drizzle-orm';
 import { mergeLines } from '#shared/utils/reorder';
 import type { Db } from './client';
@@ -1247,7 +1248,116 @@ export const acceptInvite = async (
     })
     .onConflictDoNothing();
   await joinOwnParty(db, invite.listId, accountId, now);
+  await linkPeopleOfList(db, invite.listId, accountId);
   return true;
+};
+
+/**
+ * Links to an account the people of a list that carry its address, when
+ * it becomes one of those who hold the list (ticket 203): they are that
+ * account from now on. Nothing when the account is already on the list.
+ * @param db - The database.
+ * @param listId - The list.
+ * @param accountId - The account.
+ * @returns Once done.
+ */
+export const linkPeopleOfList = async (
+  db: Db,
+  listId: string,
+  accountId: string,
+): Promise<void> => {
+  const account = await db
+    .select()
+    .from(accounts)
+    .where(eq(accounts.id, accountId))
+    .get();
+  if (!account) return;
+  const rows = await db
+    .select({ member: familyMembers })
+    .from(giftListPeople)
+    .innerJoin(familyMembers, eq(familyMembers.id, giftListPeople.memberId))
+    .where(eq(giftListPeople.listId, listId));
+  const there = rows.some(
+    ({ member }) =>
+      (member.isSelf ? member.accountId : member.linkedAccountId) === accountId,
+  );
+  const waiting = rows
+    .map(({ member }) => member)
+    .filter(
+      (member) =>
+        !member.isSelf &&
+        member.linkedAccountId === null &&
+        member.email !== null &&
+        member.email.toLowerCase() === account.email.toLowerCase(),
+    );
+  if (there || waiting.length === 0) return;
+  const avatar = avatarOf(account);
+  await db
+    .update(familyMembers)
+    .set({
+      linkedAccountId: accountId,
+      avatarEmoji: avatar.emoji,
+      avatarColor: avatar.color,
+    })
+    .where(eq(familyMembers.id, waiting[0]!.id));
+};
+
+/**
+ * « Oui, c'est moi » (ticket 203): a person of a list, not linked yet,
+ * with my first name, is me. They are linked to my account; nothing is
+ * added to the list.
+ * @param db - The database.
+ * @param listId - The list.
+ * @param partId - The person on the list.
+ * @param accountId - Me.
+ * @returns `claimed`, or why not: the person is not there, is already an
+ *   account, has another first name, or I am on the list already.
+ */
+export const claimPerson = async (
+  db: Db,
+  listId: string,
+  partId: string,
+  accountId: string,
+): Promise<'claimed' | 'not_found' | 'not_claimable' | 'already_on_list'> => {
+  const account = await db
+    .select()
+    .from(accounts)
+    .where(eq(accounts.id, accountId))
+    .get();
+  const rows = await db
+    .select({ part: giftListPeople, member: familyMembers })
+    .from(giftListPeople)
+    .innerJoin(familyMembers, eq(familyMembers.id, giftListPeople.memberId))
+    .where(eq(giftListPeople.listId, listId));
+  const found = rows.find(({ part }) => part.id === partId);
+  if (!account || !found) return 'not_found';
+  const { member } = found;
+  if (
+    rows.some(
+      ({ member: one }) =>
+        (one.isSelf ? one.accountId : one.linkedAccountId) === accountId,
+    )
+  ) {
+    return 'already_on_list';
+  }
+  if (
+    member.isSelf ||
+    member.placeholder ||
+    member.linkedAccountId !== null ||
+    !sameName(member.firstName, account.firstName ?? '')
+  ) {
+    return 'not_claimable';
+  }
+  const avatar = avatarOf(account);
+  await db
+    .update(familyMembers)
+    .set({
+      linkedAccountId: accountId,
+      avatarEmoji: avatar.emoji,
+      avatarColor: avatar.color,
+    })
+    .where(eq(familyMembers.id, member.id));
+  return 'claimed';
 };
 
 /**

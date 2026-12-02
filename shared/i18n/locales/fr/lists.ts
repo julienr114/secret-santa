@@ -69,6 +69,12 @@ export default {
     addSomeone: 'Ajouter quelqu’un',
     someoneElse: 'Quelqu’un d’autre',
     allIn: 'Tous tes proches sont déjà sur la liste.',
+    doubtMeTitle: '{name}, c’est toi ?',
+    doubtSameTitle: '{name}, c’est la même personne ?',
+    doubtOnList: '{name} est déjà sur la liste.',
+    doubtYesMe: 'Oui, c’est moi',
+    doubtYesSame: 'Oui, c’est la même personne',
+    doubtNo: 'Non, ajouter',
     removePerson: 'Retirer {name} de la liste',
     removePersonConfirm:
       'Retirer {name} et ses idées de cette liste ? {name} reste dans tes proches.',

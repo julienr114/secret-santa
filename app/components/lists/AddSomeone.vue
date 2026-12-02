@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import type { ListDocument } from '#server/http/lists';
 import { freshAvatar } from '#server/utils/avatars';
+import { doubtAbout, type Doubt } from '#shared/utils/samePerson';
 import {
   useAddPersonMutation,
+  useClaimPersonMutation,
   useDeleteMemberMutation,
   useMakeSingleMutation,
 } from '~/composables/queries/useLists';
@@ -42,7 +44,40 @@ const picking = computed(() => !props.single || choosing.value);
 /** The people on the list: none on a list without people. */
 const there = computed(() => (props.single ? [] : props.onList));
 const onError = (error: unknown) => toast.failed(errorMessage(error));
+const claim = useClaimPersonMutation(() => props.listId);
 const adding = ref<string | null>(null);
+/**
+ * A pill with the first name of a person of the list asks first (ticket
+ * 203): « Anaïs, c'est toi ? », « Non, ajouter ».
+ */
+const doubt = ref<(Doubt & { memberId: string }) | null>(null);
+const asking = ref(false);
+const answer = ref('');
+const onTouch = (member: ListDocument['family'][number]) => {
+  const found = doubtAbout(member, there.value);
+  if (!found) return onAdd(member.id);
+  answer.value = '';
+  doubt.value = { ...found, memberId: member.id };
+  asking.value = true;
+};
+const onAnswer = (value: string) => {
+  const asked = doubt.value;
+  if (!asked) return;
+  if (value === 'add') return onAdd(asked.memberId);
+  // « Oui »: the same person; for me, they are linked to my account.
+  if (asked.kind === 'me') claim.mutate(asked.personId, { onError });
+};
+const answers = computed(() => [
+  {
+    value: 'yes',
+    label: t(
+      doubt.value?.kind === 'me'
+        ? 'lists.doc.doubtYesMe'
+        : 'lists.doc.doubtYesSame',
+    ),
+  },
+  { value: 'add', label: t('lists.doc.doubtNo') },
+]);
 const onAdd = (memberId: string) => {
   adding.value = memberId;
   add.mutate(
@@ -120,7 +155,8 @@ const deletable = (member: ListDocument['family'][number]) =>
           class="flex h-11 items-center gap-2 pl-1"
           :class="deletable(member) ? 'pr-2' : 'pr-4'"
           :disabled="adding !== null"
-          @click="onAdd(member.id)"
+          data-testid="family-pill-add"
+          @click="onTouch(member)"
         >
           <UiAvatar :avatar="member.avatar" size="sm" />
           {{ member.firstName }}
@@ -177,6 +213,21 @@ const deletable = (member: ListDocument['family'][number]) =>
         <UIcon name="i-lucide-chevron-right" class="size-4" />
       </NuxtLink>
     </div>
+    <UiChoiceSheet
+      v-model:open="asking"
+      :title="
+        t(
+          doubt?.kind === 'me'
+            ? 'lists.doc.doubtMeTitle'
+            : 'lists.doc.doubtSameTitle',
+          { name: doubt?.name ?? '' },
+        )
+      "
+      :description="t('lists.doc.doubtOnList', { name: doubt?.name ?? '' })"
+      :choices="answers"
+      :value="answer"
+      @choose="onAnswer"
+    />
     <ListsNewPersonSheet
       v-model:open="sheetOpen"
       :loading="add.isPending.value"

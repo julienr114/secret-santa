@@ -1,3 +1,4 @@
+import { alreadyOnList } from '#shared/utils/samePerson';
 import { accountName } from '#shared/utils/accountName';
 import type { H3Event } from 'h3';
 import { eq } from 'drizzle-orm';
@@ -656,8 +657,13 @@ export const listDocument = async (
     single: isSingleList(people),
     planned,
     mine,
+    // Not those already on the list, nor the one who is an account on it
+    // already, from another family (ticket 203).
     family: (await familyOf(db, accountId))
-      .filter((member) => !onList.has(member.id))
+      .filter(
+        (member) =>
+          !onList.has(member.id) && !alreadyOnList(people, member.accountId),
+      )
       .map((member) => ({
         ...memberView(member, today, viewer),
         lists: counts.get(member.id) ?? 0,

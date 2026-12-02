@@ -11,6 +11,7 @@ import { nowIso } from '#server/http/context';
 import { requireRoom } from '#server/http/caps';
 import { notFound } from '#server/http/errors';
 import { requireHeldList } from '#server/http/lists';
+import { alreadyOnList } from '#shared/utils/samePerson';
 import { validatedBody } from '#server/http/validate';
 import { addPersonSchema } from '#server/utils/listSchemas';
 import { addPersonRefusal, isSingleList } from '#server/utils/lists';
@@ -30,10 +31,24 @@ export default defineEventHandler(async (event) => {
   if ('newMember' in body) {
     await requireRoom('family', countFamily(db, user.accountId));
   }
-  const memberId =
+  const row =
     'memberId' in body
-      ? (await findMember(db, user.accountId, body.memberId))?.id
-      : await createMember(db, user.accountId, body.newMember);
+      ? await findMember(db, user.accountId, body.memberId)
+      : null;
+  if ('memberId' in body && !row) throw notFound();
+  // A person linked to an account is that account: it is not twice on the
+  // list, whoever's family it comes from (ticket 203).
+  if (
+    row &&
+    alreadyOnList(people, row.isSelf ? row.accountId : row.linkedAccountId)
+  ) {
+    throw createError({ statusCode: 409, statusMessage: 'already_on_list' });
+  }
+  const memberId = row
+    ? row.id
+    : 'newMember' in body
+      ? await createMember(db, user.accountId, body.newMember)
+      : null;
   if (!memberId) throw notFound();
   const hidden = isSingleList(people) ? people[0] : undefined;
   if (hidden) {

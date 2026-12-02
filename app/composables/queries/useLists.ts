@@ -185,6 +185,14 @@ export const useAddPersonMutation = (id: Id) =>
     () => [...listKeys(toValue(id)), keys.family()],
   );
 
+/** « Oui, c'est moi » (ticket 203): a person of the list is me. */
+export const useClaimPersonMutation = (id: Id) =>
+  useApiMutation<{ ok: true }, string>(
+    (pid) =>
+      api(`/api/lists/${toValue(id)}/people/${pid}/claim`, { method: 'POST' }),
+    () => [...listKeys(toValue(id)), keys.family()],
+  );
+
 /** « Une liste sans personne » (lot 27 bis). */
 export const useMakeSingleMutation = (id: Id) =>
   useApiMutation<{ ok: true }, undefined>(

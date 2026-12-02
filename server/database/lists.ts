@@ -1,4 +1,4 @@
-import { sameName } from '#shared/utils/samePerson';
+import { sameFirstName } from '#shared/utils/samePerson';
 import { and, asc, desc, eq, gt, inArray, isNull, ne, or } from 'drizzle-orm';
 import { mergeLines } from '#shared/utils/reorder';
 import type { Db } from './client';
@@ -1344,7 +1344,7 @@ export const claimPerson = async (
     member.isSelf ||
     member.placeholder ||
     member.linkedAccountId !== null ||
-    !sameName(member.firstName, account.firstName ?? '')
+    !sameFirstName(member.firstName, account.firstName ?? '')
   ) {
     return 'not_claimable';
   }

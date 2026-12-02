@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { alreadyOnList, doubtAbout, sameName } from './samePerson';
+import { alreadyOnList, doubtAbout, sameFirstName } from './samePerson';
 
-describe('sameName', () => {
+describe('sameFirstName', () => {
   it('ignores case, accents and spaces', () => {
-    expect(sameName('Anaïs', ' anais ')).toBe(true);
-    expect(sameName('Léo', 'Leo')).toBe(true);
-    expect(sameName('Léo', 'Léa')).toBe(false);
-    expect(sameName('', '')).toBe(false);
+    expect(sameFirstName('Anaïs', ' anais ')).toBe(true);
+    expect(sameFirstName('Léo', 'Leo')).toBe(true);
+    expect(sameFirstName('Léo', 'Léa')).toBe(false);
+    expect(sameFirstName('', '')).toBe(false);
   });
 });
 

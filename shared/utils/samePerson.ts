@@ -13,7 +13,7 @@ const plain = (name: string): string =>
  * @param b - Another.
  * @returns True when they are, whatever the case or the accents.
  */
-export const sameName = (a: string, b: string): boolean =>
+export const sameFirstName = (a: string, b: string): boolean =>
   plain(a) !== '' && plain(a) === plain(b);
 
 /**
@@ -59,7 +59,7 @@ export const doubtAbout = (
 ): Doubt | null => {
   const found = onList.find(
     (p) =>
-      sameName(p.member.firstName, member.firstName) &&
+      sameFirstName(p.member.firstName, member.firstName) &&
       (!member.isSelf || !p.member.linked),
   );
   return found

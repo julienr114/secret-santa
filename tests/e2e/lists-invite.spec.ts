@@ -25,7 +25,9 @@ const asCamille = async (): Promise<Page> => {
   const page = await state.camille.newPage();
   await page.goto(`/listes/${state.listId}/teneurs`);
   await hydrated(page);
-  await expect(heading(page)).toHaveText('Ceux qui tiennent la liste');
+  await expect(heading(page)).toHaveText(
+    'Ceux qui tiennent la liste de cadeaux',
+  );
   return page;
 };
 /** Sends the invitation from the page, and reads its link back. */
@@ -87,7 +89,9 @@ test('invited by his pill, Hugo accepts with his account and helps write', async
   browser,
 }) => {
   const camille = await asCamille();
-  await expect(camille.getByTestId('holder-level')).toHaveText('Gère la liste');
+  await expect(camille.getByTestId('holder-level')).toHaveText(
+    'Gère la liste de cadeaux',
+  );
   // My people linked to an account, then « Quelqu'un d'autre »; nothing
   // else until one is chosen.
   await expect(camille.getByTestId('invite-pill')).toHaveText(['Hugo']);
@@ -128,7 +132,7 @@ test('invited by his pill, Hugo accepts with his account and helps write', async
   await hugo.waitForURL(`**/listes/${state.listId}`);
   await hydrated(hugo);
   await expect(hugo.getByTestId('holders-line')).toContainText(
-    'Tu tiens cette liste avec Camille.',
+    'Tu tiens cette liste de cadeaux avec Camille.',
   );
   // He reads the sharing, and does not touch it (ListeAidePartage): the
   // state, not who chose it (ticket 141). A draft lets nobody in by its
@@ -239,7 +243,9 @@ test('invited by his pill, Hugo accepts with his account and helps write', async
   await expect(his.getByTestId('holder-level')).toContainText('Aide à écrire');
   await his.getByTestId('holder-level').click();
   await camille.getByRole('menuitem', { name: /Gère la liste/ }).click();
-  await expect(his.getByTestId('holder-level')).toContainText('Gère la liste');
+  await expect(his.getByTestId('holder-level')).toContainText(
+    'Gère la liste de cadeaux',
+  );
   await his.getByTestId('holder-level').click();
   await camille.getByRole('menuitem', { name: /Aide à écrire/ }).click();
   await expect(his.getByTestId('holder-level')).toContainText('Aide à écrire');
@@ -262,7 +268,7 @@ test('an address without an account creates it by the link, once', async ({
   const camille = await asCamille();
   await camille.getByTestId('invite-other').click();
   await camille.getByLabel('Son adresse email').fill(TONTON);
-  await camille.getByText('Gérer la liste', { exact: true }).click();
+  await camille.getByText('Gérer la liste de cadeaux', { exact: true }).click();
   const link = await sendAndGetLink(camille, 'Envoyer l’invitation');
   await expect(camille.getByTestId('holder-invite')).toContainText(TONTON);
 

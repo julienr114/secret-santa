@@ -3,7 +3,7 @@ import type { Dict } from '../../types';
 
 export default {
   public_stopped:
-    'Die Administration hat den öffentlichen Link dieser Liste gestoppt: „Alle mit dem Link“ bleibt geschlossen.',
+    'Die Administration hat den öffentlichen Link dieser Wunschliste gestoppt: „Alle mit dem Link“ bleibt geschlossen.',
   reason_required: 'Schreibe die Begründung: sie wird an den Autor gesendet.',
   last_organiser:
     'Du organisierst als einzige Person ein Event, an dem andere teilnehmen. Übergib die Organisation zuerst an jemand anderen.',
@@ -23,13 +23,13 @@ export default {
   web_address:
     'Ein Name darf keine Webadresse enthalten. Entferne sie und versuche es erneut.',
   limit_lists:
-    'Du führst schon sehr viele Listen. Lösche eine, um eine neue anzulegen.',
+    'Du führst schon sehr viele Wunschlisten. Lösche eine, um eine neue anzulegen.',
   limit_people:
-    'Auf dieser Liste stehen schon sehr viele Personen: Es können keine weiteren dazu.',
+    'Auf dieser Wunschliste stehen schon sehr viele Personen: Es können keine weiteren dazu.',
   limit_ideas:
-    'Diese Liste hat schon sehr viele Ideen: Es können keine weiteren dazu.',
+    'Diese Wunschliste hat schon sehr viele Geschenkideen: Es können keine weiteren dazu.',
   limit_off_list:
-    'Du hast hier schon sehr viele Geschenke außerhalb der Liste angekündigt. Entferne eines, um ein weiteres hinzuzufügen.',
+    'Du hast hier schon sehr viele Geschenke außerhalb der Wunschliste angekündigt. Entferne eines, um ein weiteres hinzuzufügen.',
   limit_family:
     'Du hast schon sehr viele Personen. Lösche eine, um eine weitere hinzuzufügen.',
   limit_assistants:
@@ -37,31 +37,31 @@ export default {
   limit_journal:
     'In diesem Event war heute sehr viel los: Versuche es morgen noch einmal.',
   list_not_empty:
-    'Auf dieser Liste steht schon jemand: Von einer anderen Liste geht man nur in einer leeren aus.',
+    'Auf dieser Wunschliste steht schon jemand: Von einer anderen Wunschliste geht man nur in einer leeren aus.',
   anonymous_mode:
-    'Anonymer Modus ist an: Du kannst es nur allein und anonym schenken. Schalte ihn oben in der Liste aus, um anders zu wählen.',
+    'Anonymer Modus ist an: Du kannst es nur allein und anonym schenken. Schalte ihn oben in der Wunschliste aus, um anders zu wählen.',
   not_claimable: 'Diese Person kann nicht mit deinem Konto verknüpft werden.',
-  already_on_list: 'Diese Person steht schon auf der Liste.',
+  already_on_list: 'Diese Person steht schon auf der Wunschliste.',
   already_in_occasion:
-    'Diese Person steht schon auf einer anderen Liste dieses Anlasses.',
-  no_occasion: 'Diese Liste gehört zu keinem Anlass.',
+    'Diese Person steht schon auf einer anderen Wunschliste dieses Anlasses.',
+  no_occasion: 'Diese Wunschliste gehört zu keinem Anlass.',
   list_shared:
-    'Diese Liste ist schon veröffentlicht: Sie bleibt ohne Personen. Mach sie wieder zum Entwurf, um sie nach Personen zu ordnen.',
+    'Diese Wunschliste ist schon veröffentlicht: Sie bleibt ohne Personen. Mach sie wieder zum Entwurf, um sie nach Personen zu ordnen.',
   several_people:
-    'Auf der Liste stehen mehrere Personen: Ihre Ideen lassen sich nicht mischen.',
+    'Auf der Wunschliste stehen mehrere Personen: Ihre Geschenkideen lassen sich nicht mischen.',
   list_not_linkable:
-    'Diese Liste kann nicht verknüpft werden: Sie muss veröffentlicht sein und dir gehören.',
+    'Diese Wunschliste kann nicht verknüpft werden: Sie muss veröffentlicht sein und dir gehören.',
   slug_taken: 'Diese Event-Kennung ist bereits vergeben.',
   group_not_found:
-    'Event nicht gefunden. Lade die Seite neu: die Liste hat sich vielleicht geändert.',
+    'Event nicht gefunden. Lade die Seite neu: die Wunschliste hat sich vielleicht geändert.',
   person_not_found:
-    'Person nicht gefunden. Lade die Seite neu: die Liste hat sich vielleicht geändert.',
+    'Person nicht gefunden. Lade die Seite neu: die Wunschliste hat sich vielleicht geändert.',
   person_has_participations:
     'Diese Person hat bereits teilgenommen: deaktiviere sie stattdessen.',
   exclusion_not_found:
-    'Ausschluss nicht gefunden. Lade die Seite neu: die Liste hat sich vielleicht geändert.',
+    'Ausschluss nicht gefunden. Lade die Seite neu: die Wunschliste hat sich vielleicht geändert.',
   edition_not_found:
-    'Wichteln nicht gefunden. Lade die Seite neu: die Liste hat sich vielleicht geändert.',
+    'Wichteln nicht gefunden. Lade die Seite neu: die Wunschliste hat sich vielleicht geändert.',
   edition_closed: 'Dieses Wichteln ist abgeschlossen.',
   invalid_rules: 'Diese Regeln passen nicht zusammen. Prüfe sie.',
   results_already_revealed: 'Die Ergebnisse sind bereits aufgedeckt.',
@@ -76,7 +76,7 @@ export default {
   too_many_participants: 'Ein Wichteln kann höchstens 100 Teilnehmer haben.',
   too_few_participants:
     'Ihr müsst mindestens zu dritt sein: zu zweit hält kein Geheimnis.',
-  participants_locked: 'Die Auslosung ist erfolgt: die Liste steht fest.',
+  participants_locked: 'Die Auslosung ist erfolgt: die Wunschliste steht fest.',
   already_participating: 'Diese Person nimmt bereits teil.',
   message_not_available: 'Diese Nachricht passt nicht zur Phase des Wichtelns.',
   email_not_configured:
@@ -85,7 +85,7 @@ export default {
     'Die E-Mails wurden nicht gesendet. Versuche es erneut oder teile die Links von deinem Handy aus.',
   email_missing: 'Diese Person hat keine E-Mail-Adresse.',
   participation_not_found:
-    'Teilnehmer nicht gefunden. Lade die Seite neu: die Liste hat sich vielleicht geändert.',
+    'Teilnehmer nicht gefunden. Lade die Seite neu: die Wunschliste hat sich vielleicht geändert.',
   wrong_confirmation: 'Gib die Event-Kennung genau ein.',
   wrong_sentence: 'Schreibe den verlangten Satz genau ab.',
   results_secret:
@@ -97,22 +97,23 @@ export default {
   cannot_remove_self:
     'Du kannst dich nicht selbst entfernen: bitte einen anderen Organisator.',
   organizer_not_found:
-    'Organisator nicht gefunden. Lade die Seite neu: die Liste hat sich vielleicht geändert.',
+    'Organisator nicht gefunden. Lade die Seite neu: die Wunschliste hat sich vielleicht geändert.',
   link_invalid:
     'Dieser Link ist nicht mehr gültig, bitte deinen Organisator um einen neuen.',
   draw_not_done: 'Die Auslosung hat noch nicht stattgefunden.',
   result_not_found:
     'Dein Umschlag ist nicht auffindbar. Sag deinem Organisator Bescheid: da stimmt etwas nicht.',
   gift_hints_disabled: 'Dieses Wichteln verwendet keine Geschenkideen.',
-  ideas_disabled: 'Dieses Wichteln verwendet keine genauen Ideen.',
+  ideas_disabled: 'Dieses Wichteln verwendet keine genauen Geschenkideen.',
   invalid_hints: 'Eine deiner Antworten konnte nicht gespeichert werden.',
-  hints_already_requested: 'Du hast in diesem Wichteln schon um Ideen gebeten.',
-  hints_already_given: 'Es sind schon Ideen da.',
+  hints_already_requested:
+    'Du hast in diesem Wichteln schon um Geschenkideen gebeten.',
+  hints_already_given: 'Es sind schon Geschenkideen da.',
   result_not_seen: 'Öffne zuerst deinen Umschlag.',
-  no_previous_hints: 'Keine Ideen zum Übernehmen.',
-  too_many_wishes: 'Deine Liste enthält zu viele Ideen.',
+  no_previous_hints: 'Keine Geschenkideen zum Übernehmen.',
+  too_many_wishes: 'Deine Wunschliste enthält zu viele Geschenkideen.',
   invalid_wish:
-    'Eine Idee ist ungültig: höchstens 200 Zeichen und ein Link, der mit http:// oder https:// beginnt.',
+    'Eine Geschenkidee ist ungültig: höchstens 200 Zeichen und ein Link, der mit http:// oder https:// beginnt.',
   secret_santa_limit_reached:
     'Du organisierst schon 3 Wichteln: Mehr geht mit einem Konto nicht.',
   secret_santa_paused:
@@ -126,17 +127,17 @@ export default {
   signups_paused:
     'Anmeldungen sind pausiert: vorerst kein neues Konto und keine neue Veranstaltung. Komm in ein paar Tagen wieder.',
   already_member:
-    'Diese Adresse gehört schon einem Mitglied des Events: Die Liste ist für sie offen.',
+    'Diese Adresse gehört schon einem Mitglied des Events: Die Wunschliste ist für sie offen.',
   list_not_open:
-    'Deine Liste ist nicht für die Mitglieder ihres Anlasses veröffentlicht.',
+    'Deine Wunschliste ist nicht für die Mitglieder ihres Anlasses veröffentlicht.',
   too_many_members: 'Das Event ist voll: 30 Mitglieder sind das Maximum.',
   cannot_disable_self: 'Du kannst dein eigenes Konto nicht deaktivieren.',
   account_not_found:
-    'Konto nicht gefunden. Lade die Seite neu: die Liste hat sich vielleicht geändert.',
+    'Konto nicht gefunden. Lade die Seite neu: die Wunschliste hat sich vielleicht geändert.',
   session_current:
     'Das ist das Gerät, das du gerade nutzt: Melde dich über das Menü ab.',
   session_not_found:
-    'Sitzung nicht gefunden. Lade die Seite neu: die Liste hat sich vielleicht geändert.',
+    'Sitzung nicht gefunden. Lade die Seite neu: die Wunschliste hat sich vielleicht geändert.',
   person_is_organizer:
     'Diese Person organisiert das Event: Entferne sie zuerst aus den Organisatoren.',
   invite_invalid:

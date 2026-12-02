@@ -64,7 +64,10 @@ const makeList = async (
   ).json();
   const idea = await (
     await api.post(`/api/lists/${id}/ideas`, {
-      data: { listPersonId: person.id, text: `Idée secrète de ${name}` },
+      data: {
+        listPersonId: person.id,
+        text: `Idée de cadeau secrète de ${name}`,
+      },
     })
   ).json();
   const { token } = await (
@@ -178,7 +181,7 @@ test('another account reaches no route of a list it does not hold', async () => 
   // Nothing moved: A still reads the list as it was.
   const doc = await (await ctx('a').get(list)).json();
   expect(doc.list.title).toBe('Noël muré');
-  expect(doc.people[0].ideas[0].text).toBe('Idée secrète de Léo');
+  expect(doc.people[0].ideas[0].text).toBe('Idée de cadeau secrète de Léo');
   expect(doc.holders).toHaveLength(1);
 });
 
@@ -206,7 +209,7 @@ test('the link of a list opens nothing of another list', async () => {
   }
   // The idea of the other list was not touched, nor ticked.
   const other = await (await ctx('b').get(`/api/l/${state.otherToken}`)).json();
-  expect(other.people[0].ideas[0].text).toBe('Idée secrète de Inès');
+  expect(other.people[0].ideas[0].text).toBe('Idée de cadeau secrète de Inès');
   expect(other.people[0].ideas[0].view.kind).toBe('free');
   // Without a session, the link reads, and writes nothing.
   const write = await ctx('anonymous').post(`${mine}/claims`, {
@@ -220,7 +223,7 @@ test('nothing a visitor reads says who ticked what', async () => {
     for (const path of [`/api/l/${state.token}`, `/l/${state.token}`]) {
       const text = await (await ctx(who).get(path)).text();
       // The idea is there, taken; not who gives it, nor their words.
-      expect(text, `${who} ${path}`).toContain('Idée secrète de Léo');
+      expect(text, `${who} ${path}`).toContain('Idée de cadeau secrète de Léo');
       expect(text, `${who} ${path}`).not.toContain('Mamie-Secrète');
       expect(text, `${who} ${path}`).not.toContain(GIVER);
       expect(text, `${who} ${path}`).not.toContain(A);

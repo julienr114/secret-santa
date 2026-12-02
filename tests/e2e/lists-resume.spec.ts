@@ -105,9 +105,13 @@ test('an empty new list starts from an old one', async () => {
   // « Repartir d'une liste »: my lists that look like it, with the first
   // names of their people and what each would bring.
   const block = page.getByTestId('resume-from');
-  await expect(block.getByRole('heading')).toHaveText('Repartir d’une liste');
+  await expect(block.getByRole('heading')).toHaveText(
+    'Repartir d’une liste de cadeaux',
+  );
   const old = block.getByTestId('resume-list').filter({ hasText: 'Noël 2025' });
-  await expect(old).toContainText('Léo et Zoé · 3 idées pas encore offertes');
+  await expect(old).toContainText(
+    'Léo et Zoé · 3 idées de cadeaux pas encore offertes',
+  );
   await old.click();
 
   // The people, in their order, with the ideas nobody ticked.
@@ -127,7 +131,7 @@ test('an empty new list starts from an old one', async () => {
   await expect(block).toHaveCount(0);
   // Where it comes from, and the mark on each idea taken.
   await expect(page.getByTestId('resumed-from')).toContainText(
-    'Reprise de Noël 2025. Les idées marquées',
+    'Reprise de Noël 2025. Les idées de cadeaux marquées',
   );
   await expect(page.getByTestId('resumed-from')).toContainText(
     'Toi seul vois cette marque.',

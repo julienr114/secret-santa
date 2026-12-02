@@ -27,8 +27,8 @@ export default {
     },
     list: {
       title: 'A gift list',
-      body: 'Your ideas, ticked by your loved ones so nobody gives the same thing twice.',
-      button: 'Write my list',
+      body: 'Your gift ideas, ticked by your loved ones so nobody gives the same thing twice.',
+      button: 'Write my gift list',
     },
   },
 };

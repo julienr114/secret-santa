@@ -113,7 +113,9 @@ test('a person not linked, with my first name: « c’est toi ? », yes links th
   const sheet = page.getByTestId('choice-sheet');
   await expect(sheet).toBeVisible();
   await expect(page.getByText('Léa, c’est toi ?')).toBeVisible();
-  await expect(page.getByText('Léa est déjà sur la liste.')).toBeVisible();
+  await expect(
+    page.getByText('Léa est déjà sur la liste de cadeaux.'),
+  ).toBeVisible();
   await sheet.getByRole('button', { name: 'Oui, c’est moi' }).click();
   await expect(page.getByTestId('family-pill')).toHaveCount(0);
   const document = await (await lea.request.get(`/api/lists/${id}`)).json();

@@ -93,10 +93,10 @@ test('from a Secret Santa: five steps, once, and no note of the first line', asy
   // No list before: no « Repartir d'une liste », five steps.
   await walk(page, [
     'Ta partie',
-    'Une idée par ligne',
+    'Une idée de cadeau par ligne',
     'Qui la voit',
     'Le nom et la date',
-    'Une liste pour plusieurs',
+    'Une liste de cadeaux pour plusieurs',
   ]);
   // « Touche un texte pour le modifier. » is gone.
   await expect(page.locator('body')).not.toContainText(
@@ -142,7 +142,7 @@ test('from « Créer »: three steps, then the note of the first line, once', as
     .getByRole('button', { name: 'Camille' })
     .click();
   const first = page.getByTestId('tour-first-line');
-  await expect(first).toContainText('Une idée par ligne');
+  await expect(first).toContainText('Une idée de cadeau par ligne');
   await expect(first).toContainText('Ajoute un lien si tu as trouvé l’objet.');
   await expect(page.getByTestId('tour-count')).toHaveCount(0);
   await page.getByTestId('tour-understood').click();

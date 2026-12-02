@@ -97,7 +97,7 @@ test('the home offers to prepare the year to come and to take my list again', as
     `Préparer Noël ${year}`,
   );
   await expect(card.getByTestId('home-resume')).toHaveText(
-    'Reprendre ma liste de l’an dernier',
+    'Reprendre ma liste de cadeaux de l’an dernier',
   );
   await expect(
     card.getByRole('link', { name: 'Créer une liste de cadeaux' }),

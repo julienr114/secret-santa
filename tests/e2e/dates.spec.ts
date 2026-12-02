@@ -40,7 +40,10 @@ test('the date of a list opens its page, and is taken away there', async ({
   await apiLogin(page.request, ME);
   const { id } = await (
     await page.request.post('/api/lists', {
-      data: { icon: { emoji: '🎄', color: 'pine' }, title: 'Une liste datée' },
+      data: {
+        icon: { emoji: '🎄', color: 'pine' },
+        title: 'Une liste de cadeaux datée',
+      },
     })
   ).json();
   await page.goto(`/listes/${id}`);

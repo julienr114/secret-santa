@@ -4,7 +4,7 @@ export default {
   name: {
     title: 'Comment tu t’appelles ?',
     label: 'Ton prénom',
-    help: 'Tes proches le verront sur tes listes et dans tes événements.',
+    help: 'Tes proches le verront sur tes listes de cadeaux et dans tes événements.',
     submit: 'Continuer',
   },
   login: {
@@ -63,7 +63,7 @@ export default {
     title: 'Ne plus recevoir d’emails ?',
     toBefore: 'Under the Tree n’écrira plus à',
     toAfter:
-      ', quel que soit l’événement, la liste ou la personne qui t’ajoute.',
+      ', quel que soit l’événement, la liste de cadeaux ou la personne qui t’ajoute.',
     links:
       'Tes liens personnels continuent de marcher : on peut te les envoyer autrement.',
     seen: 'Ceux qui saisissent ton adresse verront que tu as demandé à ne plus recevoir d’emails. Ils ne sauront ni quand ni pourquoi.',
@@ -137,7 +137,7 @@ export default {
     tiles: {
       accounts: { one: 'compte', other: 'comptes' },
       events: { one: 'événement', other: 'événements' },
-      lists: { one: 'liste', other: 'listes' },
+      lists: { one: 'liste de cadeaux', other: 'listes de cadeaux' },
       emails: { one: 'email envoyé', other: 'emails envoyés' },
     },
     tilesLine: {

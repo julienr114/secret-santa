@@ -46,7 +46,7 @@ export default {
       first: 'Surprends-moi',
       firstHelp: 'Je découvrirai le jour J.',
       second: 'Je préfère savoir',
-      secondHelp: 'Je donne une idée précise plus bas.',
+      secondHelp: 'Je donne une idée de cadeau précise plus bas.',
     },
   },
   // What the giver reads, one tag per answer.
@@ -157,28 +157,29 @@ export default {
   result: {
     listOf: 'La liste de cadeaux de {name}',
     newIdeas: {
-      one: '{count} nouvelle idée depuis ta dernière visite',
-      other: '{count} nouvelles idées depuis ta dernière visite',
+      one: '{count} nouvelle idée de cadeau depuis ta dernière visite',
+      other: '{count} nouvelles idées de cadeaux depuis ta dernière visite',
     },
     nothing: '{name} n’a encore rien écrit.',
     listHelp: 'Le mode anonyme y sera activé pour toi.',
     title: 'Pour t’aider à choisir',
-    ask: 'Lui demander des idées',
+    ask: 'Lui demander des idées de cadeaux',
     askHint: 'Sans dire que ça vient de toi.',
     sent: 'Demande envoyée.',
     sentEmail:
       '{name} vient de recevoir un email, sans savoir que ça vient de toi.',
     sentPage:
       '{name} le verra en ouvrant son lien, sans savoir que ça vient de toi.',
-    willEmail: 'Tu recevras un email dès que des idées arrivent.',
-    willSee: 'Reviens ici : les idées s’afficheront dès qu’elles arrivent.',
+    willEmail: 'Tu recevras un email dès que des idées de cadeaux arrivent.',
+    willSee:
+      'Reviens ici : les idées de cadeaux s’afficheront dès qu’elles arrivent.',
   },
   request: {
-    title: 'Demander des idées à {name} ?',
+    title: 'Demander des idées de cadeaux à {name} ?',
     bodyEmail:
       '{name} reçoit un email qui l’invite à noter ses goûts et ce qu’il vaut mieux éviter.',
     bodyPage:
-      '{name} le verra sur sa page d’idées, qui l’invite à noter ses goûts et ce qu’il vaut mieux éviter.',
+      '{name} le verra sur sa page d’idées de cadeaux, qui l’invite à noter ses goûts et ce qu’il vaut mieux éviter.',
     anonymous: 'Ton nom n’apparaît nulle part',
     anonymousHelp: {
       one: 'Ni dans l’email, ni dans le journal, ni pour l’organisateur.',
@@ -193,10 +194,10 @@ export default {
   // Lines that say where someone's hints stand.
   state: {
     hintsLeft: {
-      one: '{count} sur {total} a écrit sa liste',
-      other: '{count} sur {total} ont écrit leur liste',
+      one: '{count} sur {total} a écrit sa liste de cadeaux',
+      other: '{count} sur {total} ont écrit leur liste de cadeaux',
     },
-    left: 'A écrit sa liste',
+    left: 'A écrit sa liste de cadeaux',
   },
   email: {
     request: {
@@ -204,7 +205,7 @@ export default {
       greeting: 'Bonjour {name},',
       body: 'La personne qui t’offre un cadeau pour {edition} ({group}) ne sait pas quoi choisir.',
       help: 'Aide-la : écris ta liste de cadeaux, ou quelques mots sur ce que tu aimes.',
-      cta: 'Écrire ma liste',
+      cta: 'Écrire ma liste de cadeaux',
       anonymous:
         'On ne te dira pas qui demande : c’est un Secret Santa. Tu ne recevras ce message qu’une fois.',
     },

@@ -158,7 +158,7 @@ test('ticking stays one gesture, then Mamie takes my place', async () => {
   // « Moi » first, those who hold the list with me, those who ticked.
   await expect(sheet(page).getByTestId('who-person')).toHaveText([
     /Moi/,
-    /Hugo\s*Tient la liste avec toi/,
+    /Hugo\s*Tient la liste de cadeaux avec toi/,
     /Mamie/,
     /Tonton/,
   ]);

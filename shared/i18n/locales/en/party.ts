@@ -55,11 +55,11 @@ export default {
     },
   },
   lists: {
-    title: 'The lists',
-    titleSomeone: 'Their list',
-    none: 'Nobody has put a list in this event yet.',
+    title: 'The gift lists',
+    titleSomeone: 'Their gift list',
+    none: 'Nobody has put a gift list in this event yet.',
     new: 'Create a gift list',
-    resume: 'Take up my list from last year',
+    resume: 'Take up my gift list from last year',
   },
   // The years over (ticket 108, V3FetesPassees, V3FeteAnneePassee).
   past: {
@@ -86,14 +86,14 @@ export default {
     row: 'Leave this event',
     title: 'Leave “{name}”?',
     listsElsewhere: {
-      one: 'Your list will leave this event. It stays in your other events.',
+      one: 'Your gift list will leave this event. It stays in your other events.',
       other:
-        'Your lists will leave this event. They stay in your other events.',
+        'Your gift lists will leave this event. They stay in your other events.',
     },
     listsAlone: {
-      one: 'Your list will leave this event. Only you will see it, until you put it somewhere else.',
+      one: 'Your gift list will leave this event. Only you will see it, until you put it somewhere else.',
       other:
-        'Your lists will leave this event. Only you will see them, until you put them somewhere else.',
+        'Your gift lists will leave this event. Only you will see them, until you put them somewhere else.',
     },
     ticks: 'The gifts you ticked stay planned.',
     secretSanta: 'You will not take part in its Secret Santa next year.',

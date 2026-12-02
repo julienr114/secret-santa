@@ -96,7 +96,7 @@ test('a list is deleted on purpose, after reading what is lost', async ({
   // Opened by its address, where « Retour » would have led: the home.
   await expect(page).toHaveURL(/\/$/);
   await expect(
-    page.getByText('Liste supprimée', { exact: true }),
+    page.getByText('Liste de cadeaux supprimée', { exact: true }),
   ).toBeVisible();
   // Gone for everyone, its link with it: the link answers as for a list
   // not shared with you, saying nothing (ticket 106).

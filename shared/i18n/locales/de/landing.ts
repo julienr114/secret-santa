@@ -26,8 +26,8 @@ export default {
     p4: 'Von {min} bis {max} Teilnehmenden, und bis zu {limit} gleichzeitig organisierte Wichteln.',
   },
   ideas: {
-    kicker: 'Die Ideen',
-    title: 'Ideen, damit es passt',
+    kicker: 'Die Geschenkideen',
+    title: 'Geschenkideen, damit es passt',
     text: 'Jede Person notiert Wünsche, Vorlieben und Größen. Für alle, oder nur für die Person, die sie gezogen hat.',
   },
   game: {
@@ -36,13 +36,13 @@ export default {
     text: 'Das kleine Extra an Spaß. Vor dem großen Tag ermitteln alle, wer sie beschenkt. Am Tag selbst gibt es die Siegerehrung … und ein paar Überraschungen.',
   },
   lists: {
-    kicker: 'Die Listen',
-    title: 'Eine Liste für jeden Anlass',
-    text: 'Weihnachten, Geburtstag, Geburt, Hochzeit, Einweihung. Die Ideen stehen drin, die Liebsten haken ab, was sie schenken.',
+    kicker: 'Die Wunschlisten',
+    title: 'Eine Wunschliste für jeden Anlass',
+    text: 'Weihnachten, Geburtstag, Geburt, Hochzeit, Einweihung. Die Geschenkideen stehen drin, die Liebsten haken ab, was sie schenken.',
     p1: 'Schluss mit doppelten Geschenken.',
     p2: 'Ein großes Geschenk? Dann legt zusammen.',
-    p3: 'Zu zweit auf derselben Liste, live.',
-    p4: 'Einmal eingeladen, finden die Liebsten alle Listen.',
+    p3: 'Zu zweit auf derselben Wunschliste, live.',
+    p4: 'Einmal eingeladen, finden die Liebsten alle Wunschlisten.',
   },
   data: {
     kicker: 'Die Daten',
@@ -79,18 +79,18 @@ export default {
   ai: {
     kicker: 'Die KI',
     title: 'Ein Satz, und es ist erledigt',
-    text: 'Eine KI, die mit Under the Tree verbunden ist, füllt die Listen und bereitet das Wichteln vor. Mit Claude, ChatGPT, Le Chat oder jeder anderen KI, die MCP kann.',
-    e1: 'Setz ein 16-Zoll-Fahrrad auf Leos Liste.',
+    text: 'Eine KI, die mit Under the Tree verbunden ist, füllt die Wunschlisten und bereitet das Wichteln vor. Mit Claude, ChatGPT, Le Chat oder jeder anderen KI, die MCP kann.',
+    e1: 'Setz ein 16-Zoll-Fahrrad auf Leos Wunschliste.',
     e2: 'Was fehlt noch für Oma?',
     e3: 'Organisiere das Weihnachts-Wichteln, Budget 30 €.',
-    r1: 'Zu Leos Liste hinzugefügt.',
-    r2: 'Es bleiben zwei Ideen: die Decke und das Kochbuch.',
+    r1: 'Zu Leos Wunschliste hinzugefügt.',
+    r2: 'Es bleiben zwei Geschenkideen: die Decke und das Kochbuch.',
     r3: 'Fertig: Die Teilnehmenden sind drin, das Budget liegt bei 30 €. Die Auslosung bleibt bei dir.',
     found: 'Alles findet sich danach in der App wieder.',
   },
   ready: {
     title: 'Bereit für Weihnachten?',
-    text: 'Ein Konto für Listen und Wichteln.',
+    text: 'Ein Konto für Wunschlisten und Wichteln.',
   },
   footer: {
     label: 'Öffentliche Seiten',
@@ -101,7 +101,7 @@ export default {
     home: 'Die Startseite eines Kontos',
     palmares: 'Die Siegerehrung von „Rate den Wichtel“',
     santa: 'Ein laufendes Wichteln',
-    list: 'Eine Liste mit ihren Titeln und Sternen',
-    byLink: 'Eine Liste, über ihren Link geöffnet',
+    list: 'Eine Wunschliste mit ihren Titeln und Sternen',
+    byLink: 'Eine Wunschliste, über ihren Link geöffnet',
   },
 } satisfies Dict<typeof fr>;

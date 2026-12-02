@@ -3,7 +3,7 @@
 // texts of the maquettes `Liste*` are the reference.
 export default {
   home: {
-    title: 'Listes',
+    title: 'Listes de cadeaux',
     on: 'Le {date}',
     untitled: 'Sans nom',
   },
@@ -13,19 +13,22 @@ export default {
       placed: '{name}, position {position} sur {count}',
       up: 'Monter',
       down: 'Descendre',
-      ideas: { one: '{count} idée', other: '{count} idées' },
-      changed: 'La liste a changé entre-temps : réessaie.',
+      ideas: {
+        one: '{count} idée de cadeau',
+        other: '{count} idées de cadeaux',
+      },
+      changed: 'La liste de cadeaux a changé entre-temps : réessaie.',
     },
-    holdersWith: 'Tu tiens cette liste avec {names}.',
-    holdersAlone: 'Tenir cette liste à plusieurs',
+    holdersWith: 'Tu tiens cette liste de cadeaux avec {names}.',
+    holdersAlone: 'Tenir cette liste de cadeaux à plusieurs',
     personMenu: 'Options pour {name}',
     myPage: 'Ma fiche et mes goûts',
     personPage: 'Sa fiche et ses goûts',
-    removeFromList: 'Retirer de cette liste',
+    removeFromList: 'Retirer de cette liste de cadeaux',
     deleteFromFamily: 'Supprimer de mes proches',
     deleteMember: 'Supprimer {name} de mes proches',
     memberDeleted: '{name} supprimé de tes proches',
-    removed: '{name} retiré de la liste',
+    removed: '{name} retiré de la liste de cadeaux',
     removeLoses: {
       one: '{count} cadeau déjà prévu sera perdu.',
       other: '{count} cadeaux déjà prévus seront perdus.',
@@ -37,7 +40,7 @@ export default {
     noDate: 'Sans date',
     noteLabel: 'Ton mot d’accueil',
     noteDefault:
-      'Quelques idées pour t’éviter de chercher. Coche ce que tu offres, et personne n’aura la même idée. Tu en as une autre ? Elle est la bienvenue.',
+      'Quelques idées de cadeaux pour t’éviter de chercher. Coche ce que tu offres, et personne n’aura la même idée de cadeau. Tu en as une autre ? Elle est la bienvenue.',
     noteAdd: 'Ajouter un mot d’accueil',
     plannedHolder: {
       one: '{count} cadeau déjà prévu. Toi seul vois les prénoms.',
@@ -45,8 +48,8 @@ export default {
     },
     me: 'Moi',
     meTag: '(moi)',
-    drawTitle: 'Idées pour le Secret Santa',
-    drawTitleOf: 'Idées pour le Secret Santa ({name})',
+    drawTitle: 'Idées de cadeaux pour le Secret Santa',
+    drawTitleOf: 'Idées de cadeaux pour le Secret Santa ({name})',
     age: { one: '{count} an', other: '{count} ans' },
     size: 'taille {size}',
     shoe: 'pointure {size}',
@@ -58,45 +61,45 @@ export default {
     unticked: 'Coche de {name} retirée',
     untickedAnonymous: 'Coche anonyme retirée',
     offListNotice:
-      'Ce cadeau n’est pas une idée de ta liste : {name} l’a ajouté de son côté, et lui seul peut le retirer.',
+      'Ce cadeau n’est pas une idée de cadeau de ta liste de cadeaux : {name} l’a ajouté de son côté, et lui seul peut le retirer.',
     offListNoticeAnonymous:
-      'Ce cadeau n’est pas une idée de ta liste : quelqu’un l’a ajouté de son côté, et lui seul peut le retirer.',
-    offList: 'Hors liste : {text}',
+      'Ce cadeau n’est pas une idée de cadeau de ta liste de cadeaux : quelqu’un l’a ajouté de son côté, et lui seul peut le retirer.',
+    offList: 'Hors liste de cadeaux : {text}',
     anotherIdea: 'Une autre idée…',
     ideaFor: 'Une idée pour {name}…',
     ideaLabel: 'Idée pour {name}',
     addSomeone: 'Ajouter quelqu’un',
     someoneElse: 'Quelqu’un d’autre',
-    allIn: 'Tous tes proches sont déjà sur la liste.',
+    allIn: 'Tous tes proches sont déjà sur la liste de cadeaux.',
     doubtMeTitle: '{name}, c’est toi ?',
     doubtSameTitle: '{name}, c’est la même personne ?',
-    doubtOnList: '{name} est déjà sur la liste.',
+    doubtOnList: '{name} est déjà sur la liste de cadeaux.',
     doubtYesMe: 'Oui, c’est moi',
     doubtYesSame: 'Oui, c’est la même personne',
     doubtNo: 'Non, ajouter',
-    removePerson: 'Retirer {name} de la liste',
+    removePerson: 'Retirer {name} de la liste de cadeaux',
     removePersonConfirm:
-      'Retirer {name} et ses idées de cette liste ? {name} reste dans tes proches.',
+      'Retirer {name} et ses idées de cadeaux de cette liste de cadeaux ? {name} reste dans tes proches.',
     remove: 'Retirer',
-    iconTitle: 'L’icône de la liste',
+    iconTitle: 'L’icône de la liste de cadeaux',
     changeIcon: 'Changer l’icône',
     addLink: 'Ajouter un lien',
     removeLink: 'Retirer le lien',
     removeLine: 'Supprimer',
     linkPlaceholder: 'Colle ou écris l’adresse',
-    linkLabel: 'Le lien de cette idée',
+    linkLabel: 'Le lien de cette idée de cadeau',
     linkInvalid:
       'Ce n’est pas une adresse : elle commence par https:// ou ressemble à exemple.fr.',
     confirmRemove: {
-      title: 'Supprimer cette idée ?',
-      body: 'Quelqu’un l’a déjà cochée : il ne la verra plus sur la liste.',
+      title: 'Supprimer cette idée de cadeau ?',
+      body: 'Quelqu’un l’a déjà cochée : il ne la verra plus sur la liste de cadeaux.',
       keep: 'La garder',
       remove: 'Supprimer',
     },
     newPerson: {
       title: 'Quelqu’un d’autre',
       description:
-        'Cette personne rejoint tes proches, gardés d’une liste à l’autre.',
+        'Cette personne rejoint tes proches, gardés d’une liste de cadeaux à l’autre.',
       label: 'Prénom',
       add: 'Ajouter',
     },
@@ -127,13 +130,16 @@ export default {
   elsewhere: {
     title: 'Ce que j’offre ailleurs',
     gifts: { one: '{count} cadeau', other: '{count} cadeaux' },
-    lists: { one: '{count} liste', other: '{count} listes' },
+    lists: {
+      one: '{count} liste de cadeaux',
+      other: '{count} listes de cadeaux',
+    },
     line: 'Le {date} · tu offres : {gifts}',
     lineNoDate: 'Tu offres : {gifts}',
   },
   accountCreated: {
     title: 'C’est enregistré',
-    body: 'Un compte a été créé avec ton adresse, pour retrouver ta liste.',
+    body: 'Un compte a été créé avec ton adresse, pour retrouver ta liste de cadeaux.',
     ok: 'Compris',
   },
   sharing: {
@@ -141,7 +147,7 @@ export default {
     draftHint: 'Personne ne la voit encore',
     publish: 'Publier',
     publishTitle: 'Publier pour…',
-    whoTitle: 'Qui voit la liste ?',
+    whoTitle: 'Qui voit la liste de cadeaux ?',
     nobody: 'Personne',
     nobodyHint: 'Brouillon : toi seul la vois',
     link: 'Quiconque a le lien',
@@ -167,14 +173,14 @@ export default {
     changeLink: 'Changer de lien',
     renew: {
       title: 'Changer de lien ?',
-      body: 'L’ancien lien ne marchera plus : il faudra renvoyer le nouveau. Ceux qui ont déjà coché un cadeau gardent la liste.',
+      body: 'L’ancien lien ne marchera plus : il faudra renvoyer le nouveau. Ceux qui ont déjà coché un cadeau gardent la liste de cadeaux.',
       submit: 'Changer',
     },
     narrow: {
       title: 'Retirer « {name} » ?',
       members: {
-        one: 'Son membre ne verra plus ta liste.',
-        other: 'Ses {count} membres ne verront plus ta liste.',
+        one: 'Son membre ne verra plus ta liste de cadeaux.',
+        other: 'Ses {count} membres ne verront plus ta liste de cadeaux.',
       },
       claimersOf: {
         one: '{count} d’entre eux a coché un cadeau et ne pourra plus l’ouvrir. Son cadeau reste prévu.',
@@ -182,30 +188,30 @@ export default {
           '{count} d’entre eux ont coché un cadeau et ne pourront plus l’ouvrir. Leurs cadeaux restent prévus.',
       },
       claimers: {
-        one: '{count} personne a coché un cadeau et ne pourra plus ouvrir la liste. Son cadeau reste prévu.',
+        one: '{count} personne a coché un cadeau et ne pourra plus ouvrir la liste de cadeaux. Son cadeau reste prévu.',
         other:
-          '{count} personnes ont coché un cadeau et ne pourront plus ouvrir la liste. Leurs cadeaux restent prévus.',
+          '{count} personnes ont coché un cadeau et ne pourront plus ouvrir la liste de cadeaux. Leurs cadeaux restent prévus.',
       },
       stageMembers: {
-        one: '{count} membre ne verra plus ta liste.',
-        other: '{count} membres ne verront plus ta liste.',
+        one: '{count} membre ne verra plus ta liste de cadeaux.',
+        other: '{count} membres ne verront plus ta liste de cadeaux.',
       },
       toDraft: 'Revenir en brouillon ?',
       toDraftSubmit: 'Revenir en brouillon',
-      toMembers: 'Réserver la liste aux membres ?',
+      toMembers: 'Réserver la liste de cadeaux aux membres ?',
       toMembersSubmit: 'Réserver aux membres',
       submit: 'Retirer',
     },
     closed: {
-      loginTitle: 'Cette liste n’est pas ouverte à tout le monde',
+      loginTitle: 'Cette liste de cadeaux n’est pas ouverte à tout le monde',
       loginBody: 'Si elle a été partagée avec toi, connecte-toi pour l’ouvrir.',
       login: 'Se connecter',
-      title: 'Cette liste n’est pas partagée avec toi',
+      title: 'Cette liste de cadeaux n’est pas partagée avec toi',
       body: 'Demande à la personne qui t’a envoyé le lien de te l’ouvrir.',
     },
   },
   settings: {
-    title: 'Réglages de la liste',
+    title: 'Réglages de la liste de cadeaux',
     holders: 'Ceux qui la tiennent',
     visibleIn: 'Elle est visible dans',
     remove: 'Retirer',
@@ -224,9 +230,9 @@ export default {
     },
   },
   delete: {
-    row: 'Supprimer la liste',
+    row: 'Supprimer la liste de cadeaux',
     title: 'Supprimer « {title} » ?',
-    titleUntitled: 'Supprimer cette liste ?',
+    titleUntitled: 'Supprimer cette liste de cadeaux ?',
     ideas: {
       one: 'Son idée de cadeau est effacée.',
       other: 'Ses {count} idées de cadeaux sont effacées.',
@@ -240,16 +246,16 @@ export default {
     holders: 'Elle disparaît aussi pour {names}.',
     people: 'Les personnes restent dans « Mes proches », avec leur fiche.',
     final: 'C’est définitif.',
-    confirm: 'Supprimer la liste',
-    done: 'Liste supprimée',
+    confirm: 'Supprimer la liste de cadeaux',
+    done: 'Liste de cadeaux supprimée',
   },
   single: {
-    pill: 'Une liste sans personne',
+    pill: 'Une liste de cadeaux sans personne',
     pillHelp:
-      'Pour un mariage ou une crémaillère, « Une liste sans personne » : les idées, l’une sous l’autre.',
+      'Pour un mariage ou une crémaillère, « Une liste de cadeaux sans personne » : les idées de cadeaux, l’une sous l’autre.',
     onePerson: 'Une personne',
     sorted:
-      'La liste sera alors rangée par personne. Les idées déjà écrites iront à la première.',
+      'La liste de cadeaux sera alors rangée par personne. Les idées de cadeaux déjà écrites iront à la première.',
     firstIdea: 'Une idée…',
     offListAction: 'J’offre autre chose',
     forGiving: 'Tu l’offres',
@@ -264,9 +270,9 @@ export default {
     resume: 'Sans personne',
   },
   resume: {
-    noIdeas: 'aucune idée à reprendre',
-    title: 'Repartir d’une liste',
-    untitled: 'Liste sans nom',
+    noIdeas: 'aucune idée de cadeau à reprendre',
+    title: 'Repartir d’une liste de cadeaux',
+    untitled: 'Liste de cadeaux sans nom',
     names: {
       me: 'Moi',
       one: '{a}',
@@ -280,40 +286,40 @@ export default {
       threeMe: '{a}, {b} et moi',
     },
     ideas: {
-      one: '{count} idée pas encore offerte',
-      other: '{count} idées pas encore offertes',
+      one: '{count} idée de cadeau pas encore offerte',
+      other: '{count} idées de cadeaux pas encore offertes',
     },
-    help: 'Tu reprends les personnes et les idées qui n’ont pas été cochées. L’ancienne liste ne change pas.',
-    again: 'Reprendre cette liste',
+    help: 'Tu reprends les personnes et les idées de cadeaux qui n’ont pas été cochées. L’ancienne liste de cadeaux ne change pas.',
+    again: 'Reprendre cette liste de cadeaux',
     from: 'Reprise de {title}.',
-    fromUntitled: 'Reprise d’une autre liste.',
-    marksBefore: 'Les idées marquées',
+    fromUntitled: 'Reprise d’une autre liste de cadeaux.',
+    marksBefore: 'Les idées de cadeaux marquées',
     marksAfter:
       'n’avaient pas été offertes : garde-les ou efface-les. Toi seul vois cette marque.',
-    mark: 'Reprise de l’ancienne liste',
+    mark: 'Reprise de l’ancienne liste de cadeaux',
   },
   // A list of a year over (ticket 119, V3ListeAnneePassee).
   past: {
     title: {
-      christmas: 'Liste de Noël {year}',
-      birthday: 'Liste d’anniversaire {year}',
-      birth: 'Liste de naissance {year}',
-      wedding: 'Liste de mariage {year}',
-      housewarming: 'Liste de crémaillère {year}',
-      other: 'Liste de {year}',
+      christmas: 'Liste de cadeaux de Noël {year}',
+      birthday: 'Liste de cadeaux d’anniversaire {year}',
+      birth: 'Liste de cadeaux de naissance {year}',
+      wedding: 'Liste de cadeaux de mariage {year}',
+      housewarming: 'Liste de cadeaux de crémaillère {year}',
+      other: 'Liste de cadeaux de {year}',
     },
     subtitle: 'Une année passée',
   },
   holders: {
     here: 'Là en ce moment',
-    title: 'Ceux qui tiennent la liste',
+    title: 'Ceux qui tiennent la liste de cadeaux',
     you: 'C’est toi',
     remove: 'Retirer {name}',
-    leave: 'Ne plus tenir cette liste',
-    level: { manage: 'Gère la liste', write: 'Aide à écrire' },
+    leave: 'Ne plus tenir cette liste de cadeaux',
+    level: { manage: 'Gère la liste de cadeaux', write: 'Aide à écrire' },
     levelHelp: {
-      write: 'Écrit les idées et voit qui offre quoi.',
-      manage: 'En plus : partager, inviter, supprimer la liste.',
+      write: 'Écrit les idées de cadeaux et voit qui offre quoi.',
+      manage: 'En plus : partager, inviter, supprimer la liste de cadeaux.',
     },
     levelOf: 'Le niveau de {name}',
     invited: 'Invitation du {date} · valable jusqu’au {until}',
@@ -331,11 +337,11 @@ export default {
     choice: {
       write: {
         title: 'Aider à écrire',
-        text: 'Ajoute et corrige les idées de tout le monde, et voit qui offre quoi. Ne peut ni partager la liste, ni inviter, ni la supprimer.',
+        text: 'Ajoute et corrige les idées de cadeaux de tout le monde, et voit qui offre quoi. Ne peut ni partager la liste de cadeaux, ni inviter, ni la supprimer.',
       },
       manage: {
-        title: 'Gérer la liste',
-        text: 'Tout, comme toi : en plus, partager le lien, inviter ou retirer quelqu’un, supprimer la liste.',
+        title: 'Gérer la liste de cadeaux',
+        text: 'Tout, comme toi : en plus, partager le lien, inviter ou retirer quelqu’un, supprimer la liste de cadeaux.',
       },
     },
     inviteName: 'Inviter {name}',
@@ -343,35 +349,35 @@ export default {
     inviteHelp:
       'Cette personne reçoit un email, et peut refuser. L’invitation vaut 7 jours.',
     seesAll:
-      'Ceux qui tiennent la liste voient tout, y compris ce qu’on leur offre s’ils y figurent.',
-    alreadyHolder: 'Cette personne tient déjà la liste.',
+      'Ceux qui tiennent la liste de cadeaux voient tout, y compris ce qu’on leur offre s’ils y figurent.',
+    alreadyHolder: 'Cette personne tient déjà la liste de cadeaux.',
     alreadyInvited: 'Cette adresse est déjà invitée.',
     invitedDone: 'Invitation envoyée',
     resent: 'Invitation renvoyée',
-    removed: '{name} ne tient plus la liste',
-    left: 'Tu ne tiens plus cette liste',
-    lastManager: 'Il faut que quelqu’un gère la liste.',
-    notManager: 'Seuls ceux qui gèrent la liste peuvent faire ça.',
+    removed: '{name} ne tient plus la liste de cadeaux',
+    left: 'Tu ne tiens plus cette liste de cadeaux',
+    lastManager: 'Il faut que quelqu’un gère la liste de cadeaux.',
+    notManager: 'Seuls ceux qui gèrent la liste de cadeaux peuvent faire ça.',
   },
   // The email to someone a list is shared with by their address (ticket
   // 117, V3ListePartageEmail).
   // « Inviter quelqu'un » to see a list (ticket 117, V3ListeInviter):
   // into its event, by it.
   sharedEmail: {
-    subject: '{by} a partagé sa liste « {title} » avec toi',
+    subject: '{by} a partagé sa liste de cadeaux « {title} » avec toi',
     hello: 'Bonjour,',
     intro:
-      '{by} a partagé avec toi sa liste de cadeaux « {title} ». Coche ce que tu offres, et personne n’aura la même idée.',
-    action: 'Voir la liste :',
+      '{by} a partagé avec toi sa liste de cadeaux « {title} ». Coche ce que tu offres, et personne n’aura la même idée de cadeau.',
+    action: 'Voir la liste de cadeaux :',
   },
   inviteEmail: {
-    subject: '{by} t’invite à tenir la liste « {title} »',
+    subject: '{by} t’invite à tenir la liste de cadeaux « {title} »',
     hello: 'Bonjour,',
     intro: {
       write:
-        '{by} t’invite à tenir à ses côtés la liste de cadeaux « {title} » : écrire les idées de tout le monde, et voir qui offre quoi.',
+        '{by} t’invite à tenir à ses côtés la liste de cadeaux « {title} » : écrire les idées de cadeaux de tout le monde, et voir qui offre quoi.',
       manage:
-        '{by} t’invite à tenir à ses côtés la liste de cadeaux « {title} » : écrire les idées de tout le monde, voir qui offre quoi, et la gérer (partager le lien, inviter quelqu’un, la supprimer).',
+        '{by} t’invite à tenir à ses côtés la liste de cadeaux « {title} » : écrire les idées de cadeaux de tout le monde, voir qui offre quoi, et la gérer (partager le lien, inviter quelqu’un, la supprimer).',
     },
     action: 'Voir l’invitation :',
     until: 'Elle vaut 7 jours, jusqu’au {date}. Tu peux aussi la refuser.',
@@ -380,16 +386,16 @@ export default {
     pageTitle: 'Invitation',
     title: '{by} t’invite',
     titleNamed: '{name}, {by} t’invite',
-    list: 'Tenir la liste « {title} » avec {by}',
+    list: 'Tenir la liste de cadeaux « {title} » avec {by}',
     writes: 'Tu ajoutes et corriges les idées de cadeaux de tout le monde.',
     sees: 'Tu vois qui offre quoi.',
     notManaging:
-      'Partager la liste, inviter quelqu’un, la supprimer : ça reste à {by}.',
+      'Partager la liste de cadeaux, inviter quelqu’un, la supprimer : ça reste à {by}.',
     managing:
-      'Tu peux partager la liste, inviter quelqu’un et la supprimer, comme {by}.',
+      'Tu peux partager la liste de cadeaux, inviter quelqu’un et la supprimer, comme {by}.',
     firstName: 'Ton prénom',
     firstNameHelp:
-      'Vu par ceux avec qui tu tiens une liste ou fais un Secret Santa.',
+      'Vu par ceux avec qui tu tiens une liste de cadeaux ou fais un Secret Santa.',
     address:
       'Ton compte sera créé à l’adresse {email}, celle où tu as reçu l’invitation. Rien d’autre à remplir.',
     acceptCreate: 'Accepter, et créer mon compte',
@@ -407,7 +413,7 @@ export default {
     declinedHelp:
       '{by} le verra, sans savoir pourquoi. Si tu changes d’avis, demande-lui de t’inviter de nouveau.',
     accepted: 'Tu as déjà accepté cette invitation.',
-    acceptedHelp: 'Connecte-toi pour ouvrir la liste « {title} ».',
+    acceptedHelp: 'Connecte-toi pour ouvrir la liste de cadeaux « {title} ».',
     login: 'Se connecter',
     unknown: 'Ce lien d’invitation ne marche plus.',
     unknownHelp: 'L’invitation a pu être annulée, ou remplacée par une autre.',
@@ -416,8 +422,11 @@ export default {
     title: 'Mes proches',
     intro:
       'Les personnes pour qui tu tiens des listes de cadeaux. Toi seul les vois ici.',
-    onLists: { one: 'sur {count} liste', other: 'sur {count} listes' },
-    onNone: 'sur aucune liste',
+    onLists: {
+      one: 'sur {count} liste de cadeaux',
+      other: 'sur {count} listes de cadeaux',
+    },
+    onNone: 'sur aucune liste de cadeaux',
     add: 'Ajouter quelqu’un',
     help: 'Touche une personne pour changer sa fiche, ou la supprimer.',
     remove: {
@@ -425,13 +434,13 @@ export default {
       noMore: '{name} ne sera plus proposé dans « Ajouter quelqu’un ».',
       erased: 'Sa fiche et ses goûts sont effacés.',
       lists: {
-        one: '{name} est sur {count} liste, {titles}.',
-        other: '{name} est sur {count} listes : {titles}.',
+        one: '{name} est sur {count} liste de cadeaux, {titles}.',
+        other: '{name} est sur {count} listes de cadeaux : {titles}.',
       },
       listTitle: '« {title} »',
       ideas: {
-        one: 'Son idée en sort.',
-        other: 'Ses {count} idées en sortent.',
+        one: 'Son idée de cadeau en sort.',
+        other: 'Ses {count} idées de cadeaux en sortent.',
       },
       planned: {
         one: '{count} cadeau déjà prévu est perdu.',
@@ -439,7 +448,7 @@ export default {
       },
       final: 'C’est définitif.',
       rather:
-        'Pour l’enlever d’une seule liste en le gardant dans tes proches, choisis plutôt « Retirer de cette liste ».',
+        'Pour l’enlever d’une seule liste de cadeaux en le gardant dans tes proches, choisis plutôt « Retirer de cette liste de cadeaux ».',
       confirm: 'Supprimer {name}',
     },
   },
@@ -466,9 +475,9 @@ export default {
       emailField: 'Adresse email',
       emailPlaceholder: 'prenom@exemple.fr',
       emailHelp:
-        'Facultatif. Avec un compte à cette adresse, {name} pourra écrire ses propres idées sur tes listes.',
+        'Facultatif. Avec un compte à cette adresse, {name} pourra écrire ses propres idées de cadeaux sur tes listes de cadeaux.',
       emailLinked:
-        'Sur tes listes, {name} peut écrire ses propres idées, sans voir qui offre quoi.',
+        'Sur tes listes de cadeaux, {name} peut écrire ses propres idées de cadeaux, sans voir qui offre quoi.',
       or: 'ou',
       counter: '{count} / {max}',
     },
@@ -500,10 +509,10 @@ export default {
     secret: {
       me: {
         title: 'Ta partie',
-        body: 'C’est toi dans la liste. Ce que tu écris ici, les autres le verront une fois la liste publiée.',
+        body: 'C’est toi dans la liste de cadeaux. Ce que tu écris ici, les autres le verront une fois la liste de cadeaux publiée.',
       },
       line: {
-        title: 'Une idée par ligne',
+        title: 'Une idée de cadeau par ligne',
         body: 'Ajoute un lien si tu as trouvé l’objet.',
       },
       share: {
@@ -515,11 +524,11 @@ export default {
         body: 'Touche un texte pour le changer.',
       },
       resume: {
-        title: 'Tes idées d’avant',
+        title: 'Tes idées de cadeaux d’avant',
         body: 'Reprends celles qui n’ont pas été offertes.',
       },
       add: {
-        title: 'Une liste pour plusieurs',
+        title: 'Une liste de cadeaux pour plusieurs',
         body: 'Ajoute tes enfants ou un proche : chacun a sa partie.',
       },
     },
@@ -538,7 +547,7 @@ export default {
       },
     },
     firstLine: {
-      title: 'Une idée par ligne',
+      title: 'Une idée de cadeau par ligne',
       body: 'Ajoute un lien si tu as trouvé l’objet.',
     },
   },
@@ -549,7 +558,7 @@ export default {
     star: { one: '{count} étoile', other: '{count} étoiles' },
     stars: 'Envie : {count} sur 3',
     toTitle: 'En faire un titre',
-    toIdea: 'En refaire une idée',
+    toIdea: 'En refaire une idée de cadeau',
     up: 'Monter',
     down: 'Descendre',
     moveTo: 'Déplacer vers…',
@@ -557,12 +566,12 @@ export default {
     remove: 'Supprimer la ligne',
   },
   visitor: {
-    wholeList: 'Toute la liste',
-    filterLabel: 'Ce que tu vois de la liste',
+    wholeList: 'Toute la liste de cadeaux',
+    filterLabel: 'Ce que tu vois de la liste de cadeaux',
     ideaForMe: 'Une idée pour toi…',
     anotherForMe: 'Une autre idée pour toi…',
-    holder: 'La liste de {name}',
-    holderOn: '{date} · la liste de {name}',
+    holder: 'La liste de cadeaux de {name}',
+    holderOn: '{date} · la liste de cadeaux de {name}',
     heldBy: {
       one: 'Tenue par {a}',
       two: 'Tenue par {a} et {b}',
@@ -572,17 +581,17 @@ export default {
         other: 'Tenue par {a}, {b} et {count} autres',
       },
     },
-    youHold: 'Tu tiens cette liste : tu vois qui offre quoi.',
+    youHold: 'Tu tiens cette liste de cadeaux : tu vois qui offre quoi.',
     // Ticket 177 (V3ListeSuivre): the bell of the title and its panel.
     follow: {
-      bell: 'Suivre cette liste',
-      bellOn: 'Ce que tu suis sur cette liste',
-      title: 'Me prévenir des nouvelles idées',
-      wholeList: 'Toute la liste',
-      on: 'On te préviendra des nouvelles idées.',
-      off: 'Tu ne suis plus cette liste.',
+      bell: 'Suivre cette liste de cadeaux',
+      bellOn: 'Ce que tu suis sur cette liste de cadeaux',
+      title: 'Me prévenir des nouvelles idées de cadeaux',
+      wholeList: 'Toute la liste de cadeaux',
+      on: 'On te préviendra des nouvelles idées de cadeaux.',
+      off: 'Tu ne suis plus cette liste de cadeaux.',
     },
-    openDoc: 'Modifier ma liste',
+    openDoc: 'Modifier ma liste de cadeaux',
     giving: 'Tu l’offres',
     taken: 'C’est pris',
     takenNow: 'Quelqu’un vient de le cocher : c’est déjà pris.',
@@ -590,12 +599,12 @@ export default {
     and: 'et',
     join: 'Se joindre',
     joined: 'Tu participes',
-    surprise: 'Un cadeau surprise, hors liste',
-    myOffList: 'Tu offres hors liste : {text}',
+    surprise: 'Un cadeau surprise, hors liste de cadeaux',
+    myOffList: 'Tu offres hors liste de cadeaux : {text}',
     offListAction: 'J’offre autre chose à {name}',
     tick: 'Je l’offre : {idea}',
     untick: 'Je ne l’offre plus : {idea}',
-    gone: 'Ce lien ne marche plus. Demande le nouveau à celui qui tient la liste.',
+    gone: 'Ce lien ne marche plus. Demande le nouveau à celui qui tient la liste de cadeaux.',
   },
   claim: {
     noted: '{idea}, c’est noté',
@@ -616,15 +625,15 @@ export default {
     anonymous: 'Je l’offre seul, en anonyme',
     anonymousHelp: 'Personne ne sait que c’est toi, pas même {name}.',
     anonymousMode:
-      'Mode anonyme activé. Pour un autre choix, désactive-le en haut de la liste.',
+      'Mode anonyme activé. Pour un autre choix, désactive-le en haut de la liste de cadeaux.',
     anonymousModeJoin:
-      'Mode anonyme activé : te joindre montrerait ton prénom. Désactive-le en haut de la liste pour participer.',
+      'Mode anonyme activé : te joindre montrerait ton prénom. Désactive-le en haut de la liste de cadeaux pour participer.',
     group: 'On l’offre à plusieurs',
     groupHelp: 'D’autres pourront se joindre à toi, et verront ton prénom.',
     howLabel: 'Comment tu l’offres',
     visible: 'Ton prénom sera visible',
     visibleHelp:
-      'de ceux qui ouvrent la liste, pour qu’ils puissent se joindre à toi. Vous vous arrangez entre vous pour l’argent.',
+      'de ceux qui ouvrent la liste de cadeaux, pour qu’ils puissent se joindre à toi. Vous vous arrangez entre vous pour l’argent.',
     noteLabel: 'Un mot pour eux',
     optional: '(facultatif)',
     notePlaceholder: 'Je l’achète, on partage ?',
@@ -642,7 +651,7 @@ export default {
     joinVisible: 'En te joignant,',
     joinVisibleBold: 'ton prénom sera visible',
     joinVisibleEnd:
-      'de ceux qui ouvrent la liste. L’application ne gère pas l’argent : vous vous arrangez entre vous.',
+      'de ceux qui ouvrent la liste de cadeaux. L’application ne gère pas l’argent : vous vous arrangez entre vous.',
     participate: 'Je participe',
     notThisTime: 'Pas cette fois',
   },
@@ -665,7 +674,7 @@ export default {
     several: 'Plusieurs',
     people: 'Qui l’offre',
     me: 'Moi',
-    holdsWithYou: 'Tient la liste avec toi',
+    holdsWithYou: 'Tient la liste de cadeaux avec toi',
     noEmail: 'Pas d’adresse email',
     someoneElse: 'Quelqu’un d’autre…',
     open: 'D’autres peuvent encore se joindre',
@@ -695,11 +704,11 @@ export default {
   mode: {
     title: 'Mode anonyme',
     why: 'Pourquoi ?',
-    off: 'Désactivé : quand tu coches un cadeau, ceux qui tiennent la liste voient ton prénom. Les autres voient seulement que c’est pris.',
-    on: 'Activé : quand tu coches un cadeau, personne ne voit ton prénom, pas même ceux qui tiennent la liste. Ils voient « Anonyme ».',
+    off: 'Désactivé : quand tu coches un cadeau, ceux qui tiennent la liste de cadeaux voient ton prénom. Les autres voient seulement que c’est pris.',
+    on: 'Activé : quand tu coches un cadeau, personne ne voit ton prénom, pas même ceux qui tiennent la liste de cadeaux. Ils voient « Anonyme ».',
     noticeTitle: 'On a activé le mode anonyme pour toi',
     noticeBody:
-      'Tu offres un cadeau dans un Secret Santa à quelqu’un de cette liste : tes coches ne diront pas ton prénom. Tu peux le désactiver là-haut, par exemple pour offrir aussi un cadeau sous ton prénom.',
+      'Tu offres un cadeau dans un Secret Santa à quelqu’un de cette liste de cadeaux : tes coches ne diront pas ton prénom. Tu peux le désactiver là-haut, par exemple pour offrir aussi un cadeau sous ton prénom.',
     understood: 'Compris',
   },
   login: {
@@ -707,7 +716,7 @@ export default {
     // A bell touched without an account (ticket 122).
     titleFollow: 'Ton adresse email, pour suivre',
     introFollow:
-      'Elle sert à te prévenir des nouvelles idées, comme tu le choisis. Pas de mot de passe : tu reçois un lien.',
+      'Elle sert à te prévenir des nouvelles idées de cadeaux, comme tu le choisis. Pas de mot de passe : tu reçois un lien.',
     intro:
       'Elle sert à retrouver ce que tu as coché et à le décocher. Pas de mot de passe : tu reçois un lien.',
     email: 'Adresse email',
@@ -720,7 +729,7 @@ export default {
   },
   offList: {
     inlineHint:
-      '{name} lira ces mots. Les autres verront seulement « Un cadeau surprise, hors liste ».',
+      '{name} lira ces mots. Les autres verront seulement « Un cadeau surprise, hors liste de cadeaux ».',
   },
   // The note after the first tick (Correction 30).
   guide: {

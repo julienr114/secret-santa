@@ -55,11 +55,11 @@ export default {
     },
   },
   lists: {
-    title: 'Die Listen',
-    titleSomeone: 'Die Liste',
-    none: 'Noch niemand hat eine Liste in dieses Event gestellt.',
-    new: 'Eine Geschenkliste erstellen',
-    resume: 'Meine Liste vom letzten Jahr übernehmen',
+    title: 'Die Wunschlisten',
+    titleSomeone: 'Die Wunschliste',
+    none: 'Noch niemand hat eine Wunschliste in dieses Event gestellt.',
+    new: 'Eine Wunschliste erstellen',
+    resume: 'Meine Wunschliste vom letzten Jahr übernehmen',
   },
   // The years over (ticket 108, V3FetesPassees, V3FeteAnneePassee).
   past: {
@@ -86,14 +86,14 @@ export default {
     row: 'Dieses Event verlassen',
     title: '„{name}“ verlassen?',
     listsElsewhere: {
-      one: 'Deine Liste verlässt dieses Event. Sie bleibt in deinen anderen Events.',
+      one: 'Deine Wunschliste verlässt dieses Event. Sie bleibt in deinen anderen Events.',
       other:
-        'Deine Listen verlassen dieses Event. Sie bleiben in deinen anderen Events.',
+        'Deine Wunschlisten verlassen dieses Event. Sie bleiben in deinen anderen Events.',
     },
     listsAlone: {
-      one: 'Deine Liste verlässt dieses Event. Nur du siehst sie, bis du sie woanders teilst.',
+      one: 'Deine Wunschliste verlässt dieses Event. Nur du siehst sie, bis du sie woanders teilst.',
       other:
-        'Deine Listen verlassen dieses Event. Nur du siehst sie, bis du sie woanders teilst.',
+        'Deine Wunschlisten verlassen dieses Event. Nur du siehst sie, bis du sie woanders teilst.',
     },
     ticks: 'Die Geschenke, die du abgehakt hast, bleiben geplant.',
     secretSanta: 'Beim nächsten Wichteln bist du nicht mehr dabei.',

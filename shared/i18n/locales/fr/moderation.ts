@@ -6,7 +6,7 @@
 export default {
   report: {
     title: 'Signaler cette page',
-    contextList: 'La liste « {name} »',
+    contextList: 'La liste de cadeaux « {name} »',
     contextParty: 'L’événement « {name} »',
     intro: 'Dis-nous ce qui ne va pas. Une personne lit chaque signalement.',
     reasonLabel: 'Ce qui ne va pas',
@@ -44,7 +44,7 @@ export default {
     fresh: 'Nouveau',
     count: '{count} signalements',
     others: '{count} autres signalements du même compte',
-    kindList: 'Liste « {name} »',
+    kindList: 'Liste de cadeaux « {name} »',
     kindParty: 'Événement « {name} »',
     when: '{reason} · {date}',
     status: {
@@ -64,11 +64,11 @@ export default {
     noHistory: 'aucun signalement avant',
     history: '{count} signalements avant',
     ownerGone: 'Compte supprimé',
-    viewList: 'Voir la liste telle que le lien la montre',
+    viewList: 'Voir la liste de cadeaux telle que le lien la montre',
     decision: 'Ta décision',
     decisions: {
       close: 'Classer : rien à retirer',
-      stop_link: 'Arrêter le lien public de cette liste',
+      stop_link: 'Arrêter le lien public de cette liste de cadeaux',
       cut_emails: 'Couper les emails de cet événement',
       suspend: 'Suspendre le compte de {name}',
     },
@@ -82,7 +82,7 @@ export default {
       suspend: 'Suspendre le compte et prévenir',
     },
     reversible:
-      'Rien n’est effacé : la liste reste chez son auteur, son lien ne marche plus. Tu peux revenir dessus.',
+      'Rien n’est effacé : la liste de cadeaux reste chez son auteur, son lien ne marche plus. Tu peux revenir dessus.',
     reversibleParty:
       'Rien n’est effacé : l’événement reste, ses organisateurs n’envoient plus d’emails. Tu peux revenir dessus.',
     decidedOn: 'Décidé le {date} : {status}',
@@ -122,13 +122,14 @@ export default {
     greeting: 'Bonjour {name},',
     greetingNoName: 'Bonjour,',
     subject: {
-      stop_link: 'Le lien public de ta liste « {name} » a été arrêté',
+      stop_link:
+        'Le lien public de ta liste de cadeaux « {name} » a été arrêté',
       cut_emails: 'Les emails de ton événement « {name} » sont coupés',
       suspend: 'Ton compte Under the Tree a été suspendu',
     },
     intro: {
       stop_link:
-        'Après un signalement, l’administrateur d’Under the Tree a arrêté le lien public de ta liste « {name} ».',
+        'Après un signalement, l’administrateur d’Under the Tree a arrêté le lien public de ta liste de cadeaux « {name} ».',
       cut_emails:
         'Après un signalement, l’administrateur d’Under the Tree a coupé les emails de ton événement « {name} ».',
       suspend:
@@ -139,7 +140,7 @@ export default {
     ruleNoLink: 'La règle : « {rule} ».',
     change: {
       stop_link:
-        'Ce qui change : le lien de la liste ne marche plus. La liste, ses idées et ses coches sont toujours chez toi. Rien n’est effacé.',
+        'Ce qui change : le lien de la liste de cadeaux ne marche plus. La liste de cadeaux, ses idées de cadeaux et ses coches sont toujours chez toi. Rien n’est effacé.',
       cut_emails:
         'Ce qui change : les emails que les organisateurs envoient depuis cet événement ne partent plus. L’événement et ses données sont toujours là. Rien n’est effacé.',
       suspend:
@@ -185,7 +186,7 @@ export default {
     wrongText:
       'Chaque page ouverte par un lien a un lien « Signaler ». C’est moi qui lis chaque signalement. Selon le cas, je laisse la page, je la rends inaccessible ou je suspends le compte. La personne qui a écrit reçoit la raison et peut contester.',
     wrongNobody:
-      'Je ne lis ni tes listes ni tes Secret Santa pour les surveiller : j’agis seulement sur signalement.',
+      'Je ne lis ni tes listes de cadeaux ni tes Secret Santa pour les surveiller : j’agis seulement sur signalement.',
     owe: 'Ce que l’application te doit, et ne te doit pas',
     oweText:
       'Je fais de mon mieux pour que l’application fonctionne et reste disponible. Mais, comme tout service en ligne, elle peut tomber en panne, changer ou s’arrêter. Si cela arrive, je ferai mon possible pour te prévenir et te laisser récupérer tes données.',

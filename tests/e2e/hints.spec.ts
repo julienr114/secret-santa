@@ -147,9 +147,13 @@ test('asking for hints is anonymous, and possible once per draw', async ({
   await expect(note.getByRole('button', { name: 'Lire la suite' })).toHaveCount(
     0,
   );
-  await page.getByRole('button', { name: 'Lui demander des idées' }).click();
+  await page
+    .getByRole('button', { name: 'Lui demander des idées de cadeaux' })
+    .click();
   await expect(
-    page.getByRole('heading', { name: `Demander des idées à ${receiver} ?` }),
+    page.getByRole('heading', {
+      name: `Demander des idées de cadeaux à ${receiver} ?`,
+    }),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Envoyer la demande' }).click();
   // The test server has no email key: no email leaves, the page says so.
@@ -178,7 +182,7 @@ test('asking for hints is anonymous, and possible once per draw', async ({
     .click();
   await expect(page.getByTestId('hints-request-sent')).toBeVisible();
   await expect(
-    page.getByRole('button', { name: 'Lui demander des idées' }),
+    page.getByRole('button', { name: 'Lui demander des idées de cadeaux' }),
   ).toHaveCount(0);
   const again = await page.request.post(
     `/api/p/${state.tokens[giver]}/hints/request`,

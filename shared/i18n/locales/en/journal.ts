@@ -143,7 +143,7 @@ export default {
       title: 'Last-resort access',
       happened:
         'The organizer looked at who {name} gives a gift to. They saw only that result.',
-      forOthers: 'Nothing: your envelope and your ideas were not seen.',
+      forOthers: 'Nothing: your envelope and your gift ideas were not seen.',
       forMe:
         'They know who you give a gift to. Nobody else saw it, and your envelope does not change.',
       why: 'In case of doubt or disagreement, it must be possible to check. The organizer has to copy a sentence and accept that all the members will know.',

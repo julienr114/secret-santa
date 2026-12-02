@@ -40,17 +40,17 @@ export default {
     },
     next: 'À 100 % du mois, les emails se suspendent tout seuls, sauf les liens de connexion.',
   },
-  unfollow: 'Ne plus suivre une liste',
+  unfollow: 'Ne plus suivre une liste de cadeaux',
   news: {
     subject: {
       envelope: 'ton enveloppe t’attend',
       ticked: {
-        one: '{count} cadeau a été coché sur ta liste',
-        other: '{count} cadeaux ont été cochés sur ta liste',
+        one: '{count} cadeau a été coché sur ta liste de cadeaux',
+        other: '{count} cadeaux ont été cochés sur ta liste de cadeaux',
       },
       tickedOthers: {
-        one: '{count} autre cadeau a été coché sur ta liste',
-        other: '{count} autres cadeaux ont été cochés sur ta liste',
+        one: '{count} autre cadeau a été coché sur ta liste de cadeaux',
+        other: '{count} autres cadeaux ont été cochés sur ta liste de cadeaux',
       },
       joined_gift: '{name} se joint à ton cadeau à plusieurs',
       revealed: 'le tirage est dévoilé',
@@ -58,25 +58,26 @@ export default {
       joined: '{name} s’inscrit par le lien',
       all_viewed: 'tout le monde a découvert son tirage',
       santa_added: '{name} t’ajoute au Secret Santa',
-      list_shared: '{name} a partagé sa liste avec toi',
+      list_shared: '{name} a partagé sa liste de cadeaux avec toi',
       game_open: 'à toi de jouer à Devine qui',
       followed_ideas: {
-        one: '{count} nouvelle idée pour {name}',
-        other: '{count} nouvelles idées pour {name}',
+        one: '{count} nouvelle idée de cadeau pour {name}',
+        other: '{count} nouvelles idées de cadeaux pour {name}',
       },
       followed_ideasOthers: {
-        one: '{count} autre nouvelle idée pour {name}',
-        other: '{count} autres nouvelles idées pour {name}',
+        one: '{count} autre nouvelle idée de cadeau pour {name}',
+        other: '{count} autres nouvelles idées de cadeaux pour {name}',
       },
       followed_ideasList: {
-        one: '{count} nouvelle idée sur la liste',
-        other: '{count} nouvelles idées sur la liste',
+        one: '{count} nouvelle idée de cadeau sur la liste de cadeaux',
+        other: '{count} nouvelles idées de cadeaux sur la liste de cadeaux',
       },
       followed_ideasListOthers: {
-        one: '{count} autre nouvelle idée sur la liste',
-        other: '{count} autres nouvelles idées sur la liste',
+        one: '{count} autre nouvelle idée de cadeau sur la liste de cadeaux',
+        other:
+          '{count} autres nouvelles idées de cadeaux sur la liste de cadeaux',
       },
-      followed_person: '{name} est sur la liste',
+      followed_person: '{name} est sur la liste de cadeaux',
       link_stopped: 'le lien public de {name} a été arrêté',
     },
     footer: 'Un email à chaque nouveauté.',
@@ -88,7 +89,7 @@ export default {
     },
     intro: 'Voici ce qui t’attend.',
     openParty: 'Ouvrir l’événement',
-    openList: 'Ouvrir la liste',
+    openList: 'Ouvrir la liste de cadeaux',
     footer: 'Un seul résumé par jour, et seulement s’il y a du nouveau.',
   },
 };

@@ -6,6 +6,19 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 **Note de conception pour 201 (en cours), 2 décembre 2026, après le passage du ticket en `en-cours`** — pas une question. Julien : jamais « liste » ni « idée » seules (`vocabulaire.md`, ticket 206). Les maquettes `V3Partage*`, `V3ListeReglages` ont changé en conséquence : le panneau rouvert s'appelle **« Qui la voit ? »** (plus « Qui voit la liste ? ») ; la page s'appelle **« Réglages de la liste de cadeaux »**, fil « Listes de cadeaux · Noël 2026 », dernière ligne **« Supprimer la liste de cadeaux »** ; l'`aria-label` de la roue suit. `listes.md` est à jour.
 
+### Q-076 — Les textes où « liste » et « idée » restent seuls, faute d'une tournure qui tienne (ticket 206)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Tout le reste est passé en « liste de cadeaux » et « idée de cadeau » (français, anglais, allemand, emails, nouveautés, notifications, page de l'assistant).
+- **Ce qu'on a trouvé** (laissé tel quel) :
+  1. **Les lignes qu'on écrit** : « Une idée pour {name}… », « Une autre idée… », « Une idée… », « Une idée pour toi… », « Une autre idée pour toi… » (le texte grisé d'une ligne vide) et l'étiquette d'accessibilité « Idée pour {name} » (`lists.ideaFor`, `anotherIdea`, `firstIdea`, `ideaForMe`, `anotherForMe`, `ideaLabel`, trois langues). Un texte grisé de huit mots ne tient pas sur une ligne étroite.
+  2. **La pastille du suivi de l'organisateur** (`common.badge.hints`) : « liste » en français et en anglais (« list »). En allemand, « Wunschliste » tient.
+  3. **« Une idée, un souci ? »** (`about.write`, page « À propos ») : « idée » y veut dire une suggestion pour l'application, pas un cadeau.
+  4. **Les listes de personnes, pas de cadeaux** : « la liste des participants », « Replier la liste », « Vérifie la liste, puis lance le tirage », « Tous les membres voient cette liste » (les paires du tirage), « Liste enregistrée · 3 participants », « Avec la liste de ceux qui n'ont pas encore ouvert », « la liste des comptes » (mentions légales). Le mot dit déjà de quoi on parle.
+  5. **Les descriptions d'outils MCP** (`server/assistant/tools.ts`) : en anglais, lues par l'assistant plus que par la personne ; non repassées. Les noms (`list_my_lists`, `get_list`) ne changent pas.
+- **Lecture prise** : rien changé en (1) à (5). L'écran d'administration `/admin/guide-de-style` et les messages de `v3Compare` (outil de migration) non plus.
+- **Ce que je ferais** : (1) « Un cadeau pour {name}… », « Un autre cadeau… », « Un cadeau… », « Un cadeau pour toi… », « Un autre cadeau pour toi… », étiquette « Cadeau pour {name} » : on écrit un cadeau, ce qui dit de quoi on parle ; (2) « cadeaux » ; (3) « Une suggestion, un souci ? » ; (4) laisser ; (5) repasser en même temps que 183.
+
 ### Q-075 — Les textes de l'ancien partage qui restent, faute de maquette ou parce que la maquette les garde (ticket 201)
 
 - **Pour** : la conception

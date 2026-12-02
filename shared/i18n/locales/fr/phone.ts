@@ -14,7 +14,7 @@ export default {
   },
   notify: {
     title: 'Des notifications sur ce téléphone ?',
-    what: 'Seulement ce qui te concerne : ton enveloppe, une invitation, une demande d’idées. Jamais de publicité.',
+    what: 'Seulement ce qui te concerne : ton enveloppe, une invitation, une demande d’idées de cadeaux. Jamais de publicité.',
     confirm:
       'Ton téléphone te demandera de confirmer. Tu pourras changer d’avis dans « Me prévenir ».',
     enable: 'Activer les notifications',

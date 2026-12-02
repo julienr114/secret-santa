@@ -175,13 +175,15 @@ test('a list made from my Secret Santa has me on it, first, and starts from last
   await expect(people.first().getByTestId('me-tag')).toHaveText('(moi)');
   // Named for the Secret Santa, not the event (ticket 148).
   await expect(page.getByTestId('list-title')).toHaveValue(
-    'Idées pour le Secret Santa',
+    'Idées de cadeaux pour le Secret Santa',
   );
   // « Repartir d'une liste », under her, before « Ajouter quelqu'un »:
   // last year's list, where she figures (Q-032).
   const block = page.getByTestId('resume-from');
   const old = block.getByTestId('resume-list').filter({ hasText: 'Noël 2025' });
-  await expect(old).toContainText('Léo et moi · 2 idées pas encore offertes');
+  await expect(old).toContainText(
+    'Léo et moi · 2 idées de cadeaux pas encore offertes',
+  );
   await old.click();
   // She is there once, first; Léo comes after; her idea under her name.
   await expect(people).toHaveCount(2);
@@ -230,7 +232,7 @@ test('« Ma liste de cadeaux » opens the list I hold where I figure, in the eve
   expect(again).toEqual({ id, created: false });
 });
 
-test('the one who drew me reads my part first, and the rest by « Toute la liste »', async () => {
+test('the one who drew me reads my part first, and the rest by « Toute la liste de cadeaux »', async () => {
   if (!state.admin) throw new Error('admin context missing');
   // Her list is a draft: the one who drew her sees nothing yet. Published
   // for the members of the event, he reads it as one of them (ticket 201).
@@ -266,7 +268,7 @@ test('the one who drew me reads my part first, and the rest by « Toute la liste
   await expect(page.locator('body')).not.toContainText('Circuit de billes');
   await expect(page.locator('body')).not.toContainText(/tu as tiré/i);
   // « Toute la liste »: everyone, her first, kept in the address.
-  await filter.getByText('Toute la liste').click();
+  await filter.getByText('Toute la liste de cadeaux').click();
   await expect(page).toHaveURL(/[?&]tout=1/);
   await expect(people).toHaveCount(2);
   await expect(people.nth(0)).toContainText('Inès');
@@ -281,7 +283,7 @@ test('the one who drew me reads my part first, and the rest by « Toute la liste
   await expect(
     page
       .getByTestId('list-filter')
-      .getByRole('radio', { name: 'Toute la liste' }),
+      .getByRole('radio', { name: 'Toute la liste de cadeaux' }),
   ).toBeChecked();
   // Arrived by another way, the whole list, without the two choices.
   const token = giver.reveal.list.path.split('?')[0];

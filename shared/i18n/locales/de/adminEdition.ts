@@ -18,7 +18,7 @@ export default {
     or: 'oder',
     free: 'Auf deine Art',
     freePlaceholder: 'Schreib, was du willst',
-    ideasLabel: 'Ideen zum Übernehmen',
+    ideasLabel: 'Geschenkideen zum Übernehmen',
     ideas: {
       kind: 'Nach Belieben',
       handmade: 'Handgemacht',
@@ -341,7 +341,8 @@ export default {
       add: 'Teilnehmende hinzufügen',
       optional: 'Wenn du möchtest',
       notifyBefore: 'Vor der Auslosung benachrichtigen',
-      notifyBeforeHint: 'Optional: Alle können schon ihre Ideen hinterlassen',
+      notifyBeforeHint:
+        'Optional: Alle können schon ihre Geschenkideen hinterlassen',
       exclusions: 'Ausschlüsse',
       exclusionsCount: {
         one: '{count} Ausschluss',

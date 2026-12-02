@@ -27,8 +27,8 @@ export default {
     p4: 'De {min} à {max} participants, et jusqu’à {limit} Secret Santa organisés à la fois.',
   },
   ideas: {
-    kicker: 'Les idées',
-    title: 'Des idées pour ne pas tomber à côté',
+    kicker: 'Les idées de cadeaux',
+    title: 'Des idées de cadeaux pour ne pas tomber à côté',
     text: 'Chacun note ses envies, ses goûts et ses tailles. Pour tout le monde, ou juste pour celui qui l’a tiré.',
   },
   game: {
@@ -37,13 +37,13 @@ export default {
     text: 'La petite touche de fun en plus. Avant le jour J, tout le monde mène l’enquête pour démasquer qui lui offre. Le jour venu, place au palmarès… et à quelques surprises.',
   },
   lists: {
-    kicker: 'Les listes',
-    title: 'Une liste pour chaque fête',
-    text: 'Noël, anniversaire, naissance, mariage, crémaillère. Les idées sont notées, les proches cochent ce qu’ils offrent.',
+    kicker: 'Les listes de cadeaux',
+    title: 'Une liste de cadeaux pour chaque fête',
+    text: 'Noël, anniversaire, naissance, mariage, crémaillère. Les idées de cadeaux sont notées, les proches cochent ce qu’ils offrent.',
     p1: 'Fini les deux cadeaux identiques.',
     p2: 'Un gros cadeau ? On se met à plusieurs.',
-    p3: 'À deux sur la même liste, en direct.',
-    p4: 'Invités une fois, les proches retrouvent toutes les listes.',
+    p3: 'À deux sur la même liste de cadeaux, en direct.',
+    p4: 'Invités une fois, les proches retrouvent toutes les listes de cadeaux.',
   },
   data: {
     kicker: 'Les données',
@@ -80,18 +80,18 @@ export default {
   ai: {
     kicker: 'L’IA',
     title: 'Une phrase, et c’est fait',
-    text: 'Une IA branchée sur Under the Tree remplit les listes et prépare le Secret Santa. Avec Claude, ChatGPT, Le Chat, ou toute autre IA compatible MCP.',
-    e1: 'Ajoute un vélo 16 pouces à la liste de Léo.',
+    text: 'Une IA branchée sur Under the Tree remplit les listes de cadeaux et prépare le Secret Santa. Avec Claude, ChatGPT, Le Chat, ou toute autre IA compatible MCP.',
+    e1: 'Ajoute un vélo 16 pouces à la liste de cadeaux de Léo.',
     e2: 'Qu’est-ce qu’il reste à offrir à Mamie\u00a0?',
     e3: 'Organise le Secret Santa de Noël, budget 30 €.',
-    r1: 'C’est ajouté à la liste de Léo.',
-    r2: 'Il reste deux idées : le plaid et le livre de cuisine.',
+    r1: 'C’est ajouté à la liste de cadeaux de Léo.',
+    r2: 'Il reste deux idées de cadeaux : le plaid et le livre de cuisine.',
     r3: 'C’est prêt : les participants sont là, le budget est à 30 €. Le tirage reste à toi.',
     found: 'Tout se retrouve ensuite dans l’application.',
   },
   ready: {
     title: 'Prêt pour Noël ?',
-    text: 'Un seul compte pour les listes et les Secret Santa.',
+    text: 'Un seul compte pour les listes de cadeaux et les Secret Santa.',
   },
   footer: {
     label: 'Pages publiques',
@@ -103,7 +103,7 @@ export default {
     home: 'L’accueil d’un compte',
     palmares: 'Le palmarès de « Devine qui »',
     santa: 'Un Secret Santa en cours',
-    list: 'Une liste avec ses titres et ses étoiles',
-    byLink: 'Une liste ouverte par son lien',
+    list: 'Une liste de cadeaux avec ses titres et ses étoiles',
+    byLink: 'Une liste de cadeaux ouverte par son lien',
   },
 };

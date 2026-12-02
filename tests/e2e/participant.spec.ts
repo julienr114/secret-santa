@@ -171,7 +171,7 @@ test('before the draw: waiting screen and gift hints', async ({ page }) => {
   // (V3ListeAdresse).
   await page.getByRole('link', { name: /Ma liste de cadeaux/ }).click();
   await expect(heading(page)).toHaveText(
-    'Ton adresse email, pour écrire ta liste',
+    'Ton adresse email, pour écrire ta liste de cadeaux',
   );
   await page.getByLabel('Ton adresse email').fill('alice-lutins@example.com');
   await page.getByRole('button', { name: 'Valider' }).click();
@@ -190,7 +190,7 @@ test('before the draw: waiting screen and gift hints', async ({ page }) => {
     'Personne ne la voit encore',
   );
   await expect(page.getByTestId('list-title')).toHaveValue(
-    'Idées pour le Secret Santa',
+    'Idées de cadeaux pour le Secret Santa',
   );
   // « Publier » offers « Famille Lutins », whose members, the one who drew
   // her among them, then read it; touching the row publishes.
@@ -297,7 +297,9 @@ test('after the draw: the reveal is explicit, counted and journaled', async ({
   ).toBeVisible();
   await expect(page.locator('main')).not.toContainText(receiver);
   await page
-    .getByRole('button', { name: 'Revoir à qui j’offre, et ses idées' })
+    .getByRole('button', {
+      name: 'Revoir à qui j’offre, et ses idées de cadeaux',
+    })
     .click();
   await expect(page.getByTestId('receiver')).toHaveText(receiver);
   await page.getByRole('button', { name: 'Refermer mon enveloppe' }).click();

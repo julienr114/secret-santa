@@ -156,7 +156,7 @@ test('published for the members, the list lets someone in by an address', async 
   await hydrated(page);
   await expect(
     page.getByTestId('members').getByRole('link', { name: /Louis/ }),
-  ).not.toContainText('La liste');
+  ).not.toContainText('La liste de cadeaux');
 
   // He reads it in « Quoi de neuf », and the list opens for him.
   await apiLogin(page.request, LOUIS);
@@ -165,7 +165,7 @@ test('published for the members, the list lets someone in by an address', async 
   await expect(
     page
       .getByTestId('news-line')
-      .filter({ hasText: 'Camille a partagé sa liste avec toi' }),
+      .filter({ hasText: 'Camille a partagé sa liste de cadeaux avec toi' }),
   ).toHaveCount(1);
   await page.goto(`/l/${state.token}`);
   await hydrated(page);

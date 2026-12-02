@@ -238,7 +238,9 @@ test('narrowing says first who loses it and who ticked; their ticks stay', async
   // Back to a draft: Hugo, a member who ticked, would lose it.
   await sheet.getByTestId('choice-row').first().click();
   const confirm = page.getByTestId('share-confirm-text');
-  await expect(confirm).toContainText('2 membres ne verront plus ta liste.');
+  await expect(confirm).toContainText(
+    '2 membres ne verront plus ta liste de cadeaux.',
+  );
   await expect(confirm).toContainText(
     '1 d’entre eux a coché un cadeau et ne pourra plus l’ouvrir.',
   );
@@ -296,7 +298,7 @@ test('anyone with the link: even without an account; back to the members asks wh
   await expect(bar).toContainText(`${FAMILY} la voit`);
 });
 
-test('« Réglages de la liste »: leave an occasion, change the link, delete', async ({
+test('« Réglages de la liste de cadeaux »: leave an occasion, change the link, delete', async ({
   page,
   playwright,
   baseURL,
@@ -312,7 +314,7 @@ test('« Réglages de la liste »: leave an occasion, change the link, delete', 
     '4 personnes la voient',
   );
   await page.getByTestId('list-settings').click();
-  await expect(heading(page)).toHaveText('Réglages de la liste');
+  await expect(heading(page)).toHaveText('Réglages de la liste de cadeaux');
   const occasions = page.getByTestId('settings-occasions');
   await expect(occasions).toContainText('Elle est visible dans');
   await expect(occasions).toContainText(FAMILY);
@@ -326,7 +328,7 @@ test('« Réglages de la liste »: leave an occasion, change the link, delete', 
     .click();
   const confirm = page.getByTestId('share-confirm-text');
   await expect(confirm).toContainText(
-    'Ses 2 membres ne verront plus ta liste.',
+    'Ses 2 membres ne verront plus ta liste de cadeaux.',
   );
   const left = page.waitForResponse(
     (response) =>

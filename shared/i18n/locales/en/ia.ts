@@ -6,7 +6,7 @@ export default {
   description:
     'Connect the AI you already use to Under the Tree: it keeps your gift lists and prepares the Secret Santa, and never knows who gives to whom.',
   intro:
-    'Your AI can read your lists, add ideas to them, say what you give and prepare a Secret Santa.',
+    'Your AI can read your gift lists, add gift ideas to them, say what you give and prepare a Secret Santa.',
   address: 'The server address',
   copy: 'Copy the address',
   copied: 'Address copied',
@@ -25,10 +25,10 @@ export default {
   },
   examples: {
     title: 'Example requests',
-    lists: 'Lists',
+    lists: 'Gift lists',
     gifts: 'Gifts',
     santa: 'Secret Santa',
-    l1: 'Add a 16-inch bike to Léo’s list.',
+    l1: 'Add a 16-inch bike to Léo’s gift list.',
     l2: 'What shoe size is Zoé?',
     g1: 'What’s left to give to Grandma?',
     g2: 'Say that I’m giving the balance bike.',
@@ -66,15 +66,15 @@ export default {
     description:
       'The {count} tools your AI can use on Under the Tree: what each one does, what it asks for, and an example.',
     intro:
-      'Under the Tree organises gifts for families: shared lists, where everyone ticks what they give without the person knowing, and Secret Santas.',
+      'Under the Tree organises gifts for families: shared gift lists, where everyone ticks what they give without the person knowing, and Secret Santas.',
     intro2:
       'Your AI does there what you would do yourself, in your name, with the permissions you give it. It never knows who gives to whom.',
     words: 'The words',
-    list: 'List',
+    list: 'Gift list',
     listText: 'A gift list, with its people and, for each, its lines.',
     line: 'Line',
     lineText:
-      'An idea (a text, a link, 0 to 3 stars) or a title that sorts them.',
+      'A gift idea (a text, a link, 0 to 3 stars) or a title that sorts them.',
     claim: 'Tick',
     claimText: 'Say “I give this”. The person does not see it.',
     asks: 'Asks for: ',
@@ -88,12 +88,12 @@ export default {
     limitClaim:
       'No anonymous tick, none for someone else, no gift given by several.',
     limitNever:
-      'Never: knowing who you give to, seeing an email address other than yours, sending an email, inviting, publishing a list, starting a draw, deleting a list, an event or an account.',
+      'Never: knowing who you give to, seeing an email address other than yours, sending an email, inviting, publishing a gift list, starting a draw, deleting a gift list, an event or an account.',
     refusals: 'The refusals',
     notFound: 'What the tool looks for does not exist, or you cannot see it.',
     notAllowed: 'Your AI does not have the permission.',
     refused:
-      'The application would refuse you too (an idea already taken, the cap of a list), with a sentence that says why.',
+      'The application would refuse you too (a gift idea already taken, the cap of a gift list), with a sentence that says why.',
     limit: 'The cap of the day is reached.',
     paused: 'The administrator has suspended the AIs.',
   },
@@ -103,15 +103,15 @@ export default {
       example: '“What can you do?”',
     },
     list_my_lists: {
-      does: 'The lists you hold.',
-      example: '“Show me my lists.”',
+      does: 'The gift lists you hold.',
+      example: '“Show me my gift lists.”',
     },
     list_lists_shared_with_me: {
-      does: 'The lists of others, through your events.',
-      example: '“Which lists can I look at for Christmas?”',
+      does: 'The gift lists of others, through your events.',
+      example: '“Which gift lists can I look at for Christmas?”',
     },
     get_list: {
-      does: 'A whole list, and whether each idea is free or taken.',
+      does: 'A whole gift list, and whether each gift idea is free or taken.',
       example: '“What is left to give to Léo?”',
     },
     list_my_people: {
@@ -127,7 +127,7 @@ export default {
       example: '“What am I giving this year?”',
     },
     add_line: {
-      does: 'Adds an idea or a title.',
+      does: 'Adds a gift idea or a title.',
       example: '“Add a balance bike for Zoé, three stars.”',
     },
     update_line: {
@@ -136,14 +136,14 @@ export default {
     },
     remove_line: {
       does: 'Removes a line.',
-      example: '“Take the felt pens off my list.”',
+      example: '“Take the felt pens off my gift list.”',
     },
     update_profile: {
       does: 'Changes “Right now”, “I avoid”, the sizes.',
       example: '“Note that Léo wears a 31.”',
     },
     claim_idea: {
-      does: 'Ticks a free idea in your name. 10 a day.',
+      does: 'Ticks a free gift idea in your name. 10 a day.',
       example: '“Say I give the balance bike.”',
     },
     unclaim_idea: {

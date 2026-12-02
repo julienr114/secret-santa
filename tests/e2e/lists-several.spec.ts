@@ -82,14 +82,16 @@ test('invited by address, Hugo holds the list by coming, and manages it', async 
     'Camille',
   );
   await camille.getByTestId('settings-holders').click();
-  await expect(heading(camille)).toHaveText('Ceux qui tiennent la liste');
+  await expect(heading(camille)).toHaveText(
+    'Ceux qui tiennent la liste de cadeaux',
+  );
   await expect(camille.getByTestId('holder')).toHaveCount(1);
   await expect(camille.getByTestId('holder')).toContainText('C’est toi');
   // No address field before « Quelqu'un d'autre » is touched.
   await expect(camille.getByLabel('Son adresse email')).toHaveCount(0);
   await camille.getByTestId('invite-other').click();
   await camille.getByLabel('Son adresse email').fill(HUGO);
-  await camille.getByText('Gérer la liste', { exact: true }).click();
+  await camille.getByText('Gérer la liste de cadeaux', { exact: true }).click();
   await camille.getByRole('button', { name: 'Envoyer l’invitation' }).click();
   await expect(camille.getByTestId('holder-invite')).toContainText(HUGO);
   await expect(camille.getByTestId('holder-invite')).toContainText(
@@ -162,7 +164,7 @@ test('linked to his account, Hugo writes his own ideas, and only his', async () 
   await expect(field).toHaveAttribute('inputmode', 'email');
   // The one sentence of these pages: what the address is for.
   await expect(camille.getByTestId('email-help')).toHaveText(
-    'Facultatif. Avec un compte à cette adresse, Hugo pourra écrire ses propres idées sur tes listes.',
+    'Facultatif. Avec un compte à cette adresse, Hugo pourra écrire ses propres idées de cadeaux sur tes listes de cadeaux.',
   );
   await expect(field).toHaveAttribute('autocapitalize', 'none');
   await expect(camille.getByTestId('member-field-validate')).toBeDisabled();
@@ -177,7 +179,7 @@ test('linked to his account, Hugo writes his own ideas, and only his', async () 
   );
   await expect(camille.getByTestId('member-unlink')).toBeVisible();
   await expect(camille.getByTestId('email-help')).toContainText(
-    'Hugo peut écrire ses propres idées, sans voir qui offre quoi.',
+    'Hugo peut écrire ses propres idées de cadeaux, sans voir qui offre quoi.',
   );
   await expect(camille.getByTestId('member-field')).toHaveCount(0);
   await camille.getByRole('button', { name: 'Retour' }).click();

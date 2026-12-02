@@ -16,7 +16,7 @@ export default {
   },
   notify: {
     title: 'Notifications on this phone?',
-    what: 'Only what concerns you: your envelope, an invitation, a request for ideas. Never any advertising.',
+    what: 'Only what concerns you: your envelope, an invitation, a request for gift ideas. Never any advertising.',
     confirm:
       'Your phone will ask you to confirm. You can change your mind in “Notify me”.',
     enable: 'Turn on notifications',

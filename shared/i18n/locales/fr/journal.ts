@@ -145,7 +145,8 @@ export default {
       title: 'Accès de dernier recours',
       happened:
         'L’organisateur a regardé à qui {name} offre un cadeau. Il n’a vu que ce résultat-là.',
-      forOthers: 'Rien : ton enveloppe et tes idées n’ont pas été vues.',
+      forOthers:
+        'Rien : ton enveloppe et tes idées de cadeaux n’ont pas été vues.',
       forMe:
         'Il sait à qui tu offres un cadeau. Personne d’autre ne l’a vu, et ton enveloppe ne change pas.',
       why: 'En cas de doute ou de désaccord, il faut pouvoir vérifier. L’organisateur doit recopier une phrase et accepter que tous les membres le sachent.',

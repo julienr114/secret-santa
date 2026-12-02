@@ -106,7 +106,7 @@ export default {
     toSantaNamed: 'Au Secret Santa « {name} »',
     toList: 'À ma liste de cadeaux',
     toSantaWhy: 'Pour participer au tirage',
-    toListWhy: 'Pour voir la liste et cocher un cadeau',
+    toListWhy: 'Pour voir la liste de cadeaux et cocher un cadeau',
     outside: 'hors du Secret Santa',
     noSanta: 'dans aucun Secret Santa',
   },

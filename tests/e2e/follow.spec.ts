@@ -33,7 +33,10 @@ test.beforeAll(async ({ playwright, baseURL }) => {
       })
     ).json();
     await api.post(`/api/lists/${id}/ideas`, {
-      data: { listPersonId: place.id, text: `Une idée pour ${firstName}` },
+      data: {
+        listPersonId: place.id,
+        text: `Une idée de cadeau pour ${firstName}`,
+      },
     });
   }
   const { token } = await (
@@ -66,7 +69,9 @@ test('the bell of the title opens the choices, each one applies at once', async 
   expect(Math.abs(middle(tile) - middle(title))).toBeLessThan(14);
   expect(Math.abs(middle(bellBox) - middle(tile))).toBeLessThan(6);
   await expect(bell(page)).toHaveAttribute('aria-pressed', 'false');
-  await expect(bell(page)).toHaveAccessibleName('Suivre cette liste');
+  await expect(bell(page)).toHaveAccessibleName(
+    'Suivre cette liste de cadeaux',
+  );
   await expect(page.getByTestId('follow-state')).toHaveCount(0);
   await bell(page).click();
   const sheet = page.getByTestId('follow-sheet');
@@ -76,7 +81,7 @@ test('the bell of the title opens the choices, each one applies at once', async 
   // Behind the open panel, the bell is hidden from the accessibility tree.
   await expect(bell(page)).toHaveAttribute(
     'aria-label',
-    'Ce que tu suis sur cette liste',
+    'Ce que tu suis sur cette liste de cadeaux',
   );
   await expect(sheet.getByTestId('follow-all')).not.toBeChecked();
   // Kept: read again, still followed.

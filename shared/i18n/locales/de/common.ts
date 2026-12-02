@@ -19,7 +19,11 @@ export default {
     drawn: 'Ausgelost',
     closed: 'Abgeschlossen',
   },
-  badge: { sent: 'gesendet', hints: 'Liste', viewed: 'Umschlag geöffnet' },
+  badge: {
+    sent: 'gesendet',
+    hints: 'Wunschliste',
+    viewed: 'Umschlag geöffnet',
+  },
   messageType: {
     invitation: 'Einladung',
     drawn: 'Auslosung erfolgt',
@@ -44,7 +48,7 @@ export default {
   create: {
     title: 'Erstellen',
     secretSanta: 'Ein Wichteln',
-    list: 'Eine Geschenkliste',
+    list: 'Eine Wunschliste',
   },
   context: 'Du bist hier',
   actions: {

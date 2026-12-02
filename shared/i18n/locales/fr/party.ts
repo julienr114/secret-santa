@@ -54,11 +54,11 @@ export default {
     },
   },
   lists: {
-    title: 'Les listes',
-    titleSomeone: 'Sa liste',
-    none: 'Personne n’a encore mis de liste dans cet événement.',
+    title: 'Les listes de cadeaux',
+    titleSomeone: 'Sa liste de cadeaux',
+    none: 'Personne n’a encore mis de liste de cadeaux dans cet événement.',
     new: 'Créer une liste de cadeaux',
-    resume: 'Reprendre ma liste de l’an dernier',
+    resume: 'Reprendre ma liste de cadeaux de l’an dernier',
   },
   // The years over (ticket 108, V3FetesPassees, V3FeteAnneePassee).
   past: {
@@ -85,14 +85,14 @@ export default {
     row: 'Quitter cet événement',
     title: 'Quitter « {name} » ?',
     listsElsewhere: {
-      one: 'Ta liste sortira de cet événement. Elle reste dans tes autres événements.',
+      one: 'Ta liste de cadeaux sortira de cet événement. Elle reste dans tes autres événements.',
       other:
-        'Tes listes sortiront de cet événement. Elles restent dans tes autres événements.',
+        'Tes listes de cadeaux sortiront de cet événement. Elles restent dans tes autres événements.',
     },
     listsAlone: {
-      one: 'Ta liste sortira de cet événement. Toi seul la verras, tant que tu ne l’as pas mise ailleurs.',
+      one: 'Ta liste de cadeaux sortira de cet événement. Toi seul la verras, tant que tu ne l’as pas mise ailleurs.',
       other:
-        'Tes listes sortiront de cet événement. Toi seul les verras, tant que tu ne les as pas mises ailleurs.',
+        'Tes listes de cadeaux sortiront de cet événement. Toi seul les verras, tant que tu ne les as pas mises ailleurs.',
     },
     ticks: 'Les cadeaux que tu as cochés restent prévus.',
     secretSanta: 'Tu ne participeras plus à son Secret Santa l’an prochain.',

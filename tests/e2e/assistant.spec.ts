@@ -112,7 +112,7 @@ test('plugs an assistant, which adds an idea, and is cut at once when unplugged'
   await page.reload();
   await hydrated(page);
   await expect(page.getByTestId('assistant-calls')).toContainText(
-    'A ajouté « Un vélo 16 pouces » à la liste « Noël à brancher »',
+    'A ajouté « Un vélo 16 pouces » à la liste de cadeaux « Noël à brancher »',
   );
 
   // Unplugged, its key stops working at once.

@@ -4,12 +4,12 @@ export default {
     ideaLabel: 'Une idée de cadeau',
     add: 'Ajouter',
     accountNote:
-      'Un compte sera créé avec ton adresse {email}, pour retrouver ta liste.',
-    title: 'Ton adresse email, pour écrire ta liste',
+      'Un compte sera créé avec ton adresse {email}, pour retrouver ta liste de cadeaux.',
+    title: 'Ton adresse email, pour écrire ta liste de cadeaux',
     label: 'Ton adresse email',
     submit: 'Valider',
     confirm: 'Tu reçois un lien pour la confirmer.',
-    sent: 'Lien envoyé à {email} : ouvre-le pour écrire ta liste. Pense à regarder dans les indésirables.',
+    sent: 'Lien envoyé à {email} : ouvre-le pour écrire ta liste de cadeaux. Pense à regarder dans les indésirables.',
   },
   revealed: {
     bannerTitle: 'Le tirage n’est plus secret.',
@@ -39,7 +39,7 @@ export default {
     closedBody: 'C’est terminé pour cette année. À l’an prochain ?',
     pageTitle: 'Qui offre à qui',
     pageBody:
-      'Le tirage a été dévoilé le {date}. Tous les participants voient cette liste.',
+      'Le tirage a été dévoilé le {date}. Tous les participants voient cette liste de cadeaux.',
     listTitle: {
       one: 'Le tirage · {count} participant',
       other: 'Le tirage · {count} participants',
@@ -101,12 +101,12 @@ export default {
       body: 'Ton enveloppe est toujours là. Vérifie que personne ne regarde par-dessus ton épaule.',
       bodyHints:
         'Ton enveloppe est toujours là, avec ses idées de cadeaux. Vérifie que personne ne regarde par-dessus ton épaule.',
-      newTitle: 'De nouvelles idées t’attendent',
+      newTitle: 'De nouvelles idées de cadeaux t’attendent',
       newBody:
         'La personne à qui tu offres en a laissé depuis ta dernière visite. Vérifie que personne ne regarde par-dessus ton épaule.',
-      revealWithHints: 'Revoir à qui j’offre, et ses idées',
+      revealWithHints: 'Revoir à qui j’offre, et ses idées de cadeaux',
       noHintsYet:
-        'Aucune idée pour l’instant. Tu pourras lui en demander, sans te trahir.',
+        'Aucune idée de cadeau pour l’instant. Tu pourras lui en demander, sans te trahir.',
       revealAgain: "Revoir à qui j'offre un cadeau",
     },
     closed: {

@@ -6,7 +6,7 @@ export default {
   description:
     'Verbinde die KI, die du schon nutzt, mit Under the Tree: Sie führt deine Wunschlisten und bereitet das Wichteln vor, ohne je zu wissen, wer wen beschenkt.',
   intro:
-    'Deine KI kann deine Listen lesen, Ideen hinzufügen, sagen, was du schenkst, und ein Wichteln vorbereiten.',
+    'Deine KI kann deine Wunschlisten lesen, Geschenkideen hinzufügen, sagen, was du schenkst, und ein Wichteln vorbereiten.',
   address: 'Die Adresse des Servers',
   copy: 'Adresse kopieren',
   copied: 'Adresse kopiert',
@@ -25,10 +25,10 @@ export default {
   },
   examples: {
     title: 'Beispiele für Anfragen',
-    lists: 'Listen',
+    lists: 'Wunschlisten',
     gifts: 'Geschenke',
     santa: 'Wichteln',
-    l1: 'Füge ein 16-Zoll-Fahrrad zu Léos Liste hinzu.',
+    l1: 'Füge ein 16-Zoll-Fahrrad zu Léos Wunschliste hinzu.',
     l2: 'Welche Schuhgröße hat Zoé?',
     g1: 'Was gibt es für Oma noch zu schenken?',
     g2: 'Sag, dass ich das Laufrad schenke.',
@@ -66,16 +66,16 @@ export default {
     description:
       'Die {count} Werkzeuge, die deine KI bei Under the Tree nutzen kann: was jedes tut, was es braucht, und ein Beispiel.',
     intro:
-      'Under the Tree organisiert Geschenke in der Familie: geteilte Listen, auf denen jede Person abhakt, was sie schenkt, ohne dass die beschenkte Person es weiß, und Wichteln.',
+      'Under the Tree organisiert Geschenke in der Familie: geteilte Wunschlisten, auf denen jede Person abhakt, was sie schenkt, ohne dass die beschenkte Person es weiß, und Wichteln.',
     intro2:
       'Deine KI tut dort, was du selbst tun würdest, in deinem Namen, mit den Berechtigungen, die du ihr gibst. Sie weiß nie, wer wen beschenkt.',
     words: 'Die Wörter',
-    list: 'Liste',
+    list: 'Wunschliste',
     listText:
       'Eine Wunschliste, mit ihren Personen und, für jede, ihren Zeilen.',
     line: 'Zeile',
     lineText:
-      'Eine Idee (ein Text, ein Link, 0 bis 3 Sterne) oder ein Titel, der ordnet.',
+      'Eine Geschenkidee (ein Text, ein Link, 0 bis 3 Sterne) oder ein Titel, der ordnet.',
     claim: 'Abhaken',
     claimText: 'Sagen „Das schenke ich“. Die Person sieht es nicht.',
     asks: 'Verlangt: ',
@@ -89,13 +89,13 @@ export default {
     limitClaim:
       'Kein anonymes Häkchen, keines für jemand anderen, kein Geschenk von mehreren.',
     limitNever:
-      'Nie: wissen, wen du beschenkst, eine andere E-Mail-Adresse als deine sehen, eine E-Mail senden, einladen, eine Liste veröffentlichen, eine Auslosung starten, eine Liste, eine Veranstaltung oder ein Konto löschen.',
+      'Nie: wissen, wen du beschenkst, eine andere E-Mail-Adresse als deine sehen, eine E-Mail senden, einladen, eine Wunschliste veröffentlichen, eine Auslosung starten, eine Wunschliste, eine Veranstaltung oder ein Konto löschen.',
     refusals: 'Die Ablehnungen',
     notFound:
       'Was das Werkzeug sucht, gibt es nicht, oder du kannst es nicht sehen.',
     notAllowed: 'Deine KI hat die Berechtigung nicht.',
     refused:
-      'Die Anwendung würde es dir auch verweigern (eine schon vergebene Idee, die Obergrenze einer Liste), mit einem Satz, der sagt, warum.',
+      'Die Anwendung würde es dir auch verweigern (eine schon vergebene Geschenkidee, die Obergrenze einer Wunschliste), mit einem Satz, der sagt, warum.',
     limit: 'Die Tagesgrenze ist erreicht.',
     paused: 'Die Administration hat die KIs ausgesetzt.',
   },
@@ -105,15 +105,15 @@ export default {
       example: '„Was kannst du hier tun?“',
     },
     list_my_lists: {
-      does: 'Die Listen, die du führst.',
-      example: '„Zeig mir meine Listen.“',
+      does: 'Die Wunschlisten, die du führst.',
+      example: '„Zeig mir meine Wunschlisten.“',
     },
     list_lists_shared_with_me: {
-      does: 'Die Listen anderer, über deine Veranstaltungen.',
-      example: '„Welche Listen kann ich für Weihnachten ansehen?“',
+      does: 'Die Wunschlisten anderer, über deine Veranstaltungen.',
+      example: '„Welche Wunschlisten kann ich für Weihnachten ansehen?“',
     },
     get_list: {
-      does: 'Eine ganze Liste, und ob jede Idee frei oder vergeben ist.',
+      does: 'Eine ganze Wunschliste, und ob jede Geschenkidee frei oder vergeben ist.',
       example: '„Was gibt es für Léo noch zu schenken?“',
     },
     list_my_people: {
@@ -129,7 +129,7 @@ export default {
       example: '„Was schenke ich dieses Jahr?“',
     },
     add_line: {
-      does: 'Fügt eine Idee oder einen Titel hinzu.',
+      does: 'Fügt eine Geschenkidee oder einen Titel hinzu.',
       example: '„Füge ein Laufrad für Zoé hinzu, drei Sterne.“',
     },
     update_line: {
@@ -138,14 +138,14 @@ export default {
     },
     remove_line: {
       does: 'Entfernt eine Zeile.',
-      example: '„Nimm die Filzstifte von meiner Liste.“',
+      example: '„Nimm die Filzstifte von meiner Wunschliste.“',
     },
     update_profile: {
       does: 'Ändert „Im Moment“, „Ich vermeide“, die Größen.',
       example: '„Notier, dass Léo Schuhgröße 31 hat.“',
     },
     claim_idea: {
-      does: 'Hakt eine freie Idee in deinem Namen ab. 10 pro Tag.',
+      does: 'Hakt eine freie Geschenkidee in deinem Namen ab. 10 pro Tag.',
       example: '„Sag, dass ich das Laufrad schenke.“',
     },
     unclaim_idea: {

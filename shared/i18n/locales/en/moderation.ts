@@ -7,7 +7,7 @@ import type { Dict } from '../../types';
 export default {
   report: {
     title: 'Report this page',
-    contextList: 'The list “{name}”',
+    contextList: 'The gift list “{name}”',
     contextParty: 'The event “{name}”',
     intro: 'Tell us what is wrong. A person reads every report.',
     reasonLabel: 'What is wrong',
@@ -44,7 +44,7 @@ export default {
     fresh: 'New',
     count: '{count} reports',
     others: '{count} other reports of the same account',
-    kindList: 'List “{name}”',
+    kindList: 'Gift list “{name}”',
     kindParty: 'Event “{name}”',
     when: '{reason} · {date}',
     status: {
@@ -64,11 +64,11 @@ export default {
     noHistory: 'no report before',
     history: '{count} reports before',
     ownerGone: 'Account deleted',
-    viewList: 'See the list as the link shows it',
+    viewList: 'See the gift list as the link shows it',
     decision: 'Your decision',
     decisions: {
       close: 'Close: nothing to remove',
-      stop_link: 'Stop the public link of this list',
+      stop_link: 'Stop the public link of this gift list',
       cut_emails: 'Cut the emails of this event',
       suspend: 'Suspend the account of {name}',
     },
@@ -82,7 +82,7 @@ export default {
       suspend: 'Suspend the account and tell them',
     },
     reversible:
-      'Nothing is erased: the list stays with its author, its link no longer works. You can take it back.',
+      'Nothing is erased: the gift list stays with its author, its link no longer works. You can take it back.',
     reversibleParty:
       'Nothing is erased: the event stays, its organisers no longer send emails. You can take it back.',
     decidedOn: 'Decided on {date}: {status}',
@@ -122,13 +122,13 @@ export default {
     greeting: 'Hello {name},',
     greetingNoName: 'Hello,',
     subject: {
-      stop_link: 'The public link of your list “{name}” was stopped',
+      stop_link: 'The public link of your gift list “{name}” was stopped',
       cut_emails: 'The emails of your event “{name}” are cut',
       suspend: 'Your Under the Tree account was suspended',
     },
     intro: {
       stop_link:
-        'After a report, the administrator of Under the Tree stopped the public link of your list “{name}”.',
+        'After a report, the administrator of Under the Tree stopped the public link of your gift list “{name}”.',
       cut_emails:
         'After a report, the administrator of Under the Tree cut the emails of your event “{name}”.',
       suspend:
@@ -139,7 +139,7 @@ export default {
     ruleNoLink: 'The rule: “{rule}”.',
     change: {
       stop_link:
-        'What changes: the link of the list no longer works. The list, its ideas and its ticks are still yours. Nothing is erased.',
+        'What changes: the link of the gift list no longer works. The gift list, its gift ideas and its ticks are still yours. Nothing is erased.',
       cut_emails:
         'What changes: the emails the organisers send from this event no longer go out. The event and its data are still there. Nothing is erased.',
       suspend:
@@ -184,7 +184,7 @@ export default {
     wrongText:
       'Every page opened by a link has a “Report” link. I read every report myself. Depending on the case, I leave the page, make it inaccessible or suspend the account. The person who wrote it gets the reason and can appeal.',
     wrongNobody:
-      'I don’t read your lists or your Secret Santas to watch over them: I only act on a report.',
+      'I don’t read your gift lists or your Secret Santas to watch over them: I only act on a report.',
     owe: 'What the app owes you, and does not',
     oweText:
       'I do my best to keep the app working and available. But like any online service, it can go down, change or stop. If that happens, I’ll do what I can to warn you and let you get your data back.',

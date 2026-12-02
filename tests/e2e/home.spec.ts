@@ -40,7 +40,7 @@ test('a new account is asked where to start', async ({ page }) => {
     'Chacun tire au sort la personne à qui il offre un cadeau.',
   );
   await expect(page.getByTestId('home-empty-list')).toContainText(
-    'Écrire ma liste',
+    'Écrire ma liste de cadeaux',
   );
   await expect(page.getByTestId('home-season')).toHaveCount(0);
   await page.getByRole('link', { name: 'Créer un Secret Santa' }).click();

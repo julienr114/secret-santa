@@ -13,7 +13,7 @@ export default {
   },
   download: {
     title: 'Download my data',
-    hint: 'One file, right now: my profile, my events, my lists.',
+    hint: 'One file, right now: my profile, my events, my gift lists.',
     done: 'File downloaded',
   },
   emails: {
@@ -22,9 +22,9 @@ export default {
   },
   delete: {
     title: 'Delete my account',
-    hint: 'My address and my lists are erased. In events, only my first name stays, nothing else.',
+    hint: 'My address and my gift lists are erased. In events, only my first name stays, nothing else.',
     erased:
-      'Erased: my address, my lists, what I ticked, what I follow, my devices.',
+      'Erased: my address, my gift lists, what I ticked, what I follow, my devices.',
     kept: 'In events, my first name stays, with no address or icon. Other people’s draws do not change.',
     word: 'delete',
     wordLabel: 'To confirm, type “{word}”',
@@ -63,8 +63,8 @@ export default {
         text: 'Seen by you alone while it is a draft. Published, by the members of its occasions, or by anyone with the link if you choose so.',
       },
       ticks: {
-        title: 'What you tick on other people’s lists',
-        text: 'Your first name is seen by the person who holds the list, unless you choose “Anonymous”.',
+        title: 'What you tick on other people’s gift lists',
+        text: 'Your first name is seen by the person who holds the gift list, unless you choose “Anonymous”.',
       },
       journal: {
         title: 'An event’s journal',
@@ -79,14 +79,14 @@ export default {
       'The first email tells you who, and why. You can refuse all our emails in one tap, and ask me to erase your first name and address.',
     children: 'Children',
     childrenText:
-      'A list can hold a child’s first name, age and sizes. Only the members of the events concerned see them, or anyone with the link if the list is open to everyone. That link can be changed or closed. Search engines don’t read lists.',
+      'A gift list can hold a child’s first name, age and sizes. Only the members of the events concerned see them, or anyone with the link if the gift list is open to everyone. That link can be changed or closed. Search engines don’t read gift lists.',
     where: 'Where the data is',
     whereText:
       'Cloudflare hosts the app and its database, Resend sends the emails. Both companies are American.',
     whereNotify:
       'With notifications, your phone’s service (Apple, Google or Mozilla) carries an encrypted message it can’t read.',
     whereAssistant:
-      'If you plug in an AI, it receives what it reads: your people’s first names and ages, your ideas. Never a draw result.',
+      'If you plug in an AI, it receives what it reads: your people’s first names and ages, your gift ideas. Never a draw result.',
     howLong: 'For how long',
     howLongText:
       'Three years without logging in: your account is deleted, after an email to warn you. Of a past Secret Santa, I only keep what stops you drawing the same person again.',
@@ -97,7 +97,7 @@ export default {
     cnil: 'If my answer doesn’t suit you, you can contact the CNIL, the French personal-data authority: {link}.',
     basis: 'On what basis',
     basisText:
-      'The account, the lists and the draws: I process them because they are needed for the service you use (legal basis: performance of the service). Security, fighting abuse and the history that stops you drawing the same person again: that is my legitimate interest in keeping the app running.',
+      'The account, the gift lists and the draws: I process them because they are needed for the service you use (legal basis: performance of the service). Security, fighting abuse and the history that stops you drawing the same person again: that is my legitimate interest in keeping the app running.',
     open: 'Open “My data”',
     legal: 'Legal notice',
   },
@@ -119,7 +119,7 @@ export default {
     subject: 'Your Under the Tree account will be deleted',
     intro: 'Nobody has logged in to your account for three years.',
     erase:
-      'In 30 days it will be deleted, with your address and your lists. In events, only your first name will stay.',
+      'In 30 days it will be deleted, with your address and your gift lists. In events, only your first name will stay.',
     keep: 'To keep it, log in before then:',
     ignore: 'Otherwise, there is nothing to do.',
   },

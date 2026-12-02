@@ -13,7 +13,10 @@ const EMAIL = 'data-owner@example.com';
 test('the file holds my profile and my lists', async ({ page }) => {
   await apiLogin(page.request, EMAIL);
   await page.request.post('/api/lists', {
-    data: { icon: { emoji: '❄️', color: 'night' }, title: 'Ma liste à moi' },
+    data: {
+      icon: { emoji: '❄️', color: 'night' },
+      title: 'Ma liste de cadeaux à moi',
+    },
   });
   await page.goto('/compte/donnees');
   await hydrated(page);
@@ -26,7 +29,7 @@ test('the file holds my profile and my lists', async ({ page }) => {
   expect(file.headers()['content-disposition']).toContain('attachment');
   const text = await file.text();
   expect(text).toContain(EMAIL);
-  expect(text).toContain('Ma liste à moi');
+  expect(text).toContain('Ma liste de cadeaux à moi');
   expect(text).not.toMatch(/token|receiver/i);
 });
 
@@ -47,7 +50,7 @@ test('deleting the account wants its word, then erases it', async ({
   // The address asks for a new account: nothing of the old one is left.
   await apiLogin(page.request, EMAIL);
   const lists = await (await page.request.get('/api/lists')).json();
-  expect(JSON.stringify(lists)).not.toContain('Ma liste à moi');
+  expect(JSON.stringify(lists)).not.toContain('Ma liste de cadeaux à moi');
 });
 
 test('with the contact address, the public pages are published', async ({

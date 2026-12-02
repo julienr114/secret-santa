@@ -170,8 +170,12 @@ test('an event before Christmas is above it; each line says where things are', a
   await expect(card.getByTestId('home-santa')).toContainText('Le Secret Santa');
   await expect(card.getByTestId('home-santa')).toContainText('Pas encore tiré');
   // Camille's list for Léo, never opened: its idea is new to Hugo.
-  await expect(card.getByTestId('home-list')).toContainText('La liste de Léo');
-  await expect(card.getByTestId('home-list')).toContainText('1 nouvelle idée');
+  await expect(card.getByTestId('home-list')).toContainText(
+    'La liste de cadeaux de Léo',
+  );
+  await expect(card.getByTestId('home-list')).toContainText(
+    '1 nouvelle idée de cadeau',
+  );
   await expect(
     card.getByTestId('home-list').getByTestId('new-dot'),
   ).toHaveCount(1);
@@ -206,7 +210,9 @@ test('the draw: a news, a count, a dot; « Quoi de neuf » clears nothing, the e
   await expect(
     page
       .getByTestId('news-line')
-      .filter({ hasText: 'Camille a ajouté des idées à sa liste' }),
+      .filter({
+        hasText: 'Camille a ajouté des idées de cadeaux à sa liste de cadeaux',
+      }),
   ).toHaveCount(1);
   await expect(
     page
@@ -254,7 +260,7 @@ test('opening the list clears its news and its dot, and marks its new idea in th
     .getByTestId('home-party')
     .filter({ hasText: 'Famille Nouvelles' })
     .getByTestId('home-list');
-  await expect(line).toContainText('1 nouvelle idée');
+  await expect(line).toContainText('1 nouvelle idée de cadeau');
   const seen = page.waitForResponse('**/api/news/seen');
   await line.click();
   await expect(page).toHaveURL(new RegExp(`/l/${state.shareToken}`));
@@ -272,7 +278,7 @@ test('opening the list clears its news and its dot, and marks its new idea in th
   ).toHaveCount(0);
   await page.goto('/');
   await hydrated(page);
-  await expect(line).toContainText('2 idées');
+  await expect(line).toContainText('2 idées de cadeaux');
   await expect(line.getByTestId('new-dot')).toHaveCount(0);
   // Had Hugo drawn Camille, her new idea is told on his own Secret Santa
   // (« De nouvelles idées t'attendent »), seen by opening his page.
@@ -360,12 +366,14 @@ test('a deleted list leaves one line, with its name and emoji, and nothing to op
   );
   await openNews(page);
   await expect(
-    lines(page).filter({ hasText: 'La liste a été supprimée' }),
+    lines(page).filter({ hasText: 'La liste de cadeaux a été supprimée' }),
   ).toHaveCount(0);
   await ok(await camille().delete(`/api/lists/${state.listId}?sure=1`));
   await page.reload();
   await hydrated(page);
-  const gone = lines(page).filter({ hasText: 'La liste a été supprimée' });
+  const gone = lines(page).filter({
+    hasText: 'La liste de cadeaux a été supprimée',
+  });
   await expect(gone).toHaveCount(1);
   // Its tile has its emoji, never empty.
   await expect(gone.getByTestId('event-tile').locator('img')).toHaveCount(1);
@@ -373,7 +381,7 @@ test('a deleted list leaves one line, with its name and emoji, and nothing to op
   await expect(gone.locator('a')).toHaveCount(0);
   // The lines about the list are gone with it.
   await expect(
-    lines(page).filter({ hasText: 'ont été cochés|idées' }),
+    lines(page).filter({ hasText: 'ont été cochés|idées de cadeaux' }),
   ).toHaveCount(0);
   // Whoever deleted it has no line about it.
   const mine = await ok(await camille().get('/api/news'));

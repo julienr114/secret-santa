@@ -477,10 +477,12 @@ describe('listIconOfParty', () => {
 
 describe('drawListTitle', () => {
   it('names the list for the Secret Santa, its name between brackets when needed', () => {
-    expect(drawListTitle('fr', null)).toBe('Idées pour le Secret Santa');
-    expect(drawListTitle('fr', 'Les adultes')).toBe(
-      'Idées pour le Secret Santa (Les adultes)',
+    expect(drawListTitle('fr', null)).toBe(
+      'Idées de cadeaux pour le Secret Santa',
     );
-    expect(drawListTitle('en', null)).toBe('Ideas for the Secret Santa');
+    expect(drawListTitle('fr', 'Les adultes')).toBe(
+      'Idées de cadeaux pour le Secret Santa (Les adultes)',
+    );
+    expect(drawListTitle('en', null)).toBe('Gift ideas for the Secret Santa');
   });
 });

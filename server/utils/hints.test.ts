@@ -104,13 +104,15 @@ describe('hint emails', () => {
         'La personne qui t’offre un cadeau pour Noël 2026 (Famille Camille) ne sait pas quoi choisir.',
         'Aide-la : écris ta liste de cadeaux, ou quelques mots sur ce que tu aimes.',
         '',
-        `Écrire ma liste : ${data.link}`,
+        `Écrire ma liste de cadeaux : ${data.link}`,
         '',
         'On ne te dira pas qui demande : c’est un Secret Santa. Tu ne recevras ce message qu’une fois.',
         'Le Secret Santa de Famille Camille',
       ].join('\n'),
     );
-    expect(email.html).toContain(`<a href="${data.link}">Écrire ma liste</a>`);
+    expect(email.html).toContain(
+      `<a href="${data.link}">Écrire ma liste de cadeaux</a>`,
+    );
   });
 
   it('names the Secret Santa in the subject when the event has two', () => {

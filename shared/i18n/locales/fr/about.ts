@@ -10,7 +10,7 @@ export default {
   whyCheat:
     'Chez moi, tout le monde triche un peu. Il me fallait un tirage que la personne qui organise ne regarde pas, sauf en dernier recours, et un journal où tout se voit.',
   whyLists:
-    'Pour les listes de cadeaux, je tenais une page à la main chaque année. Elle est devenue les listes de l’application.',
+    'Pour les listes de cadeaux, je tenais une page à la main chaque année. Elle est devenue les listes de cadeaux de l’application.',
   whyMine:
     'Je l’ai faite pour les miens. Si elle sert aussi chez toi, tant mieux.',
   work: 'Mon métier',

@@ -151,7 +151,9 @@ test('« Quoi de neuf » → a list → « Retour »: « Quoi de neuf »', async
   await hydrated(page);
   await page
     .getByTestId('news-line')
-    .filter({ hasText: 'Camille a ajouté des idées à sa liste' })
+    .filter({
+      hasText: 'Camille a ajouté des idées de cadeaux à sa liste de cadeaux',
+    })
     .click();
   await expect(page).toHaveURL(new RegExp(`/l/${state.shareToken}`));
   await back(page).click();

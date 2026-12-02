@@ -6,7 +6,7 @@ export default {
   name: {
     title: 'What’s your name?',
     label: 'Your first name',
-    help: 'The people close to you will see it on your lists and in your events.',
+    help: 'The people close to you will see it on your gift lists and in your events.',
     submit: 'Continue',
   },
   login: {
@@ -62,7 +62,7 @@ export default {
     pageTitle: 'Stop receiving emails',
     title: 'Stop receiving emails?',
     toBefore: 'Under the Tree will no longer write to',
-    toAfter: ', whatever the event, the list or the person who adds you.',
+    toAfter: ', whatever the event, the gift list or the person who adds you.',
     links:
       'Your personal links keep working: they can be sent to you another way.',
     seen: 'Those who type your address will see that you asked to stop receiving emails. They won’t know when or why.',
@@ -135,7 +135,7 @@ export default {
     tiles: {
       accounts: { one: 'account', other: 'accounts' },
       events: { one: 'event', other: 'events' },
-      lists: { one: 'list', other: 'lists' },
+      lists: { one: 'gift list', other: 'gift lists' },
       emails: { one: 'email sent', other: 'emails sent' },
     },
     tilesLine: {

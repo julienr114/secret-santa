@@ -16,7 +16,7 @@ export default {
   },
   notify: {
     title: 'Mitteilungen auf diesem Handy?',
-    what: 'Nur was dich betrifft: dein Umschlag, eine Einladung, eine Bitte um Ideen. Nie Werbung.',
+    what: 'Nur was dich betrifft: dein Umschlag, eine Einladung, eine Bitte um Geschenkideen. Nie Werbung.',
     confirm:
       'Dein Handy fragt dich, ob du zustimmst. Du kannst es dir unter „Mich benachrichtigen“ anders überlegen.',
     enable: 'Mitteilungen einschalten',

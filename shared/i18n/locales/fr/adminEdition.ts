@@ -17,7 +17,7 @@ export default {
     or: 'ou',
     free: 'À ta façon',
     freePlaceholder: 'Écris ce que tu veux',
-    ideasLabel: 'Des idées à reprendre',
+    ideasLabel: 'Des idées de cadeaux à reprendre',
     ideas: {
       kind: 'À votre bon cœur',
       handmade: 'Fait main',
@@ -330,7 +330,8 @@ export default {
       add: 'Ajouter des participants',
       optional: 'Si tu veux',
       notifyBefore: 'Prévenir avant le tirage',
-      notifyBeforeHint: 'Facultatif : chacun peut déjà laisser ses idées',
+      notifyBeforeHint:
+        'Facultatif : chacun peut déjà laisser ses idées de cadeaux',
       exclusions: 'Exclusions',
       exclusionsCount: {
         one: '{count} exclusion',

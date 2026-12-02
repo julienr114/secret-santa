@@ -7,7 +7,7 @@ export default {
   description:
     'Branche l’IA que tu utilises déjà à Under the Tree : elle tient tes listes de cadeaux et prépare le Secret Santa, sans jamais savoir qui offre à qui.',
   intro:
-    'Ton IA peut lire tes listes, y ajouter des idées, dire ce que tu offres et préparer un Secret Santa.',
+    'Ton IA peut lire tes listes de cadeaux, y ajouter des idées de cadeaux, dire ce que tu offres et préparer un Secret Santa.',
   address: 'L’adresse du serveur',
   copy: 'Copier l’adresse',
   copied: 'Adresse copiée',
@@ -26,10 +26,10 @@ export default {
   },
   examples: {
     title: 'Exemples de demandes',
-    lists: 'Listes',
+    lists: 'Listes de cadeaux',
     gifts: 'Cadeaux',
     santa: 'Secret Santa',
-    l1: 'Ajoute un vélo 16 pouces à la liste de Léo.',
+    l1: 'Ajoute un vélo 16 pouces à la liste de cadeaux de Léo.',
     l2: 'Quelle pointure fait Zoé ?',
     g1: 'Qu’est-ce qu’il reste à offrir à Mamie ?',
     g2: 'Dis que j’offre la draisienne.',
@@ -67,16 +67,16 @@ export default {
     description:
       'Les {count} outils que ton IA peut utiliser sur Under the Tree : ce que chacun fait, ce qu’il demande, et un exemple.',
     intro:
-      'Under the Tree organise les cadeaux en famille : des listes partagées, où chacun coche ce qu’il offre sans que la personne le sache, et des Secret Santa.',
+      'Under the Tree organise les cadeaux en famille : des listes de cadeaux partagées, où chacun coche ce qu’il offre sans que la personne le sache, et des Secret Santa.',
     intro2:
       'Ton IA y fait ce que tu ferais toi-même, à ton nom, avec les permissions que tu lui donnes. Elle ne sait jamais qui offre à qui.',
     words: 'Les mots',
-    list: 'Liste',
+    list: 'Liste de cadeaux',
     listText:
       'Une liste de cadeaux, avec ses personnes et, pour chacune, ses lignes.',
     line: 'Ligne',
     lineText:
-      'Une idée (un texte, un lien, de 0 à 3 étoiles) ou un titre qui range.',
+      'Une idée de cadeau (un texte, un lien, de 0 à 3 étoiles) ou un titre qui range.',
     claim: 'Cocher',
     claimText: 'Dire « j’offre ça ». La personne ne le voit pas.',
     asks: 'Demande : ',
@@ -90,12 +90,12 @@ export default {
     limitClaim:
       'Pas de coche anonyme, ni pour quelqu’un d’autre, ni de cadeau à plusieurs.',
     limitNever:
-      'Jamais : savoir à qui tu offres, voir une adresse email autre que la tienne, envoyer un email, inviter, publier une liste, lancer un tirage, supprimer une liste, un événement ou un compte.',
+      'Jamais : savoir à qui tu offres, voir une adresse email autre que la tienne, envoyer un email, inviter, publier une liste de cadeaux, lancer un tirage, supprimer une liste de cadeaux, un événement ou un compte.',
     refusals: 'Les refus',
     notFound: 'Ce que l’outil cherche n’existe pas, ou tu ne peux pas le voir.',
     notAllowed: 'Ton IA n’a pas la permission.',
     refused:
-      'L’application te le refuserait aussi (une idée déjà prise, le plafond d’une liste), avec une phrase qui dit pourquoi.',
+      'L’application te le refuserait aussi (une idée de cadeau déjà prise, le plafond d’une liste de cadeaux), avec une phrase qui dit pourquoi.',
     limit: 'Le plafond du jour est atteint.',
     paused: 'L’administrateur a suspendu les IA.',
   },
@@ -105,15 +105,15 @@ export default {
       example: '« Qu’est-ce que tu peux faire ? »',
     },
     list_my_lists: {
-      does: 'Les listes que tu tiens.',
-      example: '« Montre-moi mes listes. »',
+      does: 'Les listes de cadeaux que tu tiens.',
+      example: '« Montre-moi mes listes de cadeaux. »',
     },
     list_lists_shared_with_me: {
-      does: 'Les listes des autres, par tes événements.',
-      example: '« Quelles listes je peux regarder pour Noël ? »',
+      does: 'Les listes de cadeaux des autres, par tes événements.',
+      example: '« Quelles listes de cadeaux je peux regarder pour Noël ? »',
     },
     get_list: {
-      does: 'Une liste entière, et si chaque idée est libre ou prise.',
+      does: 'Une liste de cadeaux entière, et si chaque idée de cadeau est libre ou prise.',
       example: '« Qu’est-ce qu’il reste à offrir à Léo ? »',
     },
     list_my_people: {
@@ -129,7 +129,7 @@ export default {
       example: '« Qu’est-ce que j’offre cette année ? »',
     },
     add_line: {
-      does: 'Ajoute une idée ou un titre.',
+      does: 'Ajoute une idée de cadeau ou un titre.',
       example: '« Ajoute une draisienne pour Zoé, trois étoiles. »',
     },
     update_line: {
@@ -138,14 +138,14 @@ export default {
     },
     remove_line: {
       does: 'Retire une ligne.',
-      example: '« Enlève les feutres de ma liste. »',
+      example: '« Enlève les feutres de ma liste de cadeaux. »',
     },
     update_profile: {
       does: 'Change « En ce moment », « J’évite », les tailles.',
       example: '« Note que Léo chausse du 31. »',
     },
     claim_idea: {
-      does: 'Coche une idée libre à ton nom. 10 par jour.',
+      does: 'Coche une idée de cadeau libre à ton nom. 10 par jour.',
       example: '« Dis que j’offre la draisienne. »',
     },
     unclaim_idea: {

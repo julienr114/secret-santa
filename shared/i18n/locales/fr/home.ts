@@ -27,8 +27,8 @@ export default {
     },
     list: {
       title: 'Une liste de cadeaux',
-      body: 'Tes idées, que tes proches cochent pour ne pas offrir deux fois la même chose.',
-      button: 'Écrire ma liste',
+      body: 'Tes idées de cadeaux, que tes proches cochent pour ne pas offrir deux fois la même chose.',
+      button: 'Écrire ma liste de cadeaux',
     },
   },
 };

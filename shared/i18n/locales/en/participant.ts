@@ -6,12 +6,12 @@ export default {
     ideaLabel: 'A gift idea',
     add: 'Add',
     accountNote:
-      'An account will be created with your address {email}, to find your list again.',
-    title: 'Your email address, to write your list',
+      'An account will be created with your address {email}, to find your gift list again.',
+    title: 'Your email address, to write your gift list',
     label: 'Your email address',
     submit: 'Confirm',
     confirm: 'You get a link to confirm it.',
-    sent: 'Link sent to {email}: open it to write your list. Remember to check your spam.',
+    sent: 'Link sent to {email}: open it to write your gift list. Remember to check your spam.',
   },
   revealed: {
     bannerTitle: 'The draw is no longer secret.',
@@ -40,7 +40,7 @@ export default {
     closedBody: 'That’s a wrap for this year. Same time next year?',
     pageTitle: 'Who gives to whom',
     pageBody:
-      'The draw was revealed on {date}. All participants see this list.',
+      'The draw was revealed on {date}. All participants see this gift list.',
     listTitle: {
       one: 'The draw · {count} participant',
       other: 'The draw · {count} participants',
@@ -99,12 +99,12 @@ export default {
       body: 'Your envelope is still here. Check nobody’s reading over your shoulder.',
       bodyHints:
         'Your envelope is still here, with their gift ideas. Check nobody’s reading over your shoulder.',
-      newTitle: 'New ideas are waiting for you',
+      newTitle: 'New gift ideas are waiting for you',
       newBody:
         'The person you’re giving to has left some since your last visit. Check nobody’s reading over your shoulder.',
-      revealWithHints: 'See who I’m giving to, and their ideas',
+      revealWithHints: 'See who I’m giving to, and their gift ideas',
       noHintsYet:
-        'No ideas yet. You can ask for some, without giving yourself away.',
+        'No gift ideas yet. You can ask for some, without giving yourself away.',
       revealAgain: 'See who I am giving to again',
     },
     closed: {

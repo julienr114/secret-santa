@@ -13,7 +13,7 @@ export default {
   },
   download: {
     title: 'Meine Daten herunterladen',
-    hint: 'Eine Datei, sofort: mein Profil, meine Events, meine Listen.',
+    hint: 'Eine Datei, sofort: mein Profil, meine Events, meine Wunschlisten.',
     done: 'Datei heruntergeladen',
   },
   emails: {
@@ -22,9 +22,9 @@ export default {
   },
   delete: {
     title: 'Konto löschen',
-    hint: 'Meine Adresse und meine Listen werden gelöscht. In den Events bleibt nur mein Vorname, sonst nichts.',
+    hint: 'Meine Adresse und meine Wunschlisten werden gelöscht. In den Events bleibt nur mein Vorname, sonst nichts.',
     erased:
-      'Gelöscht: meine Adresse, meine Listen, was ich abgehakt habe, was ich verfolge, meine Geräte.',
+      'Gelöscht: meine Adresse, meine Wunschlisten, was ich abgehakt habe, was ich verfolge, meine Geräte.',
     kept: 'In den Events bleibt mein Vorname, ohne Adresse und Symbol. Die Auslosungen der anderen ändern sich nicht.',
     word: 'löschen',
     wordLabel: 'Zur Bestätigung schreib „{word}“',
@@ -63,8 +63,8 @@ export default {
         text: 'Nur von dir gesehen, solange sie ein Entwurf ist. Veröffentlicht, von den Mitgliedern ihrer Anlässe oder, wenn du es willst, von jeder Person mit dem Link.',
       },
       ticks: {
-        title: 'Was du auf den Listen anderer abhakst',
-        text: 'Dein Vorname wird von der Person gesehen, die die Liste führt, außer du wählst „Anonym“.',
+        title: 'Was du auf den Wunschlisten anderer abhakst',
+        text: 'Dein Vorname wird von der Person gesehen, die die Wunschliste führt, außer du wählst „Anonym“.',
       },
       journal: {
         title: 'Das Protokoll einer Veranstaltung',
@@ -79,14 +79,14 @@ export default {
       'Die erste E-Mail sagt dir, wer es war und warum. Du kannst alle unsere E-Mails mit einem Tipp ablehnen und mich bitten, deinen Vornamen und deine Adresse zu löschen.',
     children: 'Kinder',
     childrenText:
-      'Eine Liste kann Vornamen, Alter und Größen eines Kindes enthalten. Nur die Mitglieder der betroffenen Veranstaltungen sehen sie, oder jede Person mit dem Link, wenn die Liste für alle offen ist. Dieser Link lässt sich ändern oder schließen. Suchmaschinen lesen keine Listen.',
+      'Eine Wunschliste kann Vornamen, Alter und Größen eines Kindes enthalten. Nur die Mitglieder der betroffenen Veranstaltungen sehen sie, oder jede Person mit dem Link, wenn die Wunschliste für alle offen ist. Dieser Link lässt sich ändern oder schließen. Suchmaschinen lesen keine Wunschlisten.',
     where: 'Wo die Daten liegen',
     whereText:
       'Cloudflare hostet die App und ihre Datenbank, Resend verschickt die E-Mails. Beide Unternehmen sind amerikanisch.',
     whereNotify:
       'Bei Benachrichtigungen transportiert der Dienst deines Telefons (Apple, Google oder Mozilla) eine verschlüsselte Nachricht, die er nicht lesen kann.',
     whereAssistant:
-      'Wenn du eine KI verbindest, erhält sie, was sie liest: Vornamen und Alter deiner Leute, deine Ideen. Nie ein Ergebnis der Auslosung.',
+      'Wenn du eine KI verbindest, erhält sie, was sie liest: Vornamen und Alter deiner Leute, deine Geschenkideen. Nie ein Ergebnis der Auslosung.',
     howLong: 'Wie lange',
     howLongText:
       'Drei Jahre ohne Anmeldung: Dein Konto wird gelöscht, nach einer E-Mail zur Warnung. Von einem früheren Wichteln behalte ich nur, was verhindert, dass du dieselbe Person nochmal ziehst.',
@@ -97,7 +97,7 @@ export default {
     cnil: 'Wenn dir meine Antwort nicht genügt, kannst du dich an die CNIL wenden, die französische Datenschutzbehörde: {link}.',
     basis: 'Auf welcher Grundlage',
     basisText:
-      'Konto, Listen und Auslosungen: Ich verarbeite sie, weil sie für den Dienst nötig sind, den du nutzt (Rechtsgrundlage: Erfüllung des Dienstes). Sicherheit, Missbrauchsbekämpfung und der Verlauf, der verhindert, dass du dieselbe Person nochmal ziehst: Das ist mein berechtigtes Interesse, die App am Laufen zu halten.',
+      'Konto, Wunschlisten und Auslosungen: Ich verarbeite sie, weil sie für den Dienst nötig sind, den du nutzt (Rechtsgrundlage: Erfüllung des Dienstes). Sicherheit, Missbrauchsbekämpfung und der Verlauf, der verhindert, dass du dieselbe Person nochmal ziehst: Das ist mein berechtigtes Interesse, die App am Laufen zu halten.',
     open: '„Meine Daten“ öffnen',
     legal: 'Impressum',
   },
@@ -119,7 +119,7 @@ export default {
     subject: 'Dein Under-the-Tree-Konto wird gelöscht',
     intro: 'Seit drei Jahren hat sich niemand in dein Konto eingeloggt.',
     erase:
-      'In 30 Tagen wird es gelöscht, mit deiner Adresse und deinen Listen. In den Events bleibt nur dein Vorname.',
+      'In 30 Tagen wird es gelöscht, mit deiner Adresse und deinen Wunschlisten. In den Events bleibt nur dein Vorname.',
     keep: 'Um es zu behalten, log dich bis dahin ein:',
     ignore: 'Sonst musst du nichts tun.',
   },

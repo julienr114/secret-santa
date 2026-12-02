@@ -31,7 +31,7 @@ export default {
     body: 'The draw of the {groupName} Secret Santa ({editionLabel}) is already done, outside the app. For what comes next, we meet in the app.',
     how: 'How it works: on your page, you say who you’re giving a gift to. Your answer stays secret, nobody else sees it.',
     hints:
-      'You can already write your gift list for the person giving to you. Once everyone has answered, each of us reads the list of the person they give to: a single missing answer keeps the lists closed.',
+      'You can already write your gift list for the person giving to you. Once everyone has answered, each of us reads the gift list of the person they give to: a single missing answer keeps the gift lists closed.',
     game: '🔍 And for fun: Guess the Giver, a guessing game where everyone tries to guess who gives them their present. Answer on the big day!',
     cta: 'Your personal link, to answer:',
     subject: 'who are you giving to, {firstName}?',

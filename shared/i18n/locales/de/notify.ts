@@ -38,17 +38,18 @@ export default {
     },
     next: 'Bei 100 % des Monats werden E-Mails von selbst ausgesetzt, außer Anmeldelinks.',
   },
-  unfollow: 'Einer Liste nicht mehr folgen',
+  unfollow: 'Einer Wunschliste nicht mehr folgen',
   news: {
     subject: {
       envelope: 'Dein Umschlag wartet auf dich',
       ticked: {
-        one: '{count} Geschenk wurde auf deiner Liste abgehakt',
-        other: '{count} Geschenke wurden auf deiner Liste abgehakt',
+        one: '{count} Geschenk wurde auf deiner Wunschliste abgehakt',
+        other: '{count} Geschenke wurden auf deiner Wunschliste abgehakt',
       },
       tickedOthers: {
-        one: '{count} weiteres Geschenk wurde auf deiner Liste abgehakt',
-        other: '{count} weitere Geschenke wurden auf deiner Liste abgehakt',
+        one: '{count} weiteres Geschenk wurde auf deiner Wunschliste abgehakt',
+        other:
+          '{count} weitere Geschenke wurden auf deiner Wunschliste abgehakt',
       },
       joined_gift: '{name} beteiligt sich an deinem Gemeinschaftsgeschenk',
       revealed: 'Die Auslosung ist aufgedeckt',
@@ -56,25 +57,25 @@ export default {
       joined: '{name} hat sich über den Link angemeldet',
       all_viewed: 'Alle haben ihre Auslosung gesehen',
       santa_added: '{name} hat dich zum Wichteln hinzugefügt',
-      list_shared: '{name} hat die eigene Liste mit dir geteilt',
+      list_shared: '{name} hat die eigene Wunschliste mit dir geteilt',
       game_open: 'Du bist dran bei Rate den Wichtel',
       followed_ideas: {
-        one: '{count} neue Idee für {name}',
-        other: '{count} neue Ideen für {name}',
+        one: '{count} neue Geschenkidee für {name}',
+        other: '{count} neue Geschenkideen für {name}',
       },
       followed_ideasOthers: {
-        one: '{count} weitere neue Idee für {name}',
-        other: '{count} weitere neue Ideen für {name}',
+        one: '{count} weitere neue Geschenkidee für {name}',
+        other: '{count} weitere neue Geschenkideen für {name}',
       },
       followed_ideasList: {
-        one: '{count} neue Idee auf der Liste',
-        other: '{count} neue Ideen auf der Liste',
+        one: '{count} neue Geschenkidee auf der Wunschliste',
+        other: '{count} neue Geschenkideen auf der Wunschliste',
       },
       followed_ideasListOthers: {
-        one: '{count} weitere neue Idee auf der Liste',
-        other: '{count} weitere neue Ideen auf der Liste',
+        one: '{count} weitere neue Geschenkidee auf der Wunschliste',
+        other: '{count} weitere neue Geschenkideen auf der Wunschliste',
       },
-      followed_person: '{name} steht auf der Liste',
+      followed_person: '{name} steht auf der Wunschliste',
       link_stopped: 'der öffentliche Link von {name} wurde gestoppt',
     },
     footer: 'Eine E-Mail für jede Neuigkeit.',
@@ -86,7 +87,7 @@ export default {
     },
     intro: 'Das wartet auf dich.',
     openParty: 'Veranstaltung öffnen',
-    openList: 'Liste öffnen',
+    openList: 'Wunschliste öffnen',
     footer: 'Nur eine Zusammenfassung am Tag, und nur wenn es Neues gibt.',
   },
 } satisfies Dict<typeof fr>;

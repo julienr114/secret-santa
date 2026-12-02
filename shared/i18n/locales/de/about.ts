@@ -9,7 +9,7 @@ export default {
   whyCheat:
     'Bei uns schummelt jeder ein bisschen. Ich brauchte eine Auslosung, die die Person, die organisiert, sich nicht ansieht, außer als letzte Möglichkeit, und ein Protokoll, in dem alles zu sehen ist.',
   whyLists:
-    'Für die Wunschlisten habe ich jedes Jahr von Hand eine Seite geführt. Sie wurde zu den Listen der App.',
+    'Für die Wunschlisten habe ich jedes Jahr von Hand eine Seite geführt. Sie wurde zu den Wunschlisten der App.',
   whyMine:
     'Ich habe sie für meine Leute gemacht. Wenn sie auch bei dir hilft, umso besser.',
   work: 'Mein Beruf',

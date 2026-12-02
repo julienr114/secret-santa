@@ -51,9 +51,11 @@ test('a birthday party comes filled, and is created with me alone', async ({
   // The event has no link: the line opens « Membres » (ticket 116).
   await expect(page.getByTestId('party-members')).not.toContainText('Inviter');
   // A party « pour quelqu'un »: its list first, then a Secret Santa.
-  await expect(page.getByTestId('party-lists')).toContainText('Sa liste');
   await expect(page.getByTestId('party-lists')).toContainText(
-    'Personne n’a encore mis de liste dans cet événement.',
+    'Sa liste de cadeaux',
+  );
+  await expect(page.getByTestId('party-lists')).toContainText(
+    'Personne n’a encore mis de liste de cadeaux dans cet événement.',
   );
   await expect(
     page.getByRole('link', { name: 'Créer un Secret Santa' }),

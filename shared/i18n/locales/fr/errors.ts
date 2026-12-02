@@ -1,7 +1,7 @@
 // Messages for API failure reasons (statusMessage of createError).
 export default {
   public_stopped:
-    'L’administrateur a arrêté le lien public de cette liste : « Quiconque a le lien » reste fermé.',
+    'L’administrateur a arrêté le lien public de cette liste de cadeaux : « Quiconque a le lien » reste fermé.',
   reason_required: 'Écris la raison : elle est envoyée à l’auteur.',
   last_organiser:
     'Tu es la seule personne à organiser un événement où d’autres participent. Passe l’organisation à quelqu’un d’autre d’abord.',
@@ -19,13 +19,13 @@ export default {
   web_address:
     'Un nom ne peut pas contenir d’adresse web. Enlève-la, puis réessaie.',
   limit_lists:
-    'Tu tiens déjà beaucoup de listes. Supprimes-en une pour en créer une autre.',
+    'Tu tiens déjà beaucoup de listes de cadeaux. Supprimes-en une pour en créer une autre.',
   limit_people:
-    'Cette liste a déjà beaucoup de monde : on ne peut plus en ajouter.',
+    'Cette liste de cadeaux a déjà beaucoup de monde : on ne peut plus en ajouter.',
   limit_ideas:
-    'Cette liste a déjà beaucoup d’idées : on ne peut plus en ajouter.',
+    'Cette liste de cadeaux a déjà beaucoup d’idées de cadeaux : on ne peut plus en ajouter.',
   limit_off_list:
-    'Tu as déjà annoncé beaucoup de cadeaux hors liste ici. Retires-en un pour en ajouter un autre.',
+    'Tu as déjà annoncé beaucoup de cadeaux hors liste de cadeaux ici. Retires-en un pour en ajouter un autre.',
   limit_family:
     'Tu as déjà beaucoup de proches. Supprimes-en un pour en ajouter un autre.',
   limit_assistants:
@@ -33,31 +33,31 @@ export default {
   limit_journal:
     'Cet événement a beaucoup bougé aujourd’hui : réessaie demain.',
   list_not_empty:
-    'Cette liste a déjà du monde : on ne repart d’une autre liste que dans une liste vide.',
+    'Cette liste de cadeaux a déjà du monde : on ne repart d’une autre liste de cadeaux que dans une liste de cadeaux vide.',
   anonymous_mode:
-    'Mode anonyme activé : tu ne peux l’offrir que seul, en anonyme. Désactive-le en haut de la liste pour un autre choix.',
+    'Mode anonyme activé : tu ne peux l’offrir que seul, en anonyme. Désactive-le en haut de la liste de cadeaux pour un autre choix.',
   not_claimable: 'Cette personne ne peut pas être reliée à ton compte.',
-  already_on_list: 'Cette personne est déjà sur la liste.',
+  already_on_list: 'Cette personne est déjà sur la liste de cadeaux.',
   already_in_occasion:
-    'Cette personne figure déjà sur une autre liste de cette occasion.',
-  no_occasion: 'Cette liste n’est dans aucune occasion.',
+    'Cette personne figure déjà sur une autre liste de cadeaux de cette occasion.',
+  no_occasion: 'Cette liste de cadeaux n’est dans aucune occasion.',
   list_shared:
-    'Cette liste est déjà publiée : elle reste sans personne. Remets-la en brouillon pour la ranger par personne.',
+    'Cette liste de cadeaux est déjà publiée : elle reste sans personne. Remets-la en brouillon pour la ranger par personne.',
   several_people:
-    'Il y a plusieurs personnes sur la liste : leurs idées ne peuvent pas être mélangées.',
+    'Il y a plusieurs personnes sur la liste de cadeaux : leurs idées de cadeaux ne peuvent pas être mélangées.',
   list_not_linkable:
-    'Cette liste ne peut pas être reliée : elle doit être publiée, et à toi.',
+    'Cette liste de cadeaux ne peut pas être reliée : elle doit être publiée, et à toi.',
   slug_taken: 'Cet identifiant d’événement est déjà pris.',
   group_not_found:
-    'Événement introuvable. Recharge la page : la liste a peut-être changé.',
+    'Événement introuvable. Recharge la page : la liste de cadeaux a peut-être changé.',
   person_not_found:
-    'Personne introuvable. Recharge la page : la liste a peut-être changé.',
+    'Personne introuvable. Recharge la page : la liste de cadeaux a peut-être changé.',
   person_has_participations:
     'Cette personne a déjà participé : désactive-la plutôt.',
   exclusion_not_found:
-    'Exclusion introuvable. Recharge la page : la liste a peut-être changé.',
+    'Exclusion introuvable. Recharge la page : la liste de cadeaux a peut-être changé.',
   edition_not_found:
-    'Secret Santa introuvable. Recharge la page : la liste a peut-être changé.',
+    'Secret Santa introuvable. Recharge la page : la liste de cadeaux a peut-être changé.',
   edition_closed: 'Ce Secret Santa est clôturé.',
   invalid_rules: 'Ces règles ne tiennent pas ensemble. Vérifie-les.',
   results_already_revealed: 'Les résultats sont déjà dévoilés.',
@@ -74,7 +74,8 @@ export default {
     'Un Secret Santa ne peut pas dépasser 100 participants.',
   too_few_participants:
     'Il faut être au moins trois : à deux, le secret ne tient pas.',
-  participants_locked: 'Le tirage est fait : la liste ne bouge plus.',
+  participants_locked:
+    'Le tirage est fait : la liste de cadeaux ne bouge plus.',
   already_participating: 'Cette personne participe déjà.',
   message_not_available:
     'Ce message ne correspond pas à l’étape du Secret Santa.',
@@ -84,7 +85,7 @@ export default {
     'Les emails ne sont pas partis. Réessaie, ou partage les liens depuis ton téléphone.',
   email_missing: "Cette personne n'a pas d'adresse email.",
   participation_not_found:
-    'Participant introuvable. Recharge la page : la liste a peut-être changé.',
+    'Participant introuvable. Recharge la page : la liste de cadeaux a peut-être changé.',
   wrong_confirmation: 'Recopie exactement l’identifiant de l’événement.',
   wrong_sentence: 'Recopie exactement la phrase demandée.',
   results_secret:
@@ -96,22 +97,24 @@ export default {
   cannot_remove_self:
     'Tu ne peux pas te retirer toi-même : demande à un autre organisateur.',
   organizer_not_found:
-    'Organisateur introuvable. Recharge la page : la liste a peut-être changé.',
+    'Organisateur introuvable. Recharge la page : la liste de cadeaux a peut-être changé.',
   link_invalid:
     "Ce lien n'est plus valable, demande-en un nouveau à ton organisateur.",
   draw_not_done: "Le tirage n'a pas encore eu lieu.",
   result_not_found:
     'Ton enveloppe est introuvable. Préviens ton organisateur : il y a un souci.',
   gift_hints_disabled: 'Ce Secret Santa n’utilise pas les idées de cadeaux.',
-  ideas_disabled: 'Ce Secret Santa n’utilise pas les idées précises.',
+  ideas_disabled:
+    'Ce Secret Santa n’utilise pas les idées de cadeaux précises.',
   invalid_hints: 'Une de tes réponses n’a pas pu être enregistrée.',
-  hints_already_requested: 'Tu as déjà demandé des idées pour ce Secret Santa.',
-  hints_already_given: 'Des idées sont déjà arrivées.',
+  hints_already_requested:
+    'Tu as déjà demandé des idées de cadeaux pour ce Secret Santa.',
+  hints_already_given: 'Des idées de cadeaux sont déjà arrivées.',
   result_not_seen: 'Ouvre d’abord ton enveloppe.',
-  no_previous_hints: 'Aucune idée à reprendre.',
-  too_many_wishes: "Il y a trop d'idées dans ta liste.",
+  no_previous_hints: 'Aucune idée de cadeau à reprendre.',
+  too_many_wishes: "Il y a trop d'idées de cadeaux dans ta liste de cadeaux.",
   invalid_wish:
-    'Une idée est invalide : 200 caractères au plus, et un lien qui commence par http:// ou https://.',
+    'Une idée de cadeau est invalide : 200 caractères au plus, et un lien qui commence par http:// ou https://.',
   secret_santa_limit_reached:
     'Tu organises déjà 3 Secret Santa : c’est le maximum pour un compte.',
   secret_santa_paused:
@@ -126,16 +129,17 @@ export default {
   signups_paused:
     'Les inscriptions sont en pause : pas de nouveau compte ni de nouvel événement pour l’instant. Reviens dans quelques jours.',
   already_member:
-    'Cette adresse est déjà celle d’un membre de l’événement : la liste lui est ouverte.',
-  list_not_open: 'Ta liste n’est pas publiée pour les membres de son occasion.',
+    'Cette adresse est déjà celle d’un membre de l’événement : la liste de cadeaux lui est ouverte.',
+  list_not_open:
+    'Ta liste de cadeaux n’est pas publiée pour les membres de son occasion.',
   too_many_members: 'L’événement est complet : 30 membres, c’est le maximum.',
   cannot_disable_self: 'Tu ne peux pas désactiver ton propre compte.',
   account_not_found:
-    'Compte introuvable. Recharge la page : la liste a peut-être changé.',
+    'Compte introuvable. Recharge la page : la liste de cadeaux a peut-être changé.',
   session_current:
     'C’est l’appareil que tu utilises : déconnecte-toi depuis le menu.',
   session_not_found:
-    'Session introuvable. Recharge la page : la liste a peut-être changé.',
+    'Session introuvable. Recharge la page : la liste de cadeaux a peut-être changé.',
   person_is_organizer:
     'C’est un organisateur de l’événement : retire-le d’abord des organisateurs.',
   invite_invalid:

@@ -27,8 +27,8 @@ export default {
     },
     list: {
       title: 'Eine Wunschliste',
-      body: 'Deine Ideen, die deine Liebsten abhaken, damit niemand dasselbe zweimal schenkt.',
-      button: 'Meine Liste schreiben',
+      body: 'Deine Geschenkideen, die deine Liebsten abhaken, damit niemand dasselbe zweimal schenkt.',
+      button: 'Meine Wunschliste schreiben',
     },
   },
 };

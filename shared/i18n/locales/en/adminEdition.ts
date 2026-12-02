@@ -18,7 +18,7 @@ export default {
     or: 'or',
     free: 'Your way',
     freePlaceholder: 'Write what you like',
-    ideasLabel: 'Ideas to take',
+    ideasLabel: 'Gift ideas to take',
     ideas: {
       kind: 'Whatever you like',
       handmade: 'Handmade',
@@ -331,7 +331,7 @@ export default {
       add: 'Add participants',
       optional: 'If you like',
       notifyBefore: 'Let people know before the draw',
-      notifyBeforeHint: 'Optional: everyone can already leave their ideas',
+      notifyBeforeHint: 'Optional: everyone can already leave their gift ideas',
       exclusions: 'Exclusions',
       exclusionsCount: {
         one: '{count} exclusion',

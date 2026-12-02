@@ -28,7 +28,7 @@ test.beforeAll(async ({ playwright, baseURL }) => {
     })
   ).json();
   await api.post(`/api/lists/${id}/ideas`, {
-    data: { listPersonId: place.id, text: 'Une idée' },
+    data: { listPersonId: place.id, text: 'Une idée de cadeau' },
   });
   const { token } = await (
     await api.post(`/api/lists/${id}/share`, { data: {} })

@@ -7,7 +7,7 @@ import type { Dict } from '../../types';
 export default {
   report: {
     title: 'Diese Seite melden',
-    contextList: 'Die Liste „{name}“',
+    contextList: 'Die Wunschliste „{name}“',
     contextParty: 'Das Event „{name}“',
     intro: 'Sag uns, was nicht stimmt. Eine Person liest jede Meldung.',
     reasonLabel: 'Was nicht stimmt',
@@ -45,7 +45,7 @@ export default {
     fresh: 'Neu',
     count: '{count} Meldungen',
     others: '{count} weitere Meldungen zum selben Konto',
-    kindList: 'Liste „{name}“',
+    kindList: 'Wunschliste „{name}“',
     kindParty: 'Event „{name}“',
     when: '{reason} · {date}',
     status: {
@@ -65,11 +65,11 @@ export default {
     noHistory: 'zuvor keine Meldung',
     history: 'zuvor {count} Meldungen',
     ownerGone: 'Konto gelöscht',
-    viewList: 'Die Liste ansehen, wie der Link sie zeigt',
+    viewList: 'Die Wunschliste ansehen, wie der Link sie zeigt',
     decision: 'Deine Entscheidung',
     decisions: {
       close: 'Abschließen: nichts zu entfernen',
-      stop_link: 'Den öffentlichen Link dieser Liste stoppen',
+      stop_link: 'Den öffentlichen Link dieser Wunschliste stoppen',
       cut_emails: 'Die E-Mails dieses Events abschalten',
       suspend: 'Das Konto von {name} sperren',
     },
@@ -83,7 +83,7 @@ export default {
       suspend: 'Konto sperren und informieren',
     },
     reversible:
-      'Nichts wird gelöscht: die Liste bleibt bei ihrem Autor, ihr Link funktioniert nicht mehr. Du kannst die Entscheidung zurücknehmen.',
+      'Nichts wird gelöscht: die Wunschliste bleibt bei ihrem Autor, ihr Link funktioniert nicht mehr. Du kannst die Entscheidung zurücknehmen.',
     reversibleParty:
       'Nichts wird gelöscht: das Event bleibt, seine Organisierenden senden keine E-Mails mehr. Du kannst die Entscheidung zurücknehmen.',
     decidedOn: 'Entschieden am {date}: {status}',
@@ -112,7 +112,7 @@ export default {
     },
     sensitive: {
       title: 'Keine sensiblen Daten',
-      text: 'Gesundheit, Meinungen, Religion: das gehört nicht in eine Geschenkliste.',
+      text: 'Gesundheit, Meinungen, Religion: das gehört nicht in eine Wunschliste.',
     },
     other: {
       title: 'Die Nutzungsregeln',
@@ -123,13 +123,14 @@ export default {
     greeting: 'Hallo {name},',
     greetingNoName: 'Hallo,',
     subject: {
-      stop_link: 'Der öffentliche Link deiner Liste „{name}“ wurde gestoppt',
+      stop_link:
+        'Der öffentliche Link deiner Wunschliste „{name}“ wurde gestoppt',
       cut_emails: 'Die E-Mails deines Events „{name}“ sind abgeschaltet',
       suspend: 'Dein Under-the-Tree-Konto wurde gesperrt',
     },
     intro: {
       stop_link:
-        'Nach einer Meldung hat die Administration von Under the Tree den öffentlichen Link deiner Liste „{name}“ gestoppt.',
+        'Nach einer Meldung hat die Administration von Under the Tree den öffentlichen Link deiner Wunschliste „{name}“ gestoppt.',
       cut_emails:
         'Nach einer Meldung hat die Administration von Under the Tree die E-Mails deines Events „{name}“ abgeschaltet.',
       suspend:
@@ -140,7 +141,7 @@ export default {
     ruleNoLink: 'Die Regel: „{rule}“.',
     change: {
       stop_link:
-        'Was sich ändert: der Link der Liste funktioniert nicht mehr. Die Liste, ihre Ideen und ihre Häkchen gehören weiter dir. Nichts wird gelöscht.',
+        'Was sich ändert: der Link der Wunschliste funktioniert nicht mehr. Die Wunschliste, ihre Geschenkideen und ihre Häkchen gehören weiter dir. Nichts wird gelöscht.',
       cut_emails:
         'Was sich ändert: die E-Mails, die Organisierende von diesem Event senden, gehen nicht mehr raus. Das Event und seine Daten sind weiter da. Nichts wird gelöscht.',
       suspend:
@@ -177,7 +178,7 @@ export default {
   usage: {
     title: 'Die Nutzungsregeln',
     intro:
-      'Under the Tree dient dazu, Geschenke auszulosen und Geschenklisten zu führen, unter Leuten, die sich kennen. Es ist kostenlos und ohne Werbung.',
+      'Under the Tree dient dazu, Geschenke auszulosen und Wunschlisten zu führen, unter Leuten, die sich kennen. Es ist kostenlos und ohne Werbung.',
     not: 'Was hier nicht hingehört',
     emails: 'E-Mail-Adressen',
     emailsText:
@@ -186,7 +187,7 @@ export default {
     wrongText:
       'Jede über einen Link geöffnete Seite hat einen Link „Melden“. Ich lese jede Meldung selbst. Je nach Fall lasse ich die Seite stehen, sperre sie oder setze das Konto aus. Die Person, die geschrieben hat, erhält den Grund und kann widersprechen.',
     wrongNobody:
-      'Ich lese weder deine Listen noch deine Wichteln, um sie zu überwachen: Ich handle nur auf eine Meldung hin.',
+      'Ich lese weder deine Wunschlisten noch deine Wichteln, um sie zu überwachen: Ich handle nur auf eine Meldung hin.',
     owe: 'Was die App dir schuldet, und was nicht',
     oweText:
       'Ich gebe mein Bestes, damit die App funktioniert und erreichbar bleibt. Aber wie jeder Online-Dienst kann sie ausfallen, sich ändern oder eingestellt werden. Wenn das passiert, tue ich, was ich kann, um dich zu warnen und dir deine Daten zurückzugeben.',

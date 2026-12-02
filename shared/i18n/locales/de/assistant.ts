@@ -12,8 +12,8 @@ export default {
     organize: 'Organisieren',
   },
   permHint: {
-    read: 'Deine Listen, die deiner Veranstaltungen, wie es um deine Wichteln steht',
-    write: 'Ideen auf deinen Listen hinzufügen und ändern',
+    read: 'Deine Wunschlisten, die deiner Veranstaltungen, wie es um deine Wichteln steht',
+    write: 'Geschenkideen auf deinen Wunschlisten hinzufügen und ändern',
     claim: 'Sagen, dass du ein Geschenk machst, oder es wieder abhaken',
     organize:
       'Eine Veranstaltung und ihr Wichteln vorbereiten, ohne etwas zu senden',
@@ -27,11 +27,11 @@ export default {
   did: {
     title: 'Was sie getan hat, in den letzten 30 Tagen',
     none: 'Noch nichts.',
-    note: 'Alles, was eine KI ändert, steht hier. Zum Korrigieren gehst du über die Liste.',
-    added: '„{idea}“ zur Liste „{list}“ hinzugefügt',
-    addedTitle: 'Den Titel „{idea}“ zur Liste „{list}“ hinzugefügt',
-    changed: '„{idea}“ in der Liste „{list}“ geändert',
-    removed: '„{idea}“ aus der Liste „{list}“ entfernt',
+    note: 'Alles, was eine KI ändert, steht hier. Zum Korrigieren gehst du über die Wunschliste.',
+    added: '„{idea}“ zur Wunschliste „{list}“ hinzugefügt',
+    addedTitle: 'Den Titel „{idea}“ zur Wunschliste „{list}“ hinzugefügt',
+    changed: '„{idea}“ in der Wunschliste „{list}“ geändert',
+    removed: '„{idea}“ aus der Wunschliste „{list}“ entfernt',
     profile: 'Das Profil von {name} geändert',
     claimed: '„{idea}“ für dich abgehakt, auf „{list}“',
     unclaimed: '„{idea}“ für dich wieder abgehakt, auf „{list}“',
@@ -47,9 +47,10 @@ export default {
       'Hat eine teilnehmende Person aus dem Wichteln „{santa}“ von „{event}“ entfernt',
     read: {
       whoami: 'Dein Profil gelesen',
-      list_my_lists: 'Deine Listen gelesen',
-      list_lists_shared_with_me: 'Die Listen deiner Veranstaltungen gelesen',
-      get_list: 'Die Liste „{list}“ gelesen',
+      list_my_lists: 'Deine Wunschlisten gelesen',
+      list_lists_shared_with_me:
+        'Die Wunschlisten deiner Veranstaltungen gelesen',
+      get_list: 'Die Wunschliste „{list}“ gelesen',
       list_my_people: 'Deine Leute gelesen',
       list_my_events: 'Gelesen, wie es um deine Veranstaltungen steht',
       list_my_claims: 'Gelesen, was du abgehakt hast',
@@ -87,7 +88,7 @@ export default {
       'Ihr wird kein Ergebnis der Auslosung gegeben, auch nicht deins.',
     neverTicks: 'Sehen, wer ein Geschenk abgehakt hat.',
     neverActs:
-      'Eine E-Mail senden, eine Liste veröffentlichen, eine Auslosung starten, irgendetwas löschen.',
+      'Eine E-Mail senden, eine Wunschliste veröffentlichen, eine Auslosung starten, irgendetwas löschen.',
     leaves: 'Was sie liest, geht an ihren Anbieter.',
     leavesText:
       'Die Vornamen und das Alter deiner Leute, deine Geschenkideen: Du entscheidest, sie ihr anzuvertrauen. Du kannst sie jederzeit unter „Mein Konto“ trennen.',

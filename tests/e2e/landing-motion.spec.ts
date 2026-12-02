@@ -95,7 +95,7 @@ test('the AI types a request, sends it, answers, and goes on, once it is seen', 
   const chat = chatOf(page);
   // The three exchanges are in the page, apart from the animation.
   await expect(page.getByTestId('landing-ai-text')).toContainText(
-    'Ajoute un vélo 16 pouces à la liste de Léo.',
+    'Ajoute un vélo 16 pouces à la liste de cadeaux de Léo.',
   );
   await expect(page.getByTestId('landing-ai-text')).toContainText(
     'Le tirage reste à toi.',
@@ -113,7 +113,7 @@ test('the AI types a request, sends it, answers, and goes on, once it is seen', 
   await expect(chat.getByTestId('landing-ai-dots')).toBeVisible();
   await expect(chat).toHaveAttribute('data-step', 'reply');
   await expect(chat.getByTestId('landing-ai-answer')).toContainText(
-    'C’est ajouté à la liste de Léo.',
+    'C’est ajouté à la liste de cadeaux de Léo.',
   );
   // Then the next request.
   await expect(chat).toHaveAttribute('data-exchange', '1', {

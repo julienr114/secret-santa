@@ -31,7 +31,10 @@ test.beforeAll(async ({ playwright, baseURL }) => {
   const holder = await as(playwright, baseURL, NAMELESS, HOLDER_NAME);
   const { id } = await (
     await holder.post('/api/lists', {
-      data: { icon: { emoji: '❄️', color: 'night' }, title: 'Liste sans nom' },
+      data: {
+        icon: { emoji: '❄️', color: 'night' },
+        title: 'Liste de cadeaux sans nom',
+      },
     })
   ).json();
   const place = await (
@@ -43,7 +46,7 @@ test.beforeAll(async ({ playwright, baseURL }) => {
   ).json();
   const idea = await (
     await holder.post(`/api/lists/${id}/ideas`, {
-      data: { listPersonId: place.id, text: 'Une idée' },
+      data: { listPersonId: place.id, text: 'Une idée de cadeau' },
     })
   ).json();
   const { token } = await (

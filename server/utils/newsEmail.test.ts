@@ -176,8 +176,10 @@ describe('buildSummaryEmail', () => {
     expect(email.text).toContain(
       'Famille Camille\nLéa s’inscrit par le lien\nLe tirage est dévoilé : qui a offert à qui\nhttps://app.test/e/famille',
     );
-    expect(email.text).toContain('2 cadeaux ont été cochés sur ta liste');
-    expect(email.html).toContain('>Ouvrir la liste</a>');
+    expect(email.text).toContain(
+      '2 cadeaux ont été cochés sur ta liste de cadeaux',
+    );
+    expect(email.html).toContain('>Ouvrir la liste de cadeaux</a>');
     expect(email.html).not.toContain('<img');
   });
 });
@@ -275,8 +277,10 @@ describe('the emails of a list I follow (ticket 122)', () => {
       },
       'fr',
     );
-    expect(email.subject).toBe('Noël 2026 : 3 nouvelles idées pour Léo');
-    expect(email.text).toContain('Ne plus suivre une liste');
+    expect(email.subject).toBe(
+      'Noël 2026 : 3 nouvelles idées de cadeaux pour Léo',
+    );
+    expect(email.text).toContain('Ne plus suivre une liste de cadeaux');
     expect(email.text).toContain(`${settings}#suivis`);
   });
 
@@ -296,7 +300,7 @@ describe('the emails of a list I follow (ticket 122)', () => {
       },
       'en',
     );
-    expect(email.subject).toBe('Mariage: 1 new idea on the list');
+    expect(email.subject).toBe('Mariage: 1 new gift idea on the gift list');
   });
 
   it('put the stop line under a summary that tells of one', () => {
@@ -313,7 +317,7 @@ describe('the emails of a list I follow (ticket 122)', () => {
         { firstName: 'Hugo', blocks: blocks('followed_person'), settings },
         'fr',
       ).text,
-    ).toContain('Ne plus suivre une liste');
+    ).toContain('Ne plus suivre une liste de cadeaux');
     expect(
       buildSummaryEmail(
         { firstName: 'Hugo', blocks: blocks('ticked'), settings },

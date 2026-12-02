@@ -65,7 +65,7 @@ test('a pill of the empty document makes a list without people', async () => {
   const page = await open('camille', `/listes/${state.listId}`);
   const block = page.getByTestId('add-someone');
   await expect(block).toContainText(
-    'Pour un mariage ou une crémaillère, « Une liste sans personne » : les idées, l’une sous l’autre.',
+    'Pour un mariage ou une crémaillère, « Une liste de cadeaux sans personne » : les idées de cadeaux, l’une sous l’autre.',
   );
   await block.getByTestId('single-pill').click();
 
@@ -93,7 +93,7 @@ test('a pill of the empty document makes a list without people', async () => {
     'Une personne',
   );
   await expect(block.getByTestId('single-sorted')).toHaveText(
-    'La liste sera alors rangée par personne. Les idées déjà écrites iront à la première.',
+    'La liste de cadeaux sera alors rangée par personne. Les idées de cadeaux déjà écrites iront à la première.',
   );
 
   // Nobody joined « Mes proches », and the card of the list shows nobody.
@@ -134,7 +134,7 @@ test('shared, it shows no person by its link, and keeps its shape', async () => 
   // Whose it is (beside its date, when it has one); no sentence under
   // the word (ticket 147).
   await expect(page.getByTestId('visitor-date')).toContainText(
-    'La liste de Camille',
+    'La liste de cadeaux de Camille',
   );
   await expect(page.getByTestId('visitor-sentence')).toHaveCount(0);
   const part = page.getByTestId('visitor-person');
@@ -166,7 +166,7 @@ test('shared, it shows no person by its link, and keeps its shape', async () => 
   await page.getByTestId('off-list-field').fill('Une lampe');
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('off-list')).toContainText(
-    'Tu offres hors liste : Une lampe',
+    'Tu offres hors liste de cadeaux : Une lampe',
   );
   await page.close();
 });
@@ -235,7 +235,9 @@ test('taken up again, a list without people stays one', async () => {
     .getByTestId('resume-list')
     .filter({ hasText: 'Le mariage de Camille et Hugo' });
   // One idea is ticked by Mamie: the other is to take.
-  await expect(from).toContainText('Sans personne · 1 idée pas encore offerte');
+  await expect(from).toContainText(
+    'Sans personne · 1 idée de cadeau pas encore offerte',
+  );
   await from.click();
   const part = page.getByTestId('list-person');
   await expect(part).toHaveCount(1);

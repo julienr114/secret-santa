@@ -45,7 +45,7 @@ test('the page of the AI opens without an account: the address to copy, and the 
   // Examples of requests, in bubbles, and the questions asked most.
   const examples = page.getByTestId('ia-examples');
   await expect(examples).toContainText(
-    'Ajoute un vélo 16 pouces à la liste de Léo.',
+    'Ajoute un vélo 16 pouces à la liste de cadeaux de Léo.',
   );
   await expect(examples).toContainText(
     'Organise le Secret Santa de Noël, budget 30 €.',

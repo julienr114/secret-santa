@@ -83,7 +83,7 @@ test('the first idea makes the account and the list, said once', async ({
   await expect(page).toHaveURL(/\/listes\/[^/?]+\?compte=1$/);
   const made = page.getByRole('dialog', { name: 'C’est enregistré' });
   await expect(made).toContainText(
-    'Un compte a été créé avec ton adresse, pour retrouver ta liste.',
+    'Un compte a été créé avec ton adresse, pour retrouver ta liste de cadeaux.',
   );
   await made.getByRole('button', { name: 'Compris' }).click();
   await expect(made).toBeHidden();

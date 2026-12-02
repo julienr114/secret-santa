@@ -26,8 +26,8 @@ export default {
     p4: 'From {min} to {max} participants, and up to {limit} Secret Santas organised at once.',
   },
   ideas: {
-    kicker: 'Ideas',
-    title: 'Ideas, so you don’t miss',
+    kicker: 'Gift ideas',
+    title: 'Gift ideas, so you don’t miss',
     text: 'Everyone notes their wishes, tastes and sizes. For all, or just for whoever drew them.',
   },
   game: {
@@ -36,13 +36,13 @@ export default {
     text: 'A little extra fun. Before the big day, everyone investigates who is giving to them. On the day, the awards… and a few surprises.',
   },
   lists: {
-    kicker: 'Lists',
-    title: 'A list for every occasion',
-    text: 'Christmas, birthday, new baby, wedding, housewarming. Ideas are noted, and family and friends tick what they give.',
+    kicker: 'Gift lists',
+    title: 'A gift list for every occasion',
+    text: 'Christmas, birthday, new baby, wedding, housewarming. Gift ideas are noted, and family and friends tick what they give.',
     p1: 'No more identical gifts.',
     p2: 'A big gift? Chip in together.',
-    p3: 'Two people on the same list, live.',
-    p4: 'Invited once, your people find every list.',
+    p3: 'Two people on the same gift list, live.',
+    p4: 'Invited once, your people find every gift list.',
   },
   data: {
     kicker: 'The data',
@@ -79,18 +79,18 @@ export default {
   ai: {
     kicker: 'The AI',
     title: 'One sentence, and it’s done',
-    text: 'An AI plugged into Under the Tree fills in the lists and prepares the Secret Santa. With Claude, ChatGPT, Le Chat, or any other MCP-compatible AI.',
-    e1: 'Add a 16-inch bike to Leo’s list.',
+    text: 'An AI plugged into Under the Tree fills in the gift lists and prepares the Secret Santa. With Claude, ChatGPT, Le Chat, or any other MCP-compatible AI.',
+    e1: 'Add a 16-inch bike to Leo’s gift list.',
     e2: 'What’s left to give Grandma?',
     e3: 'Organise the Christmas Secret Santa, budget €30.',
-    r1: 'Added to Leo’s list.',
-    r2: 'Two ideas left: the blanket and the cookbook.',
+    r1: 'Added to Leo’s gift list.',
+    r2: 'Two gift ideas left: the blanket and the cookbook.',
     r3: 'Done: the participants are in, the budget is €30. The draw stays up to you.',
     found: 'Everything is then found in the app.',
   },
   ready: {
     title: 'Ready for Christmas?',
-    text: 'One account for lists and Secret Santas.',
+    text: 'One account for gift lists and Secret Santas.',
   },
   footer: {
     label: 'Public pages',
@@ -101,7 +101,7 @@ export default {
     home: 'The home of an account',
     palmares: 'The awards of “Guess the Giver”',
     santa: 'A Secret Santa under way',
-    list: 'A list with its titles and its stars',
-    byLink: 'A list opened by its link',
+    list: 'A gift list with its titles and its stars',
+    byLink: 'A gift list opened by its link',
   },
 } satisfies Dict<typeof fr>;

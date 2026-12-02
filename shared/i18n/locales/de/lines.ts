@@ -7,8 +7,8 @@ export default {
     notDrawn: 'Noch nicht ausgelost',
     envelope: 'Dein Umschlag wartet',
     revealedNew: 'Aufgedeckt · wer wen beschenkt hat',
-    asked: 'Jemand bittet dich um Ideen',
-    receiverNews: 'Neue Ideen warten auf dich',
+    asked: 'Jemand bittet dich um Geschenkideen',
+    receiverNews: 'Neue Geschenkideen warten auf dich',
     revealed: 'Aufgedeckt',
     knows: 'Du weißt, wen du beschenkst',
   },
@@ -35,8 +35,8 @@ export default {
     palmares: 'Die Siegerehrung',
   },
   list: {
-    mine: 'Meine Geschenkliste',
-    anonymous: 'Eine Geschenkliste',
+    mine: 'Meine Wunschliste',
+    anonymous: 'Eine Wunschliste',
     titled: '{title}',
     for: {
       one: 'Für {a}',
@@ -50,17 +50,17 @@ export default {
       threeMe: 'Für {a}, {b} und mich',
     },
     of: {
-      one: 'Die Liste von {a}',
-      two: 'Die Liste von {a} und {b}',
-      three: 'Die Liste von {a}, {b} und {c}',
+      one: 'Die Wunschliste von {a}',
+      two: 'Die Wunschliste von {a} und {b}',
+      three: 'Die Wunschliste von {a}, {b} und {c}',
       more: {
-        one: 'Die Liste von {a}, {b} und {count} weiteren Person',
-        other: 'Die Liste von {a}, {b} und {count} weiteren',
+        one: 'Die Wunschliste von {a}, {b} und {count} weiteren Person',
+        other: 'Die Wunschliste von {a}, {b} und {count} weiteren',
       },
     },
     draft: 'Noch nicht geteilt',
-    empty: 'Noch keine Ideen',
-    ideas: { one: '{count} Idee', other: '{count} Ideen' },
+    empty: 'Noch keine Geschenkideen',
+    ideas: { one: '{count} Geschenkidee', other: '{count} Geschenkideen' },
     ticked: {
       one: '{count} Geschenk abgehakt',
       other: '{count} Geschenke abgehakt',
@@ -74,6 +74,9 @@ export default {
       one: 'Du schenkst {count} Geschenk',
       other: 'Du schenkst {count} Geschenke',
     },
-    newIdeas: { one: '{count} neue Idee', other: '{count} neue Ideen' },
+    newIdeas: {
+      one: '{count} neue Geschenkidee',
+      other: '{count} neue Geschenkideen',
+    },
   },
 };

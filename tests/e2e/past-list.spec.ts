@@ -140,7 +140,7 @@ test.afterAll(async () => {
 test('the link of last year’s list says its year, and leads to this year’s once shared', async () => {
   const page = await open(state.camille, `/l/${state.oldToken}`);
   const band = page.getByTestId('list-past-band');
-  await expect(band).toContainText(`Liste de Noël ${year - 1}`);
+  await expect(band).toContainText(`Liste de cadeaux de Noël ${year - 1}`);
   await expect(band).toContainText('Une année passée');
   // The list of this year is a draft: Camille may not open it.
   await expect(band.getByTestId('list-past-next')).toHaveCount(0);
@@ -163,7 +163,7 @@ test('the link of last year’s list says its year, and leads to this year’s o
 test('the one who holds it sees the band too, leading to their document', async () => {
   const page = await open(state.hugo, `/listes/${state.oldId}`);
   await expect(page.getByTestId('list-past-title')).toHaveText(
-    `Liste de Noël ${year - 1}`,
+    `Liste de cadeaux de Noël ${year - 1}`,
   );
   await page.getByTestId('list-past-next').click();
   await expect(page).toHaveURL(new RegExp(`/listes/${state.newId}$`));
@@ -172,7 +172,7 @@ test('the one who holds it sees the band too, leading to their document', async 
   await page.close();
 });
 
-test('« Repartir d’une liste » offers only the lists that look like the new one', async () => {
+test('« Repartir d’une liste de cadeaux » offers only the lists that look like the new one', async () => {
   // Léo's birthday, with a list for him.
   const { slug: birthday } = await ok(
     await hugo().post('/api/parties', {
@@ -216,12 +216,14 @@ test('« Repartir d’une liste » offers only the lists that look like the new 
   );
   const page = await open(state.hugo, `/listes/${fresh}`);
   const block = page.getByTestId('resume-from');
-  await expect(block.getByRole('heading')).toHaveText('Repartir d’une liste');
+  await expect(block.getByRole('heading')).toHaveText(
+    'Repartir d’une liste de cadeaux',
+  );
   // The two Christmas lists, the latest first, never the birthday.
   await expect(block.getByTestId('resume-list')).toHaveCount(2);
   await expect(block).not.toContainText('Les 7 ans de Léo');
   await expect(block.getByTestId('resume-list').first()).toContainText(
-    'Léo · 1 idée pas encore offerte',
+    'Léo · 1 idée de cadeau pas encore offerte',
   );
   await page.close();
 });

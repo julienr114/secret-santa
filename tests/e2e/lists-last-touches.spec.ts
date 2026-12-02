@@ -241,7 +241,7 @@ test('in anonymous mode, the other choices are closed, on the server too', async
     sheet.getByRole('radio', { name: /On l’offre à plusieurs/ }),
   ).toBeDisabled();
   await expect(page.getByTestId('claim-anonymous-mode')).toHaveText(
-    'Mode anonyme activé. Pour un autre choix, désactive-le en haut de la liste.',
+    'Mode anonyme activé. Pour un autre choix, désactive-le en haut de la liste de cadeaux.',
   );
   await page.getByTestId('claim-done').click();
   await expect(

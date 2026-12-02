@@ -351,7 +351,7 @@ test('without a session, the home page presents the application, and the login i
   await expect(landing).not.toContainText('Tu as reçu un lien personnel ?');
   // Lighter words (ticket 190): the ones that were stiff are gone.
   await expect(page.getByTestId('landing-lists')).toContainText(
-    'Une liste pour chaque fête',
+    'Une liste de cadeaux pour chaque fête',
   );
   await expect(page.getByTestId('landing-data')).toContainText('Rien à vendre');
   await expect(page.getByTestId('landing-ready')).toContainText(
@@ -387,7 +387,7 @@ test('without a session, the home page presents the application, and the login i
   // The three exchanges are written in the page, apart from the animation
   // (the look of the bubbles is checked in landing-motion.spec.ts).
   await expect(page.getByTestId('landing-ai-text')).toContainText(
-    'Ajoute un vélo 16 pouces à la liste de Léo.',
+    'Ajoute un vélo 16 pouces à la liste de cadeaux de Léo.',
   );
   await expect(landing).not.toContainText('Demande-le à ton IA préférée');
   await expect(page.getByTestId('landing-ai-link')).toHaveAttribute(

@@ -1,7 +1,7 @@
 // Gift lists (README 22.19, lots 21 and 22). See the French file.
 export default {
   home: {
-    title: 'Listen',
+    title: 'Wunschlisten',
     on: 'Am {date}',
     untitled: 'Ohne Namen',
   },
@@ -11,20 +11,20 @@ export default {
       placed: '{name}, Position {position} von {count}',
       up: 'Nach oben',
       down: 'Nach unten',
-      ideas: { one: '{count} Idee', other: '{count} Ideen' },
+      ideas: { one: '{count} Geschenkidee', other: '{count} Geschenkideen' },
       changed:
-        'Die Liste hat sich inzwischen geändert: Versuch es noch einmal.',
+        'Die Wunschliste hat sich inzwischen geändert: Versuch es noch einmal.',
     },
-    holdersWith: 'Du führst diese Liste mit {names}.',
-    holdersAlone: 'Diese Liste zu mehreren führen',
+    holdersWith: 'Du führst diese Wunschliste mit {names}.',
+    holdersAlone: 'Diese Wunschliste zu mehreren führen',
     personMenu: 'Optionen für {name}',
     myPage: 'Meine Seite und mein Geschmack',
     personPage: 'Seite und Geschmack',
-    removeFromList: 'Von dieser Liste nehmen',
+    removeFromList: 'Von dieser Wunschliste nehmen',
     deleteFromFamily: 'Aus meinen Leuten löschen',
     deleteMember: '{name} aus meinen Leuten löschen',
     memberDeleted: '{name} aus deinen Leuten gelöscht',
-    removed: '{name} von der Liste genommen',
+    removed: '{name} von der Wunschliste genommen',
     removeLoses: {
       one: '{count} schon geplantes Geschenk geht verloren.',
       other: '{count} schon geplante Geschenke gehen verloren.',
@@ -36,7 +36,7 @@ export default {
     noDate: 'Ohne Datum',
     noteLabel: 'Dein Willkommenswort',
     noteDefault:
-      'Ein paar Ideen, damit du nicht suchen musst. Hak ab, was du schenkst, dann hat niemand dieselbe Idee. Du hast noch eine? Sie ist willkommen.',
+      'Ein paar Geschenkideen, damit du nicht suchen musst. Hak ab, was du schenkst, dann hat niemand dieselbe Geschenkidee. Du hast noch eine? Sie ist willkommen.',
     noteAdd: 'Ein Willkommenswort hinzufügen',
     plannedHolder: {
       one: '{count} Geschenk schon geplant. Nur du siehst die Namen.',
@@ -44,8 +44,8 @@ export default {
     },
     me: 'Ich',
     meTag: '(ich)',
-    drawTitle: 'Ideen fürs Secret Santa',
-    drawTitleOf: 'Ideen fürs Secret Santa ({name})',
+    drawTitle: 'Geschenkideen fürs Secret Santa',
+    drawTitleOf: 'Geschenkideen fürs Secret Santa ({name})',
     age: { one: '{count} Jahr', other: '{count} Jahre' },
     size: 'Größe {size}',
     shoe: 'Schuhgröße {size}',
@@ -57,44 +57,45 @@ export default {
     unticked: 'Haken von {name} entfernt',
     untickedAnonymous: 'Anonymer Haken entfernt',
     offListNotice:
-      'Dieses Geschenk ist keine Idee deiner Liste: {name} hat es selbst hinzugefügt, und nur diese Person kann es entfernen.',
+      'Dieses Geschenk ist keine Geschenkidee deiner Wunschliste: {name} hat es selbst hinzugefügt, und nur diese Person kann es entfernen.',
     offListNoticeAnonymous:
-      'Dieses Geschenk ist keine Idee deiner Liste: Jemand hat es selbst hinzugefügt, und nur diese Person kann es entfernen.',
-    offList: 'Nicht auf der Liste: {text}',
+      'Dieses Geschenk ist keine Geschenkidee deiner Wunschliste: Jemand hat es selbst hinzugefügt, und nur diese Person kann es entfernen.',
+    offList: 'Nicht auf der Wunschliste: {text}',
     anotherIdea: 'Noch eine Idee…',
     ideaFor: 'Eine Idee für {name}…',
     ideaLabel: 'Idee für {name}',
     addSomeone: 'Jemanden hinzufügen',
     someoneElse: 'Jemand anderes',
-    allIn: 'Alle deine Leute stehen schon auf der Liste.',
+    allIn: 'Alle deine Leute stehen schon auf der Wunschliste.',
     doubtMeTitle: '{name}, bist du das?',
     doubtSameTitle: '{name}, ist das dieselbe Person?',
-    doubtOnList: '{name} steht schon auf der Liste.',
+    doubtOnList: '{name} steht schon auf der Wunschliste.',
     doubtYesMe: 'Ja, das bin ich',
     doubtYesSame: 'Ja, dieselbe Person',
     doubtNo: 'Nein, hinzufügen',
-    removePerson: '{name} von der Liste nehmen',
+    removePerson: '{name} von der Wunschliste nehmen',
     removePersonConfirm:
-      '{name} und die Ideen von dieser Liste nehmen? {name} bleibt bei deinen Leuten.',
+      '{name} und die Geschenkideen von dieser Wunschliste nehmen? {name} bleibt bei deinen Leuten.',
     remove: 'Entfernen',
-    iconTitle: 'Das Symbol der Liste',
+    iconTitle: 'Das Symbol der Wunschliste',
     changeIcon: 'Symbol ändern',
     addLink: 'Link hinzufügen',
     removeLink: 'Link entfernen',
     removeLine: 'Löschen',
     linkPlaceholder: 'Adresse einfügen oder schreiben',
-    linkLabel: 'Der Link dieser Idee',
+    linkLabel: 'Der Link dieser Geschenkidee',
     linkInvalid:
       'Das ist keine Adresse: Sie beginnt mit https:// oder sieht aus wie beispiel.de.',
     confirmRemove: {
-      title: 'Diese Idee löschen?',
-      body: 'Jemand hat sie schon abgehakt: Er sieht sie dann nicht mehr auf der Liste.',
+      title: 'Diese Geschenkidee löschen?',
+      body: 'Jemand hat sie schon abgehakt: Er sieht sie dann nicht mehr auf der Wunschliste.',
       keep: 'Behalten',
       remove: 'Löschen',
     },
     newPerson: {
       title: 'Jemand anderes',
-      description: 'Kommt zu deinen Leuten, die von Liste zu Liste bleiben.',
+      description:
+        'Kommt zu deinen Leuten, die von Wunschliste zu Wunschliste bleiben.',
       label: 'Vorname',
       add: 'Hinzufügen',
     },
@@ -126,13 +127,13 @@ export default {
   elsewhere: {
     title: 'Was ich anderswo schenke',
     gifts: { one: '{count} Geschenk', other: '{count} Geschenke' },
-    lists: { one: '{count} Liste', other: '{count} Listen' },
+    lists: { one: '{count} Wunschliste', other: '{count} Wunschlisten' },
     line: 'Am {date} · du schenkst: {gifts}',
     lineNoDate: 'Du schenkst: {gifts}',
   },
   accountCreated: {
     title: 'Gespeichert',
-    body: 'Mit deiner Adresse wurde ein Konto erstellt, damit du deine Liste wiederfindest.',
+    body: 'Mit deiner Adresse wurde ein Konto erstellt, damit du deine Wunschliste wiederfindest.',
     ok: 'Verstanden',
   },
   sharing: {
@@ -140,7 +141,7 @@ export default {
     draftHint: 'Noch sieht sie niemand',
     publish: 'Veröffentlichen',
     publishTitle: 'Veröffentlichen für …',
-    whoTitle: 'Wer sieht die Liste?',
+    whoTitle: 'Wer sieht die Wunschliste?',
     nobody: 'Niemand',
     nobodyHint: 'Entwurf: nur du siehst sie',
     link: 'Alle mit dem Link',
@@ -166,14 +167,14 @@ export default {
     changeLink: 'Link ändern',
     renew: {
       title: 'Link ändern?',
-      body: 'Der alte Link funktioniert nicht mehr: Du musst den neuen schicken. Wer schon ein Geschenk abgehakt hat, behält die Liste.',
+      body: 'Der alte Link funktioniert nicht mehr: Du musst den neuen schicken. Wer schon ein Geschenk abgehakt hat, behält die Wunschliste.',
       submit: 'Ändern',
     },
     narrow: {
       title: '„{name}“ entfernen?',
       members: {
-        one: 'Sein Mitglied sieht deine Liste nicht mehr.',
-        other: 'Seine {count} Mitglieder sehen deine Liste nicht mehr.',
+        one: 'Sein Mitglied sieht deine Wunschliste nicht mehr.',
+        other: 'Seine {count} Mitglieder sehen deine Wunschliste nicht mehr.',
       },
       claimersOf: {
         one: '{count} von ihnen hat ein Geschenk abgehakt und kann sie nicht mehr öffnen. Das Geschenk bleibt geplant.',
@@ -181,31 +182,31 @@ export default {
           '{count} von ihnen haben ein Geschenk abgehakt und können sie nicht mehr öffnen. Ihre Geschenke bleiben geplant.',
       },
       claimers: {
-        one: '{count} Person hat ein Geschenk abgehakt und kann die Liste nicht mehr öffnen. Das Geschenk bleibt vorgesehen.',
+        one: '{count} Person hat ein Geschenk abgehakt und kann die Wunschliste nicht mehr öffnen. Das Geschenk bleibt vorgesehen.',
         other:
-          '{count} Personen haben ein Geschenk abgehakt und können die Liste nicht mehr öffnen. Ihre Geschenke bleiben vorgesehen.',
+          '{count} Personen haben ein Geschenk abgehakt und können die Wunschliste nicht mehr öffnen. Ihre Geschenke bleiben vorgesehen.',
       },
       stageMembers: {
-        one: '{count} Mitglied sieht deine Liste nicht mehr.',
-        other: '{count} Mitglieder sehen deine Liste nicht mehr.',
+        one: '{count} Mitglied sieht deine Wunschliste nicht mehr.',
+        other: '{count} Mitglieder sehen deine Wunschliste nicht mehr.',
       },
       toDraft: 'Zurück zum Entwurf?',
       toDraftSubmit: 'Zurück zum Entwurf',
-      toMembers: 'Die Liste nur für die Mitglieder?',
+      toMembers: 'Die Wunschliste nur für die Mitglieder?',
       toMembersSubmit: 'Nur für die Mitglieder',
       submit: 'Entfernen',
     },
     closed: {
-      loginTitle: 'Diese Liste ist nicht für alle offen',
+      loginTitle: 'Diese Wunschliste ist nicht für alle offen',
       loginBody:
         'Wenn sie mit dir geteilt wurde, melde dich an, um sie zu öffnen.',
       login: 'Anmelden',
-      title: 'Diese Liste ist nicht mit dir geteilt',
+      title: 'Diese Wunschliste ist nicht mit dir geteilt',
       body: 'Bitte die Person, die dir den Link geschickt hat, sie für dich zu öffnen.',
     },
   },
   settings: {
-    title: 'Einstellungen der Liste',
+    title: 'Einstellungen der Wunschliste',
     holders: 'Wer sie führt',
     visibleIn: 'Sie ist sichtbar in',
     remove: 'Entfernen',
@@ -224,9 +225,9 @@ export default {
     },
   },
   delete: {
-    row: 'Liste löschen',
+    row: 'Wunschliste löschen',
     title: '„{title}“ löschen?',
-    titleUntitled: 'Diese Liste löschen?',
+    titleUntitled: 'Diese Wunschliste löschen?',
     ideas: {
       one: 'Ihre Geschenkidee wird gelöscht.',
       other: 'Ihre {count} Geschenkideen werden gelöscht.',
@@ -240,16 +241,16 @@ export default {
     holders: 'Sie verschwindet auch für {names}.',
     people: 'Die Personen bleiben bei „Meine Leute“, mit ihrer Seite.',
     final: 'Das lässt sich nicht rückgängig machen.',
-    confirm: 'Liste löschen',
-    done: 'Liste gelöscht',
+    confirm: 'Wunschliste löschen',
+    done: 'Wunschliste gelöscht',
   },
   single: {
-    pill: 'Eine Liste ohne Personen',
+    pill: 'Eine Wunschliste ohne Personen',
     pillHelp:
-      'Für eine Hochzeit oder eine Einweihungsfeier, „Eine Liste ohne Personen“: die Ideen, eine unter der anderen.',
+      'Für eine Hochzeit oder eine Einweihungsfeier, „Eine Wunschliste ohne Personen“: die Geschenkideen, eine unter der anderen.',
     onePerson: 'Eine Person',
     sorted:
-      'Die Liste wird dann nach Personen geordnet. Die schon geschriebenen Ideen gehen an die erste.',
+      'Die Wunschliste wird dann nach Personen geordnet. Die schon geschriebenen Geschenkideen gehen an die erste.',
     firstIdea: 'Eine Idee…',
     offListAction: 'Ich schenke etwas anderes',
     forGiving: 'Du schenkst es',
@@ -264,9 +265,9 @@ export default {
     resume: 'Ohne Personen',
   },
   resume: {
-    noIdeas: 'keine Idee zu übernehmen',
-    title: 'Von einer Liste ausgehen',
-    untitled: 'Liste ohne Namen',
+    noIdeas: 'keine Geschenkidee zu übernehmen',
+    title: 'Von einer Wunschliste ausgehen',
+    untitled: 'Wunschliste ohne Namen',
     names: {
       me: 'Ich',
       one: '{a}',
@@ -280,17 +281,17 @@ export default {
       threeMe: '{a}, {b} und ich',
     },
     ideas: {
-      one: '{count} noch nicht verschenkte Idee',
-      other: '{count} noch nicht verschenkte Ideen',
+      one: '{count} noch nicht verschenkte Geschenkidee',
+      other: '{count} noch nicht verschenkte Geschenkideen',
     },
-    help: 'Du übernimmst die Personen und die Ideen, die niemand abgehakt hat. Die alte Liste ändert sich nicht.',
-    again: 'Diese Liste wieder aufnehmen',
+    help: 'Du übernimmst die Personen und die Geschenkideen, die niemand abgehakt hat. Die alte Wunschliste ändert sich nicht.',
+    again: 'Diese Wunschliste wieder aufnehmen',
     from: 'Übernommen von {title}.',
-    fromUntitled: 'Übernommen von einer anderen Liste.',
-    marksBefore: 'Die Ideen mit',
+    fromUntitled: 'Übernommen von einer anderen Wunschliste.',
+    marksBefore: 'Die Geschenkideen mit',
     marksAfter:
       'wurden nicht verschenkt: Behalte sie oder lösche sie. Nur du siehst diese Markierung.',
-    mark: 'Von der alten Liste übernommen',
+    mark: 'Von der alten Wunschliste übernommen',
   },
   // A list of a year over (ticket 119, V3ListeAnneePassee).
   past: {
@@ -300,20 +301,23 @@ export default {
       birth: 'Geburtsliste {year}',
       wedding: 'Hochzeitsliste {year}',
       housewarming: 'Einweihungsliste {year}',
-      other: 'Liste von {year}',
+      other: 'Wunschliste von {year}',
     },
     subtitle: 'Ein vergangenes Jahr',
   },
   holders: {
     here: 'Gerade da',
-    title: 'Wer die Liste führt',
+    title: 'Wer die Wunschliste führt',
     you: 'Das bist du',
     remove: '{name} entfernen',
-    leave: 'Diese Liste nicht mehr führen',
-    level: { manage: 'Verwaltet die Liste', write: 'Hilft beim Schreiben' },
+    leave: 'Diese Wunschliste nicht mehr führen',
+    level: {
+      manage: 'Verwaltet die Wunschliste',
+      write: 'Hilft beim Schreiben',
+    },
     levelHelp: {
-      write: 'Schreibt die Ideen auf und sieht, wer was schenkt.',
-      manage: 'Dazu: teilen, einladen, die Liste löschen.',
+      write: 'Schreibt die Geschenkideen auf und sieht, wer was schenkt.',
+      manage: 'Dazu: teilen, einladen, die Wunschliste löschen.',
     },
     levelOf: 'Die Stufe von {name}',
     invited: 'Eingeladen am {date} · gültig bis {until}',
@@ -331,11 +335,11 @@ export default {
     choice: {
       write: {
         title: 'Beim Schreiben helfen',
-        text: 'Schreibt und verbessert die Ideen von allen und sieht, wer was schenkt. Kann die Liste weder teilen noch jemanden einladen noch sie löschen.',
+        text: 'Schreibt und verbessert die Geschenkideen von allen und sieht, wer was schenkt. Kann die Wunschliste weder teilen noch jemanden einladen noch sie löschen.',
       },
       manage: {
-        title: 'Die Liste verwalten',
-        text: 'Alles, wie du: dazu den Link teilen, jemanden einladen oder entfernen, die Liste löschen.',
+        title: 'Die Wunschliste verwalten',
+        text: 'Alles, wie du: dazu den Link teilen, jemanden einladen oder entfernen, die Wunschliste löschen.',
       },
     },
     inviteName: '{name} einladen',
@@ -343,35 +347,35 @@ export default {
     inviteHelp:
       'Die Person bekommt eine E-Mail und kann ablehnen. Die Einladung gilt 7 Tage.',
     seesAll:
-      'Wer die Liste führt, sieht alles, auch was man ihm schenkt, wenn er darauf steht.',
-    alreadyHolder: 'Diese Person führt die Liste schon.',
+      'Wer die Wunschliste führt, sieht alles, auch was man ihm schenkt, wenn er darauf steht.',
+    alreadyHolder: 'Diese Person führt die Wunschliste schon.',
     alreadyInvited: 'Diese Adresse ist schon eingeladen.',
     invitedDone: 'Einladung gesendet',
     resent: 'Einladung erneut gesendet',
-    removed: '{name} führt die Liste nicht mehr',
-    left: 'Du führst diese Liste nicht mehr',
-    lastManager: 'Jemand muss die Liste verwalten.',
-    notManager: 'Das können nur die, die die Liste verwalten.',
+    removed: '{name} führt die Wunschliste nicht mehr',
+    left: 'Du führst diese Wunschliste nicht mehr',
+    lastManager: 'Jemand muss die Wunschliste verwalten.',
+    notManager: 'Das können nur die, die die Wunschliste verwalten.',
   },
   // The email to someone a list is shared with by their address (ticket
   // 117, V3ListePartageEmail).
   // « Inviter quelqu'un » to see a list (ticket 117, V3ListeInviter):
   // into its event, by it.
   sharedEmail: {
-    subject: '{by} hat die Liste „{title}“ mit dir geteilt',
+    subject: '{by} hat die Wunschliste „{title}“ mit dir geteilt',
     hello: 'Hallo,',
     intro:
-      '{by} hat die Wunschliste „{title}“ mit dir geteilt. Hake an, was du schenkst, dann hat niemand dieselbe Idee.',
-    action: 'Zur Liste:',
+      '{by} hat die Wunschliste „{title}“ mit dir geteilt. Hake an, was du schenkst, dann hat niemand dieselbe Geschenkidee.',
+    action: 'Zur Wunschliste:',
   },
   inviteEmail: {
-    subject: '{by} lädt dich ein, die Liste „{title}“ mitzuführen',
+    subject: '{by} lädt dich ein, die Wunschliste „{title}“ mitzuführen',
     hello: 'Hallo,',
     intro: {
       write:
-        '{by} lädt dich ein, die Geschenkliste „{title}“ mitzuführen: die Ideen von allen aufschreiben und sehen, wer was schenkt.',
+        '{by} lädt dich ein, die Wunschliste „{title}“ mitzuführen: die Geschenkideen von allen aufschreiben und sehen, wer was schenkt.',
       manage:
-        '{by} lädt dich ein, die Geschenkliste „{title}“ mitzuführen: die Ideen von allen aufschreiben, sehen, wer was schenkt, und sie verwalten (den Link teilen, jemanden einladen, sie löschen).',
+        '{by} lädt dich ein, die Wunschliste „{title}“ mitzuführen: die Geschenkideen von allen aufschreiben, sehen, wer was schenkt, und sie verwalten (den Link teilen, jemanden einladen, sie löschen).',
     },
     action: 'Einladung ansehen:',
     until: 'Sie gilt 7 Tage, bis zum {date}. Du kannst sie auch ablehnen.',
@@ -380,15 +384,16 @@ export default {
     pageTitle: 'Einladung',
     title: '{by} lädt dich ein',
     titleNamed: '{name}, {by} lädt dich ein',
-    list: 'Die Liste „{title}“ mit {by} führen',
+    list: 'Die Wunschliste „{title}“ mit {by} führen',
     writes: 'Du schreibst und verbesserst die Geschenkideen von allen.',
     sees: 'Du siehst, wer was schenkt.',
     notManaging:
-      'Die Liste teilen, jemanden einladen, sie löschen: Das bleibt bei {by}.',
+      'Die Wunschliste teilen, jemanden einladen, sie löschen: Das bleibt bei {by}.',
     managing:
-      'Du kannst die Liste teilen, jemanden einladen und sie löschen, wie {by}.',
+      'Du kannst die Wunschliste teilen, jemanden einladen und sie löschen, wie {by}.',
     firstName: 'Dein Vorname',
-    firstNameHelp: 'Sehen die, mit denen du eine Liste führst oder wichtelst.',
+    firstNameHelp:
+      'Sehen die, mit denen du eine Wunschliste führst oder wichtelst.',
     address:
       'Dein Konto wird mit der Adresse {email} angelegt, an die die Einladung ging. Sonst ist nichts auszufüllen.',
     acceptCreate: 'Annehmen und mein Konto anlegen',
@@ -397,16 +402,16 @@ export default {
     notYou:
       'Du bist nicht {name}? Dieser Link gehört jemand anderem: Öffne ihn nicht an dessen Stelle.',
     about:
-      'Under the Tree ist eine kostenlose App ohne Werbung, um Geschenklisten zu führen und unter Nahestehenden auszulosen.',
+      'Under the Tree ist eine kostenlose App ohne Werbung, um Wunschlisten zu führen und unter Nahestehenden auszulosen.',
     aboutRest:
-      ' ist eine kostenlose App ohne Werbung, um Geschenklisten zu führen und unter Nahestehenden auszulosen.',
+      ' ist eine kostenlose App ohne Werbung, um Wunschlisten zu führen und unter Nahestehenden auszulosen.',
     expired:
       'Diese Einladung gilt nicht mehr. Bitte {by}, sie dir erneut zu senden.',
     declined: 'Du hast diese Einladung abgelehnt.',
     declinedHelp:
       '{by} sieht das, ohne den Grund zu erfahren. Wenn du es dir anders überlegst, bitte um eine neue Einladung.',
     accepted: 'Du hast diese Einladung schon angenommen.',
-    acceptedHelp: 'Melde dich an, um die Liste „{title}“ zu öffnen.',
+    acceptedHelp: 'Melde dich an, um die Wunschliste „{title}“ zu öffnen.',
     login: 'Anmelden',
     unknown: 'Dieser Einladungslink funktioniert nicht mehr.',
     unknownHelp:
@@ -415,9 +420,12 @@ export default {
   family: {
     title: 'Meine Leute',
     intro:
-      'Die Menschen, für die du Geschenklisten führst. Nur du siehst sie hier.',
-    onLists: { one: 'auf {count} Liste', other: 'auf {count} Listen' },
-    onNone: 'auf keiner Liste',
+      'Die Menschen, für die du Wunschlisten führst. Nur du siehst sie hier.',
+    onLists: {
+      one: 'auf {count} Wunschliste',
+      other: 'auf {count} Wunschlisten',
+    },
+    onNone: 'auf keiner Wunschliste',
     add: 'Jemanden hinzufügen',
     help: 'Tippe auf eine Person, um ihre Seite zu ändern oder sie zu löschen.',
     remove: {
@@ -425,13 +433,13 @@ export default {
       noMore: '{name} wird bei „Jemanden hinzufügen“ nicht mehr vorgeschlagen.',
       erased: 'Seite und Geschmack werden gelöscht.',
       lists: {
-        one: '{name} steht auf {count} Liste, {titles}.',
-        other: '{name} steht auf {count} Listen: {titles}.',
+        one: '{name} steht auf {count} Wunschliste, {titles}.',
+        other: '{name} steht auf {count} Wunschlisten: {titles}.',
       },
       listTitle: '„{title}“',
       ideas: {
-        one: 'Die Idee verschwindet von dort.',
-        other: 'Die {count} Ideen verschwinden von dort.',
+        one: 'Die Geschenkidee verschwindet von dort.',
+        other: 'Die {count} Geschenkideen verschwinden von dort.',
       },
       planned: {
         one: '{count} schon geplantes Geschenk geht verloren.',
@@ -439,7 +447,7 @@ export default {
       },
       final: 'Das ist endgültig.',
       rather:
-        'Um die Person nur von einer Liste zu nehmen und bei deinen Leuten zu behalten, wähle lieber „Von dieser Liste nehmen“.',
+        'Um die Person nur von einer Wunschliste zu nehmen und bei deinen Leuten zu behalten, wähle lieber „Von dieser Wunschliste nehmen“.',
       confirm: '{name} löschen',
     },
   },
@@ -466,9 +474,9 @@ export default {
       emailField: 'E-Mail-Adresse',
       emailPlaceholder: 'vorname@beispiel.de',
       emailHelp:
-        'Freiwillig. Mit einem Konto unter dieser Adresse kann {name} die eigenen Ideen auf deinen Listen aufschreiben.',
+        'Freiwillig. Mit einem Konto unter dieser Adresse kann {name} die eigenen Geschenkideen auf deinen Wunschlisten aufschreiben.',
       emailLinked:
-        'Auf deinen Listen kann {name} die eigenen Ideen aufschreiben, ohne zu sehen, wer was schenkt.',
+        'Auf deinen Wunschlisten kann {name} die eigenen Geschenkideen aufschreiben, ohne zu sehen, wer was schenkt.',
       or: 'oder',
       counter: '{count} / {max}',
     },
@@ -500,10 +508,10 @@ export default {
     secret: {
       me: {
         title: 'Dein Teil',
-        body: 'Das bist du auf der Liste. Was du hier schreibst, sehen die anderen, sobald die Liste veröffentlicht ist.',
+        body: 'Das bist du auf der Wunschliste. Was du hier schreibst, sehen die anderen, sobald die Wunschliste veröffentlicht ist.',
       },
       line: {
-        title: 'Eine Idee pro Zeile',
+        title: 'Eine Geschenkidee pro Zeile',
         body: 'Füge einen Link hinzu, wenn du das Teil gefunden hast.',
       },
       share: {
@@ -515,11 +523,11 @@ export default {
         body: 'Tipp einen Text an, um ihn zu ändern.',
       },
       resume: {
-        title: 'Deine Ideen von vorher',
+        title: 'Deine Geschenkideen von vorher',
         body: 'Übernimm die, die niemand geschenkt hat.',
       },
       add: {
-        title: 'Eine Liste für mehrere',
+        title: 'Eine Wunschliste für mehrere',
         body: 'Füge deine Kinder oder jemand Nahestehendes hinzu: Jede Person hat ihren Teil.',
       },
     },
@@ -538,7 +546,7 @@ export default {
       },
     },
     firstLine: {
-      title: 'Eine Idee pro Zeile',
+      title: 'Eine Geschenkidee pro Zeile',
       body: 'Füge einen Link hinzu, wenn du das Teil gefunden hast.',
     },
   },
@@ -549,7 +557,7 @@ export default {
     star: { one: '{count} Stern', other: '{count} Sterne' },
     stars: 'Wunsch: {count} von 3',
     toTitle: 'Zur Überschrift machen',
-    toIdea: 'Wieder zur Idee machen',
+    toIdea: 'Wieder zur Geschenkidee machen',
     up: 'Nach oben',
     down: 'Nach unten',
     moveTo: 'Verschieben zu…',
@@ -557,12 +565,12 @@ export default {
     remove: 'Zeile löschen',
   },
   visitor: {
-    wholeList: 'Die ganze Liste',
-    filterLabel: 'Was du von der Liste siehst',
+    wholeList: 'Die ganze Wunschliste',
+    filterLabel: 'Was du von der Wunschliste siehst',
     ideaForMe: 'Eine Idee für dich…',
     anotherForMe: 'Noch eine Idee für dich…',
-    holder: 'Die Liste von {name}',
-    holderOn: '{date} · die Liste von {name}',
+    holder: 'Die Wunschliste von {name}',
+    holderOn: '{date} · die Wunschliste von {name}',
     heldBy: {
       one: 'Geführt von {a}',
       two: 'Geführt von {a} und {b}',
@@ -572,16 +580,16 @@ export default {
         other: 'Geführt von {a}, {b} und {count} weiteren',
       },
     },
-    youHold: 'Du führst diese Liste: Du siehst, wer was schenkt.',
+    youHold: 'Du führst diese Wunschliste: Du siehst, wer was schenkt.',
     follow: {
-      bell: 'Dieser Liste folgen',
-      bellOn: 'Was du auf dieser Liste verfolgst',
-      title: 'Über neue Ideen informieren',
-      wholeList: 'Die ganze Liste',
-      on: 'Du wirst über neue Ideen informiert.',
-      off: 'Du folgst dieser Liste nicht mehr.',
+      bell: 'Dieser Wunschliste folgen',
+      bellOn: 'Was du auf dieser Wunschliste verfolgst',
+      title: 'Über neue Geschenkideen informieren',
+      wholeList: 'Die ganze Wunschliste',
+      on: 'Du wirst über neue Geschenkideen informiert.',
+      off: 'Du folgst dieser Wunschliste nicht mehr.',
     },
-    openDoc: 'Meine Liste bearbeiten',
+    openDoc: 'Meine Wunschliste bearbeiten',
     giving: 'Du schenkst es',
     taken: 'Vergeben',
     takenNow: 'Jemand hat es gerade abgehakt: Es ist schon vergeben.',
@@ -589,12 +597,12 @@ export default {
     and: 'und',
     join: 'Mitmachen',
     joined: 'Du machst mit',
-    surprise: 'Ein Überraschungsgeschenk, nicht auf der Liste',
-    myOffList: 'Du schenkst, nicht auf der Liste: {text}',
+    surprise: 'Ein Überraschungsgeschenk, nicht auf der Wunschliste',
+    myOffList: 'Du schenkst, nicht auf der Wunschliste: {text}',
     offListAction: 'Ich schenke {name} etwas anderes',
     tick: 'Ich schenke es: {idea}',
     untick: 'Ich schenke es nicht mehr: {idea}',
-    gone: 'Dieser Link funktioniert nicht mehr. Frag nach dem neuen, wer die Liste führt.',
+    gone: 'Dieser Link funktioniert nicht mehr. Frag nach dem neuen, wer die Wunschliste führt.',
   },
   claim: {
     noted: '{idea}: notiert',
@@ -615,15 +623,15 @@ export default {
     anonymous: 'Ich schenke es allein, anonym',
     anonymousHelp: 'Niemand weiß, dass du es bist, nicht einmal {name}.',
     anonymousMode:
-      'Anonymer Modus ist an. Für eine andere Wahl schalte ihn oben in der Liste aus.',
+      'Anonymer Modus ist an. Für eine andere Wahl schalte ihn oben in der Wunschliste aus.',
     anonymousModeJoin:
-      'Anonymer Modus ist an: Mitmachen würde deinen Vornamen zeigen. Schalte ihn oben in der Liste aus, um mitzumachen.',
+      'Anonymer Modus ist an: Mitmachen würde deinen Vornamen zeigen. Schalte ihn oben in der Wunschliste aus, um mitzumachen.',
     group: 'Wir schenken es gemeinsam',
     groupHelp: 'Andere können mitmachen und sehen deinen Vornamen.',
     howLabel: 'Wie du es schenkst',
     visible: 'Dein Vorname wird sichtbar',
     visibleHelp:
-      'für alle, die die Liste öffnen, damit sie mitmachen können. Das Geld regelt ihr untereinander.',
+      'für alle, die die Wunschliste öffnen, damit sie mitmachen können. Das Geld regelt ihr untereinander.',
     noteLabel: 'Ein Wort an sie',
     optional: '(optional)',
     notePlaceholder: 'Ich kaufe es, teilen wir?',
@@ -642,7 +650,7 @@ export default {
     joinVisible: 'Wenn du mitmachst,',
     joinVisibleBold: 'wird dein Vorname sichtbar',
     joinVisibleEnd:
-      'für alle, die die Liste öffnen. Die App regelt kein Geld: Ihr klärt das untereinander.',
+      'für alle, die die Wunschliste öffnen. Die App regelt kein Geld: Ihr klärt das untereinander.',
     participate: 'Ich mache mit',
     notThisTime: 'Diesmal nicht',
   },
@@ -665,7 +673,7 @@ export default {
     several: 'Mehrere',
     people: 'Wer es schenkt',
     me: 'Ich',
-    holdsWithYou: 'Führt die Liste mit dir',
+    holdsWithYou: 'Führt die Wunschliste mit dir',
     noEmail: 'Keine E-Mail-Adresse',
     someoneElse: 'Jemand anderes …',
     open: 'Andere können noch mitmachen',
@@ -695,18 +703,18 @@ export default {
   mode: {
     title: 'Anonymer Modus',
     why: 'Warum?',
-    off: 'Aus: Wenn du ein Geschenk abhakst, sehen die, die die Liste führen, deinen Vornamen. Die anderen sehen nur, dass es vergeben ist.',
-    on: 'An: Wenn du ein Geschenk abhakst, sieht niemand deinen Vornamen, auch nicht die, die die Liste führen. Sie sehen „Anonym“.',
+    off: 'Aus: Wenn du ein Geschenk abhakst, sehen die, die die Wunschliste führen, deinen Vornamen. Die anderen sehen nur, dass es vergeben ist.',
+    on: 'An: Wenn du ein Geschenk abhakst, sieht niemand deinen Vornamen, auch nicht die, die die Wunschliste führen. Sie sehen „Anonym“.',
     noticeTitle: 'Wir haben den anonymen Modus für dich aktiviert',
     noticeBody:
-      'Du schenkst beim Wichteln jemandem von dieser Liste etwas: Deine Häkchen verraten deinen Vornamen nicht. Du kannst ihn oben ausschalten, etwa um auch ein Geschenk unter deinem Vornamen zu machen.',
+      'Du schenkst beim Wichteln jemandem von dieser Wunschliste etwas: Deine Häkchen verraten deinen Vornamen nicht. Du kannst ihn oben ausschalten, etwa um auch ein Geschenk unter deinem Vornamen zu machen.',
     understood: 'Verstanden',
   },
   login: {
     title: 'Deine E-Mail-Adresse, zum Abhaken',
     titleFollow: 'Deine E-Mail-Adresse, um zu folgen',
     introFollow:
-      'Sie dient dazu, dich über neue Ideen zu benachrichtigen, so wie du es wählst. Kein Passwort: Du bekommst einen Link.',
+      'Sie dient dazu, dich über neue Geschenkideen zu benachrichtigen, so wie du es wählst. Kein Passwort: Du bekommst einen Link.',
     intro:
       'Damit findest du wieder, was du abgehakt hast, und kannst es zurücknehmen. Kein Passwort: Du bekommst einen Link.',
     email: 'E-Mail-Adresse',
@@ -719,7 +727,7 @@ export default {
   },
   offList: {
     inlineHint:
-      '{name} liest diese Worte. Die anderen sehen nur „Ein Überraschungsgeschenk, nicht auf der Liste“.',
+      '{name} liest diese Worte. Die anderen sehen nur „Ein Überraschungsgeschenk, nicht auf der Wunschliste“.',
   },
   // The note after the first tick (Correction 30).
   guide: {

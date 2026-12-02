@@ -31,7 +31,7 @@ export default {
     body: 'Die Auslosung beim Wichteln von {groupName} ({editionLabel}) ist schon gemacht, außerhalb der App. Für alles Weitere treffen wir uns in der App.',
     how: 'So geht’s: Auf deiner Seite sagst du, wen du beschenkst. Deine Antwort bleibt geheim, niemand sonst sieht sie.',
     hints:
-      'Du kannst schon jetzt deine Wunschliste für die Person schreiben, die dich beschenkt. Sobald alle geantwortet haben, liest jeder die Liste der Person, die er beschenkt: Fehlt eine einzige Antwort, bleiben die Listen zu.',
+      'Du kannst schon jetzt deine Wunschliste für die Person schreiben, die dich beschenkt. Sobald alle geantwortet haben, liest jeder die Wunschliste der Person, die er beschenkt: Fehlt eine einzige Antwort, bleiben die Wunschlisten zu.',
     game: '🔍 Und zum Spaß: Rate den Wichtel, ein Tippspiel, bei dem jeder rät, wer ihn beschenkt. Antwort am großen Tag!',
     cta: 'Dein persönlicher Link, zum Antworten:',
     subject: 'Wen beschenkst du, {firstName}?',

@@ -1,7 +1,7 @@
 // Gift lists (README 22.19, lots 21 and 22). See the French file.
 export default {
   home: {
-    title: 'Lists',
+    title: 'Gift lists',
     on: '{date}',
     untitled: 'Untitled',
   },
@@ -11,19 +11,19 @@ export default {
       placed: '{name}, position {position} of {count}',
       up: 'Move up',
       down: 'Move down',
-      ideas: { one: '{count} idea', other: '{count} ideas' },
-      changed: 'The list changed meanwhile: try again.',
+      ideas: { one: '{count} gift idea', other: '{count} gift ideas' },
+      changed: 'The gift list changed meanwhile: try again.',
     },
-    holdersWith: 'You hold this list with {names}.',
-    holdersAlone: 'Hold this list with others',
+    holdersWith: 'You hold this gift list with {names}.',
+    holdersAlone: 'Hold this gift list with others',
     personMenu: 'Options for {name}',
     myPage: 'My page and tastes',
     personPage: 'Their page and tastes',
-    removeFromList: 'Remove from this list',
+    removeFromList: 'Remove from this gift list',
     deleteFromFamily: 'Delete from my people',
     deleteMember: 'Delete {name} from my people',
     memberDeleted: '{name} deleted from your people',
-    removed: '{name} removed from the list',
+    removed: '{name} removed from the gift list',
     removeLoses: {
       one: '{count} gift already planned will be lost.',
       other: '{count} gifts already planned will be lost.',
@@ -35,7 +35,7 @@ export default {
     noDate: 'No date',
     noteLabel: 'Your welcome note',
     noteDefault:
-      'A few ideas to save you the search. Tick what you give, and nobody will have the same idea. Got another one? It’s welcome.',
+      'A few gift ideas to save you the search. Tick what you give, and nobody will have the same gift idea. Got another one? It’s welcome.',
     noteAdd: 'Add a welcome note',
     plannedHolder: {
       one: '{count} gift already planned. Only you see the names.',
@@ -43,8 +43,8 @@ export default {
     },
     me: 'Me',
     meTag: '(me)',
-    drawTitle: 'Ideas for the Secret Santa',
-    drawTitleOf: 'Ideas for the Secret Santa ({name})',
+    drawTitle: 'Gift ideas for the Secret Santa',
+    drawTitleOf: 'Gift ideas for the Secret Santa ({name})',
     age: { one: '{count} year old', other: '{count} years old' },
     size: 'size {size}',
     shoe: 'shoe size {size}',
@@ -56,44 +56,45 @@ export default {
     unticked: '{name}’s tick removed',
     untickedAnonymous: 'Anonymous tick removed',
     offListNotice:
-      'This gift is not an idea of your list: {name} added it on their side, and only they can remove it.',
+      'This gift is not a gift idea of your gift list: {name} added it on their side, and only they can remove it.',
     offListNoticeAnonymous:
-      'This gift is not an idea of your list: someone added it on their side, and only they can remove it.',
-    offList: 'Not on the list: {text}',
+      'This gift is not a gift idea of your gift list: someone added it on their side, and only they can remove it.',
+    offList: 'Not on the gift list: {text}',
     anotherIdea: 'Another idea…',
     ideaFor: 'An idea for {name}…',
     ideaLabel: 'Idea for {name}',
     addSomeone: 'Add someone',
     someoneElse: 'Someone else',
-    allIn: 'All your people are already on the list.',
+    allIn: 'All your people are already on the gift list.',
     doubtMeTitle: '{name}, is that you?',
     doubtSameTitle: '{name}, is that the same person?',
-    doubtOnList: '{name} is already on the list.',
+    doubtOnList: '{name} is already on the gift list.',
     doubtYesMe: 'Yes, that’s me',
     doubtYesSame: 'Yes, the same person',
     doubtNo: 'No, add them',
-    removePerson: 'Remove {name} from the list',
+    removePerson: 'Remove {name} from the gift list',
     removePersonConfirm:
-      'Remove {name} and their ideas from this list? {name} stays among your people.',
+      'Remove {name} and their gift ideas from this gift list? {name} stays among your people.',
     remove: 'Remove',
-    iconTitle: 'The list’s icon',
+    iconTitle: 'The gift list’s icon',
     changeIcon: 'Change the icon',
     addLink: 'Add a link',
     removeLink: 'Remove the link',
     removeLine: 'Delete',
     linkPlaceholder: 'Paste or type the address',
-    linkLabel: 'The link of this idea',
+    linkLabel: 'The link of this gift idea',
     linkInvalid:
       'This is not an address: it starts with https:// or looks like example.com.',
     confirmRemove: {
-      title: 'Delete this idea?',
-      body: 'Someone already ticked it: they won’t see it on the list any more.',
+      title: 'Delete this gift idea?',
+      body: 'Someone already ticked it: they won’t see it on the gift list any more.',
       keep: 'Keep it',
       remove: 'Delete',
     },
     newPerson: {
       title: 'Someone else',
-      description: 'They join your people, kept from one list to the next.',
+      description:
+        'They join your people, kept from one gift list to the next.',
       label: 'First name',
       add: 'Add',
     },
@@ -124,13 +125,13 @@ export default {
   elsewhere: {
     title: 'What I’m giving elsewhere',
     gifts: { one: '{count} gift', other: '{count} gifts' },
-    lists: { one: '{count} list', other: '{count} lists' },
+    lists: { one: '{count} gift list', other: '{count} gift lists' },
     line: '{date} · you give: {gifts}',
     lineNoDate: 'You give: {gifts}',
   },
   accountCreated: {
     title: 'It’s saved',
-    body: 'An account was created with your address, to find your list again.',
+    body: 'An account was created with your address, to find your gift list again.',
     ok: 'Got it',
   },
   sharing: {
@@ -138,7 +139,7 @@ export default {
     draftHint: 'Nobody sees it yet',
     publish: 'Publish',
     publishTitle: 'Publish for…',
-    whoTitle: 'Who sees the list?',
+    whoTitle: 'Who sees the gift list?',
     nobody: 'Nobody',
     nobodyHint: 'Draft: only you see it',
     link: 'Anyone with the link',
@@ -164,14 +165,14 @@ export default {
     changeLink: 'Change the link',
     renew: {
       title: 'Change the link?',
-      body: 'The old link will stop working: you will have to send the new one. Those who already ticked a gift keep the list.',
+      body: 'The old link will stop working: you will have to send the new one. Those who already ticked a gift keep the gift list.',
       submit: 'Change',
     },
     narrow: {
       title: 'Remove “{name}”?',
       members: {
-        one: 'Its member will no longer see your list.',
-        other: 'Its {count} members will no longer see your list.',
+        one: 'Its member will no longer see your gift list.',
+        other: 'Its {count} members will no longer see your gift list.',
       },
       claimersOf: {
         one: '{count} of them ticked a gift and will no longer be able to open it. Their gift is still planned.',
@@ -179,30 +180,30 @@ export default {
           '{count} of them ticked a gift and will no longer be able to open it. Their gifts are still planned.',
       },
       claimers: {
-        one: '{count} person ticked a gift and will no longer open the list. Their gift is still planned.',
+        one: '{count} person ticked a gift and will no longer open the gift list. Their gift is still planned.',
         other:
-          '{count} people ticked a gift and will no longer open the list. Their gifts are still planned.',
+          '{count} people ticked a gift and will no longer open the gift list. Their gifts are still planned.',
       },
       stageMembers: {
-        one: '{count} member will no longer see your list.',
-        other: '{count} members will no longer see your list.',
+        one: '{count} member will no longer see your gift list.',
+        other: '{count} members will no longer see your gift list.',
       },
       toDraft: 'Go back to a draft?',
       toDraftSubmit: 'Back to draft',
-      toMembers: 'Keep the list for the members?',
+      toMembers: 'Keep the gift list for the members?',
       toMembersSubmit: 'Keep for the members',
       submit: 'Remove',
     },
     closed: {
-      loginTitle: 'This list is not open to everyone',
+      loginTitle: 'This gift list is not open to everyone',
       loginBody: 'If it was shared with you, log in to open it.',
       login: 'Log in',
-      title: 'This list is not shared with you',
+      title: 'This gift list is not shared with you',
       body: 'Ask the person who sent you the link to open it to you.',
     },
   },
   settings: {
-    title: 'List settings',
+    title: 'Gift list settings',
     holders: 'Those who hold it',
     visibleIn: 'It is visible in',
     remove: 'Remove',
@@ -221,9 +222,9 @@ export default {
     },
   },
   delete: {
-    row: 'Delete the list',
+    row: 'Delete the gift list',
     title: 'Delete “{title}”?',
-    titleUntitled: 'Delete this list?',
+    titleUntitled: 'Delete this gift list?',
     ideas: {
       one: 'Its gift idea is erased.',
       other: 'Its {count} gift ideas are erased.',
@@ -237,16 +238,16 @@ export default {
     holders: 'It also goes for {names}.',
     people: 'The people stay among “My people”, with their page.',
     final: 'This cannot be undone.',
-    confirm: 'Delete the list',
-    done: 'List deleted',
+    confirm: 'Delete the gift list',
+    done: 'Gift list deleted',
   },
   single: {
-    pill: 'A list without people',
+    pill: 'A gift list without people',
     pillHelp:
-      'For a wedding or a housewarming, “A list without people”: the ideas, one under the other.',
+      'For a wedding or a housewarming, “A gift list without people”: the gift ideas, one under the other.',
     onePerson: 'A person',
     sorted:
-      'The list will then be sorted by person. The ideas already written will go to the first one.',
+      'The gift list will then be sorted by person. The gift ideas already written will go to the first one.',
     firstIdea: 'An idea…',
     offListAction: 'I’m giving something else',
     forGiving: 'You give it',
@@ -261,9 +262,9 @@ export default {
     resume: 'Without people',
   },
   resume: {
-    noIdeas: 'no idea to take up',
-    title: 'Start from a list',
-    untitled: 'Unnamed list',
+    noIdeas: 'no gift idea to take up',
+    title: 'Start from a gift list',
+    untitled: 'Unnamed gift list',
     names: {
       me: 'Me',
       one: '{a}',
@@ -277,40 +278,40 @@ export default {
       threeMe: '{a}, {b} and me',
     },
     ideas: {
-      one: '{count} idea not given yet',
-      other: '{count} ideas not given yet',
+      one: '{count} gift idea not given yet',
+      other: '{count} gift ideas not given yet',
     },
-    help: 'You take up the people and the ideas nobody ticked. The old list does not change.',
-    again: 'Take this list up again',
+    help: 'You take up the people and the gift ideas nobody ticked. The old gift list does not change.',
+    again: 'Take this gift list up again',
     from: 'Taken up from {title}.',
-    fromUntitled: 'Taken up from another list.',
-    marksBefore: 'The ideas marked',
+    fromUntitled: 'Taken up from another gift list.',
+    marksBefore: 'The gift ideas marked',
     marksAfter:
       'were not given: keep them or erase them. Only you see this mark.',
-    mark: 'Taken up from the old list',
+    mark: 'Taken up from the old gift list',
   },
   // A list of a year over (ticket 119, V3ListeAnneePassee).
   past: {
     title: {
-      christmas: 'Christmas list {year}',
-      birthday: 'Birthday list {year}',
-      birth: 'Baby list {year}',
-      wedding: 'Wedding list {year}',
-      housewarming: 'Housewarming list {year}',
-      other: 'List of {year}',
+      christmas: 'Christmas gift list {year}',
+      birthday: 'Birthday gift list {year}',
+      birth: 'Baby gift list {year}',
+      wedding: 'Wedding gift list {year}',
+      housewarming: 'Housewarming gift list {year}',
+      other: 'Gift list of {year}',
     },
     subtitle: 'A past year',
   },
   holders: {
     here: 'Here right now',
-    title: 'Those who hold the list',
+    title: 'Those who hold the gift list',
     you: 'That’s you',
     remove: 'Remove {name}',
-    leave: 'Stop holding this list',
-    level: { manage: 'Manages the list', write: 'Helps write' },
+    leave: 'Stop holding this gift list',
+    level: { manage: 'Manages the gift list', write: 'Helps write' },
     levelHelp: {
-      write: 'Writes the ideas and sees who gives what.',
-      manage: 'Also: share, invite, delete the list.',
+      write: 'Writes the gift ideas and sees who gives what.',
+      manage: 'Also: share, invite, delete the gift list.',
     },
     levelOf: '{name}’s level',
     invited: 'Invited on {date} · good until {until}',
@@ -328,11 +329,11 @@ export default {
     choice: {
       write: {
         title: 'Help write',
-        text: 'Adds and corrects everyone’s ideas, and sees who gives what. Cannot share the list, invite, or delete it.',
+        text: 'Adds and corrects everyone’s gift ideas, and sees who gives what. Cannot share the gift list, invite, or delete it.',
       },
       manage: {
-        title: 'Manage the list',
-        text: 'Everything, like you: also share the link, invite or remove someone, delete the list.',
+        title: 'Manage the gift list',
+        text: 'Everything, like you: also share the link, invite or remove someone, delete the gift list.',
       },
     },
     inviteName: 'Invite {name}',
@@ -340,35 +341,35 @@ export default {
     inviteHelp:
       'They get an email, and may decline. The invitation is good for 7 days.',
     seesAll:
-      'Those who hold the list see everything, including what they are given if they are on it.',
-    alreadyHolder: 'This person already holds the list.',
+      'Those who hold the gift list see everything, including what they are given if they are on it.',
+    alreadyHolder: 'This person already holds the gift list.',
     alreadyInvited: 'This address is already invited.',
     invitedDone: 'Invitation sent',
     resent: 'Invitation sent again',
-    removed: '{name} no longer holds the list',
-    left: 'You no longer hold this list',
-    lastManager: 'Someone has to manage the list.',
-    notManager: 'Only those who manage the list can do that.',
+    removed: '{name} no longer holds the gift list',
+    left: 'You no longer hold this gift list',
+    lastManager: 'Someone has to manage the gift list.',
+    notManager: 'Only those who manage the gift list can do that.',
   },
   // The email to someone a list is shared with by their address (ticket
   // 117, V3ListePartageEmail).
   // « Inviter quelqu'un » to see a list (ticket 117, V3ListeInviter):
   // into its event, by it.
   sharedEmail: {
-    subject: '{by} shared their list “{title}” with you',
+    subject: '{by} shared their gift list “{title}” with you',
     hello: 'Hello,',
     intro:
-      '{by} shared their gift list “{title}” with you. Tick what you give, and nobody will have the same idea.',
-    action: 'See the list:',
+      '{by} shared their gift list “{title}” with you. Tick what you give, and nobody will have the same gift idea.',
+    action: 'See the gift list:',
   },
   inviteEmail: {
-    subject: '{by} invites you to hold the list “{title}”',
+    subject: '{by} invites you to hold the gift list “{title}”',
     hello: 'Hello,',
     intro: {
       write:
-        '{by} invites you to hold the gift list “{title}” with them: write everyone’s ideas, and see who gives what.',
+        '{by} invites you to hold the gift list “{title}” with them: write everyone’s gift ideas, and see who gives what.',
       manage:
-        '{by} invites you to hold the gift list “{title}” with them: write everyone’s ideas, see who gives what, and manage it (share the link, invite someone, delete it).',
+        '{by} invites you to hold the gift list “{title}” with them: write everyone’s gift ideas, see who gives what, and manage it (share the link, invite someone, delete it).',
     },
     action: 'See the invitation:',
     until: 'It is good for 7 days, until {date}. You can also decline it.',
@@ -377,15 +378,16 @@ export default {
     pageTitle: 'Invitation',
     title: '{by} invites you',
     titleNamed: '{name}, {by} invites you',
-    list: 'Hold the list “{title}” with {by}',
+    list: 'Hold the gift list “{title}” with {by}',
     writes: 'You add and correct everyone’s gift ideas.',
     sees: 'You see who gives what.',
     notManaging:
-      'Sharing the list, inviting someone, deleting it: that stays with {by}.',
+      'Sharing the gift list, inviting someone, deleting it: that stays with {by}.',
     managing:
-      'You can share the list, invite someone and delete it, like {by}.',
+      'You can share the gift list, invite someone and delete it, like {by}.',
     firstName: 'Your first name',
-    firstNameHelp: 'Seen by those you hold a list or do a Secret Santa with.',
+    firstNameHelp:
+      'Seen by those you hold a gift list or do a Secret Santa with.',
     address:
       'Your account will be created at {email}, where you received the invitation. Nothing else to fill in.',
     acceptCreate: 'Accept, and create my account',
@@ -402,7 +404,7 @@ export default {
     declinedHelp:
       '{by} will see it, without knowing why. If you change your mind, ask them to invite you again.',
     accepted: 'You already accepted this invitation.',
-    acceptedHelp: 'Log in to open the list “{title}”.',
+    acceptedHelp: 'Log in to open the gift list “{title}”.',
     login: 'Log in',
     unknown: 'This invitation link no longer works.',
     unknownHelp:
@@ -411,8 +413,8 @@ export default {
   family: {
     title: 'My people',
     intro: 'The people you hold gift lists for. Only you see them here.',
-    onLists: { one: 'on {count} list', other: 'on {count} lists' },
-    onNone: 'on no list',
+    onLists: { one: 'on {count} gift list', other: 'on {count} gift lists' },
+    onNone: 'on no gift list',
     add: 'Add someone',
     help: 'Touch a person to change their page, or to delete them.',
     remove: {
@@ -420,13 +422,13 @@ export default {
       noMore: '{name} will no longer be offered in “Add someone”.',
       erased: 'Their page and tastes are erased.',
       lists: {
-        one: '{name} is on {count} list, {titles}.',
-        other: '{name} is on {count} lists: {titles}.',
+        one: '{name} is on {count} gift list, {titles}.',
+        other: '{name} is on {count} gift lists: {titles}.',
       },
       listTitle: '“{title}”',
       ideas: {
-        one: 'Their idea leaves it.',
-        other: 'Their {count} ideas leave them.',
+        one: 'Their gift idea leaves it.',
+        other: 'Their {count} gift ideas leave them.',
       },
       planned: {
         one: '{count} gift already planned is lost.',
@@ -434,7 +436,7 @@ export default {
       },
       final: 'This cannot be undone.',
       rather:
-        'To take them off one list only and keep them among your people, choose “Remove from this list” instead.',
+        'To take them off one gift list only and keep them among your people, choose “Remove from this gift list” instead.',
       confirm: 'Delete {name}',
     },
   },
@@ -461,9 +463,9 @@ export default {
       emailField: 'Email address',
       emailPlaceholder: 'firstname@example.com',
       emailHelp:
-        'Optional. With an account at this address, {name} will be able to write their own ideas on your lists.',
+        'Optional. With an account at this address, {name} will be able to write their own gift ideas on your gift lists.',
       emailLinked:
-        'On your lists, {name} can write their own ideas, without seeing who gives what.',
+        'On your gift lists, {name} can write their own gift ideas, without seeing who gives what.',
       or: 'or',
       counter: '{count} / {max}',
     },
@@ -495,10 +497,10 @@ export default {
     secret: {
       me: {
         title: 'Your part',
-        body: 'That’s you on the list. What you write here, the others will see once the list is published.',
+        body: 'That’s you on the gift list. What you write here, the others will see once the gift list is published.',
       },
       line: {
-        title: 'One idea per line',
+        title: 'One gift idea per line',
         body: 'Add a link if you found the item.',
       },
       share: {
@@ -510,11 +512,11 @@ export default {
         body: 'Tap a text to change it.',
       },
       resume: {
-        title: 'Your ideas from before',
+        title: 'Your gift ideas from before',
         body: 'Take back those nobody gave.',
       },
       add: {
-        title: 'A list for several',
+        title: 'A gift list for several',
         body: 'Add your children or someone close: each has their part.',
       },
     },
@@ -533,7 +535,7 @@ export default {
       },
     },
     firstLine: {
-      title: 'One idea per line',
+      title: 'One gift idea per line',
       body: 'Add a link if you found the item.',
     },
   },
@@ -544,7 +546,7 @@ export default {
     star: { one: '{count} star', other: '{count} stars' },
     stars: 'Wish: {count} of 3',
     toTitle: 'Make it a heading',
-    toIdea: 'Make it an idea again',
+    toIdea: 'Make it a gift idea again',
     up: 'Move up',
     down: 'Move down',
     moveTo: 'Move to…',
@@ -552,12 +554,12 @@ export default {
     remove: 'Delete the line',
   },
   visitor: {
-    wholeList: 'The whole list',
-    filterLabel: 'What you see of the list',
+    wholeList: 'The whole gift list',
+    filterLabel: 'What you see of the gift list',
     ideaForMe: 'An idea for you…',
     anotherForMe: 'Another idea for you…',
-    holder: '{name}’s list',
-    holderOn: '{date} · {name}’s list',
+    holder: '{name}’s gift list',
+    holderOn: '{date} · {name}’s gift list',
     heldBy: {
       one: 'Held by {a}',
       two: 'Held by {a} and {b}',
@@ -567,16 +569,16 @@ export default {
         other: 'Held by {a}, {b} and {count} others',
       },
     },
-    youHold: 'You hold this list: you see who gives what.',
+    youHold: 'You hold this gift list: you see who gives what.',
     follow: {
-      bell: 'Follow this list',
-      bellOn: 'What you follow on this list',
-      title: 'Tell me about new ideas',
-      wholeList: 'The whole list',
-      on: 'You’ll be told about new ideas.',
-      off: 'You no longer follow this list.',
+      bell: 'Follow this gift list',
+      bellOn: 'What you follow on this gift list',
+      title: 'Tell me about new gift ideas',
+      wholeList: 'The whole gift list',
+      on: 'You’ll be told about new gift ideas.',
+      off: 'You no longer follow this gift list.',
     },
-    openDoc: 'Edit my list',
+    openDoc: 'Edit my gift list',
     giving: 'You give it',
     taken: 'Taken',
     takenNow: 'Someone just ticked it: it’s already taken.',
@@ -584,12 +586,12 @@ export default {
     and: 'and',
     join: 'Join',
     joined: 'You’re in',
-    surprise: 'A surprise gift, not on the list',
-    myOffList: 'You give, not on the list: {text}',
+    surprise: 'A surprise gift, not on the gift list',
+    myOffList: 'You give, not on the gift list: {text}',
     offListAction: 'I’m giving {name} something else',
     tick: 'I give it: {idea}',
     untick: 'I no longer give it: {idea}',
-    gone: 'This link no longer works. Ask whoever holds the list for the new one.',
+    gone: 'This link no longer works. Ask whoever holds the gift list for the new one.',
   },
   claim: {
     noted: '{idea}: noted',
@@ -609,15 +611,15 @@ export default {
     anonymous: 'I give it alone, anonymously',
     anonymousHelp: 'Nobody knows it’s you, not even {name}.',
     anonymousMode:
-      'Anonymous mode is on. For another choice, turn it off at the top of the list.',
+      'Anonymous mode is on. For another choice, turn it off at the top of the gift list.',
     anonymousModeJoin:
-      'Anonymous mode is on: joining would show your first name. Turn it off at the top of the list to take part.',
+      'Anonymous mode is on: joining would show your first name. Turn it off at the top of the gift list to take part.',
     group: 'We give it together',
     groupHelp: 'Others can join you, and will see your first name.',
     howLabel: 'How you give it',
     visible: 'Your first name will be visible',
     visibleHelp:
-      'to those who open the list, so that they can join you. You sort out the money between you.',
+      'to those who open the gift list, so that they can join you. You sort out the money between you.',
     noteLabel: 'A word for them',
     optional: '(optional)',
     notePlaceholder: 'I’ll buy it, shall we share?',
@@ -635,7 +637,7 @@ export default {
     joinVisible: 'By joining,',
     joinVisibleBold: 'your first name will be visible',
     joinVisibleEnd:
-      'to those who open the list. The app doesn’t handle money: you sort it out between you.',
+      'to those who open the gift list. The app doesn’t handle money: you sort it out between you.',
     participate: 'I’m in',
     notThisTime: 'Not this time',
   },
@@ -658,7 +660,7 @@ export default {
     several: 'Several',
     people: 'Who’s giving it',
     me: 'Me',
-    holdsWithYou: 'Holds the list with you',
+    holdsWithYou: 'Holds the gift list with you',
     noEmail: 'No email address',
     someoneElse: 'Someone else…',
     open: 'Others can still join',
@@ -687,18 +689,18 @@ export default {
   mode: {
     title: 'Anonymous mode',
     why: 'Why?',
-    off: 'Off: when you tick a gift, those who hold the list see your first name. The others only see that it is taken.',
-    on: 'On: when you tick a gift, nobody sees your first name, not even those who hold the list. They see “Anonymous”.',
+    off: 'Off: when you tick a gift, those who hold the gift list see your first name. The others only see that it is taken.',
+    on: 'On: when you tick a gift, nobody sees your first name, not even those who hold the gift list. They see “Anonymous”.',
     noticeTitle: 'We turned anonymous mode on for you',
     noticeBody:
-      'You are giving a gift in a Secret Santa to someone on this list: your ticks will not say your first name. You can turn it off up there, for instance to also give a gift under your first name.',
+      'You are giving a gift in a Secret Santa to someone on this gift list: your ticks will not say your first name. You can turn it off up there, for instance to also give a gift under your first name.',
     understood: 'Got it',
   },
   login: {
     title: 'Your email address, to tick',
     titleFollow: 'Your email address, to follow',
     introFollow:
-      'It’s used to tell you about new ideas, the way you choose. No password: you get a link.',
+      'It’s used to tell you about new gift ideas, the way you choose. No password: you get a link.',
     intro:
       'It lets you find what you ticked and untick it. No password: you get a link.',
     email: 'Email address',
@@ -711,7 +713,7 @@ export default {
   },
   offList: {
     inlineHint:
-      '{name} will read these words. The others will only see “A surprise gift, not on the list”.',
+      '{name} will read these words. The others will only see “A surprise gift, not on the gift list”.',
   },
   // The note after the first tick (Correction 30).
   guide: {

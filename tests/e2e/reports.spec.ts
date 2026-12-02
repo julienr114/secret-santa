@@ -13,7 +13,8 @@ test.describe.configure({ mode: 'serial' });
 
 const SUPER = 'super-reports@example.com';
 const HOLDER = 'holder-reports@example.com';
-const REASON = 'La liste donne le prénom et l’âge d’un enfant sans accord.';
+const REASON =
+  'La liste de cadeaux donne le prénom et l’âge d’un enfant sans accord.';
 const state: { id: string; token: string; api?: APIRequestContext } = {
   id: '',
   token: '',
@@ -108,7 +109,9 @@ test('the report reaches the super-admin, who stops the public link', async ({
     'Le prénom de mon fils.',
   );
   await page
-    .getByRole('radio', { name: 'Arrêter le lien public de cette liste' })
+    .getByRole('radio', {
+      name: 'Arrêter le lien public de cette liste de cadeaux',
+    })
     .check();
   const send = page.getByTestId('report-decide');
   await expect(send).toBeDisabled();

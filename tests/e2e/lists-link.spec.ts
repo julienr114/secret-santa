@@ -209,7 +209,7 @@ test('something else, and what the holder sees', async ({ page }) => {
   await other.click();
   const line = page.getByTestId('off-list-line');
   await expect(line).toContainText(
-    'Camille lira ces mots. Les autres verront seulement « Un cadeau surprise, hors liste ».',
+    'Camille lira ces mots. Les autres verront seulement « Un cadeau surprise, hors liste de cadeaux ».',
   );
   await line.getByRole('button', { name: 'Supprimer' }).click();
   await expect(line).toHaveCount(0);
@@ -218,7 +218,7 @@ test('something else, and what the holder sees', async ({ page }) => {
   await page.getByTestId('off-list-field').press('Enter');
   await expect(page).toHaveURL(new RegExp(`/l/${state.token}$`));
   await expect(page.getByTestId('off-list')).toContainText(
-    'Tu offres hors liste : un jeu de société',
+    'Tu offres hors liste de cadeaux : un jeu de société',
   );
   // The list is among Tonton's.
   expect(await titlesOf(page.request)).toContain('Noël 2026');
@@ -232,7 +232,7 @@ test('something else, and what the holder sees', async ({ page }) => {
     '3 cadeaux déjà prévus. Toi seul vois les prénoms.',
   );
   await expect(page.getByTestId('holder-off-list')).toContainText(
-    'Hors liste : un jeu de société',
+    'Hors liste de cadeaux : un jeu de société',
   );
   await expect(page.getByTestId('holder-off-list')).toContainText('Tonton');
   // It cannot be unticked from here: touching it says why.
@@ -260,7 +260,7 @@ test('no longer public: the link says nothing of the list, the ticks stay', asyn
   await page.goto(`/l/${state.token}`);
   await hydrated(page);
   await expect(page.getByTestId('list-login')).toContainText(
-    'Cette liste n’est pas ouverte à tout le monde',
+    'Cette liste de cadeaux n’est pas ouverte à tout le monde',
   );
   await expect(page.getByTestId('list-login')).not.toContainText('Noël 2026');
   // The page to come back to is in the address, written as the router
@@ -278,7 +278,7 @@ test('no longer public: the link says nothing of the list, the ticks stay', asyn
   await page.goto(`/l/${state.token}`);
   await hydrated(page);
   await expect(page.getByTestId('list-closed')).toContainText(
-    'Cette liste n’est pas partagée avec toi',
+    'Cette liste de cadeaux n’est pas partagée avec toi',
   );
   expect(await titlesOf(page.request)).not.toContain('Noël 2026');
 
@@ -292,6 +292,6 @@ test('no longer public: the link says nothing of the list, the ticks stay', asyn
   await page.goto(`/l/${state.token}`);
   await hydrated(page);
   await expect(page.getByTestId('off-list')).toContainText(
-    'Tu offres hors liste : un jeu de société',
+    'Tu offres hors liste de cadeaux : un jeu de société',
   );
 });

@@ -122,7 +122,7 @@ test('a line just written moves before the server named it', async ({
   // The order waited for its name: no « la liste a changé », kept.
   await page.waitForTimeout(500);
   await expect(
-    page.getByText('La liste a changé', { exact: false }),
+    page.getByText('La liste de cadeaux a changé', { exact: false }),
   ).toHaveCount(0);
   await page.reload();
   await hydrated(page);

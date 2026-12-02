@@ -6,7 +6,7 @@ export default {
   name: {
     title: 'Wie heißt du?',
     label: 'Dein Vorname',
-    help: 'Deine Liebsten sehen ihn auf deinen Listen und in deinen Events.',
+    help: 'Deine Liebsten sehen ihn auf deinen Wunschlisten und in deinen Events.',
     submit: 'Weiter',
   },
   login: {
@@ -64,7 +64,7 @@ export default {
     title: 'Keine E-Mails mehr erhalten?',
     toBefore: 'Under the Tree schreibt nicht mehr an',
     toAfter:
-      ', egal welche Veranstaltung, welche Liste oder wer dich hinzufügt.',
+      ', egal welche Veranstaltung, welche Wunschliste oder wer dich hinzufügt.',
     links:
       'Deine persönlichen Links funktionieren weiter: Man kann sie dir anders schicken.',
     seen: 'Wer deine Adresse eingibt, sieht, dass du keine E-Mails mehr erhalten willst. Wann und warum, erfährt niemand.',
@@ -138,7 +138,7 @@ export default {
     tiles: {
       accounts: { one: 'Konto', other: 'Konten' },
       events: { one: 'Event', other: 'Events' },
-      lists: { one: 'Liste', other: 'Listen' },
+      lists: { one: 'Wunschliste', other: 'Wunschlisten' },
       emails: { one: 'E-Mail gesendet', other: 'E-Mails gesendet' },
     },
     tilesLine: {

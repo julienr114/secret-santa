@@ -6,12 +6,12 @@ export default {
     ideaLabel: 'Eine Geschenkidee',
     add: 'Hinzufügen',
     accountNote:
-      'Mit deiner Adresse {email} wird ein Konto erstellt, damit du deine Liste wiederfindest.',
-    title: 'Deine E-Mail-Adresse, um deine Liste zu schreiben',
+      'Mit deiner Adresse {email} wird ein Konto erstellt, damit du deine Wunschliste wiederfindest.',
+    title: 'Deine E-Mail-Adresse, um deine Wunschliste zu schreiben',
     label: 'Deine E-Mail-Adresse',
     submit: 'Bestätigen',
     confirm: 'Du bekommst einen Link, um sie zu bestätigen.',
-    sent: 'Link an {email} gesendet: Öffne ihn, um deine Liste zu schreiben. Schau auch im Spam nach.',
+    sent: 'Link an {email} gesendet: Öffne ihn, um deine Wunschliste zu schreiben. Schau auch im Spam nach.',
   },
   revealed: {
     bannerTitle: 'Die Auslosung ist kein Geheimnis mehr.',
@@ -41,7 +41,7 @@ export default {
     closedBody: 'Für dieses Jahr ist Schluss. Bis nächstes Jahr?',
     pageTitle: 'Wer beschenkt wen',
     pageBody:
-      'Die Auslosung wurde am {date} aufgedeckt. Alle Teilnehmenden sehen diese Liste.',
+      'Die Auslosung wurde am {date} aufgedeckt. Alle Teilnehmenden sehen diese Wunschliste.',
     listTitle: {
       one: 'Die Auslosung · {count} Teilnehmende',
       other: 'Die Auslosung · {count} Teilnehmende',
@@ -103,12 +103,13 @@ export default {
       body: 'Dein Umschlag ist noch da. Schau kurz, ob dir niemand über die Schulter guckt.',
       bodyHints:
         'Dein Umschlag ist noch da, samt Geschenkideen. Schau kurz, ob dir niemand über die Schulter guckt.',
-      newTitle: 'Neue Ideen warten auf dich',
+      newTitle: 'Neue Geschenkideen warten auf dich',
       newBody:
         'Die Person, die du beschenkst, hat seit deinem letzten Besuch welche hinterlassen. Schau kurz, ob dir niemand über die Schulter guckt.',
-      revealWithHints: 'Noch einmal sehen, wen ich beschenke, samt Ideen',
+      revealWithHints:
+        'Noch einmal sehen, wen ich beschenke, samt Geschenkideen',
       noHintsYet:
-        'Noch keine Ideen. Du kannst darum bitten, ohne dich zu verraten.',
+        'Noch keine Geschenkideen. Du kannst darum bitten, ohne dich zu verraten.',
       revealAgain: 'Noch einmal sehen, wen ich beschenke',
     },
     closed: {

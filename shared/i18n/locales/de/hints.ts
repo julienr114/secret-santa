@@ -47,7 +47,7 @@ export default {
       first: 'Überrasch mich',
       firstHelp: 'Ich lasse mich am großen Tag überraschen.',
       second: 'Lieber wissen',
-      secondHelp: 'Weiter unten gebe ich eine genaue Idee an.',
+      secondHelp: 'Weiter unten gebe ich eine genaue Geschenkidee an.',
     },
   },
   // The answers on the participant's own page, ending the sentence of
@@ -150,34 +150,34 @@ export default {
     giver: 'Falls nichts einfällt',
   },
   list: {
-    title: 'Meine Geschenkliste',
+    title: 'Meine Wunschliste',
   },
   result: {
     listOf: 'Die Wunschliste von {name}',
     newIdeas: {
-      one: '{count} neue Idee seit deinem letzten Besuch',
-      other: '{count} neue Ideen seit deinem letzten Besuch',
+      one: '{count} neue Geschenkidee seit deinem letzten Besuch',
+      other: '{count} neue Geschenkideen seit deinem letzten Besuch',
     },
     nothing: '{name} hat noch nichts geschrieben.',
     listHelp: 'Der anonyme Modus ist dort für dich aktiviert.',
     title: 'Damit du besser wählst',
-    ask: 'Um Ideen bitten',
+    ask: 'Um Geschenkideen bitten',
     askHint: 'Ohne zu verraten, dass es von dir kommt.',
     sent: 'Anfrage gesendet.',
     sentEmail:
       '{name} hat gerade eine E-Mail bekommen, ohne zu wissen, dass sie von dir kommt.',
     sentPage:
       '{name} sieht es beim Öffnen des eigenen Links, ohne zu wissen, dass es von dir kommt.',
-    willEmail: 'Du bekommst eine E-Mail, sobald Ideen da sind.',
+    willEmail: 'Du bekommst eine E-Mail, sobald Geschenkideen da sind.',
     willSee:
-      'Schau wieder hier vorbei: Die Ideen erscheinen, sobald sie da sind.',
+      'Schau wieder hier vorbei: Die Geschenkideen erscheinen, sobald sie da sind.',
   },
   request: {
-    title: '{name} um Ideen bitten?',
+    title: '{name} um Geschenkideen bitten?',
     bodyEmail:
       '{name} bekommt eine E-Mail mit der Bitte, Vorlieben zu notieren und was man besser meidet.',
     bodyPage:
-      '{name} sieht es auf der eigenen Ideen-Seite, mit der Bitte, Vorlieben zu notieren und was man besser meidet.',
+      '{name} sieht es auf der eigenen Geschenkideen-Seite, mit der Bitte, Vorlieben zu notieren und was man besser meidet.',
     anonymous: 'Dein Name erscheint nirgends',
     anonymousHelp: {
       one: 'Weder in der E-Mail noch im Protokoll noch für den Organisator.',
@@ -192,10 +192,10 @@ export default {
   },
   state: {
     hintsLeft: {
-      one: '{count} von {total} hat die Liste geschrieben',
-      other: '{count} von {total} haben ihre Liste geschrieben',
+      one: '{count} von {total} hat die Wunschliste geschrieben',
+      other: '{count} von {total} haben ihre Wunschliste geschrieben',
     },
-    left: 'Hat die Liste geschrieben',
+    left: 'Hat die Wunschliste geschrieben',
   },
   email: {
     request: {
@@ -203,7 +203,7 @@ export default {
       greeting: 'Hallo {name},',
       body: 'Die Person, die dich zu {edition} ({group}) beschenkt, weiß nicht, was sie wählen soll.',
       help: 'Hilf ihr: Schreib deine Wunschliste, oder ein paar Worte darüber, was du magst.',
-      cta: 'Meine Liste schreiben',
+      cta: 'Meine Wunschliste schreiben',
       anonymous:
         'Wir verraten dir nicht, wer fragt: Es ist Wichteln. Du bekommst diese Nachricht nur einmal.',
     },

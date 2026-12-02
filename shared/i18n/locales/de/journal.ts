@@ -148,7 +148,8 @@ export default {
       title: 'Zugriff im Notfall',
       happened:
         'Der Organisator hat nachgesehen, wen {name} beschenkt. Er hat nur dieses eine Ergebnis gesehen.',
-      forOthers: 'Nichts: Dein Umschlag und deine Ideen wurden nicht gesehen.',
+      forOthers:
+        'Nichts: Dein Umschlag und deine Geschenkideen wurden nicht gesehen.',
       forMe:
         'Er weiß, wen du beschenkst. Sonst hat es niemand gesehen, und dein Umschlag ändert sich nicht.',
       why: 'Bei Zweifel oder Streit muss man nachprüfen können. Der Organisator muss einen Satz abschreiben und akzeptieren, dass alle Mitglieder es erfahren.',

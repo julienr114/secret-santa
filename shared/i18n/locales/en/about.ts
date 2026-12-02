@@ -9,7 +9,7 @@ export default {
   whyCheat:
     'At home, everyone cheats a little. I needed a draw that the person organising doesn’t look at, except as a last resort, and a journal where everything shows.',
   whyLists:
-    'For gift lists, I kept a page by hand every year. It became the app’s lists.',
+    'For gift lists, I kept a page by hand every year. It became the app’s gift lists.',
   whyMine: 'I made it for my own people. If it helps at your place too, great.',
   work: 'What I do',
   workText:

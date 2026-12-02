@@ -75,7 +75,7 @@ test('« Ajouter quelqu’un »: nowhere, one place, then two', async ({
     'Au Secret SantaPour participer au tirage',
   );
   await expect(sheet.getByTestId('members-add-list')).toContainText(
-    'À ma liste de cadeauxPour voir la liste et cocher un cadeau',
+    'À ma liste de cadeauxPour voir la liste de cadeaux et cocher un cadeau',
   );
   await sheet.getByTestId('members-add-list').getByRole('link').click();
   await expect(page).toHaveURL(new RegExp(`/listes/${listId}$`));

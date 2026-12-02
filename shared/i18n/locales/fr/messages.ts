@@ -31,7 +31,7 @@ export default {
     body: 'Le tirage du Secret Santa de {groupName} ({editionLabel}) est déjà fait, hors de l’application. Pour la suite, on se retrouve dans l’application.',
     how: 'Le principe : sur ta page, tu dis à qui tu offres ton cadeau. Ta réponse reste secrète, personne d’autre ne la voit.',
     hints:
-      'Tu peux déjà écrire ta liste de cadeaux pour la personne qui t’offre le tien. Quand tout le monde a répondu, chacun lit celle de la personne à qui il offre : il suffit d’une réponse manquante pour que les listes restent fermées.',
+      'Tu peux déjà écrire ta liste de cadeaux pour la personne qui t’offre le tien. Quand tout le monde a répondu, chacun lit celle de la personne à qui il offre : il suffit d’une réponse manquante pour que les listes de cadeaux restent fermées.',
     game: '🔍 Et pour s’amuser : Devine qui, un jeu de pronostics où chacun essaie de deviner qui lui offre son cadeau. Réponse le jour J !',
     cta: 'Ton lien personnel, pour répondre :',
     subject: 'à qui offres-tu un cadeau, {firstName} ?',

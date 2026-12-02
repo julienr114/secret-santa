@@ -314,11 +314,11 @@ test('a list is written in its document, and published', async ({ page }) => {
   // kept, it is the list's; erased, there is none.
   await page.getByTestId('note-add').click();
   await expect(page.getByTestId('note-field')).toHaveValue(
-    /^Quelques idées pour t’éviter de chercher\./,
+    /^Quelques idées de cadeaux pour t’éviter de chercher\./,
   );
   await page.getByTestId('list-title').click();
   await expect(page.getByTestId('note-text')).toContainText(
-    'Quelques idées pour t’éviter de chercher.',
+    'Quelques idées de cadeaux pour t’éviter de chercher.',
   );
   await page.getByTestId('note-text').click();
   await page.getByTestId('note-field').fill('');
@@ -329,9 +329,11 @@ test('a list is written in its document, and published', async ({ page }) => {
   // « Annuler »; with a gift already planned, a second tap says what
   // would be lost.
   await me.getByTestId('person-menu').click();
-  await page.getByRole('menuitem', { name: 'Retirer de cette liste' }).click();
+  await page
+    .getByRole('menuitem', { name: 'Retirer de cette liste de cadeaux' })
+    .click();
   await expect(
-    page.getByText('Camille retiré de la liste', { exact: true }),
+    page.getByText('Camille retiré de la liste de cadeaux', { exact: true }),
   ).toBeVisible();
   await expect(me).toHaveCount(0);
   await page.getByRole('button', { name: 'Annuler' }).click();
@@ -339,7 +341,9 @@ test('a list is written in its document, and published', async ({ page }) => {
   await box.click();
   await expect(box).toHaveAttribute('aria-checked', 'true');
   await leo.getByTestId('person-menu').click();
-  await page.getByRole('menuitem', { name: 'Retirer de cette liste' }).click();
+  await page
+    .getByRole('menuitem', { name: 'Retirer de cette liste de cadeaux' })
+    .click();
   await expect(page.getByRole('menu')).toContainText(
     '1 cadeau déjà prévu sera perdu.',
   );
@@ -382,7 +386,7 @@ test('a list is written in its document, and published', async ({ page }) => {
   // « Changer de lien », in « Réglages de la liste », confirmed first: the
   // old one stops working.
   await page.getByTestId('list-settings').click();
-  await expect(heading(page)).toHaveText('Réglages de la liste');
+  await expect(heading(page)).toHaveText('Réglages de la liste de cadeaux');
   await page.getByTestId('settings-renew').click();
   await expect(page.getByTestId('share-confirm-text')).toContainText(
     'L’ancien lien ne marchera plus',
@@ -551,10 +555,10 @@ test('« Mes proches »: everyone, and someone deleted', async ({ page }) => {
   await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
   const members = page.getByTestId('family-member');
   await expect(members.filter({ hasText: 'Mamie' })).toContainText(
-    'sur aucune liste',
+    'sur aucune liste de cadeaux',
   );
   await expect(members.filter({ hasText: 'Léo' })).toContainText(
-    'sur 2 listes',
+    'sur 2 listes de cadeaux',
   );
   await expect(members.filter({ hasText: 'Camille' })).toContainText('Moi');
 
@@ -619,9 +623,9 @@ test('« Mes proches »: everyone, and someone deleted', async ({ page }) => {
     .click();
   await expect(heading(page)).toHaveText('Supprimer Léo ?');
   const removal = page.getByTestId('member-removal');
-  await expect(removal).toContainText('Léo est sur 2 listes');
+  await expect(removal).toContainText('Léo est sur 2 listes de cadeaux');
   await expect(removal).toContainText('« Noël 2026 »');
-  await expect(removal).toContainText('Ses 2 idées en sortent.');
+  await expect(removal).toContainText('Ses 2 idées de cadeaux en sortent.');
   await expect(removal).toContainText('C’est définitif.');
   await page.getByTestId('member-delete').click();
   await expect(page).toHaveURL(/\/listes\/[^/]+$/);

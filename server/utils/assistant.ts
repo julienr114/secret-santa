@@ -114,12 +114,12 @@ export type Refusal = (typeof REFUSALS)[number];
  */
 export const reasonOf = (code: string): string =>
   ({
-    taken: 'Someone already gives this idea.',
-    idea_claimed: 'Someone gives this idea, so it cannot become a title.',
-    empty_idea: 'The idea has no text and no link.',
-    limit_ideas: 'This list has reached its limit of ideas.',
-    limit_people: 'This list has reached its limit of people.',
-    anonymous_mode: 'Your anonymous mode is on for this list.',
+    taken: 'Someone already gives this gift idea.',
+    idea_claimed: 'Someone gives this gift idea, so it cannot become a title.',
+    empty_idea: 'The gift idea has no text and no link.',
+    limit_ideas: 'This gift list has reached its limit of gift ideas.',
+    limit_people: 'This gift list has reached its limit of people.',
+    anonymous_mode: 'Your anonymous mode is on for this gift list.',
     member_linked: 'This person chooses their own name and icon.',
     participants_locked: 'This Secret Santa is already drawn.',
     already_participating: 'This person already takes part.',

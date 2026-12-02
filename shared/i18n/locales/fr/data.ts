@@ -10,7 +10,7 @@ export default {
   },
   download: {
     title: 'Télécharger mes données',
-    hint: 'Un fichier, tout de suite : mon profil, mes événements, mes listes.',
+    hint: 'Un fichier, tout de suite : mon profil, mes événements, mes listes de cadeaux.',
     done: 'Fichier téléchargé',
   },
   emails: {
@@ -19,9 +19,9 @@ export default {
   },
   delete: {
     title: 'Supprimer mon compte',
-    hint: 'Mon adresse et mes listes sont effacées. Dans les événements, il reste mon prénom, sans rien d’autre.',
+    hint: 'Mon adresse et mes listes de cadeaux sont effacées. Dans les événements, il reste mon prénom, sans rien d’autre.',
     erased:
-      'Effacés : mon adresse, mes listes, ce que j’ai coché, ce que je suis, mes appareils.',
+      'Effacés : mon adresse, mes listes de cadeaux, ce que j’ai coché, ce que je suis, mes appareils.',
     kept: 'Dans les événements, il reste mon prénom, sans adresse ni icône. Les tirages des autres ne changent pas.',
     word: 'supprimer',
     wordLabel: 'Pour confirmer, écris « {word} »',
@@ -61,7 +61,7 @@ export default {
       },
       ticks: {
         title: 'Ce que tu coches chez les autres',
-        text: 'Ton prénom est vu par la personne qui tient la liste, sauf si tu choisis « Anonyme ».',
+        text: 'Ton prénom est vu par la personne qui tient la liste de cadeaux, sauf si tu choisis « Anonyme ».',
       },
       journal: {
         title: 'Le journal d’un événement',
@@ -76,14 +76,14 @@ export default {
       'Le premier email te dit qui, et pourquoi. Tu peux refuser tous nos emails d’un geste, et me demander d’effacer ton prénom et ton adresse.',
     children: 'Les enfants',
     childrenText:
-      'Une liste peut contenir le prénom, l’âge et les tailles d’un enfant. Seuls les membres des événements concernés les voient, ou quiconque a le lien si la liste est ouverte à tous. Ce lien se change ou se ferme. Les moteurs de recherche ne lisent pas les listes.',
+      'Une liste de cadeaux peut contenir le prénom, l’âge et les tailles d’un enfant. Seuls les membres des événements concernés les voient, ou quiconque a le lien si la liste de cadeaux est ouverte à tous. Ce lien se change ou se ferme. Les moteurs de recherche ne lisent pas les listes de cadeaux.',
     where: 'Où sont les données',
     whereText:
       'Cloudflare héberge l’application et sa base de données, Resend envoie les emails. Ces deux sociétés sont américaines.',
     whereNotify:
       'Avec les notifications, le service de ton téléphone (Apple, Google ou Mozilla) transporte un message chiffré qu’il ne peut pas lire.',
     whereAssistant:
-      'Si tu branches une IA, elle reçoit ce qu’elle lit : prénoms et âges de tes proches, tes idées. Jamais un résultat de tirage.',
+      'Si tu branches une IA, elle reçoit ce qu’elle lit : prénoms et âges de tes proches, tes idées de cadeaux. Jamais un résultat de tirage.',
     howLong: 'Combien de temps',
     howLongText:
       'Trois ans sans te connecter : ton compte est supprimé, après un email pour te prévenir. D’un ancien Secret Santa, je garde seulement de quoi éviter de te redonner la même personne.',
@@ -94,7 +94,7 @@ export default {
     cnil: 'Si ma réponse ne te convient pas, tu peux saisir la CNIL, l’autorité française des données personnelles : {link}.',
     basis: 'Sur quelle base',
     basisText:
-      'Le compte, les listes et les tirages : je les traite parce qu’ils sont nécessaires au service que tu utilises (base légale : l’exécution du service). La sécurité, la lutte contre les abus et l’historique qui évite de te redonner la même personne : c’est mon intérêt légitime à faire fonctionner l’application.',
+      'Le compte, les listes de cadeaux et les tirages : je les traite parce qu’ils sont nécessaires au service que tu utilises (base légale : l’exécution du service). La sécurité, la lutte contre les abus et l’historique qui évite de te redonner la même personne : c’est mon intérêt légitime à faire fonctionner l’application.',
     open: 'Ouvrir « Mes données »',
     legal: 'Mentions légales',
   },
@@ -116,7 +116,7 @@ export default {
     subject: 'Ton compte Under the Tree sera supprimé',
     intro: 'Personne ne s’est connecté à ton compte depuis trois ans.',
     erase:
-      'Dans 30 jours, il sera supprimé, avec ton adresse et tes listes. Dans les événements, il restera ton prénom.',
+      'Dans 30 jours, il sera supprimé, avec ton adresse et tes listes de cadeaux. Dans les événements, il restera ton prénom.',
     keep: 'Pour le garder, connecte-toi d’ici là :',
     ignore: 'Sinon, tu n’as rien à faire.',
   },

@@ -47,7 +47,7 @@ export default {
       first: 'Surprise me',
       firstHelp: 'I’ll find out on the big day.',
       second: 'I’d rather know',
-      secondHelp: 'I give a precise idea further down.',
+      secondHelp: 'I give a precise gift idea further down.',
     },
   },
   // The answers on the participant's own page, ending the sentence of
@@ -155,27 +155,27 @@ export default {
   result: {
     listOf: '{name}’s gift list',
     newIdeas: {
-      one: '{count} new idea since your last visit',
-      other: '{count} new ideas since your last visit',
+      one: '{count} new gift idea since your last visit',
+      other: '{count} new gift ideas since your last visit',
     },
     nothing: '{name} hasn’t written anything yet.',
     listHelp: 'Anonymous mode will be on for you there.',
     title: 'To help you choose',
-    ask: 'Ask for ideas',
+    ask: 'Ask for gift ideas',
     askHint: 'Without saying it comes from you.',
     sent: 'Request sent.',
     sentEmail: '{name} just got an email, without knowing it comes from you.',
     sentPage:
       '{name} will see it when opening their link, without knowing it comes from you.',
-    willEmail: 'You will get an email as soon as ideas arrive.',
-    willSee: 'Come back here: the ideas will show as soon as they arrive.',
+    willEmail: 'You will get an email as soon as gift ideas arrive.',
+    willSee: 'Come back here: the gift ideas will show as soon as they arrive.',
   },
   request: {
-    title: 'Ask {name} for ideas?',
+    title: 'Ask {name} for gift ideas?',
     bodyEmail:
       '{name} gets an email inviting them to note their tastes and what is better avoided.',
     bodyPage:
-      '{name} will see it on their ideas page, inviting them to note their tastes and what is better avoided.',
+      '{name} will see it on their gift ideas page, inviting them to note their tastes and what is better avoided.',
     anonymous: 'Your name appears nowhere',
     anonymousHelp: {
       one: 'Not in the email, not in the journal, not to the organizer.',
@@ -189,10 +189,10 @@ export default {
   },
   state: {
     hintsLeft: {
-      one: '{count} of {total} wrote their list',
-      other: '{count} of {total} wrote their list',
+      one: '{count} of {total} wrote their gift list',
+      other: '{count} of {total} wrote their gift list',
     },
-    left: 'Wrote their list',
+    left: 'Wrote their gift list',
   },
   email: {
     request: {
@@ -200,7 +200,7 @@ export default {
       greeting: 'Hello {name},',
       body: 'The person who gives you a present for {edition} ({group}) doesn’t know what to choose.',
       help: 'Help them: write your gift list, or a few words about what you like.',
-      cta: 'Write my list',
+      cta: 'Write my gift list',
       anonymous:
         'We won’t tell you who is asking: it’s a Secret Santa. You will only get this message once.',
     },

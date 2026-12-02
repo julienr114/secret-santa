@@ -277,7 +277,7 @@ test('from the draw, the list opens in anonymous mode, with a note', async () =>
   const note = page.getByTestId('mode-notice');
   await expect(note).toContainText('On a activé le mode anonyme pour toi');
   await expect(note).toContainText(
-    'Tu offres un cadeau dans un Secret Santa à quelqu’un de cette liste',
+    'Tu offres un cadeau dans un Secret Santa à quelqu’un de cette liste de cadeaux',
   );
   // It names nobody, and no text of a list says « Père Noël ».
   await expect(note).not.toContainText(state.receiver);
@@ -341,7 +341,7 @@ test('the switch stays free: turned off, the next tick says my name', async () =
   await expect(bar).toHaveAttribute('data-mode', 'named');
   await page.getByTestId('mode-why').click();
   await expect(page.getByTestId('mode-explained')).toContainText(
-    'Désactivé : quand tu coches un cadeau, ceux qui tiennent la liste voient ton prénom.',
+    'Désactivé : quand tu coches un cadeau, ceux qui tiennent la liste de cadeaux voient ton prénom.',
   );
   await page
     .getByTestId('visitor-idea')
@@ -496,7 +496,7 @@ test('the line says the ideas new since my last visit, and opens on their part',
     .first()
     .click();
   await expect(page.getByTestId('giver-list-news')).toHaveText(
-    '1 nouvelle idée depuis ta dernière visite',
+    '1 nouvelle idée de cadeau depuis ta dernière visite',
   );
   await page.close();
 });

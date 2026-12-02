@@ -8,7 +8,7 @@ import { categoryTint } from '~/utils/categories';
 // that year, without a countdown; its Secret Santa with whom I gave to,
 // « Devine qui » when it was played; its lists. Read only: nothing to
 // create, no « Quitter »; but for an event over for good, its organiser
-// reaches its settings, to make it come back each year. « Retour » leads to « Les
+// reaches « Organiser », to make it come back each year. « Retour » leads to « Les
 // événements passés », or to the event when I came from it
 // (docs/spec/v3/navigation.md).
 definePageMeta({ middleware: 'admin', layout: 'admin' });
@@ -134,7 +134,7 @@ const games = computed(
             icon="i-lucide-settings"
             icon-tone="neutral"
             bare-icon
-            :title="t('party.settings')"
+            :title="t('party.organise.title')"
             :to="data.settings"
             data-testid="past-year-settings"
           />

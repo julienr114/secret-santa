@@ -1,4 +1,8 @@
-import type { PartyPage, TakenPerson } from '#server/database/parties';
+import type {
+  LeaveFacts,
+  PartyPage,
+  TakenPerson,
+} from '#server/database/parties';
 import type { PastYearLine, PastYearPage } from '#server/database/pastYears';
 import type { PartyCategory } from '#shared/utils/categories';
 import { keys } from './keys';
@@ -7,7 +11,7 @@ import { api, useApiMutation, useApiQuery } from './useApi';
 // The party (V3, ticket 104): its page, its creation, its settings,
 // leaving it.
 
-/** The page of a party, for a member or an organiser. */
+/** The page « Organiser » of a party: its organisers only (ticket 207). */
 export const usePartyQuery = (
   slug: MaybeRefOrGetter<string>,
   enabled: MaybeRefOrGetter<boolean> = true,
@@ -78,7 +82,21 @@ export const useUpdatePartyMutation = (slug: MaybeRefOrGetter<string>) =>
     () => [keys.group(toValue(slug)), keys.home()],
   );
 
-/** « Quitter cette fête ». */
+/**
+ * What « Quitter » says before the gesture (ticket 207): for a member of the
+ * party only; an organiser or a stranger gets nothing.
+ */
+export const usePartyLeaveQuery = (
+  slug: MaybeRefOrGetter<string>,
+  enabled: MaybeRefOrGetter<boolean> = true,
+) =>
+  useApiQuery<LeaveFacts>(
+    () => keys.partyLeave(toValue(slug)),
+    () => `/api/parties/${toValue(slug)}/leave`,
+    enabled,
+  );
+
+/** « Quitter » an occasion (ticket 207). */
 export const useLeavePartyMutation = (slug: MaybeRefOrGetter<string>) =>
   useApiMutation<{ ok: true }, undefined>(
     () => api(`/api/parties/${toValue(slug)}/leave`, { method: 'POST' }),

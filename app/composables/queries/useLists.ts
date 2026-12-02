@@ -524,8 +524,12 @@ export const useElsewhereQuery = () =>
 /** A person of « Mes proches », with on how many of my lists they are. */
 export type FamilyEntry = MemberView & { lists: number };
 
-export const useFamilyQuery = () =>
-  useApiQuery<{ members: FamilyEntry[] }>(() => keys.family(), '/api/family');
+export const useFamilyQuery = (enabled: MaybeRefOrGetter<boolean> = true) =>
+  useApiQuery<{ members: FamilyEntry[] }>(
+    () => keys.family(),
+    '/api/family',
+    enabled,
+  );
 
 export const useCreateMemberMutation = () =>
   useApiMutation<{ id: string }, { firstName: string; avatar: Avatar }>(

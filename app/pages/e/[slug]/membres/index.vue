@@ -3,9 +3,7 @@ import { byName, fullName, type PublicPerson } from '#server/utils/people';
 import { notDrawnBy } from '#shared/utils/exclusions';
 import { MAX_PARTY_MEMBERS } from '#server/utils/parties';
 import { listView } from '#shared/utils/lists';
-import type { LinePart } from '#shared/utils/lines';
 import { memberNotes, type MemberNote } from '#shared/utils/members';
-import type { AddPlace } from '#server/database/membersPage';
 import { usePeopleQuery } from '~/composables/queries/useGroup';
 
 // The members of an event (docs/spec/v3/fete.md, « Les membres »,
@@ -35,7 +33,6 @@ const activeCount = computed(
 const full = computed(() => activeCount.value >= MAX_PARTY_MEMBERS);
 
 const { membersLine } = useMembersLine();
-const { part } = useLineText();
 const exclusions = computed(() => people.data.value?.exclusions ?? []);
 /** Those who take part first, then the others, by name in each. */
 const sorted = computed(() =>
@@ -90,44 +87,7 @@ const subtitleOf = (person: PublicPerson) => {
 
 // « Ajouter quelqu'un » (ticket 158): always to something; the state of
 // a full event takes its place.
-const places = computed(() =>
-  full.value ? [] : (people.data.value?.places ?? []),
-);
-/**
- * Where a place leads: « Choisir les participants », or my list, whose
- * bar copies the link that makes someone a member (ticket 201).
- * @param place - The Secret Santa or the list.
- * @returns The path.
- */
-const placeTo = (place: AddPlace) =>
-  place.kind === 'list'
-    ? `/listes/${place.id}`
-    : `/admin/${slug.value}/editions/${place.id}/ajouter`;
-/**
- * Its title: « Au Secret Santa » (with its name when several are being
- * prepared), « À ma liste de cadeaux ».
- * @param place - The Secret Santa or the list.
- * @returns The title.
- */
-const placeTitle = (place: AddPlace) => {
-  if (place.kind === 'list') return t('adminGroup.people.toList');
-  return place.name
-    ? t('adminGroup.people.toSantaNamed', { name: place.name })
-    : t('adminGroup.people.toSanta');
-};
-/**
- * Its line in the sheet: what it is for; with several lists, for whom
- * each is.
- * @param place - The Secret Santa or the list.
- * @returns The line.
- */
-const placeWhy = (place: AddPlace) => {
-  if (place.kind === 'santa') return t('adminGroup.people.toSantaWhy');
-  const lists = places.value.filter((one) => one.kind === 'list').length;
-  return lists > 1 && place.forWhom
-    ? part(place.forWhom as LinePart)
-    : t('adminGroup.people.toListWhy');
-};
+const { places, placeTo, placeTitle, placeWhy } = usePartyPlaces(slug);
 const asking = ref(false);
 /** With nowhere to add someone: what may be created, in its order. */
 const creates = computed(() => {

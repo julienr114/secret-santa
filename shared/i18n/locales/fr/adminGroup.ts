@@ -89,7 +89,6 @@ export default {
       one: '{count} ne participe plus',
       other: '{count} ne participent plus',
     },
-    deleteGroup: 'Supprimer l’événement',
     deleteTitle: 'Supprimer {name} ?',
     deleteConfirmLabel: 'Recopie l’identifiant de l’événement : {slug}',
     deleteAction: 'Supprimer définitivement',

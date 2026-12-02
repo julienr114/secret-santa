@@ -65,7 +65,7 @@ test('the home and an event show their skeleton, then their content in its place
   await expect(skeleton.locator('section')).toHaveCount(2);
   const partyTop = await topOf(page, 'main > [aria-busy="true"]');
   party();
-  await expect(page.getByTestId('party-category')).toBeVisible();
+  await expect(page.getByTestId('party-settings')).toBeVisible();
   await expect(skeleton).toHaveCount(0);
   expect(await topOf(page, 'main > *')).toBe(partyTop);
 

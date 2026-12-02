@@ -157,10 +157,13 @@ test('the year over is in « Les événements passés », read only', async ({
   });
   expect(made.status()).toBe(409);
 
-  // The event shows it among its years over.
+  // « Organiser » shows it among its years over, and opens it.
   await page.goto(`/e/${state.slug}`);
   await hydrated(page);
-  await expect(page.getByTestId('party-past-years')).toContainText(
+  const past = page.getByTestId('party-past-years');
+  await expect(past).toContainText(String(year - 1));
+  await past.click();
+  await expect(page.getByTestId('past-year-name')).toHaveText(
     `Noël ${year - 1}`,
   );
 });

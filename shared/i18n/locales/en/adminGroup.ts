@@ -90,7 +90,6 @@ export default {
       one: '{count} no longer takes part',
       other: '{count} no longer take part',
     },
-    deleteGroup: 'Delete the event',
     deleteTitle: 'Delete {name}?',
     deleteConfirmLabel: 'Type the event identifier: {slug}',
     deleteAction: 'Delete for good',

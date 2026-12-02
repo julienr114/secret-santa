@@ -21,7 +21,6 @@ export default {
     pastMine: { one: 'Du wurdest {count}', other: 'Du wurdest {count}' },
   },
   members: { one: '{count} Mitglied', other: '{count} Mitglieder' },
-  settings: 'Einstellungen des Events',
   secretSantaTitle: { one: 'Das Wichteln', other: 'Die Wichteln' },
   full: {
     count: '{count} von {max}',
@@ -56,8 +55,6 @@ export default {
   },
   lists: {
     title: 'Die Wunschlisten',
-    titleSomeone: 'Die Wunschliste',
-    none: 'Noch niemand hat eine Wunschliste in dieses Event gestellt.',
     new: 'Eine Wunschliste erstellen',
     resume: 'Meine Wunschliste vom letzten Jahr übernehmen',
   },
@@ -83,7 +80,7 @@ export default {
     palmares: 'Die Siegerehrung',
   },
   leave: {
-    row: 'Dieses Event verlassen',
+    row: '{name} verlassen',
     title: '„{name}“ verlassen?',
     listsElsewhere: {
       one: 'Deine Wunschliste verlässt dieses Event. Sie bleibt in deinen anderen Events.',
@@ -132,8 +129,21 @@ export default {
     },
     none: 'Niemand Neues hinzuzufügen',
   },
+  // The page « Organiser » (ticket 207, V3Organiser, V3OrganiserSansSecret).
+  organise: {
+    title: 'Organisieren',
+    follow: 'Verlauf',
+    drawnOn: 'Ausgelost am {date}',
+    santaSettings: 'Einstellungen des Wichtelns',
+    createText: 'Jeder zieht, wen er beschenkt',
+    members: 'Mitglieder',
+    invite: 'Jemanden einladen',
+    inviteText: 'Ein Link zum Senden oder eine E-Mail-Adresse',
+    occasion: 'Der Anlass',
+    delete: '{name} löschen',
+    deleteText: 'Für alle Mitglieder',
+  },
   reglages: {
-    party: 'Das Event',
     category: 'Kategorie',
     forWhom: 'Für',
     nobody: 'Niemand',
@@ -141,6 +151,5 @@ export default {
     dateValue: 'Am {date} · jedes Jahr vorgeschlagen',
     dateValueOnce: 'Am {date}',
     recurring: 'Jedes Jahr wieder',
-    short: 'Einstellungen',
   },
 } satisfies Dict<typeof fr>;

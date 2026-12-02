@@ -93,7 +93,6 @@ export default {
       one: '{count} macht nicht mehr mit',
       other: '{count} machen nicht mehr mit',
     },
-    deleteGroup: 'Event löschen',
     deleteTitle: '{name} löschen?',
     deleteConfirmLabel: 'Gib die Event-Kennung ein: {slug}',
     deleteAction: 'Endgültig löschen',

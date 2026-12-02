@@ -8,21 +8,18 @@ import { useAddOrganizerMutation } from '~/composables/queries/useGroup';
 // sheet, since a sheet never carries a field. Their first name and their
 // address, both required: a new account takes that first name, one that
 // exists keeps its own. They log in with a link sent to the address. Back
-// to the settings, the new organiser in the list.
+// to « Organiser », the new organiser in the list.
 definePageMeta({ middleware: 'admin', layout: 'admin' });
 const { t } = useT();
 const route = useRoute();
 const slug = computed(() => String(route.params.slug));
-const settings = computed(() => `/e/${slug.value}/reglages`);
+const organise = computed(() => `/e/${slug.value}`);
 const context = useScreenContext(slug);
 useHead({
   title: () => context.titleOf(t('adminGroup.organizers.addTitle')),
 });
-const screen = computed(() => ({ back: settings.value }));
-const parts = computed(() => [
-  ...context.parts.value,
-  { label: t('party.reglages.short'), to: settings.value },
-]);
+const screen = computed(() => ({ back: organise.value }));
+const parts = computed(() => context.parts.value);
 const errorMessage = useErrorMessage();
 const toast = useMessages();
 const add = useAddOrganizerMutation(slug);
@@ -47,7 +44,7 @@ const onSubmit = (event: FormSubmitEvent<Schema>) =>
         toast.done(
           t('adminGroup.organizers.added', { name: event.data.firstName }),
         );
-        navigateTo(settings.value, { replace: true });
+        navigateTo(organise.value, { replace: true });
       },
     },
   );

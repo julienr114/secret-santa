@@ -412,8 +412,8 @@ test('organisers decide who organises with them', async ({
   );
 
   await loginAsOrganizer(page, GROUP.slug, GROUP.organizer);
-  await page.getByRole('link', { name: 'Réglages de l’événement' }).click();
-  await expect(heading(page)).toHaveText('Réglages de l’événement');
+  // The organisers are in « Organiser » (ticket 207), no page of settings.
+  await expect(heading(page)).toHaveText(GROUP.name);
   const section = page.getByTestId('organizers');
   await expect(section.getByText(GROUP.organizer)).toBeVisible();
   await expect(page.getByText('C’est toi')).toBeVisible();
@@ -431,7 +431,7 @@ test('organisers decide who organises with them', async ({
   await page.getByLabel('Son prénom').fill('Pas son prénom');
   await page.getByLabel('Son adresse email').fill(coOrganizer);
   await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
-  await expect(heading(page)).toHaveText('Réglages de l’événement');
+  await expect(heading(page)).toHaveText(GROUP.name);
   await expect(section.getByText(coOrganizer)).toBeVisible();
   const { persons: after } = await (
     await page.request.get(`/api/admin/${GROUP.slug}/persons`)

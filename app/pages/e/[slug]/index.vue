@@ -1,24 +1,31 @@
 <script setup lang="ts">
 import { useSeen } from '~/composables/queries/useNews';
 import { daysUntil } from '#server/utils/rules';
-import { CATEGORY_DEFAULTS, partyEmoji } from '#shared/utils/categories';
 import {
-  useLeavePartyMutation,
+  CATEGORY_DEFAULTS,
+  PARTY_CATEGORIES,
+  type PartyCategory,
+} from '#shared/utils/categories';
+import {
+  useOrganizersQuery,
+  useRemoveOrganizerMutation,
+} from '~/composables/queries/useGroup';
+import { useFamilyQuery } from '~/composables/queries/useLists';
+import {
   usePartyQuery,
+  usePrepareYearMutation,
+  useUpdatePartyMutation,
 } from '~/composables/queries/useParty';
-import {
-  useReusableListsQuery,
-  useReuseListMutation,
-} from '~/composables/queries/useReuse';
-import { categoryTint } from '~/utils/categories';
 
-// The page of a party (docs/spec/v3/fete.md, maquettes V3Fete,
-// V3FeteOrganisateur, V3FeteAnniversaire, V3FeteQuitter): its category,
-// its name, the date of its year and how far it is; its members; its
-// Secret Santas; the lists of its members; for a member, « Quitter cette
-// fête ». A party « pour quelqu'un » shows its list first. Each row has
-// its title, its text and maybe a red dot (lignes.md, tickets 112 and
-// 120); « Les années passées », each opening that year (ticket 108).
+// « Organiser » (docs/spec/v3/fete.md, ticket 207, V3Organiser,
+// V3OrganiserSansSecret): the page of an occasion, for its organiser alone.
+// A member has none: the home tells what concerns them, and « Quitter » is
+// in the page of their Secret Santa and in the settings of their gift list.
+// In its order: the Secret Santa of the year (or the box that creates one,
+// or « Préparer Noël 2027 »), the members, the occasion (what the settings
+// of the event were: category, date, « Revient chaque année », the years
+// over, each saved at once), its organisers, and « Supprimer … » for the
+// super-admin.
 definePageMeta({ middleware: 'admin', layout: 'admin' });
 const { t, tk, locale } = useT();
 const route = useRoute();
@@ -27,33 +34,43 @@ const page = usePartyQuery(slug);
 // « Retour »: the home, or « Quoi de neuf » when opened from there.
 const back = useParent('/');
 const data = computed(() => page.data.value);
+const toast = useMessages();
+const errorMessage = useErrorMessage();
+const { user } = useUserSession();
+const isSuper = computed(() => user.value?.role === 'super_admin');
+// A member has no page here: the home (ticket 207).
+const refused = computed(
+  () =>
+    (page.error.value as { statusCode?: number } | null)?.statusCode === 403,
+);
+watch(
+  refused,
+  (yes) => (yes ? navigateTo('/', { replace: true }) : undefined),
+  {
+    immediate: true,
+  },
+);
 // The event opened: its news are seen (ticket 120).
 useSeen(() =>
   data.value ? { target: 'party', targetId: data.value.party.id } : null,
 );
 useHead({
-  title: () => `${data.value?.party.name ?? ''} — ${t('common.appName')}`,
+  title: () =>
+    `${t('party.organise.title')} — ${data.value?.party.name ?? ''} — ${t('common.appName')}`,
 });
-const organiser = computed(() => data.value?.role === 'organiser');
-const forSomeone = computed(
-  () =>
-    data.value &&
-    CATEGORY_DEFAULTS[data.value.party.category].form === 'someone',
-);
+
 const today = new Date().toLocaleDateString('sv-SE');
+/** « 25 décembre · dans 23 jours », and the age of a birthday made for someone. */
 const when = computed(() => {
   const date = data.value?.year?.date;
   if (!date) return null;
   const days = daysUntil(date, today);
-  const full = new Intl.DateTimeFormat(locale.value, {
+  const day = new Intl.DateTimeFormat(locale.value, {
     day: 'numeric',
     month: 'long',
-    year: 'numeric',
     timeZone: 'UTC',
   }).format(new Date(`${date}T12:00:00Z`));
   const forWhom = data.value?.party.forWhom;
-  // A birthday made for someone whose birth date is known: « ses 4 ans »
-  // (ticket 118).
   const age = forWhom?.age
     ? t(forWhom.me ? 'party.age.mine' : 'party.age.theirs', {
         count: forWhom.age,
@@ -65,69 +82,108 @@ const when = computed(() => {
       : days === 0
         ? t('party.today')
         : t('party.inDays', { count: days });
-  return [full, countdown, age].filter(Boolean).join(' · ');
+  return [day, countdown, age].filter(Boolean).join(' · ');
 });
-const { deedText, yearName } = usePastText();
-const words = useLineText();
 
-// A string in <component :is> does not resolve global components.
-const NuxtLink = resolveComponent('NuxtLink');
-
-const leaving = ref(false);
-const leave = useLeavePartyMutation(slug);
-const toast = useMessages();
-const errorMessage = useErrorMessage();
-// « Créer une liste de cadeaux » when I hold a list in another occasion: the
-// panel « Quelle liste de cadeaux ? » (V3ListeReprendre, ticket 204). Taking
-// one up puts it in this occasion too, in its state; nothing is said, its
-// row appears.
-const reusableQuery = useReusableListsQuery(slug, () => Boolean(data.value));
-const reusable = computed(() => reusableQuery.data.value ?? []);
-const choosing = ref(false);
-const reuse = useReuseListMutation(slug);
-const onTake = (list: string) =>
-  reuse.mutate(list, {
+// The Secret Santa of the year, or what takes its place.
+const santas = computed(() => data.value?.secretSantas ?? []);
+const newSanta = computed(() => `/admin/${slug.value}/editions/nouvelle`);
+const prepare = usePrepareYearMutation(slug);
+const onPrepare = () =>
+  prepare.mutate(undefined, {
     onError: (error) => toast.failed(errorMessage(error)),
   });
-const onNewList = () => navigateTo(`/listes/nouvelle?pour=${slug.value}`);
-const newListLink = computed(() =>
-  reusable.value.length > 0 ? undefined : `/listes/nouvelle?pour=${slug.value}`,
+const prepareLabel = computed(() =>
+  data.value
+    ? t('home.prepareYear', {
+        name: `${tk(`party.category.${data.value.party.category}`)} ${data.value.prepare}`,
+      })
+    : '',
 );
-const askList = () => {
-  choosing.value = true;
-};
-const myLists = computed(
-  () => data.value?.lists.filter((list) => list.mine).length ?? 0,
+
+// « Inviter quelqu'un »: where « Ajouter quelqu'un » of the members leads
+// (a Secret Santa being prepared, a list of mine, or a sheet to choose);
+// with none, « Membres », which says what to create.
+const { places, placeTo, placeTitle, placeWhy } = usePartyPlaces(slug);
+// A string in <component :is> does not resolve global components.
+const NuxtLink = resolveComponent('NuxtLink');
+const asking = ref(false);
+const inviteTo = computed(() =>
+  places.value.length === 1
+    ? placeTo(places.value[0]!)
+    : places.value.length === 0
+      ? `/e/${slug.value}/membres`
+      : undefined,
 );
+
+// The occasion: each setting saved at once.
+const update = useUpdatePartyMutation(slug);
+/** Saves one setting of the occasion, a failure told in a toast. */
+const patch = (body: Parameters<typeof update.mutate>[0]) =>
+  update.mutate(body, {
+    onError: (error) => toast.failed(errorMessage(error)),
+  });
+const categoryOpen = ref(false);
+const categoryChoices = computed(() =>
+  PARTY_CATEGORIES.map((category) => ({
+    value: category,
+    label: `${CATEGORY_DEFAULTS[category].emoji} ${tk(`party.category.${category}`)}`,
+  })),
+);
+// « Pour », for a birthday (ticket 118): my people, or « Personne ».
+const NOBODY = '';
+const forOpen = ref(false);
+const family = useFamilyQuery(() => data.value?.party.category === 'birthday');
+const forWhom = computed(() => data.value?.party.forWhom ?? null);
+const forPerson = computed(() =>
+  family.data.value?.members.find(
+    (person) => person.id === forWhom.value?.memberId,
+  ),
+);
+const forValue = computed(() => {
+  if (!forWhom.value) return t('party.reglages.nobody');
+  return forWhom.value.me ? t('party.create.me') : forWhom.value.firstName;
+});
+const forChoices = computed(() => [
+  ...(family.data.value?.members ?? []).map((person) => ({
+    value: person.id,
+    label: `${person.avatar.emoji} ${person.isSelf ? t('party.create.me') : person.firstName}`,
+  })),
+  { value: NOBODY, label: t('party.reglages.nobody') },
+]);
+// The date opens its page (ticket 160): a sheet never carries a field.
+const dateValue = computed(() => {
+  const date = data.value?.year?.date;
+  if (!date) return undefined;
+  const day = new Intl.DateTimeFormat(locale.value, {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(`${date}T12:00:00Z`));
+  return data.value?.party.recurring
+    ? t('party.reglages.dateValue', { date: day })
+    : t('party.reglages.dateValueOnce', { date: day });
+});
+// « Les années passées · 2025, 2024 »: opens the latest.
+const pastYears = computed(() => data.value?.pastYears ?? []);
+const pastYearsText = computed(() =>
+  pastYears.value.map((past) => past.year).join(', '),
+);
+
+// Its organisers: adding is a page (ticket 161); removing asks for a second
+// tap.
+const organizers = useOrganizersQuery(slug);
+const removeOrganizer = useRemoveOrganizerMutation(slug);
+const confirmId = ref<string | null>(null);
 /**
- * What leaves with me and what stays (V3FeteQuitter, fete.md « Quitter »):
- * my list stays in my other events, or I alone will see it.
+ * Removes an organiser.
+ * @param accountId - Their account.
+ * @returns Nothing: the mutation reports by itself.
  */
-const leavePoints = computed(() =>
-  [
-    ...(myLists.value > 0
-      ? [
-          t(
-            data.value?.myListsAlone
-              ? 'party.leave.listsAlone'
-              : 'party.leave.listsElsewhere',
-            { count: myLists.value },
-          ),
-        ]
-      : []),
-    t('party.leave.ticks'),
-    ...((data.value?.secretSantas.length ?? 0) > 0
-      ? [t('party.leave.secretSanta')]
-      : []),
-  ].map((text) => ({ text })),
-);
-const onLeave = () =>
-  leave.mutate(undefined, {
-    onSuccess: async () => {
-      const name = data.value?.party.name ?? '';
-      leaving.value = false;
-      toast.done(t('party.leave.done', { name }));
-      await navigateTo('/', { replace: true });
+const onRemove = (accountId: string) =>
+  removeOrganizer.mutate(accountId, {
+    onSettled: () => {
+      confirmId.value = null;
     },
     onError: (error) => toast.failed(errorMessage(error)),
   });
@@ -136,250 +192,285 @@ const onLeave = () =>
 <template>
   <AdminScreen :back="back">
     <AdminQueryState
-      :pending="page.isPending.value"
-      :error="page.error.value"
-      :skeleton="['head', 'members', 'sections']"
+      :pending="page.isPending.value || refused"
+      :error="refused ? null : page.error.value"
+      :skeleton="['head', 'sections', 'members', 'settings']"
       skeleton-gap="md"
     >
       <template v-if="data">
-        <div class="flex items-start gap-2">
-          <div class="flex grow flex-col gap-2 px-1 pt-1">
-            <span
-              class="inline-flex h-6.5 items-center gap-1.5 self-start rounded-full pr-2.5 pl-2 text-[13px] font-bold"
-              :class="categoryTint(data.party.category)"
-              data-testid="party-category"
-            >
-              <UiEmoji :emoji="partyEmoji(data.party)" />
-              {{ tk(`party.category.${data.party.category}`)
-              }}<template v-if="data.party.recurring">
-                · {{ t('party.everyYear') }}</template
-              >
-            </span>
-            <UiPageTitle>{{ data.party.name }}</UiPageTitle>
-            <p
-              v-if="when"
-              class="text-[15px] font-bold text-primary"
-              data-testid="party-when"
-            >
-              {{ when }}
-            </p>
-          </div>
+        <div class="flex flex-col gap-0.5 px-1">
+          <span
+            class="text-xs font-extrabold tracking-[0.06em] text-toned uppercase"
+            >{{ t('party.organise.title') }}</span
+          >
+          <UiPageTitle>{{ data.party.name }}</UiPageTitle>
+          <p
+            v-if="when"
+            class="text-[15px] font-bold text-primary"
+            data-testid="party-when"
+          >
+            {{ when }}
+          </p>
         </div>
 
-        <!-- Its members; for an organiser, « Réglages de l'événement »
-             under them (ticket 159, V3FeteOrganisateur): no more wheel on
-             top. -->
-        <div
-          class="flex flex-col overflow-hidden rounded-[28px] bg-default shadow-[0_3px_0_var(--color-peach-200),0_0_0_1.5px_var(--color-peach-200)]"
+        <PartySantaCard
+          v-for="santa in santas"
+          :key="santa.id"
+          :slug="slug"
+          :santa="santa"
+          :named="santas.length > 1"
+        />
+        <UiToneTile
+          v-if="santas.length === 0 && data.prepare !== null"
+          variant="box"
+          tone="honey"
+          icon="i-lucide-calendar-plus"
+          :on-press="onPrepare"
+          :title="prepareLabel"
+          data-testid="party-prepare"
+        />
+        <UiToneTile
+          v-else-if="santas.length === 0 && data.canAddSecretSanta"
+          variant="box"
+          tone="coral"
+          icon="i-lucide-mail"
+          :to="newSanta"
+          :title="t('party.secretSanta.organise')"
+          :text="t('party.organise.createText')"
+          data-testid="party-create-santa"
+        />
+        <NuxtLink
+          v-else-if="santas.length > 0 && data.canAddSecretSanta"
+          :to="newSanta"
+          class="flex min-h-11 items-center gap-2 px-1.5 text-[15px] font-bold text-primary"
+          data-testid="party-another-santa"
         >
-          <component
-            :is="organiser ? NuxtLink : 'div'"
-            :to="organiser ? `/e/${slug}/membres` : undefined"
-            class="flex min-h-14 items-center gap-3 px-3.5"
-            :class="organiser ? 'transition-colors active:bg-muted' : ''"
-            data-testid="party-members"
+          <UIcon name="i-lucide-plus" class="size-4.5" aria-hidden="true" />
+          {{ t('party.secretSanta.another') }}
+        </NuxtLink>
+
+        <section class="flex flex-col gap-1.5" data-testid="party-members">
+          <UiSectionTitle>{{ t('party.organise.members') }}</UiSectionTitle>
+          <div
+            class="flex flex-col overflow-hidden rounded-[28px] bg-default shadow-[0_3px_0_var(--color-peach-200),0_0_0_1.5px_var(--color-peach-200)]"
           >
-            <UiAvatarStack
-              :avatars="data.members.avatars"
-              :max="5"
-              :label="t('party.members', { count: data.members.count })"
-            />
-            <span class="grow font-semibold">{{
-              t('party.members', { count: data.members.count })
-            }}</span>
-            <UIcon
-              v-if="organiser"
-              name="i-lucide-chevron-right"
-              class="size-5 shrink-0 text-dimmed"
-            />
-          </component>
-          <NuxtLink
-            v-if="organiser"
-            :to="`/e/${slug}/reglages`"
-            class="flex min-h-14 items-center gap-3 border-t border-default px-3.5 transition-colors active:bg-muted"
-            data-testid="party-settings-row"
-          >
-            <span class="flex w-6.5 shrink-0 justify-center text-toned">
+            <NuxtLink
+              :to="`/e/${slug}/membres`"
+              class="flex min-h-16 items-center gap-3 px-4 py-3 transition-colors active:bg-muted"
+              data-testid="party-members-row"
+            >
+              <UiAvatarStack
+                :avatars="data.members.avatars"
+                :max="5"
+                :label="t('party.members', { count: data.members.count })"
+              />
+              <span class="grow text-[15px] font-bold">{{
+                t('party.members', { count: data.members.count })
+              }}</span>
               <UIcon
-                name="i-lucide-settings"
-                class="size-5"
+                name="i-lucide-chevron-right"
+                class="size-5 shrink-0 text-dimmed"
                 aria-hidden="true"
               />
-            </span>
-            <span class="grow font-semibold">{{ t('party.settings') }}</span>
-            <UIcon
-              name="i-lucide-chevron-right"
-              class="size-5 shrink-0 text-dimmed"
-            />
-          </NuxtLink>
-        </div>
-
-        <div
-          class="flex flex-col gap-6"
-          :class="{ 'flex-col-reverse': forSomeone }"
-        >
-          <UiList
-            v-if="data.secretSantas.length > 0 || data.canAddSecretSanta"
-            :title="
-              data.secretSantas.length > 0
-                ? t('party.secretSantaTitle', {
-                    count: organiser || data.secretSantas.length > 1 ? 2 : 1,
-                  })
-                : undefined
-            "
-            data-testid="party-secret-santas"
-          >
-            <template v-for="santa in data.secretSantas" :key="santa.id">
-              <UiListItem
-                :class="santa.organiser ? 'border-b-0' : ''"
-                icon="i-lucide-mail"
-                icon-tone="neutral"
-                bare-icon
-                :title="
-                  data.secretSantas.length > 1
-                    ? santa.label
-                    : t('party.secretSantaTitle', { count: 1 })
-                "
-                :subtitle="words.line(santa.line)"
-                :dot="santa.line?.dot ? t('lines.dot') : undefined"
-                :to="santa.to ?? undefined"
-                data-testid="party-santa"
+            </NuxtLink>
+            <component
+              :is="inviteTo ? NuxtLink : 'button'"
+              :to="inviteTo"
+              :type="inviteTo ? undefined : 'button'"
+              class="flex min-h-14 w-full items-center gap-3 border-t border-peach-200 px-4 py-2.5 text-left transition-colors active:bg-muted"
+              data-testid="party-invite"
+              @click="inviteTo ? undefined : (asking = true)"
+            >
+              <UIcon
+                name="i-lucide-link"
+                class="size-5.5 shrink-0 text-lilac-800"
+                aria-hidden="true"
               />
-              <!-- I organise it and take part (ticket 173): as on the home. -->
-              <UiOrganiseRow
-                v-if="santa.organiser"
-                :line="santa.organiser.line"
-                :to="santa.organiser.to"
-                data-testid="party-organise"
+              <span class="flex min-w-0 grow flex-col gap-px">
+                <span class="text-[15px] font-bold">{{
+                  t('party.organise.invite')
+                }}</span>
+                <span class="text-[13px] text-toned">{{
+                  t('party.organise.inviteText')
+                }}</span>
+              </span>
+              <UIcon
+                name="i-lucide-chevron-right"
+                class="size-5 shrink-0 text-dimmed"
+                aria-hidden="true"
               />
-              <UiListItem
-                v-if="santa.game"
-                icon="i-lucide-search"
-                icon-tone="neutral"
-                bare-icon
-                :title="t('lines.game.title')"
-                :subtitle="words.line(santa.game.line)"
-                :dot="santa.game.line.dot ? t('lines.dot') : undefined"
-                :to="santa.game.to"
-                data-testid="party-game"
-              />
-            </template>
-            <UiAddRow
-              v-if="data.canAddSecretSanta"
-              :to="`/admin/${slug}/editions/nouvelle`"
-              :label="
-                data.secretSantas.length > 0
-                  ? t('party.secretSanta.another')
-                  : t('party.secretSanta.organise')
-              "
-            />
-          </UiList>
-
-          <section class="flex flex-col gap-1.5" data-testid="party-lists">
-            <UiSectionTitle>{{
-              forSomeone
-                ? t('party.lists.titleSomeone')
-                : t('party.lists.title')
-            }}</UiSectionTitle>
-            <template v-if="data.lists.length === 0">
-              <p class="px-1 text-[15px] text-toned">
-                {{ t('party.lists.none') }}
-              </p>
-              <UButton
-                :to="newListLink"
-                color="neutral"
-                variant="outline"
-                icon="i-lucide-plus"
-                class="self-start"
-                :label="t('party.lists.new')"
-                @click="newListLink ? undefined : askList()"
-              />
-            </template>
-            <UiList v-else>
-              <UiListItem
-                v-for="list in data.lists"
-                :key="list.id"
-                :avatar="list.owner?.avatar"
-                :icon="list.owner ? undefined : 'i-lucide-list-checks'"
-                icon-tone="lilac"
-                bare-icon
-                :title="words.part(list.title)"
-                :subtitle="words.line(list.line)"
-                :dot="list.line?.dot ? t('lines.dot') : undefined"
-                :to="list.to ?? undefined"
-                data-testid="party-list"
-              />
-              <UiAddRow
-                :to="newListLink"
-                :on-click="newListLink ? undefined : askList"
-                :label="t('party.lists.new')"
-              />
-            </UiList>
-          </section>
-        </div>
+            </component>
+          </div>
+        </section>
 
         <UiList
-          v-if="data.pastYears.length > 0"
-          :title="t('party.past.years')"
-          data-testid="party-past-years"
+          :title="t('party.organise.occasion')"
+          data-testid="party-settings"
         >
           <UiListItem
-            v-for="past in data.pastYears"
-            :key="past.year"
-            :title="yearName(past.category, past.year, past.forWhom)"
-            :subtitle="deedText(past.deed, past.forWhom) || undefined"
-            :to="`/e/${slug}/annees/${past.year}?depuis=evenement`"
+            :title="t('party.reglages.category')"
+            :subtitle="tk(`party.category.${data.party.category}`)"
+            :chevron="true"
+            :busy="update.isPending.value"
+            :on-click="() => (categoryOpen = true)"
+            data-testid="party-category-row"
           >
             <template #leading>
-              <span
-                class="w-9 shrink-0 text-center font-display text-[15px] font-bold text-toned"
-                aria-hidden="true"
-                >{{ past.year }}</span
-              >
+              <UiEventTile
+                :emoji="CATEGORY_DEFAULTS[data.party.category].emoji"
+                :category="data.party.category"
+                :size="36"
+              />
             </template>
           </UiListItem>
-        </UiList>
-
-        <UiList v-if="data.role === 'member'">
           <UiListItem
-            icon="i-lucide-log-out"
+            v-if="data.party.category === 'birthday'"
+            :title="t('party.reglages.forWhom')"
+            :value="forValue"
+            :emoji="forPerson?.avatar.emoji"
+            icon="i-lucide-cake"
             icon-tone="neutral"
-            :title="t('party.leave.row')"
-            :chevron="true"
-            :on-click="() => (leaving = true)"
+            :busy="update.isPending.value"
+            :on-click="() => (forOpen = true)"
+            data-testid="party-for-whom"
+          />
+          <UiListItem
+            icon="i-lucide-calendar"
+            icon-tone="neutral"
+            :title="t('party.reglages.date')"
+            :subtitle="dateValue"
+            :to="`/e/${slug}/reglages/date`"
+            data-testid="party-date-row"
+          />
+          <UiListItem
+            icon="i-lucide-refresh-cw"
+            icon-tone="neutral"
+            :checked="data.party.recurring"
+            :title="t('party.reglages.recurring')"
+            @update:checked="(on) => patch({ recurring: on })"
+          />
+          <UiListItem
+            v-if="pastYears.length > 0"
+            icon="i-lucide-clock"
+            icon-tone="neutral"
+            :title="t('party.past.years')"
+            :subtitle="pastYearsText"
+            :to="`/e/${slug}/annees/${pastYears[0]!.year}?depuis=evenement`"
+            data-testid="party-past-years"
           />
         </UiList>
 
-        <ListsReuseSheet
-          v-if="reusable.length > 0"
-          v-model:open="choosing"
-          :lists="reusable"
-          @take="onTake"
-          @create="onNewList"
+        <UiList
+          id="organisateurs"
+          :title="t('adminGroup.organizers.title')"
+          data-testid="organizers"
+        >
+          <UiListItem
+            v-for="organizer in organizers.data.value?.organizers ?? []"
+            :key="organizer.accountId"
+            :title="organizer.email"
+            :subtitle="
+              organizer.me ? t('adminGroup.organizers.you') : undefined
+            "
+          >
+            <template v-if="!organizer.me" #trailing>
+              <div
+                v-if="confirmId === organizer.accountId"
+                class="flex shrink-0 items-center gap-1"
+              >
+                <UButton
+                  size="sm"
+                  color="error"
+                  class="min-h-11"
+                  :label="t('adminGroup.organizers.remove')"
+                  :loading="removeOrganizer.isPending.value"
+                  @click="onRemove(organizer.accountId)"
+                />
+                <UButton
+                  size="sm"
+                  variant="ghost"
+                  color="neutral"
+                  class="min-h-11"
+                  :label="t('common.actions.cancel')"
+                  @click="confirmId = null"
+                />
+              </div>
+              <UButton
+                v-else
+                variant="ghost"
+                color="neutral"
+                icon="i-lucide-x"
+                class="-mr-3 size-11 justify-center"
+                :aria-label="
+                  t('adminGroup.organizers.removeLabel', {
+                    email: organizer.email,
+                  })
+                "
+                @click="confirmId = organizer.accountId"
+              />
+            </template>
+          </UiListItem>
+          <UiListItem
+            icon="i-lucide-plus"
+            :title="t('adminGroup.organizers.add')"
+            :subtitle="t('adminGroup.organizers.addHint')"
+            :to="`/e/${slug}/reglages/organisateur`"
+          />
+        </UiList>
+
+        <PartyDelete
+          v-if="isSuper"
+          :id="data.party.id"
+          :slug="slug"
+          :name="data.party.name"
+          :members="data.members.count"
         />
 
-        <UiSheet
-          v-model:open="leaving"
-          :title="t('party.leave.title', { name: data.party.name })"
-          :busy="leave.isPending.value"
-        >
-          <UiPointList :points="leavePoints" />
-          <template #footer>
-            <UButton
-              block
-              color="error"
-              :loading="leave.isPending.value"
-              :label="t('party.leave.confirm')"
-              @click="onLeave"
+        <UiChoiceSheet
+          v-model:open="categoryOpen"
+          :title="t('party.reglages.category')"
+          :choices="categoryChoices"
+          :value="data.party.category"
+          @choose="
+            (category: PartyCategory) => {
+              patch({ category });
+            }
+          "
+        />
+        <UiChoiceSheet
+          v-model:open="forOpen"
+          :title="t('party.reglages.forWhom')"
+          :choices="forChoices"
+          :value="forWhom?.memberId ?? NOBODY"
+          @choose="
+            (memberId: string) => {
+              // Unchanged: another organiser's choice stays.
+              if (memberId !== (forWhom?.memberId ?? NOBODY)) {
+                patch({ forMemberId: memberId || null });
+              }
+            }
+          "
+        />
+        <UiSheet v-model:open="asking" :title="t('party.organise.invite')">
+          <ul
+            class="-mx-4 divide-y divide-divider border-y border-divider"
+            data-testid="party-invite-sheet"
+          >
+            <UiListItem
+              v-for="place in places"
+              :key="place.id"
+              :to="placeTo(place)"
+              :icon="
+                place.kind === 'santa'
+                  ? 'i-lucide-mail'
+                  : 'i-lucide-list-checks'
+              "
+              :icon-tone="place.kind === 'santa' ? 'primary' : 'lilac'"
+              :title="placeTitle(place)"
+              :subtitle="placeWhy(place)"
+              :data-testid="`party-invite-${place.kind}`"
             />
-            <UButton
-              block
-              color="neutral"
-              variant="ghost"
-              :label="t('party.leave.stay')"
-              @click="leaving = false"
-            />
-          </template>
+          </ul>
         </UiSheet>
       </template>
     </AdminQueryState>

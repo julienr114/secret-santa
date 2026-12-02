@@ -126,7 +126,14 @@ describe('gonePathOf', () => {
     expect(gonePathOf('/demande')).toBe('/');
     expect(gonePathOf('/admin/demandes')).toBe('/admin');
     expect(gonePathOf('/admin/demandes/r1')).toBe('/admin');
-    expect(gonePathOf('/e/famille/reglages/mot')).toBe('/e/famille/reglages');
+    expect(gonePathOf('/e/famille/reglages/mot')).toBe('/e/famille');
+  });
+
+  it('leads the settings of an event to « Organiser », where they are now (ticket 207)', () => {
+    expect(gonePathOf('/e/famille/reglages')).toBe('/e/famille');
+    expect(gonePathOf('/e/famille/reglages/')).toBe('/e/famille');
+    expect(gonePathOf('/e/famille/reglages/date')).toBeNull();
+    expect(gonePathOf('/e/famille/reglages/organisateur')).toBeNull();
   });
 
   it('leads « Inviter quelqu’un » and the message of a list to the list (ticket 139)', () => {
@@ -139,7 +146,7 @@ describe('gonePathOf', () => {
   });
 
   it('leaves the other pages', () => {
-    expect(gonePathOf('/e/famille/reglages')).toBeNull();
+    expect(gonePathOf('/e/famille')).toBeNull();
     expect(gonePathOf('/demandes')).toBeNull();
     expect(gonePathOf('/admin/comptes')).toBeNull();
   });
@@ -147,7 +154,7 @@ describe('gonePathOf', () => {
   it('takes the word of a group to its event in two steps', () => {
     const moved = partyPathOf('/admin/famille/reglages/mot');
     expect(moved).toBe('/e/famille/reglages/mot');
-    expect(gonePathOf(moved ?? '')).toBe('/e/famille/reglages');
+    expect(gonePathOf(moved ?? '')).toBe('/e/famille');
   });
 });
 

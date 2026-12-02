@@ -10,7 +10,8 @@ import {
 // V3ListeReglages), for those who manage the list: « Ceux qui la tiennent »,
 // « Elle est visible dans » (a row per occasion, with « Retirer », which
 // asks first like any narrowing), « Changer de lien », and « Supprimer la
-// liste » in red, which leads to the page that says what is lost.
+// liste » in red, which leads to the page that says what is lost. For a
+// member of an occasion, « Quitter … » (ticket 207).
 definePageMeta({ middleware: 'admin', layout: 'admin' });
 const route = useRoute();
 const id = computed(() => String(route.params.id));
@@ -152,6 +153,15 @@ const onRenew = () =>
             data-testid="settings-renew"
           />
         </UiList>
+
+        <!-- « Quitter Famille Camille », for each occasion I am a member of
+             and do not organise (ticket 207): an occasion has no page for a
+             member. -->
+        <PartyLeave
+          v-for="occasion in doc.sharing.occasions"
+          :key="occasion.id"
+          :slug="occasion.slug"
+        />
 
         <UiList>
           <UiListItem

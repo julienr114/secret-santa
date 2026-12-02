@@ -5,7 +5,7 @@ import { emojiImagePath } from '../../shared/utils/emojiImage';
 const SPARKLES = `img[src="${emojiImagePath('✨')}"]`;
 
 // An event « Autre » has its emoji (ticket 176): ✨, as its tile at
-// the creation and on its own page (not on the home, ticket 205).
+// the creation and in the occasion of its page « Organiser » (not on the home, ticket 205).
 const ME = 'autre-emoji@example.com';
 
 test('an event « Autre » shows ✨ on its page', async ({ page }) => {
@@ -19,7 +19,7 @@ test('an event « Autre » shows ✨ on its page', async ({ page }) => {
   await page.getByTestId('party-create').click();
   await expect(page).toHaveURL(/\/e\/[^/]+/);
   await expect(
-    page.getByTestId('party-category').locator(SPARKLES),
+    page.getByTestId('party-category-row').locator(SPARKLES),
   ).toBeVisible();
   // The home no longer draws the tile of an event (ticket 205).
   await page.goto('/');

@@ -5,8 +5,11 @@ import { usePrepareYearMutation } from '~/composables/queries/useParty';
 // « Préparer Noël 2027 » (docs/spec/v3/accueil-et-creation.md, « L'année
 // suivante »): two months before an occasion that comes back, its
 // organiser recreates the Secret Santa of last year with one touch. A
-// yellow box, as everything that is to organise (Q-078).
-const props = defineProps<{ party: HomeParty }>();
+// yellow box, as everything that is to organise (Q-078). The same on the
+// page « Organiser » (ticket 207).
+const props = defineProps<{
+  party: Pick<HomeParty, 'slug' | 'category' | 'prepare'>;
+}>();
 const { t, tk } = useT();
 const toast = useMessages();
 const errorMessage = useErrorMessage();

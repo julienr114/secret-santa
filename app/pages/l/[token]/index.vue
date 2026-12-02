@@ -3,7 +3,7 @@ import { useSeen } from '~/composables/queries/useNews';
 import { shoeSizesShown } from '#shared/utils/memberFields';
 import type { IdeaLine, PersonLine } from '#server/http/lists';
 import { formatEventDate } from '#server/utils/rules';
-import { heldByPart, sameName } from '#shared/utils/listHead';
+import { heldByPart } from '#shared/utils/listHead';
 import {
   lineKey,
   useJoinByLinkMutation,
@@ -14,8 +14,6 @@ import {
   useUntickMutation,
 } from '~/composables/queries/useLists';
 import { keys } from '~/composables/queries/keys';
-import { usePartyQuery } from '~/composables/queries/useParty';
-import { partyEmoji } from '#shared/utils/categories';
 import { LIST_EDITING } from '~/composables/useListEditing';
 import {
   bellTouch,
@@ -35,18 +33,6 @@ import {
 // there.
 const route = useRoute();
 const router = useRouter();
-// Opened from an event (V3ListeMembre): a pill with its emoji and its
-// name leads back to it.
-const depuis = computed(() =>
-  typeof route.query.depuis === 'string' ? route.query.depuis : '',
-);
-const fromParty = usePartyQuery(depuis, () => depuis.value !== '');
-const fromChip = computed(() => {
-  const party = fromParty.data.value?.party;
-  return party
-    ? { name: party.name, emoji: partyEmoji(party), to: `/e/${depuis.value}` }
-    : null;
-});
 const token = computed(() => String(route.params.token));
 const { t, tk, locale } = useT();
 const toast = useMessages();
@@ -166,13 +152,6 @@ const heldBy = computed(() => {
   const part = heldByPart((doc.value?.holders ?? []).map((one) => one.name));
   return tk(part.key, part.params);
 });
-/** The event's pill only when the title is not already its name. */
-const showChip = computed(
-  () =>
-    fromChip.value !== null &&
-    !sameName(fromChip.value.name, doc.value?.list.title ?? ''),
-);
-
 const noteText = computed(() => {
   const note = doc.value?.list.note;
   return note?.kind === 'text' ? note.text : '';
@@ -448,15 +427,6 @@ const writes = (person: PersonLine) =>
     :skeleton="['doc', 'list']"
   >
     <template v-if="doc">
-      <NuxtLink
-        v-if="fromChip && showChip"
-        :to="fromChip.to"
-        class="flex h-9 items-center gap-1.5 self-start rounded-full bg-default px-3 text-sm font-bold ring-1 ring-default"
-        data-testid="list-from-party"
-        ><UiEmoji v-if="fromChip.emoji" :emoji="fromChip.emoji" />{{
-          fromChip.name
-        }}</NuxtLink
-      >
       <ListsPastBand v-if="doc.past" :band="doc.past" />
       <!-- Logged in, and not one of those who hold the list: the mode,
            said before ticking. -->

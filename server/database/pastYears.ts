@@ -543,7 +543,7 @@ export const loadPastYear = async (
   return {
     settings:
       role === 'organiser' && timeline.current === null
-        ? `/e/${party.slug}/reglages`
+        ? `/e/${party.slug}`
         : null,
     party: {
       slug: party.slug,
@@ -583,9 +583,7 @@ export const loadPastYear = async (
         owner: person
           ? { firstName: person.firstName, avatar: avatarOf(person) }
           : null,
-        to: held.has(list.id)
-          ? `/listes/${list.id}`
-          : `/l/${list.shareToken}?depuis=${party.slug}`,
+        to: held.has(list.id) ? `/listes/${list.id}` : `/l/${list.shareToken}`,
         title: line?.title ?? { key: 'lines.list.mine' },
         held: held.has(list.id) ? (line?.line.parts[0] ?? null) : null,
         offered: counts.offered.get(list.id) ?? 0,

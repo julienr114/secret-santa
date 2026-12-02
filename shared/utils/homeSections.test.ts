@@ -5,6 +5,7 @@ import {
   homePanels,
   launchOf,
   orderHeads,
+  organiseTiles,
   santaTiles,
   sectionBody,
   sectionWhen,
@@ -152,6 +153,41 @@ describe('santaTiles', () => {
 
   it('has no tile for a Secret Santa I only see', () => {
     expect(santaTiles(santa())).toEqual([]);
+  });
+});
+
+describe('organiseTiles', () => {
+  it('gives « Le suivi » then « Devine qui », and never the draw', () => {
+    const tiles = organiseTiles(
+      santa({
+        mine: { to: '/p/a', drawn: true, dot: false },
+        game: {
+          to: '/p/a/devine',
+          state: 'waiting',
+          endsAt: '2026-12-15T17:00:00Z',
+          dot: false,
+        },
+        organiser: follow(),
+      }),
+    );
+    expect(tiles.map((tile) => [tile.kind, tile.title.key])).toEqual([
+      ['organise', 'party.organise.follow'],
+      ['game', 'lines.game.title'],
+    ]);
+  });
+
+  it('keeps the words of the follow-up: how many saw their draw', () => {
+    const [tile] = organiseTiles(santa({ organiser: follow() }));
+    expect(tile?.text).toEqual({
+      key: 'home.tile.viewed',
+      params: { viewed: 6, count: 8 },
+    });
+  });
+
+  it('has no tile for a Secret Santa I do not organise', () => {
+    expect(
+      organiseTiles(santa({ mine: { to: '/p/a', drawn: true, dot: false } })),
+    ).toEqual([]);
   });
 });
 

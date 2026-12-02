@@ -20,7 +20,6 @@ export default {
     pastMine: { one: 'Tes {count} an', other: 'Tes {count} ans' },
   },
   members: { one: '{count} membre', other: '{count} membres' },
-  settings: 'Réglages de l’événement',
   secretSantaTitle: { one: 'Le Secret Santa', other: 'Les Secret Santa' },
   full: {
     count: '{count} sur {max}',
@@ -55,8 +54,6 @@ export default {
   },
   lists: {
     title: 'Les listes de cadeaux',
-    titleSomeone: 'Sa liste de cadeaux',
-    none: 'Personne n’a encore mis de liste de cadeaux dans cet événement.',
     new: 'Créer une liste de cadeaux',
     resume: 'Reprendre ma liste de cadeaux de l’an dernier',
   },
@@ -82,7 +79,7 @@ export default {
     palmares: 'Le palmarès',
   },
   leave: {
-    row: 'Quitter cet événement',
+    row: 'Quitter {name}',
     title: 'Quitter « {name} » ?',
     listsElsewhere: {
       one: 'Ta liste de cadeaux sortira de cet événement. Elle reste dans tes autres événements.',
@@ -131,8 +128,21 @@ export default {
     },
     none: 'Personne de nouveau à ajouter',
   },
+  // La page « Organiser » (ticket 207, V3Organiser, V3OrganiserSansSecret).
+  organise: {
+    title: 'Organiser',
+    follow: 'Le suivi',
+    drawnOn: 'Tiré le {date}',
+    santaSettings: 'Les réglages du Secret Santa',
+    createText: 'Chacun tire au sort à qui il offre',
+    members: 'Les membres',
+    invite: 'Inviter quelqu’un',
+    inviteText: 'Un lien à envoyer, ou une adresse email',
+    occasion: 'L’occasion',
+    delete: 'Supprimer {name}',
+    deleteText: 'Pour tous ses membres',
+  },
   reglages: {
-    party: 'L’événement',
     category: 'Catégorie',
     forWhom: 'Pour',
     nobody: 'Personne',
@@ -140,6 +150,5 @@ export default {
     dateValue: 'Le {date} · proposée chaque année',
     dateValueOnce: 'Le {date}',
     recurring: 'Revient chaque année',
-    short: 'Réglages',
   },
 };

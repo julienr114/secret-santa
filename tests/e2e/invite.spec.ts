@@ -84,7 +84,9 @@ test('the organiser opens the link of a Secret Santa from its participants', asy
 }) => {
   await loginAsOrganizer(page, SLUG, ORGANIZER);
   // The line of the members no longer says « Inviter ».
-  await expect(page.getByTestId('party-members')).not.toContainText('Inviter');
+  await expect(page.getByTestId('party-members-row')).not.toContainText(
+    'Inviter',
+  );
   await page.goto(`/admin/${SLUG}/editions/${state.editionId}/ajouter`);
   await hydrated(page);
   await page.getByRole('link', { name: /^Inviter par lien/ }).click();

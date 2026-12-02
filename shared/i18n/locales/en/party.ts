@@ -21,7 +21,6 @@ export default {
     pastMine: { one: 'You turned {count}', other: 'You turned {count}' },
   },
   members: { one: '{count} member', other: '{count} members' },
-  settings: 'Event settings',
   secretSantaTitle: { one: 'The Secret Santa', other: 'The Secret Santas' },
   full: {
     count: '{count} of {max}',
@@ -56,8 +55,6 @@ export default {
   },
   lists: {
     title: 'The gift lists',
-    titleSomeone: 'Their gift list',
-    none: 'Nobody has put a gift list in this event yet.',
     new: 'Create a gift list',
     resume: 'Take up my gift list from last year',
   },
@@ -83,7 +80,7 @@ export default {
     palmares: 'The awards',
   },
   leave: {
-    row: 'Leave this event',
+    row: 'Leave {name}',
     title: 'Leave “{name}”?',
     listsElsewhere: {
       one: 'Your gift list will leave this event. It stays in your other events.',
@@ -132,8 +129,21 @@ export default {
     },
     none: 'Nobody new to add',
   },
+  // The page « Organiser » (ticket 207, V3Organiser, V3OrganiserSansSecret).
+  organise: {
+    title: 'Organise',
+    follow: 'Follow-up',
+    drawnOn: 'Drawn on {date}',
+    santaSettings: 'Secret Santa settings',
+    createText: 'Everyone draws who they give to',
+    members: 'Members',
+    invite: 'Invite someone',
+    inviteText: 'A link to send, or an email address',
+    occasion: 'The occasion',
+    delete: 'Delete {name}',
+    deleteText: 'For all its members',
+  },
   reglages: {
-    party: 'The event',
     category: 'Category',
     forWhom: 'For',
     nobody: 'Nobody',
@@ -141,6 +151,5 @@ export default {
     dateValue: '{date} · offered every year',
     dateValueOnce: '{date}',
     recurring: 'Comes back every year',
-    short: 'Settings',
   },
 } satisfies Dict<typeof fr>;

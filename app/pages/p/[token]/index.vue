@@ -871,6 +871,9 @@ const card = computed(() => {
         @take="onTake"
         @create="onNewList"
       />
+      <!-- « Quitter Famille Camille » (ticket 207): an occasion has no page
+           for a member, so it is here. -->
+      <PartyLeave v-if="me.linked === 'mine'" :slug="me.partySlug" />
       <UiReportLink via="personal" :token="token" />
     </template>
   </ParticipantScreen>

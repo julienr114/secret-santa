@@ -13,6 +13,8 @@ export const keys = {
   dashboard: (slug: string) => ['group', slug, 'dashboard'] as const,
   // The page of a party (V3, ticket 104), under its group's key.
   party: (slug: string) => ['group', slug, 'party'] as const,
+  // What « Quitter » says before the gesture (ticket 207).
+  partyLeave: (slug: string) => ['group', slug, 'leave'] as const,
   // The lists of my other occasions it could take up (ticket 204).
   partyReusable: (slug: string) => ['group', slug, 'reusable'] as const,
   partyCandidates: () => ['parties', 'candidates'] as const,

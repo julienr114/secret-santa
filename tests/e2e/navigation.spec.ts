@@ -7,7 +7,7 @@ import {
 import { addPeople, apiLogin, heading, hydrated } from './helpers';
 
 // « Retour » leads back where one comes from (ticket 114,
-// docs/spec/v3/navigation.md): a list opened from the home, an event or
+// docs/spec/v3/navigation.md): a list opened from the home or
 // « Quoi de neuf » goes back there, even after a detour through one of its
 // own pages; opened from a link, it goes home; without a session, my page
 // of a Secret Santa has no « Retour »; `/listes` typed leads home.
@@ -123,13 +123,13 @@ test('home → a list → « Retour »: the home', async ({ page }) => {
   await expect(heading(page)).toHaveText('Bonjour Hugo');
 });
 
-test('an event → a list → a page of the list → the list → « Retour »: the event', async ({
+test('the home → a list → a page of the list → the list → « Retour »: the home', async ({
   page,
 }) => {
   await apiLogin(page.request, CAMILLE);
-  await page.goto(`/e/${state.slug}`);
+  await page.goto('/');
   await hydrated(page);
-  await page.getByTestId('party-list').first().click();
+  await page.getByTestId('home-mine').first().click();
   await expect(page).toHaveURL(new RegExp(`/listes/${state.listId}$`));
   // A detour through the page of Léo, written from the list.
   const leo = page.getByTestId('list-person').filter({ hasText: 'Léo' });
@@ -139,8 +139,8 @@ test('an event → a list → a page of the list → the list → « Retour »: 
   await back(page).click();
   await expect(page).toHaveURL(new RegExp(`/listes/${state.listId}$`));
   await back(page).click();
-  await expect(page).toHaveURL(new RegExp(`/e/${state.slug}$`));
-  await expect(heading(page)).toHaveText('Famille Retour');
+  await expect(page).toHaveURL(/\/$/);
+  await expect(heading(page)).toHaveText('Bonjour Camille');
 });
 
 test('« Quoi de neuf » → a list → « Retour »: « Quoi de neuf »', async ({
@@ -210,9 +210,9 @@ test('a page of input validated is left behind, and the screens before come back
 }) => {
   await apiLogin(page.request, CAMILLE);
   for (const [how, leave] of LEAVES) {
-    await page.goto(`/e/${state.slug}`);
+    await page.goto('/');
     await hydrated(page);
-    await page.getByTestId('party-list').first().click();
+    await page.getByTestId('home-mine').first().click();
     await expect(page).toHaveURL(new RegExp(`/listes/${state.listId}$`));
     const leo = page.getByTestId('list-person').filter({ hasText: 'Léo' });
     await leo.getByTestId('person-menu').click();
@@ -227,7 +227,7 @@ test('a page of input validated is left behind, and the screens before come back
     await leave(page);
     await expect(page, how).toHaveURL(new RegExp(`/listes/${state.listId}$`));
     await leave(page);
-    await expect(page, how).toHaveURL(new RegExp(`/e/${state.slug}$`));
+    await expect(page, how).toHaveURL(/\/$/);
   }
 });
 

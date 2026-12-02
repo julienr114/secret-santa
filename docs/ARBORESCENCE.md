@@ -35,18 +35,20 @@ flowchart LR
   end
   accueil --> administration
 
-  subgraph groupe ["Une fête (ses membres ; l'organisateur en plus)"]
-    leGroupe["La fête<br/><small>/e/[fête]</small>"]
+  subgraph groupe ["Une occasion (« Organiser », pour son organisateur seul)"]
+    leGroupe["Organiser<br/><small>/e/[fête]</small>"]
     leGroupe --> membres["Membres<br/><small>organisateur</small>"]
     membres --> personne["Une personne"]
     leGroupe --> exclusionsGroupe["Exclusions"]
     leGroupe --> journalGroupe["Journal"]
-    leGroupe --> reglagesGroupe["Réglages de la fête"]
+    leGroupe --> dateGroupe["Date<br/><small>/e/[fête]/reglages/date</small>"]
+    leGroupe --> organisateurGroupe["Nouvel organisateur<br/><small>/e/[fête]/reglages/organisateur</small>"]
     leGroupe --> nouvelleEdition["Le Secret Santa 2027<br/><small>nouveau</small>"]
     nouvelleEdition --> ligneNouvelle["Une ligne<br/><small>nom, date, budget, Devine qui, petit mot, mot ajouté</small>"]
   end
   accueil --> nouvelleFete["Pour quelle occasion ?<br/><small>/e/nouvelle</small>"]
-  accueil -->|"organisateur seul"| leGroupe
+  accueil -->|"organisateur seul : la boîte jaune"| leGroupe
+  leGroupe -.->|"un membre retourne à l'accueil"| accueil
 
   subgraph edition ["Une édition (organisateur)"]
     lEdition["L'édition<br/><small>…/editions/[id]</small>"]
@@ -66,7 +68,7 @@ flowchart LR
     lEdition --> reglagesEdition["Réglages du Secret Santa"]
     reglagesEdition --> motEdition["Petit mot"]
     reglagesEdition --> motMessages["Mot ajouté aux messages"]
-    reglagesGroupe --> reglagesEdition
+    leGroupe --> reglagesEdition
     lEdition --> exclusionsEdition["Exclusions de l'édition"]
     lEdition --> annuler["Annuler le tirage"]
     lEdition --> voir["Voir un seul résultat"]
@@ -99,7 +101,6 @@ flowchart LR
 
   accueil --> uneListe
   accueil --> nouvelleListe
-  leGroupe --> uneListe
   membres --> uneListe
   nouveautes --> uneListe
   nouveautes --> leGroupe
@@ -185,34 +186,34 @@ L'accueil (tickets 103 et 205, `V3AccueilOccasions` et ses cinq sœurs) : un pan
 | Guide de style | `/admin/guide-de-style` | Administration | |
 | (ancienne adresse) | `/admin/demandes` et `/admin/demandes/[id]` (les demandes, retirées au ticket 105) | mènent à l'Administration (`gonePathOf`, ticket 113) | |
 
-## Une fête (ses membres ; l'organisateur pour le reste)
+## Une occasion (« Organiser » pour son organisateur ; rien pour un membre)
 
 Les anciennes adresses du groupe (`/admin/[groupe]`, `…/personnes`, `…/reglages`, `…/organisateurs`, `…/exclusions`, `…/journal`) mènent à celles de l’événement ; `…/invitation` mène à ses Membres, un événement n'ayant plus de lien d'invitation (ticket 116), comme `/e/[fête]/membres/nouvelle`, personne ne s'ajoutant plus à un événement lui-même (ticket 117), et `/f/…` (l’adresse d’avant le ticket 102) à `/e/…` (`partyPathOf`, `app/middleware/redirects.global.ts`). Chaque adresse de la V2 mène à une page, redirections enchaînées (`tests/routes.test.ts`, ticket 113). Les Secret Santa restent sous `/admin/[fête]/editions`.
 
 | Écran | Adresse | Parent par défaut | Panneaux |
 |---|---|---|---|
 | Pour quelle occasion ? (« Continuer » crée l'événement, puis mène au Secret Santa ou à la liste ; plus d'étape « membres », ticket 117) | `/e/nouvelle` | Accueil | |
-| La fête | `/e/[fête]` | Accueil ; « Quoi de neuf » quand on en vient | Quitter cette fête (puis l'accueil) |
-| Une année passée (lecture seule ; ses lignes ouvrent ma page du Secret Santa ou l'édition, le palmarès, les listes ; pour l'organisateur d'un événement archivé, « Réglages de l'événement » ouvre `/e/[fête]/reglages`) | `/e/[fête]/annees/[année]` | D'où l'on vient : Les événements passés ou la fête ; sinon la fête si l'adresse le dit (`?depuis=evenement`, ses « Années passées »), sinon Les événements passés | |
+| Organiser (ticket 207, `V3Organiser`, `V3OrganiserSansSecret` ; **l'organisateur seul** : un membre retourne à l'accueil) | `/e/[fête]` | Accueil ; « Quoi de neuf » quand on en vient | Le Secret Santa de l'année (le suivi, Devine qui, ses réglages), Un autre Secret Santa, les membres, Inviter quelqu'un, l'occasion (catégorie, « Pour », date, « Revient chaque année », les années passées), les organisateurs, Supprimer (super-admin) |
+| Une année passée (lecture seule ; ses lignes ouvrent ma page du Secret Santa ou l'édition, le palmarès, les listes ; pour l'organisateur d'un événement archivé, « Organiser » ouvre `/e/[fête]`) | `/e/[fête]/annees/[année]` | D'où l'on vient : Les événements passés ou la fête ; sinon la fête si l'adresse le dit (`?depuis=evenement`, ses « Années passées »), sinon Les événements passés | |
 | Membres (« Ajouter quelqu'un », tickets 117 et 158 : avec un seul endroit, il ouvre Choisir les participants du Secret Santa en préparation, ou Inviter quelqu'un de ma liste ; avec plusieurs, un panneau du bas demande où ; sans aucun, « Créer un Secret Santa » ouvre `/admin/[fête]/editions/nouvelle` et « Créer une liste de cadeaux » `/listes/nouvelle?pour=[fête]` ; complet, l'état prend sa place) | `/e/[fête]/membres` | La fête | |
 | Une personne | `/e/[fête]/membres/[id]` | Membres | Mon icône, exclusion |
 | (ancienne adresse) | `/e/[fête]/membres/nouvelle` | mène à Membres (`invitationPathOf`, ticket 117) | |
 | (ancienne adresse) | `/e/[fête]/invitation` et `/e/[fête]/invitation/mot` (le lien était à l'événement) | mènent à Membres (`invitationPathOf`, ticket 116) | |
 | Exclusions | `/e/[fête]/exclusions` | Membres | Ajouter une exclusion |
-| Journal | `/e/[fête]/journal` | La fête | À quoi sert-il ?, une alerte |
-| Réglages de la fête (ouverts par la ligne « Réglages de l'événement » sous les membres, ticket 159) | `/e/[fête]/reglages` | La fête | Catégorie, « Pour » (un anniversaire, ticket 118), date, organisateur, suppression de la fête |
-| Nouvel organisateur (le prénom et l'adresse, ticket 161 ; « Ajouter » ramène aux réglages) | `/e/[fête]/reglages/organisateur` | Réglages de la fête | |
-| La date de l'événement (un seul champ, ticket 160) | `/e/[fête]/reglages/date` | Réglages de la fête | |
-| (ancienne adresse) | `/e/[fête]/organisateurs` | mène aux Réglages de la fête | |
-| (ancienne adresse) | `/admin/[groupe]/reglages/mot`, puis `/e/[fête]/reglages/mot` (le mot ajouté aux messages, passé au Secret Santa) | mène aux Réglages de la fête (`gonePathOf`, ticket 113) | |
+| Journal | `/e/[fête]/journal` | Organiser | À quoi sert-il ?, une alerte |
+| (ancienne adresse) | `/e/[fête]/reglages` | mène à Organiser (`gonePathOf`, ticket 207) : les réglages de l'événement y sont fondus | |
+| Nouvel organisateur (le prénom et l'adresse, ticket 161 ; « Ajouter » ramène à Organiser) | `/e/[fête]/reglages/organisateur` | Organiser | |
+| La date de l'événement (un seul champ, ticket 160) | `/e/[fête]/reglages/date` | Organiser | |
+| (ancienne adresse) | `/e/[fête]/organisateurs` | mène à Organiser | |
+| (ancienne adresse) | `/admin/[groupe]/reglages/mot`, puis `/e/[fête]/reglages/mot` | mène à Organiser (`gonePathOf`, tickets 113 et 207) | |
 
 ## Une édition (organisateur)
 
 | Écran | Adresse | Parent par défaut | Panneaux |
 |---|---|---|---|
-| Un nouveau Secret Santa (« Le Secret Santa 2027 ») | `/admin/[fête]/editions/nouvelle` | La fête | |
+| Un nouveau Secret Santa (« Le Secret Santa 2027 ») | `/admin/[fête]/editions/nouvelle` | Organiser | |
 | Une ligne du nouveau Secret Santa (gardée dans le formulaire, `useNewEditionDraft`) | `…/editions/nouvelle/[date, budget, mot, message]` (le nom s'écrit sur sa ligne, ticket 162 ; « Devine qui » se choisit sur la carte du formulaire, ticket 150) | Le nouveau Secret Santa | |
-| L'édition (Préparer, Réponses, Tirage fait, Fêter, Clôturée) | `/admin/[groupe]/editions/[id]` | La fête ; l'accueil ou « Quoi de neuf » quand on en vient | Lancer le tirage, Le tirage a déjà été fait ?, Valider le tirage, Un souci ?, Envoi à une personne, Dévoiler, Date de la fête, Devine qui |
+| L'édition (Préparer, Réponses, Tirage fait, Fêter, Clôturée) | `/admin/[groupe]/editions/[id]` | Organiser ; l'accueil ou « Quoi de neuf » quand on en vient | Lancer le tirage, Le tirage a déjà été fait ?, Valider le tirage, Un souci ?, Envoi à une personne, Dévoiler, Date de la fête, Devine qui |
 | Choisir les participants | `…/editions/[id]/ajouter` | L'édition | |
 | Nouvelle personne (elle rejoint l'événement et ce Secret Santa, ticket 117) | `…/editions/[id]/nouvelle-personne` | Choisir les participants | |
 | Qui reprendre ? (ceux d'un autre événement que j'organise, ticket 117) | `…/editions/[id]/reprendre` | Choisir les participants | |
@@ -237,7 +238,7 @@ Les anciennes adresses du groupe (`/admin/[groupe]`, `…/personnes`, `…/regla
 
 | Écran | Adresse | Parent par défaut | Panneaux |
 |---|---|---|---|
-| La page du tirage | `/p/[jeton]` | Connecté : d'où l'on vient (l'accueil, la fête, « Quoi de neuf », une année passée), sinon l'accueil ; sans session, pas de « Retour » | Mon icône, À qui offres-tu un cadeau ? |
+| La page du tirage | `/p/[jeton]` | Connecté : d'où l'on vient (l'accueil, « Quoi de neuf », une année passée), sinon l'accueil ; sans session, pas de « Retour » | Mon icône, À qui offres-tu un cadeau ?, Quitter l'occasion (ticket 207, panneau) |
 | Ma liste de cadeaux (connecté avec mon adresse : ouvre ma liste pour l'événement, `/listes/[id]`, celle que je tiens et où je figure, ou une nouvelle, un brouillon où je suis déjà, ticket 201 ; sans liste, quand je tiens ailleurs une liste publiée où je figure, la tuile de la page du tirage ouvre le panneau « Quelle liste de cadeaux ? » (ticket 204) : toucher une ligne la reprend (la liste est aussi dans l'événement, son état ne change pas, et elle s'ouvre), « Créer une nouvelle liste de cadeaux » en fait une neuve. Venu par l'adresse `/p/[jeton]/liste` avec une liste à reprendre, on revient sur la page du tirage (`?liste=choisir`), panneau ouvert ; sinon « Ton adresse email, pour écrire ta liste ») | `/p/[jeton]/liste` | La page du tirage | le panneau « Quelle liste de cadeaux ? » |
 | Devine qui (pronostics, puis les réponses) | `/p/[jeton]/devine` | La page du tirage | Choisir un pronostic |
 | Le palmarès de Devine qui (images) | `/p/[jeton]/devine/palmares` | Devine qui (la croix et « Voir tous les résultats ») | |
@@ -254,7 +255,7 @@ L'onglet « Listes » a disparu de la barre du bas (ticket 103), sa page aussi (
 | Créer une liste de cadeaux (crée le brouillon, puis ouvre la liste sur sa visite, `?visite=creer`) ; depuis la page d'un événement, quand je tiens ailleurs une liste publiée que je peux y mettre (personne dessus qui ait déjà une liste de cet événement), « Créer une liste de cadeaux » ouvre d'abord le panneau « Quelle liste de cadeaux ? » (ticket 204) : toucher une ligne met la liste aussi dans cet événement (la page reste, sa ligne apparaît), « Créer une nouvelle liste de cadeaux » mène ici | `/listes/nouvelle` (`?pour=[événement]` : pour cet événement) | Accueil | |
 | La liste (le document ; sa barre du haut dit qui la voit, ticket 201 : « Brouillon » et « Publier », ou « {occasion} la voit » et « Copier le lien », ou « Quiconque a le lien » ; « Publier », ou le texte de la barre une fois publiée, ouvre un panneau du bas, `UiChoiceSheet`, où toucher une ligne suffit, et la confirmation d'un resserrement est un second panneau ; la roue en face de l'icône mène aux réglages) | `/listes/[id]` (`?nouvelle=1` à sa création ; `?visite=` pour la visite d'une liste neuve) | D'où l'on vient (l'accueil, un de ses événements, « Quoi de neuf », « Ce que j'offre ailleurs », une année passée), sinon l'accueil | l'icône de la liste, la date, « Publier », « Qui voit la liste ? », la confirmation, le lien d'une idée, supprimer une idée cochée, « Qui l'offre ? » et son « Quelqu'un d'autre » (ticket 098) |
 | Ce que j'offre ailleurs | `/offert-ailleurs` | Accueil | |
-| Réglages de la liste (ticket 201, `V3ListeReglages` ; pour ceux qui gèrent la liste) | `/listes/[id]/reglages` | La liste | « Retirer » d'une occasion (confirmation), « Changer de lien » (confirmation) |
+| Réglages de la liste (ticket 201, `V3ListeReglages` ; pour ceux qui gèrent la liste) | `/listes/[id]/reglages` | La liste | « Retirer » d'une occasion (confirmation), « Quitter … » (ticket 207, pour une occasion dont je suis membre sans l'organiser ; panneau), « Changer de lien » (confirmation) |
 | Ceux qui tiennent la liste (cesser de la tenir : là où « Retour » menait depuis la liste) | `/listes/[id]/teneurs` | Les réglages de la liste (la roue), sinon la liste | |
 | La date d'une liste (un seul champ, ticket 160 ; « Pas de date ») | `/listes/[id]/date` | La liste | |
 | Supprimer la liste (supprimée : là où « Retour » menait depuis la liste) | `/listes/[id]/supprimer` | Les réglages de la liste | |

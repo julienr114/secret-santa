@@ -412,7 +412,7 @@ export const loadHome = async (
               return [
                 {
                   id: list.id,
-                  to: `/l/${list.shareToken}?depuis=${party.slug}`,
+                  to: `/l/${list.shareToken}`,
                   name: names[0] ?? '',
                   label: headName(names),
                   faces: read.faces,

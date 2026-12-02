@@ -1,7 +1,6 @@
 import { and, asc, count, eq, inArray } from 'drizzle-orm';
 import type { Db } from './client';
 import {
-  accounts,
   giftListHolders,
   giftListParties,
   giftLists,
@@ -16,10 +15,11 @@ import {
   type PersonRow,
 } from './schema';
 import { insertPersonFromAccount } from './people';
-import { loadYears, timelineOf } from './years';
+import { loadYears, timelineOf, todayOnServer } from './years';
 import { loadPastLines, type PastYearLine } from './pastYears';
 import { loadForWhom } from './forWhom';
-import { gamePath, listKey, loadLines } from './lines';
+import { loadLines } from './lines';
+import type { HomeSanta } from './homeParties';
 import { createOwnParty } from './listParties';
 import { newId, nowIso } from '#server/http/context';
 import { decrypt } from '#server/utils/crypto';
@@ -33,8 +33,7 @@ import {
 } from '#server/utils/parties';
 import type { PartyCategory } from '#shared/utils/categories';
 import type { ForWhom } from '#shared/utils/forWhom';
-import type { LinePart, LineText } from '#shared/utils/lines';
-import { listYear } from '#shared/utils/years';
+import { yearToPrepare } from '#shared/utils/years';
 
 // The party (docs/spec/v3/fete.md, ticket 104): its page, its creation
 // with people taken from other parties, leaving it.
@@ -61,50 +60,29 @@ export type PartyPage = {
   year: { year: number; date: string | null } | null;
   /** « Les années passées », the latest first, with what I did there. */
   pastYears: PastYearLine[];
-  role: 'organiser' | 'member';
+  /** Only an organiser opens this page (ticket 207). */
+  role: 'organiser';
   members: { count: number; avatars: Avatar[] };
   /**
-   * The Secret Santas of the year I organise or take part in, with their
-   * text: mine when I take part, the organiser's otherwise (lignes.md).
+   * The Secret Santas of the year, as the tiles of the home need them, and
+   * the day each was drawn (« Tiré le 28 nov. »).
    */
-  secretSantas: {
-    id: string;
-    year: number;
-    label: string;
-    to: string | null;
-    line: LineText | null;
-    /**
-     * « Tu l'organises » (ticket 173), when I organise it and take part:
-     * the organiser's text and its follow-up. Null otherwise.
-     */
-    organiser: { line: LineText; to: string } | null;
-    game: { line: LineText; to: string } | null;
-  }[];
+  secretSantas: (HomeSanta & { year: number; drawnAt: string | null })[];
+  /** « Préparer Noël 2027 »: the year to prepare, in the place of the card. */
+  prepare: number | null;
   /**
    * May organise one more: any organiser, the limit of the account being
    * told on the form (ticket 105).
    */
   canAddSecretSanta: boolean;
-  /** The lists of the party I may see: public in it, or mine. */
-  lists: {
-    id: string;
-    mine: boolean;
-    owner: { firstName: string; avatar: Avatar } | null;
-    title: LinePart;
-    line: LineText | null;
-    to: string | null;
-  }[];
-  /**
-   * « Quitter » (fete.md): whether one of my lists here is in no other
-   * event; null without a list of mine here.
-   */
-  myListsAlone: boolean | null;
 };
 
 /**
- * Everything the page of a party shows to me.
+ * Everything the page « Organiser » of a party shows to an organiser
+ * (ticket 207): its year, its members, the Secret Santas of the year with
+ * what their tiles say, its past years. Never a result of a draw.
  * @param db - The database.
- * @param input - The party, my account, my role, my person, the key.
+ * @param input - The party, my account, my person, the key.
  * @returns The page.
  */
 export const loadPartyPage = async (
@@ -112,13 +90,12 @@ export const loadPartyPage = async (
   input: {
     party: PartyRow;
     account: AccountRow;
-    role: 'organiser' | 'member';
     me: PersonRow | null;
     dataKey: CryptoKey;
   },
 ): Promise<PartyPage> => {
-  const { party, account, role, me, dataKey } = input;
-  const [years, people, santas, shares, made] = await Promise.all([
+  const { party, account, me, dataKey } = input;
+  const [years, people, santas] = await Promise.all([
     loadYears(db, [party.id]),
     db
       .select()
@@ -128,92 +105,23 @@ export const loadPartyPage = async (
     db
       .select({
         id: secretSantas.id,
-        status: secretSantas.status,
         label: secretSantas.label,
         yearId: secretSantas.yearId,
         year: partyYears.year,
+        drawnAt: secretSantas.drawnAt,
       })
       .from(secretSantas)
       .innerJoin(partyYears, eq(partyYears.id, secretSantas.yearId))
       .where(eq(secretSantas.partyId, party.id))
       .orderBy(asc(secretSantas.createdAt)),
-    db
-      .select({
-        id: giftLists.id,
-        accountId: giftLists.accountId,
-        shareToken: giftLists.shareToken,
-        visibility: giftListParties.visibility,
-        eventDate: giftLists.eventDate,
-        createdAt: giftLists.createdAt,
-      })
-      .from(giftListParties)
-      .innerJoin(giftLists, eq(giftLists.id, giftListParties.listId))
-      .where(eq(giftListParties.partyId, party.id))
-      .orderBy(asc(giftListParties.createdAt)),
-    // The lists made for it (ticket 106): their holders see them here,
-    // even as drafts.
-    db
-      .select({
-        id: giftLists.id,
-        accountId: giftLists.accountId,
-        shareToken: giftLists.shareToken,
-        eventDate: giftLists.eventDate,
-        createdAt: giftLists.createdAt,
-      })
-      .from(giftLists)
-      .where(eq(giftLists.partyId, party.id))
-      .orderBy(asc(giftLists.createdAt)),
   ]);
   // The year the page shows; the years before are « Les années passées ».
   const timeline = timelineOf(party, years);
   const shownYear = timeline.current ?? timeline.past[0] ?? null;
   const year = years.find((row) => row.year === shownYear?.year);
-  // One row per list of that year: shared here, else made for here.
-  const links = [
-    ...shares,
-    ...made
-      .filter((list) => !shares.some((row) => row.id === list.id))
-      .map((list) => ({ ...list, visibility: 'made' as const })),
-  ].filter((list) => !shownYear || listYear(list) >= shownYear.year);
-  const held = new Set(
-    links.length === 0
-      ? []
-      : (
-          await db
-            .select({ listId: giftListHolders.listId })
-            .from(giftListHolders)
-            .where(
-              and(
-                eq(giftListHolders.accountId, account.id),
-                inArray(
-                  giftListHolders.listId,
-                  links.map((list) => list.id),
-                ),
-              ),
-            )
-        ).map((row) => row.listId),
-  );
-  const owners = new Map(
-    links.length === 0
-      ? []
-      : (
-          await db
-            .select({
-              id: accounts.id,
-              email: accounts.email,
-              firstName: accounts.firstName,
-            })
-            .from(accounts)
-            .where(
-              inArray(
-                accounts.id,
-                links.map((list) => list.accountId),
-              ),
-            )
-        ).map((row) => [row.id, row]),
-  );
   const ofYear = santas.filter((santa) => santa.yearId === year?.id);
-  // My own pages, an organiser's too when they take part (ticket 173).
+  // My own pages, when the organiser takes part (ticket 173): « Devine
+  // qui » opens from there.
   const mine = !me
     ? []
     : await db
@@ -246,38 +154,22 @@ export const loadPartyPage = async (
       }),
     ),
   );
-  const santasShown = ofYear.filter(
-    (santa) => role === 'organiser' || paths.has(santa.id),
+  const lines = await loadLines(
+    db,
+    {
+      accountId: account.id,
+      persons: me ? [me.id] : [],
+      santas: ofYear.map((santa) => ({
+        id: santa.id,
+        as: paths.has(santa.id) ? 'participant' : 'organiser',
+      })),
+      lists: [],
+    },
+    nowIso(),
   );
-  const listsShown = links.filter(
-    (list) => list.visibility === 'party' || held.has(list.id),
-  );
-  const [lines, elsewhere] = await Promise.all([
-    loadLines(
-      db,
-      {
-        accountId: account.id,
-        persons: me ? [me.id] : [],
-        // As on the home (ticket 173): it speaks to me as one who takes
-        // part if I do; the organiser's row comes under it.
-        santas: santasShown.map((santa) => ({
-          id: santa.id,
-          as: paths.has(santa.id) ? 'participant' : 'organiser',
-        })),
-        lists: listsShown.map((list) => ({ id: list.id, partyId: party.id })),
-      },
-      nowIso(),
-    ),
-    held.size === 0
-      ? []
-      : db
-          .select({ listId: giftListParties.listId, n: count() })
-          .from(giftListParties)
-          .where(inArray(giftListParties.listId, [...held]))
-          .groupBy(giftListParties.listId),
-  ]);
-  const mineHere = listsShown.filter((list) => held.has(list.id));
   const forWhom = await loadForWhom(db, [party]);
+  const ofPast = (past: number | undefined) =>
+    years.find((row) => row.year === past)?.santas.length ?? 0;
   return {
     party: {
       id: party.id,
@@ -298,58 +190,131 @@ export const loadPartyPage = async (
         ? { partyId: party.id, year: shownYear.year }
         : undefined,
     }),
-    role,
+    role: 'organiser',
     members: {
       count: people.length,
       avatars: people.slice(0, MEMBER_ICONS).map(avatarOf),
     },
-    secretSantas: santasShown.map((santa) => {
+    secretSantas: ofYear.map((santa) => {
       const path = paths.get(santa.id) ?? null;
-      const line = lines.santas.get(santa.id);
-      const follow = `/admin/${party.slug}/editions/${santa.id}`;
-      const organises = role === 'organiser';
+      const facts = lines.santas.get(santa.id);
+      const line = facts?.line;
       return {
         id: santa.id,
-        year: santa.year,
         label: santa.label,
-        // My own page first; the organiser's otherwise.
-        to: path ?? (organises ? follow : null),
-        line: line?.line ?? null,
-        organiser:
-          path && organises && line
-            ? { line: line.organiser, to: follow }
-            : null,
-        game:
-          line?.game && path
-            ? { line: line.game, to: gamePath(path, line.game) }
-            : null,
-      };
-    }),
-    canAddSecretSanta: role === 'organiser',
-    lists: listsShown.map((list) => {
-      const owner = owners.get(list.accountId);
-      const person = people.find((p) => p.email === owner?.email);
-      const line = lines.lists.get(listKey(list.id, party.id));
-      return {
-        id: list.id,
-        mine: held.has(list.id),
-        owner: person
-          ? { firstName: person.firstName, avatar: avatarOf(person) }
+        year: santa.year,
+        drawnAt: santa.drawnAt,
+        mine: path
+          ? {
+              to: path,
+              drawn: facts?.facts.drawn ?? false,
+              dot: line?.dot ?? false,
+            }
           : null,
-        title: line?.title ?? { key: 'lines.list.mine' },
-        line: line?.line ?? null,
-        to: held.has(list.id)
-          ? `/listes/${list.id}`
-          : `/l/${list.shareToken}?depuis=${party.slug}`,
+        game:
+          facts?.facts.game && path
+            ? {
+                to:
+                  facts.facts.game.state === 'palmares'
+                    ? `${path}/devine/palmares`
+                    : `${path}/devine`,
+                ...facts.facts.game,
+              }
+            : null,
+        organiser: facts
+          ? {
+              to: `/admin/${party.slug}/editions/${santa.id}`,
+              status: facts.facts.status,
+              revealed: facts.facts.revealed,
+              participants: facts.facts.participants,
+              viewed: facts.facts.viewed,
+            }
+          : null,
       };
     }),
-    myListsAlone:
-      mineHere.length === 0
-        ? null
-        : mineHere.some(
-            (list) =>
-              (elsewhere.find((row) => row.listId === list.id)?.n ?? 0) <= 1,
-          ),
+    prepare: yearToPrepare(
+      {
+        organiser: true,
+        recurring: party.recurring,
+        current: timeline.current,
+        santas: ofYear.length,
+        santasBefore: ofPast(timeline.past[0]?.year),
+      },
+      todayOnServer(),
+    ),
+    canAddSecretSanta: true,
+  };
+};
+
+/** What leaving a party takes along and leaves, for the panel (V3FeteQuitter). */
+export type LeaveFacts = {
+  name: string;
+  /** How many of my lists are in it. */
+  lists: number;
+  /** One of them is in no other event. */
+  alone: boolean;
+  /** I take part in one of its Secret Santas. */
+  secretSanta: boolean;
+};
+
+/**
+ * What the panel « Quitter » says before the gesture (ticket 207): my lists
+ * in the party, whether one would be left alone, whether I take part in one
+ * of its Secret Santas.
+ * @param db - The database.
+ * @param input - The party, my account and my person.
+ * @returns The facts.
+ */
+export const loadLeaveFacts = async (
+  db: Db,
+  input: { party: PartyRow; account: AccountRow; me: PersonRow },
+): Promise<LeaveFacts> => {
+  const { party, account, me } = input;
+  const mineHere = await db
+    .select({ listId: giftListParties.listId })
+    .from(giftListParties)
+    .innerJoin(
+      giftListHolders,
+      eq(giftListHolders.listId, giftListParties.listId),
+    )
+    .where(
+      and(
+        eq(giftListParties.partyId, party.id),
+        eq(giftListHolders.accountId, account.id),
+      ),
+    );
+  const ids = mineHere.map((row) => row.listId);
+  const [counts, taking] = await Promise.all([
+    ids.length === 0
+      ? []
+      : db
+          .select({ listId: giftListParties.listId, n: count() })
+          .from(giftListParties)
+          .where(inArray(giftListParties.listId, ids))
+          .groupBy(giftListParties.listId),
+    db
+      .select({ id: participations.id })
+      .from(participations)
+      .innerJoin(
+        secretSantas,
+        eq(secretSantas.id, participations.secretSantaId),
+      )
+      .where(
+        and(
+          eq(participations.personId, me.id),
+          eq(secretSantas.partyId, party.id),
+        ),
+      )
+      .limit(1),
+  ]);
+  return {
+    name: party.name,
+    lists: ids.length,
+    alone:
+      leavingLists(
+        counts.map((row) => ({ listId: row.listId, parties: row.n })),
+      ).alone.length > 0,
+    secretSanta: taking.length > 0,
   };
 };
 

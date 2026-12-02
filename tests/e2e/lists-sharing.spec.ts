@@ -131,9 +131,11 @@ test('a list made for an occasion opens as a draft, nobody else reads it by any 
     ).toBe(403);
   }
   expect((await nobody.get(`/api/l/${state.token}`)).status()).toBe(401);
-  // Nor in the card of its occasion for its members.
-  const card = await (await hugo.get(`/api/parties/${state.family}`)).json();
-  expect(card.lists).toEqual([]);
+  // Nor on the home of the members of its occasion.
+  const home = await (await hugo.get('/api/home')).json();
+  expect(
+    home.parties.flatMap((party: { others: unknown[] }) => party.others),
+  ).toEqual([]);
   await Promise.all([hugo, outsider, nobody].map((one) => one.dispose()));
 });
 
@@ -208,11 +210,11 @@ test('a member ticks from the link, and its card shows the list', async ({
     ).ok(),
   ).toBe(true);
   await hugo.dispose();
-  // The members of the occasion see it in its card, without a link.
+  // The members of the occasion see it on the home, without a link.
   await apiLogin(page.request, HUGO);
-  await page.goto(`/e/${state.family}`);
+  await page.goto('/');
   await hydrated(page);
-  await expect(page.getByTestId('party-lists')).toContainText('Léo');
+  await expect(page.getByTestId('home-panel')).toContainText('Léo');
 });
 
 test('narrowing says first who loses it and who ticked; their ticks stay', async ({

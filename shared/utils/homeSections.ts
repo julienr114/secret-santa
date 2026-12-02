@@ -389,3 +389,23 @@ export const homePanels = <
  */
 export const headFaces = <T>(faces: readonly T[]): Stack<T> =>
   stackOf(faces, faces.length <= 1 ? 1 : 2);
+
+/**
+ * The tiles of a Secret Santa on the page « Organiser » (ticket 207,
+ * V3Organiser): « Le suivi » (yellow, how many saw their draw) and « Devine
+ * qui » (green) when the organiser plays. Not the draw: that is the page of
+ * a participant.
+ * @param santa - What I am to it.
+ * @returns The tiles, « Le suivi » first.
+ */
+export const organiseTiles = (santa: SantaInput): SantaTile[] =>
+  santaTiles(santa)
+    .filter((tile) => tile.kind !== 'draw')
+    .map((tile) =>
+      tile.kind === 'organise'
+        ? { ...tile, title: part('party.organise.follow') }
+        : tile,
+    )
+    .toSorted(
+      (a, b) => Number(b.kind === 'organise') - Number(a.kind === 'organise'),
+    );

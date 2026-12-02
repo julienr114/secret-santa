@@ -60,7 +60,7 @@ test('the guardian adds addresses and sends to those who have one', async ({
   page,
 }) => {
   await loginAsOrganizer(page, SLUG, ORGANIZER);
-  await page.getByTestId('party-members').click();
+  await page.getByTestId('party-members-row').click();
   await page.getByText('Ada', { exact: true }).click();
   // Written on its row (ticket 162): what it sets off said under it while
   // one writes; no « Enregistrer ».
@@ -201,14 +201,11 @@ test('a participant logs in with their address and finds their draw', async ({
   // A member has no admin: neither the API nor the screens.
   expect((await page.request.get('/api/admin/groups')).status()).toBe(403);
   expect((await page.request.get(`${ADMIN}/persons`)).status()).toBe(403);
-  // The old address of the group leads to its party, which a member sees
-  // without its settings (ticket 104).
+  // The old address of the group leads to its party, which is not a page
+  // for a member (ticket 207): the home.
   await page.goto(`/admin/${SLUG}`);
-  await expect(page).toHaveURL(new RegExp(`/e/${SLUG}$`));
-  await expect(heading(page)).toHaveText('Famille Courrier');
-  await expect(
-    page.getByRole('link', { name: 'Réglages de l’événement' }),
-  ).toHaveCount(0);
+  await expect(page).toHaveURL(/\/$/);
+  await expect(heading(page)).toHaveText(/^Bonjour/);
   await page.goto('/');
   await hydrated(page);
 
@@ -269,7 +266,7 @@ test('only the super-admin can delete a group, with everything in it', async ({
   await loginAsOrganizer(page, SLUG, ORGANIZER);
   await page.goto(`/admin/${SLUG}/reglages`);
   await hydrated(page);
-  await expect(page.getByText('Supprimer l’événement')).toHaveCount(0);
+  await expect(page.getByText('Supprimer Famille Courrier')).toHaveCount(0);
   const refused = await page.request.post(
     `/api/admin/groups/${state.groupId}/delete`,
     { data: { confirm: SLUG } },
@@ -286,7 +283,7 @@ test('only the super-admin can delete a group, with everything in it', async ({
   expect(careless.status()).toBe(400);
   await page.goto(`/admin/${SLUG}/reglages`);
   await hydrated(page);
-  await page.getByText('Supprimer l’événement').click();
+  await page.getByText('Supprimer Famille Courrier').click();
   await expect(
     page.getByRole('button', { name: 'Garder l’événement' }),
   ).toBeVisible();

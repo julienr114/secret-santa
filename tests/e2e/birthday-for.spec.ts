@@ -91,9 +91,9 @@ test('« Bientôt » no longer proposes hers, even at another date', async ({
   await expect(page.getByTestId('home-birthday')).toHaveCount(0);
 });
 
-test('its settings say whom it is for, and change it', async ({ page }) => {
+test('its occasion says whom it is for, and changes it', async ({ page }) => {
   await apiLogin(page.request, CAMILLE);
-  await page.goto(`/e/${state.slug}/reglages`);
+  await page.goto(`/e/${state.slug}`);
   await hydrated(page);
   const row = page.getByTestId('party-for-whom');
   await expect(row).toContainText('Pour');
@@ -109,7 +109,7 @@ test('its settings say whom it is for, and change it', async ({ page }) => {
   await hydrated(page);
   await expect(when(page)).not.toContainText(/ses \d+ ans/i);
 
-  await page.goto(`/e/${state.slug}/reglages`);
+  await page.goto(`/e/${state.slug}`);
   await hydrated(page);
   await page.getByTestId('party-for-whom').click();
   await page
@@ -149,15 +149,16 @@ INSERT INTO gift_off_list (id, list_id, list_person_id, account_id, text, anonym
   await page.goto(`/e/${state.slug}`);
   await hydrated(page);
   await expect(when(page)).toContainText(/ · ses 4 ans$/);
+  // « Les années passées · 2025 »: what was done is in the year itself.
   const past = page.getByTestId('party-past-years');
-  await expect(past).toContainText('Ses 3 ans');
-  await expect(past).toContainText('2 cadeaux offerts à Zoé');
+  await expect(past).toContainText(String(year - 1));
 
-  await past.getByRole('link', { name: /Ses 3 ans/ }).click();
+  await past.click();
   await expect(page).toHaveURL(
     new RegExp(`/e/${state.slug}/annees/${year - 1}`),
   );
   await expect(page.getByTestId('past-year-name')).toHaveText('Ses 3 ans');
+  await expect(page.getByTestId('past-year-lists')).toBeVisible();
 });
 
 test('a birthday for « Quelqu’un d’autre » says no age', async ({ page }) => {
@@ -201,8 +202,11 @@ test('Zoé deleted, the event keeps its name and loses her age', async ({
   await expect(heading(page)).toHaveText('L’anniversaire de Zoé 4');
   await expect(when(page)).not.toContainText(/ses \d+ ans/i);
   const past = page.getByTestId('party-past-years');
+  await expect(past).toContainText(String(year - 1));
   // Her place on the list went with her, and what was given to her.
-  await expect(past).toContainText(`Anniversaire ${year - 1}`);
-  await expect(past).not.toContainText('Zoé');
-  await expect(past).not.toContainText(/ses \d+ ans/i);
+  await past.click();
+  const name = page.getByTestId('past-year-name');
+  await expect(name).toHaveText(`Anniversaire ${year - 1}`);
+  await expect(name).not.toContainText('Zoé');
+  await expect(name).not.toContainText(/ses \d+ ans/i);
 });

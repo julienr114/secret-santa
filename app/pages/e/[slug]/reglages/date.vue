@@ -10,7 +10,7 @@ import {
   useUpdatePartyMutation,
 } from '~/composables/queries/useParty';
 
-// The date of the event, from its settings (ticket 160): one field, the
+// The date of the event, from « Organiser » (tickets 160 and 207): one field, the
 // date in full under it, on a page of its own since a sheet never
 // carries a field (regles-d-ecran.md). « Valider » saves it and goes
 // back; « Retour » gives it up.
@@ -21,14 +21,11 @@ const toast = useMessages();
 const errorMessage = useErrorMessage();
 const goBack = useGoBack();
 const slug = computed(() => String(route.params.slug));
-const settings = computed(() => `/e/${slug.value}/reglages`);
+const organise = computed(() => `/e/${slug.value}`);
 const context = useScreenContext(slug);
 useHead({ title: () => context.titleOf(t('party.reglages.date')) });
-const screen = computed(() => ({ back: settings.value }));
-const parts = computed(() => [
-  ...context.parts.value,
-  { label: t('party.reglages.short'), to: settings.value },
-]);
+const screen = computed(() => ({ back: organise.value }));
+const parts = computed(() => context.parts.value);
 const party = usePartyQuery(slug);
 const update = useUpdatePartyMutation(slug);
 // Not in the past (Julien, 25 November 2026).
@@ -52,7 +49,7 @@ const onValidate = () => {
   update.mutate(
     { date: iso },
     {
-      onSuccess: () => goBack(settings.value),
+      onSuccess: () => goBack(organise.value),
       onError: (error) => toast.failed(errorMessage(error)),
     },
   );

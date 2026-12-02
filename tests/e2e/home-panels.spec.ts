@@ -262,7 +262,7 @@ test('V3AccueilOccasions: Zoé’s birthday, Christmas in one panel, the others 
   // of what he organises.
   const zoeParty = await makeParty(hugo, {
     category: 'birthday',
-    name: 'L’anniversaire de Zoé',
+    name: 'L’anniversaire de Zoé aux panneaux',
     date: inDays(12),
   });
   await makeList(hugo, zoeParty, ['Zoé'], { ideas: 4 });
@@ -341,13 +341,13 @@ test('V3AccueilOccasions: Zoé’s birthday, Christmas in one panel, the others 
   await open(page, hugo);
   // In the order of the dates; Christmas in one panel.
   await expect(panelTitles(page)).toHaveText([
-    'L’anniversaire de Zoé',
+    'L’anniversaire de Zoé aux panneaux',
     `Noël ${CHRISTMAS}`,
     'Les 40 ans de Tonton',
     'Le mariage de Karim',
   ]);
 
-  const birthday = panel(page, 'L’anniversaire de Zoé');
+  const birthday = panel(page, 'L’anniversaire de Zoé aux panneaux');
   await expect(birthday.getByTestId('panel-when')).toHaveText('dans 12 jours');
   await expect(birthday.getByTestId('home-mine')).toContainText(
     'Ma liste de cadeaux',
@@ -532,7 +532,7 @@ test('« Qui veut quoi ? » defers to the finger and to the arrows, without a ba
     .toBeGreaterThan(0);
   // A head opens the list.
   await heads(row).first().click();
-  await expect(page).toHaveURL(/\/l\/[^/?]+\?depuis=/);
+  await expect(page).toHaveURL(/\/l\/[^/?]+$/);
   await Promise.all([hugo, ...holders].map((who) => who.api.dispose()));
 });
 
@@ -621,7 +621,7 @@ test('V3AccueilGrandParent: a list in a card, my list in a box, the lists of the
   // Zoé's birthday: her list, a card of its own; Mamie offers one gift.
   const zoeParty = await makeParty(hugo, {
     category: 'birthday',
-    name: 'L’anniversaire de Zoé',
+    name: 'L’anniversaire de Zoé aux panneaux',
     date: inDays(12),
   });
   const zoe = await makeList(hugo, zoeParty, ['Zoé'], { ideas: 4 });
@@ -656,11 +656,11 @@ test('V3AccueilGrandParent: a list in a card, my list in a box, the lists of the
 
   await open(page, mamie);
   await expect(panelTitles(page)).toHaveText([
-    'L’anniversaire de Zoé',
+    'L’anniversaire de Zoé aux panneaux',
     `Noël ${CHRISTMAS}`,
     'Les 6 ans de Léo',
   ]);
-  const birthday = panel(page, 'L’anniversaire de Zoé');
+  const birthday = panel(page, 'L’anniversaire de Zoé aux panneaux');
   await expect(birthday.getByTestId('home-single')).toContainText(
     'La liste de cadeaux de Zoé',
   );

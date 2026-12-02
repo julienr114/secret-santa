@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { testDb } from '../../tests/d1';
 import { eq } from 'drizzle-orm';
-import { createParty, leaveParty } from './parties';
+import { createParty, leaveParty, loadLeaveFacts } from './parties';
 import { accounts, parties, persons } from './schema';
 
 // The party on a real database (ticket 104): leaving it, creating one.
@@ -101,6 +101,51 @@ describe('leaveParty', () => {
     expect(one("SELECT email FROM persons WHERE id = 'qm'")).toEqual({
       email: 'membre@x.fr',
     });
+  });
+});
+
+describe('loadLeaveFacts', () => {
+  it('counts my lists here and says one would be left alone', async () => {
+    const { db, rows } = setup();
+    expect(
+      await loadLeaveFacts(db, {
+        party: await rows.party('p'),
+        account: await rows.account('am'),
+        me: await rows.person('pm'),
+      }),
+    ).toEqual({ name: 'Famille', lists: 2, alone: true, secretSanta: false });
+  });
+
+  it('says nothing about lists when I have none here', async () => {
+    const { db, rows } = setup();
+    expect(
+      await loadLeaveFacts(db, {
+        party: await rows.party('q'),
+        account: await rows.account('ax'),
+        me: await rows.person('qx'),
+      }),
+    ).toEqual({ name: 'Amis', lists: 0, alone: false, secretSanta: false });
+  });
+
+  it('says whether I take part in one of its Secret Santas', async () => {
+    const { db, sqlite, rows } = setup();
+    sqlite.exec(`
+      INSERT INTO party_years (id, party_id, year, date, created_at)
+        VALUES ('y', 'p', 2026, '2026-12-25', '${NOW}');
+      INSERT INTO secret_santas (id, party_id, year_id, label, created_at)
+        VALUES ('s', 'p', 'y', 'Noël', '${NOW}');
+      INSERT INTO participations (id, secret_santa_id, person_id, token_enc, token_iv, token_hash)
+        VALUES ('pa', 's', 'pm', 'e', 'i', 'h');
+    `);
+    expect(
+      (
+        await loadLeaveFacts(db, {
+          party: await rows.party('p'),
+          account: await rows.account('am'),
+          me: await rows.person('pm'),
+        })
+      ).secretSanta,
+    ).toBe(true);
   });
 });
 

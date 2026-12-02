@@ -139,7 +139,7 @@ describe('loadHome', () => {
     const [camille, zoe] = famille.others;
     // Made for nobody: named after those who hold it.
     expect(camille).toMatchObject({
-      to: '/l/tokc?depuis=famille',
+      to: '/l/tokc',
       name: 'Camille',
       label: { key: 'home.heads.name.one', params: { a: 'Camille' } },
       line: { parts: [{ key: 'home.heads.empty' }], dot: false },

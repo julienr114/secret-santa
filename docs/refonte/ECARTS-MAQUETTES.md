@@ -639,3 +639,16 @@ Les anciennes sections de ce fichier sur « Qui voit ta liste ? » à deux choix
 | (aucune) | L'icône (la tuile) d'un événement n'est plus sur l'accueil : les panneaux n'en ont pas. | Seul (les maquettes) |
 | `V3AccueilApresNoel` | La tuile dorée dit « Le palmarès » et, dessous, le nom de l'occasion en entier (« Bureau, 3e étage », coupé s'il est long). Après la date, un Secret Santa sans palmarès ne laisse rien ; sans palmarès du tout, le panneau ne garde que « Revoir … ». | Seul |
 | Nuxt UI | Deux jaunes entrent dans les jetons (`--color-tone-honey-*`, `--color-tone-gold-*` de `main.css`) : le design system n'en avait pas (« pas de jaune »). | Seul (les maquettes) |
+
+## « Organiser », la page d'une occasion (ticket 207)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `V3Organiser`, `V3OrganiserSansSecret` | Les listes pleines largeur (« L'occasion », « Les organisateurs ») reprennent `UiList` / `UiListItem` du design system : pastille ronde de 40 px et rangée de 60 px au lieu de 36 px et 58 px. | Seul |
+| `V3Organiser` | Deux rangées que la maquette ne montre pas : « Pour » (anniversaire seulement) dans « L'occasion », et la liste « Organisateurs » (avec « Ajouter un organisateur ») avant « Supprimer ». Les retirer ferait perdre des gestes qui existaient. Voir Q-080. | Seul |
+| `V3Organiser` | « Supprimer Famille Camille » n'est montrée qu'au super-admin, dans son cadre en pointillés : le serveur refuse la suppression à un organisateur. Voir Q-081. | Seul |
+| `V3Organiser` | « Les années passées · 2025, 2024 » ouvre la plus récente ; les autres ne sont atteignables que par « Les événements passés ». Voir Q-082. | Seul |
+| `V3Organiser` | « Devine qui » n'est une tuile que si l'organisateur participe (c'est sa page de joueur) ; sinon la carte n'a que « Le suivi », en ligne pleine. | Seul |
+| `V3Organiser` | « Inviter quelqu'un » mène là où mène « Ajouter quelqu'un » de « Membres » (un seul endroit : tout droit ; plusieurs : un panneau ; aucun : « Membres »). La maquette n'a pas de cible. Voir Q-083. | Seul |
+| `V3FeteQuitter` | « Quitter Famille Camille » n'est plus sur la page de l'occasion : c'est une rangée de la page de mon Secret Santa et de « Réglages de la liste de cadeaux » (la liste n'a pas de menu « … »). Panneau inchangé. Voir Q-084. | Seul |
+| `V3FeteReglages` | Plus d'écran à part : fondu dans « Organiser » ; `/e/[fête]/reglages` mène à la page. | Julien (ticket 207) |

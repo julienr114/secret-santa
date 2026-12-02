@@ -43,10 +43,6 @@ const IMMEDIATE_READS: Record<string, { count: number; why: string }> = {
     count: 1,
     why: 'the tag of a field already seen (a tag does not change)',
   },
-  'members-organise.spec.ts': {
-    count: 1,
-    why: 'the tag of a line already seen (a tag does not change)',
-  },
   'login-code.spec.ts': {
     count: 1,
     why: 'a style already seen on a field that is there (opacity is set, not animated)',

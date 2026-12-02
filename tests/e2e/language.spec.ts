@@ -163,7 +163,7 @@ test('the admin side follows the choice made on the device', async ({
   await expect(
     page.getByRole('button', { name: 'Mein Konto', exact: true }),
   ).toBeVisible();
-  await page.getByTestId('party-members').click();
+  await page.getByTestId('party-members-row').click();
   await expect(
     page.getByRole('link', { name: /Under the Tree/ }),
   ).toBeVisible();

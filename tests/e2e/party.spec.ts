@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { addPeople, apiLogin, heading, hydrated } from './helpers';
 
-// The party (V3, ticket 104): « Pour quelle occasion ? » filled from a
-// birthday, the page of the party for its organiser and for a member, its
-// settings, and leaving it.
+// The party (V3, tickets 104 and 207): « Pour quelle occasion ? » filled from
+// a birthday, the page « Organiser » for its organiser (settings included),
+// none for a member, and leaving it from their Secret Santa.
 test.describe.configure({ mode: 'serial' });
 
 const ORGANISER = 'orga-fete@example.com';
@@ -42,56 +42,51 @@ test('a birthday party comes filled, and is created with me alone', async ({
   await expect(page).toHaveURL(/\/e\/l-anniversaire-de-zoe$/);
   state.slug = 'l-anniversaire-de-zoe';
 
-  // The page: its category, every year, the date of its year, one member.
+  // « Organiser » (ticket 207): the small title, the name, the date of its
+  // year, the box that creates a Secret Santa, one member.
   await expect(heading(page)).toHaveText('L’anniversaire de Zoé');
-  await expect(page.getByTestId('party-category')).toHaveText(
-    /Anniversaire · tous les ans/,
-  );
+  await expect(page.getByText('Organiser', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('party-when')).toContainText('14 décembre');
   await expect(page.getByTestId('party-members')).toContainText('1 membre');
-  // The event has no link: the line opens « Membres » (ticket 116).
-  await expect(page.getByTestId('party-members')).not.toContainText('Inviter');
-  // A party « pour quelqu'un »: its list first, then a Secret Santa.
-  await expect(page.getByTestId('party-lists')).toContainText(
-    'Sa liste de cadeaux',
+  // The event has no link of its own: « Inviter quelqu'un » leads to where
+  // someone may be added, here « Membres », which says what to create.
+  await expect(page.getByTestId('party-invite')).toContainText(
+    'Inviter quelqu’un',
   );
-  await expect(page.getByTestId('party-lists')).toContainText(
-    'Personne n’a encore mis de liste de cadeaux dans cet événement.',
+  await expect(page.getByTestId('party-create-santa')).toContainText(
+    'Créer un Secret Santa',
   );
-  await expect(
-    page.getByRole('link', { name: 'Créer un Secret Santa' }),
-  ).toBeVisible();
+  // No lists of its members here: they are on the home.
+  await expect(page.getByTestId('party-lists')).toHaveCount(0);
   // The organiser does not leave.
-  await expect(page.getByText('Quitter cet événement')).toHaveCount(0);
+  await expect(page.getByTestId('party-leave')).toHaveCount(0);
 });
 
-test('its settings are only its own', async ({ page }) => {
+test('its settings are in the page, « L’occasion »', async ({ page }) => {
   await apiLogin(page.request, ORGANISER);
   await page.goto(`/e/${state.slug}`);
   await hydrated(page);
-  // No wheel on top: a line under the members (ticket 159).
-  const row = page.getByTestId('party-settings-row');
-  await expect(row).toHaveText('Réglages de l’événement');
-  await row.click();
-  await expect(heading(page)).toHaveText('Réglages de l’événement');
+  // No page of settings apart: the occasion is in « Organiser ».
   const settings = page.getByTestId('party-settings');
   await expect(settings).toContainText('Anniversaire');
   await expect(settings).toContainText(
     'Le 14 décembre · proposée chaque année',
   );
-  // Never a line to the settings of a Secret Santa: they open from its
-  // follow-up (ticket 159).
+  // Never a line to the settings of a Secret Santa without a Secret Santa.
   await expect(
-    page.getByRole('link', { name: /^Réglages du Secret Santa/ }),
+    page.getByRole('link', { name: /^Les réglages du Secret Santa/ }),
   ).toHaveCount(0);
-  // « Quelqu'un s'inscrit par le lien » is a setting of a Secret Santa.
   await expect(page.getByTestId('notifications')).toHaveCount(0);
   // Once a year no more: the date says so.
   await settings.getByRole('switch').click();
   await expect(settings).toContainText('Le 14 décembre');
   await expect(settings).not.toContainText('proposée chaque année');
+  // The old address of the settings leads here.
+  await page.goto(`/e/${state.slug}/reglages`);
+  await expect(page).toHaveURL(new RegExp(`/e/${state.slug}$`));
 });
 
-test('a member sees the party, and leaves it', async ({
+test('a member has no page of the party: the home, and « Quitter » in their Secret Santa', async ({
   page,
   playwright,
   baseURL,
@@ -109,28 +104,34 @@ test('a member sees the party, and leaves it', async ({
     { firstName: 'Hugo', email: MEMBER },
   ]);
 
+  // The page « Organiser » is the organiser's: a member goes home.
   await apiLogin(page.request, MEMBER);
   await page.goto(`/e/${state.slug}`);
-  await hydrated(page);
-  await expect(heading(page)).toHaveText('L’anniversaire de Zoé');
-  await expect(page.getByTestId('party-members')).toContainText('2 membres');
-  await expect(page.getByTestId('party-members')).not.toContainText('Inviter');
-  await expect(
-    page.getByRole('link', { name: 'Réglages de l’événement' }),
-  ).toHaveCount(0);
+  await expect(page).toHaveURL(/\/$/);
+  await expect(heading(page)).toHaveText(/^Bonjour/);
+  const refused = await page.request.get(`/api/parties/${state.slug}`);
+  expect(refused.status()).toBe(403);
 
-  await page.getByRole('button', { name: /^Quitter cet événement/ }).click();
+  // « Quitter » is in the page of their Secret Santa.
+  const home = await (await page.request.get('/api/home')).json();
+  const draw = home.parties[0].secretSantas[0].mine.to as string;
+  await page.goto(draw);
+  await hydrated(page);
+  await page.getByTestId('party-leave').click();
   const sheet = page.getByRole('dialog', {
     name: 'Quitter « L’anniversaire de Zoé » ?',
   });
   await expect(sheet).toContainText(
     'Les cadeaux que tu as cochés restent prévus.',
   );
+  await expect(sheet).toContainText(
+    'Tu ne participeras plus à son Secret Santa l’an prochain.',
+  );
   await sheet.getByRole('button', { name: 'Quitter l’événement' }).click();
   await expect(page).toHaveURL(/\/$/);
 
   // Gone: the party no longer opens for them.
-  const after = await page.request.get(`/api/parties/${state.slug}`);
+  const after = await page.request.get(`/api/parties/${state.slug}/leave`);
   expect(after.status()).toBe(403);
 });
 

@@ -10,7 +10,7 @@ import { addPeople, apiLogin, hydrated } from './helpers';
 
 // Taking up a list held in another occasion (ticket 204; maquettes
 // V3TirageReprendre, V3ListeReprendre, V3ListeRepriseFaite,
-// V3PartageLienCopie): from my Secret Santa and from an occasion, the panel
+// V3PartageLienCopie): from my Secret Santa and from the home, the panel
 // « Quelle liste de cadeaux ? »; taking one up puts it in the occasion too,
 // in its state; a list with someone already listed in the occasion is not
 // offered; without another list, no panel; « Copier le lien » says which
@@ -301,7 +301,7 @@ test('« Créer une nouvelle liste de cadeaux » makes a new list for the Secret
   await page.close();
 });
 
-test('from an occasion, the panel offers every list I may take up, 3 icons at most, and the list taken up appears there', async () => {
+test('for an occasion, every list I may take up is offered, and the list taken up is in it', async () => {
   const ines = as('Inès').request;
   const slug = state.slugs.tonton!;
   const offered = await ok(
@@ -310,24 +310,14 @@ test('from an occasion, the panel offers every list I may take up, 3 icons at mo
   expect(offered.map((one: { id: string }) => one.id).toSorted()).toEqual(
     [state.lists.mamie, state.lists.papi, state.lists.four].toSorted(),
   );
-  const page = await open('Inès', `/e/${slug}`);
-  await page
-    .getByRole('button', { name: 'Créer une liste de cadeaux' })
-    .click();
-  const panel = page.getByRole('dialog', { name: 'Quelle liste de cadeaux ?' });
-  const rows = panel.getByTestId('reuse-list');
-  await expect(rows).toHaveCount(3);
-  // Four people: two icons and « +2 »; two people: two icons.
-  const four = rows.filter({ hasText: 'Les quatre' });
-  await expect(four).toContainText('+2');
-  await expect(four).toContainText('Pour Théo, Rose');
-  await expect(rows.filter({ hasText: 'Noël de Papi' })).not.toContainText('+');
-  // Taking one up: nothing is said, its row appears.
-  await rows.filter({ hasText: 'Noël de Papi' }).click();
-  await expect(panel).toHaveCount(0);
-  const lists = page.getByTestId('party-list');
-  await expect(lists).toHaveCount(1);
-  await expect(lists.first()).toContainText('aussi : Chez Papi');
+  // An occasion has no page for a member any more (ticket 207): the panel
+  // opens from the home and from the page of the draw (the first test);
+  // taking one up is the same route.
+  await ok(
+    await ines.post(`/api/parties/${slug}/reused-list`, {
+      data: { list: state.lists.papi },
+    }),
+  );
   // In its state: still published, its first occasion unchanged.
   const doc = await ok(await ines.get(`/api/lists/${state.lists.papi}`));
   expect(doc.sharing.stage).toBe('members');
@@ -335,7 +325,6 @@ test('from an occasion, the panel offers every list I may take up, 3 icons at mo
   expect(
     doc.sharing.occasions.map((one: { name: string }) => one.name).toSorted(),
   ).toEqual(['Chez Papi', 'Chez Tonton']);
-  await page.close();
 });
 
 test('a list with someone already listed in the occasion is not offered, and it is refused', async () => {
@@ -353,16 +342,6 @@ test('a list with someone already listed in the occasion is not offered, and it 
     data: { list: state.lists.mamie },
   });
   expect(refused.status()).toBe(409);
-  // The panel has the one list left, and « Créer une nouvelle liste ».
-  const page = await open('Inès', `/e/${slug}`);
-  await page
-    .getByRole('button', { name: 'Créer une liste de cadeaux' })
-    .click();
-  const panel = page.getByRole('dialog', { name: 'Quelle liste de cadeaux ?' });
-  await expect(panel.getByTestId('reuse-list')).toHaveCount(1);
-  await expect(panel.getByTestId('reuse-list')).toContainText('Les quatre');
-  await expect(panel).not.toContainText('Noël de Mamie');
-  await page.close();
   // A draft, or a list that is not mine: never taken.
   for (const list of [state.lists.draft, state.lists.hugo]) {
     const none = await ines.post(`/api/parties/${slug}/reused-list`, {
@@ -372,16 +351,11 @@ test('a list with someone already listed in the occasion is not offered, and it 
   }
 });
 
-test('with no other list, no panel: « Créer une liste de cadeaux » makes a new one', async () => {
+test('with no other list, none is offered', async () => {
   const jules = as('Jules').request;
   expect(
     await ok(await jules.get(`/api/parties/${SLUG}/reusable-lists`)),
   ).toEqual([]);
-  const page = await open('Jules', `/e/${SLUG}`);
-  await page.getByRole('link', { name: 'Créer une liste de cadeaux' }).click();
-  await expect(page).toHaveURL(/\/listes\/[^/?]+/);
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.close();
 });
 
 test('« Copier le lien » says which occasion whoever opens the link joins: the one the list was made for', async () => {

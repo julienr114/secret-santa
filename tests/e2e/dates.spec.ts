@@ -61,7 +61,7 @@ test('the date of a list opens its page, and is taken away there', async ({
   await expect(page.getByTestId('list-date')).not.toContainText('24 décembre');
 });
 
-test('the date of an event, from its settings, on its page', async ({
+test('the date of an event, from « Organiser », on its page', async ({
   page,
 }) => {
   await apiLogin(page.request, ME);
@@ -76,14 +76,14 @@ test('the date of an event, from its settings, on its page', async ({
       },
     })
   ).json();
-  await page.goto(`/e/${slug}/reglages`);
+  await page.goto(`/e/${slug}`);
   await hydrated(page);
   await page.getByTestId('party-date-row').click();
   await expect(page).toHaveURL(new RegExp(`/e/${slug}/reglages/date$`));
   await expect(page.getByTestId('party-date-full')).toContainText('20 juin');
   await typeDate(page, 'party-date', `2107${year + 1}`);
   await page.getByTestId('party-date-validate').click();
-  await expect(page).toHaveURL(new RegExp(`/e/${slug}/reglages$`));
+  await expect(page).toHaveURL(new RegExp(`/e/${slug}$`));
   await expect(page.getByTestId('party-date-row')).toContainText('21 juillet');
 });
 
@@ -129,11 +129,11 @@ test('an archived event: not offered for a Secret Santa, its settings reachable,
   expect(parties.map((party: { slug: string }) => party.slug)).not.toContain(
     slug,
   );
-  // Its year page leads its organiser to its settings.
+  // Its year page leads its organiser to « Organiser ».
   await page.goto(`/e/${slug}/annees/${year}`);
   await hydrated(page);
   await page.getByTestId('past-year-settings').click();
-  await expect(page).toHaveURL(new RegExp(`/e/${slug}/reglages$`));
+  await expect(page).toHaveURL(new RegExp(`/e/${slug}$`));
   // The field refuses a date already past.
   await page.goto(`/e/${slug}/reglages/date`);
   await hydrated(page);

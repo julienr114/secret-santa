@@ -216,8 +216,10 @@ export const sendNewsEmails = async (
       {
         title: section.title,
         opens: section.slug ? 'party' : 'list',
+        // An occasion has no page for a member (ticket 207): its section
+        // opens the home, which tells what concerns them.
         link: section.slug
-          ? tools.url(`/e/${section.slug}`, locale)
+          ? tools.url('/', locale)
           : linkOf(lines[0]!.to, locale),
         news: lines,
       },

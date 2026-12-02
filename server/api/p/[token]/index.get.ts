@@ -135,6 +135,8 @@ export default defineEventHandler(async (event) => {
     avatar: avatarOf(person),
     avatarEditable: canEditAvatar(edition.status).ok,
     groupName: group.name,
+    // « Quitter » (ticket 207): the occasion this draw is in.
+    partySlug: group.slug,
     // « ton organisateur » or « tes organisateurs ».
     organizers: await organizerCount(db, group.id),
     editionLabel: edition.label,

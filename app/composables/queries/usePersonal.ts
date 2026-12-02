@@ -32,6 +32,8 @@ export type PersonalState = {
   avatar: Avatar;
   avatarEditable: boolean;
   groupName: string;
+  /** The occasion of this draw, for « Quitter » (ticket 207). */
+  partySlug: string;
   /** How many organisers the group has (« tes organisateurs »). */
   organizers: number;
   editionLabel: string;

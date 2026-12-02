@@ -117,7 +117,8 @@ export const listsPathOf = (path: string): string | null =>
  * (`/demande`) to the home, the requests of the super-admin
  * (`/admin/demandes`, ticket 105) to the administration, and the word of
  * a group's settings (`/admin/[groupe]/reglages/mot`, moved by
- * `partyPathOf`) to the settings of its event; « Inviter quelqu'un » and
+ * `partyPathOf`) and the settings of an event (`/e/[événement]/reglages`,
+ * melted into « Organiser », ticket 207) to its page; « Inviter quelqu'un » and
  * the message of a list's link to the list (ticket 139: it is in the bar
  * now, or gone).
  * @param path - The path asked for.
@@ -130,8 +131,8 @@ export const gonePathOf = (path: string): string | null => {
   );
   if (list) return `/listes/${list[1]}`;
   if (/^\/admin\/demandes(\/.*)?$/.test(path)) return '/admin';
-  const word = /^\/e\/([^/]+)\/reglages\/mot\/?$/.exec(path);
-  return word ? `/e/${word[1]}/reglages` : null;
+  const word = /^\/e\/([^/]+)\/reglages(?:\/mot)?\/?$/.exec(path);
+  return word ? `/e/${word[1]}` : null;
 };
 
 /**

@@ -6,6 +6,59 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 **Note de conception pour 201 (en cours), 2 décembre 2026, après le passage du ticket en `en-cours`** — pas une question. Julien : jamais « liste » ni « idée » seules (`vocabulaire.md`, ticket 206). Les maquettes `V3Partage*`, `V3ListeReglages` ont changé en conséquence : le panneau rouvert s'appelle **« Qui la voit ? »** (plus « Qui voit la liste ? ») ; la page s'appelle **« Réglages de la liste de cadeaux »**, fil « Listes de cadeaux · Noël 2026 », dernière ligne **« Supprimer la liste de cadeaux »** ; l'`aria-label` de la roue suit. `listes.md` est à jour.
 
+### Q-085 — Ce que la conception doit réécrire après « Organiser » (ticket 207)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Le code est fait ; la spec n'a pas été touchée.
+- **À réécrire** :
+  - `fete.md` : « La page d'un événement » devient « Organiser » (organisateur seul, contenu et ordre du ticket) ; « Les réglages de l'événement » est fondu dedans (plus d'écran, `/e/[fête]/reglages` mène à la page) ; « Quitter » n'est plus une rangée de la page de l'événement mais de la page de mon Secret Santa et de « Réglages de la liste de cadeaux » ; la maquette `V3FeteQuitter` montre encore la page d'un membre ; les maquettes `V3Fete`, `V3FeteOrganisateur`, `V3FeteAnniversaire`, `V3FeteReglages` sont remplacées.
+  - `navigation.md` : parents par défaut (« Un événement » : l'accueil pour personne d'autre que l'organisateur ; « Organiser » a pour parents l'accueil et « Quoi de neuf », par défaut l'accueil) ; « Une liste … la page d'un de ses événements » n'existe plus ; « Quitter un événement » arrive à l'accueil (inchangé) ; la ligne « Supprimer un Secret Santa pas encore tiré » arrive sur « Organiser » ; l'ancienne adresse `/e/[fête]/reglages` mène à « Organiser ».
+  - `lignes.md` : l'en-tête d'une carte et « Les autres lignes de la page d'un événement » (la ligne « Quitter cet événement » n'a plus de page).
+  - `listes.md` : « La liste d'un autre membre » : la pastille de l'occasion a disparu, ainsi que `?depuis=` des liens vers une liste ; « Réglages de la liste » gagne « Quitter … » ; « reprendre une liste depuis l'occasion » n'a plus d'entrée que par la boîte violette de l'accueil.
+  - `regles-d-ecran.md` : l'en-tête d'une carte d'événement.
+  - `categories.md` : « sur sa page » (la catégorie est dans « L'occasion »).
+- **Ce que je ferais** : le faire dans ce sens.
+
+### Q-084 — « Quitter » : pas de menu « … » sur une liste (ticket 207)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé avec la lecture ci-dessous, facile à déplacer.
+- **Ce qu'on a trouvé** : le ticket veut « Quitter » dans « le menu « … » de ma liste de cadeaux de l'occasion (à dessiner si besoin) ». La page d'une liste n'a pas de menu « … » : seulement la roue, face à l'icône, qui ouvre « Réglages de la liste de cadeaux » (pour ceux qui la tiennent).
+- **Lecture prise** : une rangée « Quitter Famille Camille » dans « Réglages de la liste de cadeaux », une par occasion dont je suis membre sans l'organiser ; dans la page de mon Secret Santa, une rangée en bas. Même panneau (V3FeteQuitter). Quelqu'un qui n'a ni Secret Santa ni liste dans l'occasion ne peut plus la quitter. Une liste en brouillon n'est pas comptée dans « Ta liste sortira… » (seules les listes publiées dans l'occasion le sont ; avant, le texte comptait aussi les brouillons faits pour elle, que « Quitter » ne déplaçait pas).
+- **Ce que je ferais** : ces lectures ; dessiner la rangée.
+
+### Q-083 — « Inviter quelqu'un » sur « Organiser » n'a pas de cible (ticket 207)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien.
+- **Ce qu'on a trouvé** : `V3Organiser` : « Inviter quelqu'un · Un lien à envoyer, ou une adresse email », sans page ; la spec dit qu'on n'invite pas dans un événement mais à un Secret Santa ou à une liste (Q-073, Q-077).
+- **Lecture prise** : la rangée fait ce que fait « Ajouter quelqu'un » de « Membres » : un seul endroit, elle y mène ; plusieurs, un panneau ; aucun, elle ouvre « Membres » (qui dit quoi créer).
+- **Ce que je ferais** : cette lecture, jusqu'à une maquette de l'invitation.
+
+### Q-082 — « Les années passées · 2025, 2024 » : une rangée, plusieurs années (ticket 207)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien.
+- **Ce qu'on a trouvé** : la maquette n'a qu'une rangée vers `V3FeteAnneePassee`, une année. Avant, chaque année avait sa ligne avec ce qu'on y avait fait (« Tu offrais à Zoé »).
+- **Lecture prise** : la rangée ouvre la plus récente ; les autres : « Les événements passés ».
+- **Ce que je ferais** : un choix d'année dans la page d'une année passée, ou une rangée par année.
+
+### Q-081 — Qui supprime une occasion (ticket 207)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien.
+- **Ce qu'on a trouvé** : la maquette montre « Supprimer Famille Camille · Pour tous ses membres » à l'organisateur ; le serveur ne l'accepte que du super-admin (`delete.post.ts`), comme « Supprimer l'événement » des anciens réglages.
+- **Lecture prise** : la rangée n'est montrée qu'au super-admin, dans son cadre en pointillés, avec le panneau d'avant (identifiant à écrire).
+- **Ce que je ferais** : si l'organisateur doit pouvoir supprimer, c'est une règle et un ticket (route, panneau de confirmation).
+
+### Q-080 — Ce que « Organiser » garde que la maquette ne montre pas (ticket 207)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien.
+- **Ce qu'on a trouvé** : `V3Organiser` ne montre ni la liste des organisateurs et « Ajouter un organisateur » (qui étaient dans `V3FeteReglages`), ni « Pour » (un anniversaire fait pour un proche, ticket 118). La page « Nouvel organisateur » et les routes existent.
+- **Lecture prise** : les garder : « Pour » dans « L'occasion » (anniversaire seulement), « Organisateurs » après « L'occasion ». Les retirer enlèverait des gestes sans autre porte.
+- **Ce que je ferais** : ces lectures ; dessiner où ils vont.
+
 ### Q-079 — L'accueil repensé : où la spec et les maquettes divergent sur les textes (ticket 205)
 
 - **Pour** : la conception

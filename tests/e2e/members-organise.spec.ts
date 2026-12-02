@@ -42,11 +42,10 @@ test('an organiser added from the settings reads « Organise »', async ({
     { firstName: 'Hugo', email: HUGO },
   ]);
 
-  // Inès is added as an organiser, from the settings of the event.
+  // Inès is added as an organiser, from « Organiser » (ticket 207).
   await page.goto(`/e/${state.slug}`);
   await hydrated(page);
-  await page.getByRole('link', { name: 'Réglages de l’événement' }).click();
-  await expect(heading(page)).toHaveText('Réglages de l’événement');
+  await expect(heading(page)).toHaveText('Noël Organise');
   // A page (ticket 161): without a first name, nothing is added.
   await page.getByRole('link', { name: /^Ajouter un organisateur/ }).click();
   await expect(heading(page)).toHaveText('Nouvel organisateur');
@@ -63,7 +62,7 @@ test('an organiser added from the settings reads « Organise »', async ({
   // With it: her new account takes it; back to the settings, she is there.
   await page.getByLabel('Son prénom').fill('Inès');
   await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
-  await expect(heading(page)).toHaveText('Réglages de l’événement');
+  await expect(heading(page)).toHaveText('Noël Organise');
   await expect(page.getByTestId('organizers').getByText(INES)).toBeVisible();
   await expect(
     page.getByText('Inès organise maintenant l’événement').first(),
@@ -91,22 +90,17 @@ test('an organiser added from the settings reads « Organise »', async ({
   await expect(row(HUGO)).not.toContainText('Secret Santa');
 });
 
-test('a member cannot touch the line of the members', async ({ page }) => {
+test('a member has no page of the party, and « Membres » stays the organisers’', async ({
+  page,
+}) => {
   await apiLogin(page.request, HUGO);
+  // The home, not « Organiser » (ticket 207).
   await page.goto(`/e/${state.slug}`);
-  await hydrated(page);
-  await expect(heading(page)).toHaveText('Noël Organise');
-  const line = page.getByTestId('party-members');
-  // It says how many they are: Camille, Hugo and Inès.
-  await expect(line).toContainText('3 membres');
-  // Not a link, no chevron.
-  expect(await line.evaluate((node) => node.tagName)).toBe('DIV');
-  await expect(line.locator('a, [href]')).toHaveCount(0);
-  await expect(line.locator('[class*="chevron-right"]')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: /3 membres/ })).toHaveCount(0);
-  await line.click();
-  await expect(page).toHaveURL(new RegExp(`/e/${state.slug}$`));
-  // « Membres » stays the page of the organisers.
+  await expect(page).toHaveURL(/\/$/);
+  await expect(heading(page)).toHaveText(/^Bonjour/);
+  expect((await page.request.get(`/api/parties/${state.slug}`)).status()).toBe(
+    403,
+  );
   expect(
     (await page.request.get(`/api/admin/${state.slug}/persons`)).status(),
   ).toBe(403);
@@ -116,7 +110,8 @@ test('for an organiser, the line opens « Membres »', async ({ page }) => {
   await apiLogin(page.request, INES);
   await page.goto(`/e/${state.slug}`);
   await hydrated(page);
-  const line = page.getByTestId('party-members');
+  const line = page.getByTestId('party-members-row');
+  await expect(line).toContainText('3 membres');
   await expect(line.locator('[class*="chevron-right"]')).toHaveCount(1);
   await line.click();
   await expect(heading(page)).toHaveText('Membres');

@@ -1,31 +1,23 @@
 import type { Tone } from '#shared/utils/homeSections';
 
-// The soft gradients of the tiles and boxes of the home (ticket 205,
-// tokens `--color-tone-*` of main.css).
+// The round of an icon of the home (tickets 205 and 209, tokens
+// `--color-disc-*` and `--color-ink-*` of main.css).
 
 /**
- * The ground of a tile or a box: from the light shade to the strong one.
+ * The ground of the round of an icon: a vivid gradient of two shades.
  * @param tone - Its colour.
  * @returns The gradient, as CSS.
  */
-export const toneGradient = (tone: Tone): string =>
-  `linear-gradient(150deg, var(--color-tone-${tone}-from) 0%, var(--color-tone-${tone}-to) 125%)`;
+export const discGradient = (tone: Tone): string =>
+  `linear-gradient(150deg, var(--color-disc-${tone}-from) 0%, var(--color-disc-${tone}-to) 100%)`;
 
-/** The ground of « Lancer le tirage ». */
-export const LAUNCH_GRADIENT =
-  'linear-gradient(150deg, var(--color-launch-from) 0%, var(--color-launch-to) 110%)';
-
-/** The colour of the icon and of the line of colour of each tone. */
+/** The colour of the line under the title, for each tone. */
 export const TONE_INK: Record<Tone, string> = {
-  coral: 'text-tone-coral-ink',
-  mint: 'text-tone-mint-ink',
-  honey: 'text-tone-honey-ink',
-  lilac: 'text-tone-lilac-ink',
-  gold: 'text-tone-gold-ink',
+  coral: 'text-ink-coral',
+  mint: 'text-ink-mint',
+  honey: 'text-ink-honey',
+  lilac: 'text-ink-lilac',
 };
 
-/** The band under a box, as the edge of a card has one. */
-export const TONE_EDGE: Partial<Record<Tone, string>> = {
-  honey: 'shadow-[0_3px_0_var(--color-tone-honey-edge)]',
-  lilac: 'shadow-[0_3px_0_var(--color-tone-lilac-edge)]',
-};
+/** The ink that is not a tone's: the palmarès, a green of its own. */
+export const OWN_INK = { palmares: 'text-ink-palmares' } as const;

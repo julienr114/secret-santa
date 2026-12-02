@@ -336,24 +336,29 @@ export const listLine = (facts: ListFacts): LineText =>
   facts.holder ? heldLine(facts) : othersLine(facts);
 
 /**
- * The text of my list in its box on the home (accueil-et-creation.md,
- * « Ma liste de cadeaux, hors Secret Santa »): whom it is for, « moi »
- * last, then where it stands.
+ * The text of my list in its box on the home (accueil-et-creation.md, « Ma
+ * liste de cadeaux, hors Secret Santa », ticket 209): whom it is for
+ * (« Pour Léo, Zoé et moi »), or its gifts when it is for me alone (« 2
+ * idées de cadeaux »). A draft and an empty list say so after it.
  * @param facts - The list I hold.
  * @returns The text; lit by the gifts ticked on it since my last visit.
  */
 export const mineHomeLine = (facts: ListFacts): LineText => {
-  const who = peopleNames('lines.list.for', facts.people);
+  const who = forWhom(facts.people);
   const state = facts.draft
     ? part('lines.list.draft')
     : facts.ideas === 0
       ? part('lines.list.empty')
-      : part('lines.list.ideas', { count: facts.ideas });
+      : null;
   const ticked =
     facts.ticked > 0
       ? [part('lines.list.ticked', { count: facts.ticked })]
       : [];
-  return text([...(who ? [who] : []), state, ...ticked], facts.ticked > 0);
+  const main = who ?? state ?? part('lines.list.ideas', { count: facts.ideas });
+  return text(
+    [main, ...(who && state ? [state] : []), ...ticked],
+    facts.ticked > 0,
+  );
 };
 
 /**

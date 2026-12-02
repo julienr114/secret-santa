@@ -9,9 +9,10 @@ import { formatShortDay } from '~/utils/labels';
 
 // A panel of the home (docs/spec/v3/accueil-et-creation.md, « L'accueil »,
 // ticket 205): an occasion, or Christmas of a year for all its occasions,
-// with what I have to do in it: the cards of its Secret Santa, my gift list,
-// what I organise, then « Qui veut quoi ? ». After the date, only the
-// palmarès in gold tiles and « Revoir Noël 2026 » (Q-009).
+// with what I have to do in it: « Qui veut quoi ? » first, just under the
+// title (ticket 209), then the cards of its Secret Santa, what I organise,
+// my gift list. After the date, only the palmarès in white tiles with
+// confetti and « Revoir Noël 2026 » (Q-009).
 const props = defineProps<{
   panel: Extract<HomePanel<HomeParty>, { kind: 'panel' }>;
   /** « 2026-12-02 ». */
@@ -79,8 +80,10 @@ const members = (party: HomeParty) =>
           v-for="one in palmares"
           :key="one.id"
           :to="one.to"
-          tone="gold"
-          icon="i-lucide-trophy"
+          tone="mint"
+          ink="palmares"
+          emoji="🏆"
+          plain
           :title="t('lines.game.palmares')"
           :text="one.name"
           :confetti="seedOf(one.id)"
@@ -101,6 +104,16 @@ const members = (party: HomeParty) =>
       </NuxtLink>
     </template>
     <template v-else>
+      <div v-if="body.heads.length > 0" class="mb-1" data-testid="home-heads">
+        <h3
+          class="mx-1 mb-3 text-xs font-bold tracking-[0.04em] text-toned uppercase"
+        >
+          {{ t('home.heads.title') }}
+        </h3>
+        <UiCarousel :label="t('home.heads.title')">
+          <HomeHead v-for="head in body.heads" :key="head.id" :head="head" />
+        </UiCarousel>
+      </div>
       <HomeSantaCard
         v-for="card in body.cards"
         :key="card.santa.id"
@@ -114,7 +127,7 @@ const members = (party: HomeParty) =>
         :key="`organised-${party.slug}`"
         variant="box"
         tone="honey"
-        icon="i-lucide-settings"
+        emoji="📣"
         :to="`/e/${party.slug}`"
         :title="
           panel.season === null
@@ -129,13 +142,16 @@ const members = (party: HomeParty) =>
         :key="`mine-${box.party.slug}`"
         variant="box"
         tone="lilac"
-        icon="i-lucide-list-checks"
         :to="box.mine.to"
         :title="t('lines.list.mine')"
         :text="words.line(box.mine.line)"
         :dot="box.mine.line.dot ? t('lines.dot') : undefined"
         data-testid="home-mine"
-      />
+      >
+        <template #icon>
+          <HomeListIcon :icon="box.mine.icon" :size="40" />
+        </template>
+      </UiToneTile>
       <HomeWriteBox
         v-for="party in body.writes"
         :key="`write-${party.slug}`"
@@ -147,16 +163,6 @@ const members = (party: HomeParty) =>
         :party="party"
       />
       <HomeListCard v-if="body.single" :head="body.single" />
-      <div v-if="body.heads.length > 0" class="mt-3" data-testid="home-heads">
-        <h3
-          class="mx-1 mb-3 text-xs font-bold tracking-[0.04em] text-toned uppercase"
-        >
-          {{ t('home.heads.title') }}
-        </h3>
-        <UiCarousel :label="t('home.heads.title')">
-          <HomeHead v-for="head in body.heads" :key="head.id" :head="head" />
-        </UiCarousel>
-      </div>
     </template>
   </UiTonePanel>
 </template>

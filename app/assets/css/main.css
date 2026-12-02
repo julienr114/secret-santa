@@ -237,33 +237,31 @@
   --shadow-tile: 0 0 0 2px #ffffff, 0 3px 8px rgb(90 40 60 / 0.22);
   --shadow-tile-sm: 0 0 0 1.5px #ffffff, 0 1px 3px rgb(90 40 60 / 0.2);
 
-  /* The home (ticket 205, docs/spec/v3/accueil-et-creation.md): the tinted
-     panel of an occasion, and the soft gradients of its tiles and boxes,
-     150°, from light to strong, with the ink of their icon and text. Coral
-     is my draw, mint « Devine qui », honey what I organise, lilac my gift
-     list, gold the palmarès. Honey and gold are the only yellows of the
-     interface: they say « organiser » and « palmarès ». */
+  /* The home (tickets 205 and 209, docs/spec/v3/accueil-et-creation.md,
+     « L'accueil »): the tinted panel of an occasion; one rule of ground,
+     a pale pink tile in a white card, a white box on the panel, each a
+     step darker once pressed. The icons are emojis on a round in a vivid
+     gradient of two shades (150°), with the ink of the line under their
+     title: coral is my draw and the launch, mint the game, honey what I
+     organise, lilac the writing of my gift list. Honey is the only yellow
+     of the interface: it says « organiser ». */
   --color-panel: #ffeee6;
-  --color-tone-coral-from: #fff1ec;
-  --color-tone-coral-to: #ffc8b8;
-  --color-tone-coral-ink: var(--color-coral-600);
-  --color-tone-mint-from: #ecfbf4;
-  --color-tone-mint-to: #9fe3c4;
-  --color-tone-mint-ink: var(--color-mint-500);
-  --color-tone-honey-from: #fff8e0;
-  --color-tone-honey-to: #f6d77a;
-  --color-tone-honey-ink: #8a6100;
-  --color-tone-honey-edge: #f0d58a;
-  --color-tone-lilac-from: #f6efff;
-  --color-tone-lilac-to: #cdb6f2;
-  --color-tone-lilac-ink: var(--color-lilac-800);
-  --color-tone-lilac-edge: #dccbf3;
-  --color-tone-gold-from: #fff6d8;
-  --color-tone-gold-to: #f7c948;
-  --color-tone-gold-ink: #8a6100;
-  /* « Lancer le tirage »: the one lively call of the home. */
-  --color-launch-from: #ff9a7e;
-  --color-launch-to: #e5432f;
+  --color-tile: #fff3ee;
+  --color-tile-pressed: #fbe1d6;
+  --color-box-pressed: #f5eeeb;
+  --color-disc-coral-from: #ffa08f;
+  --color-disc-coral-to: #ff5a7a;
+  --color-disc-mint-from: #6fe8b8;
+  --color-disc-mint-to: #16a59c;
+  --color-disc-honey-from: #ffd76a;
+  --color-disc-honey-to: #ff963a;
+  --color-disc-lilac-from: #cdb6ff;
+  --color-disc-lilac-to: #8a68ef;
+  --color-ink-coral: var(--color-coral-600);
+  --color-ink-mint: var(--color-mint-500);
+  --color-ink-honey: #8a6100;
+  --color-ink-lilac: var(--color-lilac-800);
+  --color-ink-palmares: #14936d;
 }
 
 /* The room the bottom bar takes at the bottom of a screen:

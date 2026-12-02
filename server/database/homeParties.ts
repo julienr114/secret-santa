@@ -47,6 +47,8 @@ export type HomeSanta = SantaInput & { id: string; label: string };
 export type HomeMine = {
   id: string;
   to: string;
+  /** The icon of its page, drawn in a rounded square (ticket 209). */
+  icon: { emoji: string; color: string };
   line: LineText;
 };
 
@@ -171,6 +173,8 @@ export const loadHome = async (
         visibility: giftListParties.visibility,
         eventDate: giftLists.eventDate,
         createdAt: giftLists.createdAt,
+        iconEmoji: giftLists.iconEmoji,
+        iconColor: giftLists.iconColor,
       })
       .from(giftListParties)
       .innerJoin(giftLists, eq(giftLists.id, giftListParties.listId))
@@ -186,6 +190,8 @@ export const loadHome = async (
         shareToken: giftLists.shareToken,
         eventDate: giftLists.eventDate,
         createdAt: giftLists.createdAt,
+        iconEmoji: giftLists.iconEmoji,
+        iconColor: giftLists.iconColor,
       })
       .from(giftLists)
       .where(inArray(giftLists.partyId, ids))
@@ -386,6 +392,7 @@ export const loadHome = async (
             ? {
                 id: mineHere.id,
                 to: `/listes/${mineHere.id}`,
+                icon: { emoji: mineHere.iconEmoji, color: mineHere.iconColor },
                 line: mineLine
                   ? mineHomeLine(mineLine.facts)
                   : { parts: [], dot: false },

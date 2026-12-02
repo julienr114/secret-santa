@@ -56,8 +56,8 @@ export type SantaInput = {
   } | null;
 };
 
-/** The colour of a tile or a box. */
-export type Tone = 'coral' | 'mint' | 'honey' | 'lilac' | 'gold';
+/** The colour of the round of a tile or a box. */
+export type Tone = 'coral' | 'mint' | 'honey' | 'lilac';
 
 /** The words of a tile: a text, or the day « Devine qui » ends. */
 export type TilePart = LinePart & { day?: string };
@@ -67,7 +67,8 @@ export type SantaTile = {
   kind: 'draw' | 'game' | 'organise';
   to: string;
   tone: Tone;
-  icon: string;
+  /** The emoji of its round. */
+  emoji: string;
   title: LinePart;
   /** The line of colour; none when it says nothing. */
   text: TilePart | null;
@@ -80,8 +81,8 @@ const part = (key: string, params?: LinePart['params']): LinePart =>
   params ? { key, params } : { key };
 
 /**
- * The tiles of a Secret Santa, in their order: my draw (coral), « Devine
- * qui » (green), « J'organise » (yellow). Never whom I drew.
+ * The tiles of a Secret Santa, in their order: my draw (✉️ coral), the
+ * game (🕵️ green), « J'organise » (📣 yellow). Never whom I drew.
  * @param santa - What I am to it.
  * @returns The tiles; none for a Secret Santa I only see.
  */
@@ -93,7 +94,7 @@ export const santaTiles = (santa: SantaInput): SantaTile[] => {
           kind: 'draw',
           to: mine.to,
           tone: 'coral',
-          icon: 'i-lucide-mail',
+          emoji: '✉️',
           title: part(mine.drawn ? 'home.tile.give' : 'home.tile.draw'),
           text: mine.drawn ? null : part('home.tile.notDrawn'),
           textLong: null,
@@ -107,7 +108,7 @@ export const santaTiles = (santa: SantaInput): SantaTile[] => {
           kind: 'game',
           to: game.to,
           tone: 'mint',
-          icon: 'i-lucide-search',
+          emoji: '🕵️',
           title: part('lines.game.title'),
           text:
             game.state === 'palmares'
@@ -128,7 +129,7 @@ export const santaTiles = (santa: SantaInput): SantaTile[] => {
           kind: 'organise',
           to: organiser.to,
           tone: 'honey',
-          icon: 'i-lucide-settings',
+          emoji: '📣',
           title: part('home.tile.organise'),
           text: organiserText(organiser),
           textLong:

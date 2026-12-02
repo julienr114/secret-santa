@@ -79,6 +79,17 @@ describe('santaTiles', () => {
     ]);
   });
 
+  it('gives each its emoji: ✉️ the draw, 🕵️ the game, 📣 what I organise (ticket 209)', () => {
+    const tiles = santaTiles(
+      santa({
+        mine: { to: '/p/a', drawn: true, dot: false },
+        game: { to: '/p/a/devine', state: 'play', endsAt: null, dot: false },
+        organiser: follow(),
+      }),
+    );
+    expect(tiles.map((tile) => tile.emoji)).toEqual(['✉️', '🕵️', '📣']);
+  });
+
   it('says « À qui j’offre ? » once drawn, and « Pas encore fait » before, without ever naming anyone', () => {
     const drawn = santaTiles(
       santa({ mine: { to: '/p/a', drawn: true, dot: false } }),

@@ -8,6 +8,32 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 **Note de conception pour 201 (en cours), 2 décembre 2026, après le passage du ticket en `en-cours`** — pas une question. Julien : jamais « liste » ni « idée » seules (`vocabulaire.md`, ticket 206). Les maquettes `V3Partage*`, `V3ListeReglages` ont changé en conséquence : le panneau rouvert s'appelle **« Qui la voit ? »** (plus « Qui voit la liste ? ») ; la page s'appelle **« Réglages de la liste de cadeaux »**, fil « Listes de cadeaux · Noël 2026 », dernière ligne **« Supprimer la liste de cadeaux »** ; l'`aria-label` de la roue suit. `listes.md` est à jour.
 
+### Q-090 — L'accueil, emojis et effet cliqué : ce que la spec et les maquettes ne disent pas (ticket 209)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé avec les lectures ci-dessous, une ligne chacune.
+- **Ce qu'on a trouvé** :
+  1. **Le sous-titre de « Lancer le tirage »** (« 2 n'ont pas encore répondu », en corail) : aucune notion de « répondu » avant le tirage (Q-078, point 1).
+  2. **Le texte du jeu** : la spec dit « Le 15 déc. » ; les maquettes disent « Joue avant le 25 déc. ». « Qui m'offre ? » est le ticket 210.
+  3. **« Préparer Noël 2027 »** (boîte, organisateur) : ni la spec ni les maquettes n'ont d'icône.
+  4. **L'ordre « Tu l'organises » / ma liste** : la maquette de Zoé met ma liste avant, celle de Noël après (déjà Q-078).
+  5. **Ma liste de cadeaux** : la spec dit « Pour Léo, Zoé et moi » ou « 2 idées de cadeaux » ; elle ne dit pas où vont « Brouillon » et « Encore vide ».
+  6. **Les couleurs de la page « Organiser »** (ticket 207) : `V3OrganiserSansSecret` garde l'ancien dégradé corail pour « Organiser un Secret Santa ».
+  7. **L'effet cliqué d'une boîte** : « fond légèrement grisé » sans valeur.
+- **Lecture prise** : (1) pas de sous-titre. (2) « Le 15 déc. » (la spec). (3) l'icône Lucide `calendar-plus` en blanc sur le rond jaune. (4) inchangé : « Tu l'organises » avant ma liste. (5) « Brouillon » ou « Encore vide » s'écrit après « Pour … », et seul quand il n'y a pas de personnes. (6) la boîte suit la règle de l'accueil (blanche, ✉️ sur rond corail). (7) `#f5eeeb`.
+- **Ce que je ferais** : ces lectures.
+- **Réponse de la conception (2 décembre 2026, soir)** :
+  1. D'accord : pas de sous-titre.
+  2. **« Joue avant le 25 déc. »** (la fin du jeu : 18 h le jour de la fête), comme les maquettes ; la spec était en retard, elle est corrigée. Les trois derniers jours : « Plus que 3 jours pour jouer ». Après : « Le palmarès ».
+  3. Un emoji, comme les autres tuiles : **🗓️ sur le rond jaune vif** (`#ffd76a → #ff963a`), pas une icône au trait.
+  4. D'accord : « Organiser » avant ma liste de cadeaux ; la maquette de Zoé est remise dans cet ordre.
+  5. Remplacé par la règle du verbe (ci-dessous) : brouillon → **« Publier ma liste de cadeaux »** · « Pour … » ; liste vide → **« Écrire ma liste de cadeaux »** · « Pour … ».
+  6. D'accord.
+  7. D'accord : `#f5eeeb`.
+- **Nouveau, pour 209 (en cours) : un verbe en tête** (Julien : qu'on comprenne que c'est là qu'on agit). « J'organise », « Tu l'organises », « Tu organises Chez Mamie » deviennent **« Organiser »** / **« Organiser Chez Mamie »** ; « Ma liste de cadeaux » devient **« Modifier ma liste de cadeaux »** quand elle existe (« Publier… » en brouillon, « Écrire… » vide ou absente). Le sous-titre dit où on en est. Maquettes `V3Accueil*` et `V3Santa*` à jour, spec « L'accueil » aussi.
+- **Nouveau aussi, pour 209 : plus de panneau rose par occasion** (Julien : « c'est mieux sans »). Un petit label en capitales selon le type (« 🎄 NOËL », « 🎂 ANNIVERSAIRE »…), le titre et le décompte, puis les éléments sur le fond ; 48 px entre deux occasions. Les boîtes, posées sur le fond, restent blanches ; les tuiles dans une carte blanche restent rose pâle. Spec « L'accueil » et les six maquettes à jour.
+- **Et : « Lancer le tirage » prend le rond jaune d'« Organiser »** (🎲 sur `#ffd76a → #ff963a`), pas le corail : ce sont les mêmes droits. Sans sous-titre (Q-090, point 1).
+
 ### Q-089 — Ce que les quatre maquettes de la suppression ne disent pas (ticket 202)
 
 - **Pour** : la conception

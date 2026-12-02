@@ -15,11 +15,11 @@ import { formatShortDay } from '~/utils/labels';
 
 // A Secret Santa on the home (docs/spec/v3/accueil-et-creation.md, « Un
 // Secret Santa », ticket 205): a white card, « SECRET SANTA », the name of
-// its occasion and its date; under it the tiles in a soft gradient (my
-// draw in coral, « Devine qui » in green, what I organise in yellow), two
-// a row at most; for its organiser, before the draw, « Lancer le tirage »;
-// then my gift list for this occasion, or the call to write it. Never whom
-// I draw: only whether I did.
+// its occasion and its date; under it pale pink tiles with an emoji on a
+// round (my draw ✉️, the game 🕵️, what I organise 📣), two a row at most;
+// for its organiser, before the draw, « Lancer le tirage » 🎲; then my gift
+// list for this occasion, or the call to write it. Never whom I draw: only
+// whether I did.
 const props = defineProps<{
   party: HomeParty;
   santa: HomeSanta;
@@ -95,7 +95,7 @@ const writeTo = computed(() =>
         :key="tile.kind"
         :to="tile.to"
         :tone="tile.tone"
-        :icon="tile.icon"
+        :emoji="tile.emoji"
         :title="tk(tile.title.key)"
         :text="textOf(tile, false)"
         :dot="dotOf(tile)"
@@ -108,7 +108,7 @@ const writeTo = computed(() =>
       variant="line"
       :to="tile.to"
       :tone="tile.tone"
-      :icon="tile.icon"
+      :emoji="tile.emoji"
       :title="tk(tile.title.key)"
       :text="textOf(tile, true)"
       :dot="dotOf(tile)"
@@ -117,9 +117,8 @@ const writeTo = computed(() =>
     <UiToneTile
       v-if="launch"
       variant="line"
-      launch
       tone="coral"
-      icon="i-lucide-dice-5"
+      emoji="🎲"
       :to="launch"
       :title="t('home.tile.launch')"
       data-testid="home-launch"
@@ -128,18 +127,19 @@ const writeTo = computed(() =>
       v-if="mine"
       variant="line"
       tone="lilac"
-      icon="i-lucide-list-checks"
       :to="mine.to"
       :title="t('lines.list.mine')"
       :text="words.line(mine.line)"
       :dot="mine.line.dot ? t('lines.dot') : undefined"
       data-testid="home-mine"
-    />
+    >
+      <template #icon><HomeListIcon :icon="mine.icon" :size="36" /></template>
+    </UiToneTile>
     <UiToneTile
       v-else-if="write && writeTo"
       variant="line"
       tone="lilac"
-      icon="i-lucide-list-checks"
+      emoji="✏️"
       :to="writeTo"
       :title="party.resume ? t('party.lists.resume') : t('home.box.write')"
       :data-testid="party.resume ? 'home-resume' : 'home-write'"

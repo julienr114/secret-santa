@@ -10,7 +10,7 @@ import { shortDay } from '#shared/utils/dates';
 // The Secret Santa of the year on the page « Organiser » (docs/spec/v3/
 // fete.md, ticket 207, V3Organiser): a white card, its name and the day it
 // was drawn; under it « Le suivi » (yellow, how many saw their draw) and
-// « Devine qui » (green); then « Les réglages du Secret Santa ». As the card
+// the game (green); then « Les réglages du Secret Santa ». As the card
 // of the home, without the draw: that is the page of a participant.
 const props = defineProps<{
   slug: string;
@@ -75,7 +75,7 @@ const dotOf = (tile: SantaTile) => (tile.dot ? t('lines.dot') : undefined);
         :key="tile.kind"
         :to="tile.to"
         :tone="tile.tone"
-        :icon="tile.icon"
+        :emoji="tile.emoji"
         :title="tk(tile.title.key)"
         :text="textOf(tile)"
         :dot="dotOf(tile)"
@@ -88,7 +88,7 @@ const dotOf = (tile: SantaTile) => (tile.dot ? t('lines.dot') : undefined);
       variant="line"
       :to="tile.to"
       :tone="tile.tone"
-      :icon="tile.icon"
+      :emoji="tile.emoji"
       :title="tk(tile.title.key)"
       :text="textOf(tile)"
       :dot="dotOf(tile)"

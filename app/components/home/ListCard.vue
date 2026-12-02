@@ -13,7 +13,7 @@ const { t } = useT();
 <template>
   <NuxtLink
     :to="head.to"
-    class="relative flex min-h-11 items-center gap-3 rounded-[28px] bg-default px-3.5 py-4 shadow-card"
+    class="flex min-h-11 items-center gap-3 rounded-[28px] bg-white px-3.5 py-4 shadow-card transition-[transform,background-color] duration-120 ease-out active:scale-95 active:bg-box-pressed motion-reduce:active:scale-100"
     data-testid="home-single"
   >
     <UiFaces :faces="head.faces" :size="44" />
@@ -25,17 +25,17 @@ const { t } = useT();
         words.line(head.card.line)
       }}</span>
     </span>
+    <span
+      v-if="head.card.line.dot"
+      class="size-2.5 shrink-0 rounded-full bg-coral-500"
+      data-testid="new-dot"
+    >
+      <span class="sr-only">{{ t('lines.dot') }}</span>
+    </span>
     <UIcon
       name="i-lucide-chevron-right"
       class="size-4.5 shrink-0 text-dimmed"
       aria-hidden="true"
     />
-    <span
-      v-if="head.card.line.dot"
-      class="absolute top-2.5 right-2.5 size-2.5 rounded-full bg-coral-500 ring-2 ring-white"
-      data-testid="new-dot"
-    >
-      <span class="sr-only">{{ t('lines.dot') }}</span>
-    </span>
   </NuxtLink>
 </template>

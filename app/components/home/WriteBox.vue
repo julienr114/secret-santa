@@ -7,8 +7,8 @@ import {
 
 // « Écrire ma liste de cadeaux » for an occasion without a Secret Santa
 // (docs/spec/v3/accueil-et-creation.md, « Ma liste de cadeaux, hors
-// Secret Santa », ticket 205): a violet box. A list held in another
-// occasion is offered first (« Quelle liste de cadeaux ? », ticket 204);
+// Secret Santa », tickets 205 and 209): a white box, ✏️ on a violet round.
+// A list held in another occasion is offered first (« Quelle liste de cadeaux ? », ticket 204);
 // the list of last year when the occasion comes back, as « Reprendre ma
 // liste de l'an dernier ».
 const props = defineProps<{ party: HomeParty }>();
@@ -42,7 +42,7 @@ const choose = () => {
     v-if="resumeTo"
     variant="box"
     tone="lilac"
-    icon="i-lucide-list-checks"
+    emoji="✏️"
     :to="resumeTo"
     :title="t('party.lists.resume')"
     data-testid="home-resume"
@@ -51,7 +51,7 @@ const choose = () => {
     <UiToneTile
       variant="box"
       tone="lilac"
-      icon="i-lucide-list-checks"
+      emoji="✏️"
       :to="reusable.length > 0 ? undefined : created"
       :on-press="reusable.length > 0 ? choose : undefined"
       :title="t('home.box.write')"

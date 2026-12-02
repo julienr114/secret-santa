@@ -638,7 +638,22 @@ Les anciennes sections de ce fichier sur « Qui voit ta liste ? » à deux choix
 | (aucune) | « Préparer Noël 2027 » (organisateur) est une boîte jaune et « Reprendre ma liste de cadeaux de l'an dernier » une boîte violette, dans le panneau. Voir Q-078. | Seul |
 | (aucune) | L'icône (la tuile) d'un événement n'est plus sur l'accueil : les panneaux n'en ont pas. | Seul (les maquettes) |
 | `V3AccueilApresNoel` | La tuile dorée dit « Le palmarès » et, dessous, le nom de l'occasion en entier (« Bureau, 3e étage », coupé s'il est long). Après la date, un Secret Santa sans palmarès ne laisse rien ; sans palmarès du tout, le panneau ne garde que « Revoir … ». | Seul |
-| Nuxt UI | Deux jaunes entrent dans les jetons (`--color-tone-honey-*`, `--color-tone-gold-*` de `main.css`) : le design system n'en avait pas (« pas de jaune »). | Seul (les maquettes) |
+| Nuxt UI | Un jaune entre dans les jetons (`--color-disc-honey-*`, `--color-ink-honey` de `main.css`) : il dit « organiser ». Les dégradés de tuiles de 205 et le corail franc ont disparu (ticket 209). | Seul (les maquettes) |
+
+## L'accueil : emojis et effet cliqué (ticket 209)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| Les six maquettes de l'accueil | Le carrousel « Qui veut quoi ? » ne rogne plus le liseré blanc, l'ombre ni le point rouge des têtes : la rangée a de l'air en haut et en bas, compensé par des marges négatives. | Julien (2 décembre 2026) |
+| `V3AccueilAvantTirage` | « Lancer le tirage » n'a pas de sous-titre corail (« 2 n'ont pas encore répondu ») : rien ne fournit « répondu ». Voir Q-090. | Seul |
+| `V3AccueilAvantTirage`, `V3AccueilOccasions` | Le texte du jeu dit « Le 15 déc. » (la spec), pas « Joue avant le 25 déc. ». Son titre reste « Devine qui » jusqu'au ticket 210. Voir Q-090. | Seul (la spec) |
+| (aucune) | « Préparer Noël 2027 » : l'icône `calendar-plus` (Lucide) en blanc sur un rond jaune ; la boîte suit la règle (blanche). Voir Q-090. | Seul |
+| `V3AccueilOccasions` (Zoé) | Toujours « Tu l'organises » avant ma liste de cadeaux (voir Q-078). | Seul |
+| Toutes | Ma liste de cadeaux dit « Pour … » ou, pour moi seul, « N idées de cadeaux » ; « Brouillon » et « Encore vide » s'ajoutent après « Pour … » et, pour moi seul, remplacent le compte. | Seul |
+| Toutes | L'effet cliqué d'une boîte : fond `#f5eeeb` (la maquette dit « légèrement grisé »). Les boîtes et la carte d'une liste seule le prennent aussi. | Seul |
+| `V3OrganiserSansSecret` | La boîte « Organiser un Secret Santa » de la page « Organiser » prend le style de l'accueil (blanche, ✉️ sur rond corail), sans le dégradé corail de la maquette. Les tuiles de « Organiser » prennent aussi la règle de fond. | Seul |
+| Toutes | Le point rouge d'une boîte ou d'une tuile en ligne est avant la flèche, au milieu de la hauteur ; dans une demi-tuile, en haut à droite sur la ligne de l'icône (spec). | Seul (la spec) |
+| (aucune) | Les images de ✉️ 🕵️ 📣 🎲 🏆 ✏️ rejoignent `public/emoji` (`shared/utils/homeEmojis.ts`). | Seul |
 
 ## « Organiser », la page d'une occasion (ticket 207)
 

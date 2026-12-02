@@ -5,7 +5,8 @@ import { usePrepareYearMutation } from '~/composables/queries/useParty';
 // « Préparer Noël 2027 » (docs/spec/v3/accueil-et-creation.md, « L'année
 // suivante »): two months before an occasion that comes back, its
 // organiser recreates the Secret Santa of last year with one touch. A
-// yellow box, as everything that is to organise (Q-078). The same on the
+// white box, its round yellow as everything that is to organise (Q-078,
+// Q-090). The same on the
 // page « Organiser » (ticket 207).
 const props = defineProps<{
   party: Pick<HomeParty, 'slug' | 'category' | 'prepare'>;
@@ -30,7 +31,7 @@ const onPrepare = () =>
   <UiToneTile
     variant="box"
     tone="honey"
-    icon="i-lucide-calendar-plus"
+    lucide="i-lucide-calendar-plus"
     :on-press="onPrepare"
     :title="label"
     data-testid="home-prepare"

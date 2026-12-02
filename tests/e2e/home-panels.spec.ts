@@ -7,13 +7,15 @@ import {
 } from '@playwright/test';
 import { addPeople, apiLogin, hydrated, seedSql } from './helpers';
 
-// The home repensée (ticket 205; V3AccueilOccasions, V3AccueilParticipante,
+// The home repensée (tickets 205 and 209; V3AccueilOccasions, V3AccueilParticipante,
 // V3AccueilGrandParent, V3AccueilDeuxListes, V3AccueilAvantTirage,
 // V3AccueilApresNoel): a tinted panel per occasion, Christmas in one, the
 // card of a Secret Santa with its tiles, the boxes, « Qui veut quoi ? » as a
 // carousel of heads. Each test is one of the six maquettes, with the world
 // it needs made by the API; none reads what another made. The home never
-// holds whom someone draws.
+// holds whom someone draws. Ticket 209: « Qui veut quoi ? » first, one rule
+// of ground (a pale pink tile in a card, a white box on the panel), emojis on
+// a round in a gradient, the press that darkens and shrinks.
 
 /** A day from today, ISO (UTC, like the server). */
 const inDays = (days: number) =>
@@ -229,6 +231,86 @@ const panelTitles = (page: Page) =>
 const heads = (scope: ReturnType<Page['locator']>) =>
   scope.getByTestId('home-head');
 
+const PINK = 'rgb(255, 243, 238)';
+const PINK_PRESSED = 'rgb(251, 225, 214)';
+const WHITE = 'rgb(255, 255, 255)';
+type Box = ReturnType<Page['locator']>;
+const styleOf = (el: Box) =>
+  el.evaluate((node) => {
+    const style = getComputedStyle(node);
+    return {
+      bg: style.backgroundColor,
+      image: style.backgroundImage,
+      scale: style.scale,
+      radius: style.borderRadius,
+    };
+  });
+/** A computed style of a tile, waited for. */
+const expectStyle = (
+  el: Box,
+  key: 'bg' | 'image' | 'scale' | 'radius',
+  value: string,
+  contains = false,
+) =>
+  expect
+    .poll(async () => (await styleOf(el))[key])
+    [contains ? 'toContain' : 'toBe'](value);
+/** The round (or the square) of the icon of a tile, and its emoji image. */
+const iconOf = (tile: Box) =>
+  tile.locator('span.rounded-full[aria-hidden="true"]').first();
+/** The two shades of a round: the gradient, as the browser writes it. */
+const GRADIENTS = {
+  coral: ['rgb(255, 160, 143)', 'rgb(255, 90, 122)'],
+  mint: ['rgb(111, 232, 184)', 'rgb(22, 165, 156)'],
+  honey: ['rgb(255, 215, 106)', 'rgb(255, 150, 58)'],
+  lilac: ['rgb(205, 182, 255)', 'rgb(138, 104, 239)'],
+} as const;
+/** An icon is an emoji on a round in a vivid gradient, no white edge. */
+const expectRound = async (
+  tile: Box,
+  emoji: string,
+  tone: keyof typeof GRADIENTS,
+) => {
+  const round = iconOf(tile);
+  await expect(round.locator('img')).toHaveAttribute(
+    'src',
+    `/emoji/${emoji}.png`,
+  );
+  const style = await round.evaluate((node) => {
+    const computed = getComputedStyle(node);
+    return {
+      image: computed.backgroundImage,
+      radius: computed.borderRadius,
+      shadow: computed.boxShadow,
+    };
+  });
+  for (const shade of GRADIENTS[tone]) expect(style.image).toContain(shade);
+  expect(Number.parseFloat(style.radius)).toBeGreaterThan(1000);
+  // The shadow is light, with no white ring.
+  expect(style.shadow).not.toContain('rgb(255, 255, 255) 0px 0px 0px');
+};
+/** Pressed: the ground darkens and the tile shrinks to 95 %; released, not. */
+const expectPressed = async (
+  page: Page,
+  tile: Box,
+  pressed: string,
+  options: { shrinks: boolean },
+) => {
+  // Away from the tab bar, which covers the foot of the page.
+  await tile.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  const box = (await tile.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await expect.poll(async () => (await styleOf(tile)).bg).toBe(pressed);
+  await expect
+    .poll(async () => (await styleOf(tile)).scale)
+    .toBe(options.shrinks ? '0.95' : '1');
+  // Away from the tile before letting go: nothing opens.
+  await page.mouse.move(2, 2);
+  await page.mouse.up();
+  await expect.poll(async () => (await styleOf(tile)).scale).not.toBe('0.95');
+};
+
 /** Whom Hugo draws: the only legitimate way, the reveal of his own page. */
 const drawnBy = async (api: APIRequestContext, token: string) =>
   (await ok(await api.post(`/api/p/${token}/reveal`))).receiver.name as string;
@@ -352,9 +434,19 @@ test('V3AccueilOccasions: Zoé’s birthday, Christmas in one panel, the others 
   await expect(birthday.getByTestId('home-mine')).toContainText(
     'Ma liste de cadeaux',
   );
-  await expect(birthday.getByTestId('home-mine')).toContainText(
-    'Pour Zoé · 4 idées de cadeaux',
+  // Whom it is for, nothing more; its icon is a rounded square.
+  await expect(birthday.getByTestId('home-mine')).toContainText('Pour Zoé');
+  await expect(birthday.getByTestId('home-mine')).not.toContainText('idées');
+  const listIcon = birthday
+    .getByTestId('home-mine')
+    .getByTestId('home-list-icon');
+  await expect(listIcon.locator('img')).toHaveAttribute(
+    'src',
+    '/emoji/1f382.png',
   );
+  await expectStyle(listIcon, 'radius', '18px');
+  await expectStyle(listIcon, 'image', 'linear-gradient', true);
+  await expectStyle(birthday.getByTestId('home-mine'), 'bg', WHITE);
   await expect(birthday.getByTestId('home-organised')).toContainText(
     'Tu l’organises',
   );
@@ -400,9 +492,28 @@ test('V3AccueilOccasions: Zoé’s birthday, Christmas in one panel, the others 
     'href',
     `/e/${mamie}`,
   );
-  await expect(noel.getByTestId('home-mine')).toContainText(
-    'Pour Léo et moi · 6 idées de cadeaux',
-  );
+  await expect(noel.getByTestId('home-mine')).toContainText('Pour Léo et moi');
+  // The box of what I organise: white on the panel, 📣 on a yellow round.
+  const organised = noel.getByTestId('home-organised');
+  await expectStyle(organised, 'bg', WHITE);
+  await expectStyle(organised, 'image', 'none');
+  await expectRound(organised, '1f4e3', 'honey');
+  // « Qui veut quoi ? » comes first, right under the title, before the cards.
+  const title = (await noel.getByRole('heading', { level: 2 }).boundingBox())!;
+  const carousel = (await noel.getByTestId('home-heads').boundingBox())!;
+  const firstCard = (await cards.first().boundingBox())!;
+  expect(carousel.y).toBeGreaterThan(title.y);
+  expect(carousel.y + carousel.height).toBeLessThan(firstCard.y);
+  expect(carousel.y - (title.y + title.height)).toBeLessThan(40);
+  // In a card, a tile is pale pink with no gradient: ✉️ on a coral round, 🕵️
+  // on a green one; a third, in a line, is the same pink.
+  const drawTile = family.getByTestId('home-tile-draw');
+  await expectStyle(drawTile, 'bg', PINK);
+  await expectStyle(drawTile, 'image', 'none');
+  await expectRound(drawTile, '2709-fe0f', 'coral');
+  await expectRound(game, '1f575-fe0f', 'mint');
+  await expectRound(family.getByTestId('home-tile-organise'), '1f4e3', 'honey');
+  await expectStyle(family.getByTestId('home-tile-organise'), 'bg', PINK);
   // « Qui veut quoi ? »: one offered first, then by first name, once each.
   await expect(noel.getByRole('heading', { level: 3 })).toHaveText(
     'Qui veut quoi ?',
@@ -592,6 +703,23 @@ test('V3AccueilParticipante: my draw and the game to play, my list to write, the
     `/p/${santa.tokens.Sophie}/liste`,
   );
   await expect(page.getByTestId('home-write')).toHaveCount(1);
+  // ✏️ on a violet round, in the pink of the other lines of the card; the
+  // carousel is above the card.
+  await expectRound(card.getByTestId('home-write'), '270f-fe0f', 'lilac');
+  await expectStyle(card.getByTestId('home-write'), 'bg', PINK);
+  await expectRound(card.getByTestId('home-tile-game'), '1f575-fe0f', 'mint');
+  const above = (await page.getByTestId('home-heads').boundingBox())!;
+  expect(above.y + above.height).toBeLessThan((await card.boundingBox())!.y);
+  // The game's line is green; pressed, a tile darkens and shrinks, and with
+  // reduced motion it darkens alone.
+  await expectPressed(page, card.getByTestId('home-tile-game'), PINK_PRESSED, {
+    shrinks: true,
+  });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expectPressed(page, card.getByTestId('home-tile-game'), PINK_PRESSED, {
+    shrinks: false,
+  });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   // The others: Julie, Karim (still empty), Marc, by first name.
   await expect(heads(page)).toHaveText([
     /Julie.*2 cadeaux/,
@@ -669,9 +797,23 @@ test('V3AccueilGrandParent: a list in a card, my list in a box, the lists of the
   );
   const christmas = panel(page, `Noël ${CHRISTMAS}`);
   await expect(christmas.getByTestId('home-santa')).toHaveCount(0);
+  // For me alone, it says its gifts; in a white box on the panel, the press
+  // greys it and shrinks it.
   await expect(christmas.getByTestId('home-mine')).toContainText(
-    'Pour moi · 2 idées de cadeaux',
+    '2 idées de cadeaux',
   );
+  await expect(christmas.getByTestId('home-mine')).not.toContainText('Pour');
+  await expectStyle(christmas.getByTestId('home-mine'), 'bg', WHITE);
+  await expectPressed(
+    page,
+    christmas.getByTestId('home-mine'),
+    'rgb(245, 238, 235)',
+    { shrinks: true },
+  );
+  // The list of a panel's single list stays in a card, with the round faces.
+  await expect(
+    birthday.getByTestId('home-single').getByTestId('home-list-icon'),
+  ).toHaveCount(0);
   // Hugo's list, for four people, comes first: she offers two.
   await expect(heads(christmas).first()).toContainText('Hugo et 3 autres');
   await expect(heads(christmas).first()).toContainText('2 prévus');
@@ -741,11 +883,16 @@ test('V3AccueilDeuxListes: a list of mine in each card, the two draws, the heads
   const family = cards.filter({ hasText: 'Famille Camille' });
   // Each card has its own list of mine, and never two side by side.
   await expect(office.getByTestId('home-mine')).toContainText(
-    'Pour moi · 2 idées de cadeaux',
+    '2 idées de cadeaux',
   );
   await expect(family.getByTestId('home-mine')).toContainText(
-    /Pour Léo, Zoé et moi · \d+ idées de cadeaux/,
+    'Pour Léo, Zoé et moi',
   );
+  // In a card it is a pink line with its list icon, 36 px, square.
+  await expectStyle(family.getByTestId('home-mine'), 'bg', PINK);
+  const icon = family.getByTestId('home-mine').getByTestId('home-list-icon');
+  await expect.poll(async () => (await icon.boundingBox())!.width).toBe(36);
+  await expectStyle(icon, 'radius', '16px');
   await expect(page.getByTestId('home-mine')).toHaveCount(2);
   await expect(page.getByTestId('home-write')).toHaveCount(0);
   await expect(family.getByTestId('home-tile-game')).toBeVisible();
@@ -809,6 +956,11 @@ test('V3AccueilAvantTirage: the draw not made, « Lancer le tirage », my list t
   // The one lively call, to the follow-up where the draw is run.
   const launch = family.getByTestId('home-launch');
   await expect(launch).toContainText('Lancer le tirage');
+  // A line like the others: pale pink, 🎲 on a coral round, no coral ground.
+  await expectStyle(launch, 'bg', PINK);
+  await expectStyle(launch, 'image', 'none');
+  await expectRound(launch, '1f3b2', 'coral');
+  await expectPressed(page, launch, PINK_PRESSED, { shrinks: true });
   await expect(launch).toHaveAttribute(
     'href',
     `/admin/${famille}/editions/${familleSanta.id}`,
@@ -839,7 +991,7 @@ test('V3AccueilAvantTirage: the draw not made, « Lancer le tirage », my list t
   await Promise.all([hugo, camille, mamie].map((who) => who.api.dispose()));
 });
 
-test('V3AccueilApresNoel: after the date, only the palmarès in gold and « Revoir Noël »', async ({
+test('V3AccueilApresNoel: after the date, only the palmarès in white tiles and « Revoir Noël »', async ({
   page,
   playwright,
   baseURL,
@@ -893,7 +1045,7 @@ test('V3AccueilApresNoel: after the date, only the palmarès in gold and « Revo
   await expect(noel.getByTestId('panel-when')).toHaveText(
     'c’était il y a 1 jour',
   );
-  // Gold tiles, the occasion under each; nothing else of the season.
+  // White tiles, the occasion under each; nothing else of the season.
   await expect(noel.getByTestId('home-palmares')).toHaveCount(2);
   await expect(noel.getByTestId('home-palmares').first()).toContainText(
     'Le palmarès',
@@ -908,6 +1060,15 @@ test('V3AccueilApresNoel: after the date, only the palmarès in gold and « Revo
     'href',
     /\/devine\/palmares$/,
   );
+  // A white tile with its confetti, 🏆 on a green round, the occasion in green.
+  const trophy = noel.getByTestId('home-palmares').first();
+  await expectStyle(trophy, 'bg', WHITE);
+  await expectRound(trophy, '1f3c6', 'mint');
+  await expect(trophy.getByText('Bureau')).toHaveCSS(
+    'color',
+    'rgb(20, 147, 109)',
+  );
+  await expect(trophy.locator('span.absolute')).toHaveCount(20);
   for (const gone of [
     'home-santa',
     'home-mine',

@@ -484,18 +484,14 @@ describe('listNames', () => {
 });
 
 describe('mineHomeLine', () => {
-  it('says whom it is for, then where it stands (« Pour moi · 2 idées de cadeaux »)', () => {
+  it('says whom it is for, or its gifts when it is for me alone (ticket 209)', () => {
     expect(
       mineHomeLine({ ...list, people: [{ name: 'Hugo', me: true }], ideas: 2 })
         .parts,
-    ).toEqual([
-      { key: 'lines.list.for.me' },
-      { key: 'lines.list.ideas', params: { count: 2 } },
+    ).toEqual([{ key: 'lines.list.ideas', params: { count: 2 } }]);
+    expect(mineHomeLine({ ...list, ideas: 6 }).parts).toEqual([
+      { key: 'lines.list.for.threeMe', params: { a: 'Léo', b: 'Zoé' } },
     ]);
-    expect(mineHomeLine({ ...list, ideas: 6 }).parts[0]).toEqual({
-      key: 'lines.list.for.threeMe',
-      params: { a: 'Léo', b: 'Zoé' },
-    });
   });
 
   it('says a draft and an empty list, and lights its dot for the gifts ticked', () => {
@@ -505,6 +501,9 @@ describe('mineHomeLine', () => {
     expect(mineHomeLine({ ...list, ideas: 0 }).parts.at(-1)?.key).toBe(
       'lines.list.empty',
     );
+    expect(
+      mineHomeLine({ ...list, people: [], ideas: 0 }).parts.map((p) => p.key),
+    ).toEqual(['lines.list.empty']);
     const ticked = mineHomeLine({ ...list, ticked: 2 });
     expect(ticked.dot).toBe(true);
     expect(ticked.parts.at(-1)).toEqual({

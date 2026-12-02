@@ -133,6 +133,8 @@ describe('loadHome', () => {
     expect(famille.mine).toEqual({
       id: 'lh',
       to: '/listes/lh',
+      // The icon of its page, for the rounded square of the home (ticket 209).
+      icon: { emoji: '🎄', color: 'pine' },
       line: { parts: [{ key: 'lines.list.empty' }], dot: false },
     });
     expect(famille.others.map((head) => head.id)).toEqual(['lc', 'lz']);

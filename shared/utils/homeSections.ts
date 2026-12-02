@@ -295,7 +295,7 @@ export type SectionBody<P extends PartyLike> = {
     party: P;
     santa: P['secretSantas'][number];
     mine: NonNullable<P['mine']> | null;
-    /** « Écrire ma liste de cadeaux », in the card. */
+    /** « Écrire ma liste de cadeaux » of its occasion, in the card. */
     write: boolean;
   }[];
   /** An occasion I organise without a Secret Santa: a yellow box. */
@@ -317,8 +317,9 @@ export type SectionBody<P extends PartyLike> = {
  * boxes, the heads. My list is shown once whatever the occasions it is
  * in, in the card of the first occasion that has one, else in a box; a
  * panel with a single list of someone else and nothing else shows it in a
- * card. « Écrire ma liste de cadeaux » is offered only while I hold none
- * in the panel, in the card of an occasion I take part in, else in a box.
+ * card. « Écrire ma liste de cadeaux » is offered once in each occasion
+ * where I hold none, in the card of its first Secret Santa I take part in,
+ * else in a box.
  * @param parties - The occasions of the panel, by date.
  * @returns The body.
  */
@@ -362,8 +363,9 @@ export const sectionBody = <P extends PartyLike>(
     parties.every((party) => party.resume === null)
       ? only
       : null;
-  const holding = placed.size > 0 || parties.some((party) => party.mine);
-  const asking = (party: P) => !holding && party.mine === null;
+  // A list lives in one occasion: each occasion where I hold none asks me
+  // to write it, whatever I hold in the others (ticket 201).
+  const asking = (party: P) => party.mine === null;
   const cardFor = (party: P) =>
     cards.find((card) => card.party === party && card.santa.mine !== null);
   const writes = single

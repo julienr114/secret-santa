@@ -9,6 +9,14 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 **Note de conception pour 201 (en cours), 2 décembre 2026, après le passage du ticket en `en-cours`** — pas une question. Julien : jamais « liste » ni « idée » seules (`vocabulaire.md`, ticket 206). Les maquettes `V3Partage*`, `V3ListeReglages` ont changé en conséquence : le panneau rouvert s'appelle **« Qui la voit ? »** (plus « Qui voit la liste ? ») ; la page s'appelle **« Réglages de la liste de cadeaux »**, fil « Listes de cadeaux · Noël 2026 », dernière ligne **« Supprimer la liste de cadeaux »** ; l'`aria-label` de la roue suit. `listes.md` est à jour.
 
 
+### Q-094 — « Écrire ma liste de cadeaux » : une ligne par occasion sans liste, même si j'en tiens une ailleurs (correctif après tickets 213 et 216)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé avec la lecture de Julien (bug signalé le 2 décembre 2026), facile à défaire.
+- **Ce qu'on a trouvé** : la règle de 205 n'affichait « Écrire » que tant que je n'avais aucune liste dans le panneau. Depuis 201 une liste vit dans une seule occasion : dans « Amis de Camille » (20 déc.), où je n'en tiens aucune, la ligne manquait parce que j'en tenais une dans « Famille Camille ». `V3AccueilAvantTirage` (deux cartes sans liste : une ligne dans chacune) va dans ce sens ; `V3AccueilOccasions` montre les cartes du Bureau et de la Famille sans « Écrire » alors que je tiens une liste Chez Mamie, et se contredit donc.
+- **Lecture prise** : une ligne « Écrire ma liste de cadeaux » dans chaque occasion où je ne tiens pas de liste (dans la carte de son premier Secret Santa que je joue, sinon en boîte), jamais deux dans la même occasion ; elle ouvre « Quelle liste de cadeaux ? » en place s'il y a une liste publiée à reprendre, sinon crée la liste. Pas de ligne pour les occasions passées ni pour la carte d'une liste seule.
+- **Ce que je ferais** : cette lecture ; redessiner `V3AccueilOccasions` (une ligne « Écrire » dans les deux cartes).
+
 ### Q-093 — « Publier ma liste de cadeaux » sur l'accueil : le panneau s'ouvre-t-il tout seul ? (correctif après ticket 213)
 
 - **Pour** : la conception

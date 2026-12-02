@@ -452,7 +452,7 @@ describe('sectionBody', () => {
     expect(body.organised.map((one) => one.slug)).toEqual(['a']);
   });
 
-  it('asks me to write my list in the card of an occasion I take part in, while I hold none in the panel', () => {
+  it('asks me to write my list once in each occasion where I hold none, in the card of its first Secret Santa I take part in', () => {
     const taking = { mine: { to: '/p/x' } };
     const body = sectionBody([
       party('a', { secretSantas: [taking, taking] }),
@@ -462,7 +462,18 @@ describe('sectionBody', () => {
     expect(body.writes).toEqual([]);
   });
 
-  it('asks in a box when there is no card I am in, and never once I hold a list in the panel', () => {
+  it('asks in the occasion without a list even when I hold one in another occasion of the panel', () => {
+    const taking = { mine: { to: '/p/x' } };
+    const body = sectionBody([
+      party('a', { secretSantas: [taking], mine: { id: 'l1' } }),
+      party('b', { secretSantas: [taking] }),
+      party('c', { organises: true }),
+    ]);
+    expect(body.cards.map((one) => one.write)).toEqual([false, true]);
+    expect(body.writes.map((one) => one.slug)).toEqual(['c']);
+  });
+
+  it('asks in a box when there is no card I am in, unless I hold a list in that occasion', () => {
     expect(
       sectionBody([
         party('a', { others: [other('x'), other('y')] }),
@@ -472,8 +483,11 @@ describe('sectionBody', () => {
       sectionBody([
         party('a', { others: [other('x'), other('y')] }),
         party('b', { mine: { id: 'l1' } }),
-      ]).writes,
-    ).toEqual([]);
+      ]).writes.map((one) => one.slug),
+    ).toEqual(['a']);
+    expect(sectionBody([party('a', { mine: { id: 'l1' } })]).writes).toEqual(
+      [],
+    );
   });
 
   it('shows the heads once each, in order, without the lists I hold', () => {

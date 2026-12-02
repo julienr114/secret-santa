@@ -98,7 +98,7 @@ const ready = computed(
 const create = useCreatePartyMutation();
 const toast = useMessages();
 const errorMessage = useErrorMessage();
-const { createFor } = useListOccasion();
+const { start, sheet } = useListOccasion();
 /**
  * Where to go once created: what the creation was for, else the party.
  * For a list: the new list, made for it.
@@ -108,7 +108,7 @@ const after = async (slug: string) => {
     return navigateTo(`/admin/${slug}/editions/nouvelle`, { replace: true });
   }
   return route.query.pour === 'liste'
-    ? createFor(slug)
+    ? start(slug)
     : navigateTo(`/e/${slug}`, { replace: true });
 };
 const submit = () => {
@@ -233,5 +233,11 @@ const emojiOf = (category: PartyCategory) => CATEGORY_DEFAULTS[category].emoji;
         @click="submit()"
       />
     </template>
+    <ListsReuseSheet
+      v-model:open="sheet.open.value"
+      :lists="sheet.lists.value"
+      @take="sheet.take"
+      @create="sheet.create"
+    />
   </AdminScreen>
 </template>

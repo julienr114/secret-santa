@@ -14,6 +14,10 @@ import {
 import { shortDay } from '#shared/utils/dates';
 import { daysBetween } from '#shared/utils/homeParties';
 import { formatShortDay } from '~/utils/labels';
+import {
+  useDrawListMutation,
+  useDrawListQuery,
+} from '~/composables/queries/useReuse';
 
 // A Secret Santa on the home (docs/spec/v3/accueil-et-creation.md, « Un
 // Secret Santa », ticket 205): a white card, « SECRET SANTA », the name of
@@ -27,7 +31,7 @@ const props = defineProps<{
   party: HomeParty;
   santa: HomeSanta;
   mine: HomeMine | null;
-  /** « Écrire ma liste de cadeaux », my first one of the panel. */
+  /** « Écrire ma liste de cadeaux », the one of its occasion, where I hold none. */
   write: boolean;
 }>();
 const { t, tk, locale } = useT();
@@ -68,13 +72,43 @@ const textOf = (tile: SantaTile, long: boolean): string | null => {
     : tk(piece.key, { date: shortDay(piece.day, locale.value) });
 };
 const dotOf = (tile: SantaTile) => (tile.dot ? t('lines.dot') : undefined);
-/** « Écrire ma liste de cadeaux » leads to the draw's own page for it. */
+/** My personal link, when I take part. */
+const token = computed(() => props.santa.mine?.to.split('/p/')[1] ?? '');
+/** « Écrire ma liste de cadeaux » asks first what could be taken up. */
+const asking = computed(
+  () => props.write && !props.party.resume && token.value !== '',
+);
+const drawList = useDrawListQuery(token, asking);
+const reusable = computed(() => drawList.data.value?.reusable ?? []);
+const choosing = ref(false);
+const makeList = useDrawListMutation(token);
+const toast = useMessages();
+const errorMessage = useErrorMessage();
+const openList = (made: { id: string; created: boolean }) =>
+  navigateTo(`/listes/${made.id}${made.created ? '?visite=secret' : ''}`);
+const run = (body: { from?: string }) =>
+  makeList.mutate(body, {
+    onSuccess: openList,
+    onError: (error) => toast.failed(errorMessage(error)),
+  });
+/**
+ * « Écrire ma liste de cadeaux »: what I hold elsewhere opens in place, in
+ * the panel « Quelle liste de cadeaux ? » over the home; with nothing to
+ * take up, the draw's own page makes the list.
+ */
 const writeTo = computed(() =>
   props.party.resume
     ? `/listes/nouvelle?pour=${props.party.slug}&reprendre=${props.party.resume}`
-    : props.santa.mine
-      ? `${props.santa.mine.to}/liste`
-      : undefined,
+    : reusable.value.length > 0 || !token.value
+      ? undefined
+      : `${props.santa.mine?.to}/liste`,
+);
+const onWrite = computed(() =>
+  reusable.value.length > 0 && !props.party.resume
+    ? () => {
+        choosing.value = true;
+      }
+    : undefined,
 );
 </script>
 
@@ -147,13 +181,21 @@ const writeTo = computed(() =>
       <template #icon><HomeListIcon :icon="mine.icon" :size="36" /></template>
     </UiToneTile>
     <UiToneTile
-      v-else-if="write && writeTo"
+      v-else-if="write && (writeTo || onWrite)"
       variant="line"
       tone="lilac"
       emoji="✏️"
       :to="writeTo"
+      :on-press="onWrite"
       :title="party.resume ? t('party.lists.resume') : t('home.mine.write')"
       :data-testid="party.resume ? 'home-resume' : 'home-write'"
+    />
+    <ListsReuseSheet
+      v-if="write && reusable.length > 0 && !party.resume"
+      v-model:open="choosing"
+      :lists="reusable"
+      @take="(list) => run({ from: list })"
+      @create="run({})"
     />
   </section>
 </template>

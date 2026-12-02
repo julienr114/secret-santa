@@ -573,7 +573,16 @@ test('V3AccueilOccasions: Zoé’s birthday, Christmas in one panel, the others 
   await expect(heads(noel).filter({ hasText: 'Inès' })).toContainText(
     '5 cadeaux',
   );
-  await expect(noel.getByTestId('home-write')).toHaveCount(0);
+  // A list lives in one occasion: « Écrire ma liste de cadeaux » is in the
+  // card of the office and in that of the family (none held there), not in
+  // Chez Mamie, where I hold one (ticket 216; Q-094).
+  await expect(noel.getByTestId('home-write')).toHaveCount(2);
+  await expect(
+    noel
+      .getByTestId('home-santa')
+      .filter({ hasText: 'Chez Mamie' })
+      .getByTestId('home-write'),
+  ).toHaveCount(0);
 
   // Their own lists, in a panel each, in a card.
   const tontons = panel(page, 'Les 40 ans de Tonton');
@@ -1019,6 +1028,78 @@ test('V3AccueilDeuxListes: a list of mine in each card, the two draws, the heads
   await Promise.all(
     [hugo, camille, mamie, inesA].map((who) => who.api.dispose()),
   );
+});
+
+test('a list lives in one occasion: the occasion where I hold none asks me to write it, and offers the one I hold elsewhere', async ({
+  page,
+  playwright,
+  baseURL,
+}) => {
+  const id = 'pan-one-each';
+  const hugo = await account(playwright, baseURL, id, 'Hugo', '🐧');
+  const camille = await account(playwright, baseURL, id, 'Camille');
+  const mamie = await account(playwright, baseURL, id, 'Mamie', '🤶');
+  const amis = await makeParty(camille, {
+    category: 'christmas',
+    name: 'Amis de Camille',
+    date: `${CHRISTMAS}-12-20`,
+  });
+  await makeSanta(camille, amis, {
+    date: `${CHRISTMAS}-12-20`,
+    draw: true,
+    people: [hugo, mamie].map((who) => ({
+      firstName: who.firstName,
+      email: who.email,
+    })),
+  });
+  const famille = await makeParty(camille, {
+    category: 'christmas',
+    name: 'Famille Camille',
+    date: `${CHRISTMAS}-12-25`,
+  });
+  await makeSanta(camille, famille, {
+    date: `${CHRISTMAS}-12-25`,
+    draw: true,
+    people: [hugo, mamie].map((who) => ({
+      firstName: who.firstName,
+      email: who.email,
+    })),
+  });
+  // My list is in the family only.
+  await makeList(hugo, famille, ['Léo', 'Zoé', 'moi'], { ideas: 2 });
+
+  await open(page, hugo);
+  const cards = page.getByTestId('home-santa');
+  await expect(cards).toHaveCount(2);
+  const friends = cards.filter({ hasText: 'Amis de Camille' });
+  const family = cards.filter({ hasText: 'Famille Camille' });
+  // The friends hold none of mine: « Écrire » is in their card, once.
+  await expect(friends.getByTestId('home-mine')).toHaveCount(0);
+  await expect(friends.getByTestId('home-write')).toContainText(
+    'Écrire ma liste de cadeaux',
+  );
+  // Something to take up: a button, not a link to the page of the draw.
+  await expect(friends.getByTestId('home-write')).toHaveJSProperty(
+    'tagName',
+    'BUTTON',
+  );
+  // The family holds it: « Modifier », and nothing to write.
+  await expect(family.getByTestId('home-mine')).toContainText(
+    'Modifier ma liste de cadeaux',
+  );
+  await expect(family.getByTestId('home-write')).toHaveCount(0);
+  await expect(page.getByTestId('home-write')).toHaveCount(1);
+
+  // It opens the choice in place, over the home: the list held in the
+  // family can be taken.
+  await friends.getByTestId('home-write').click();
+  await expect(page).toHaveURL(/\/$/);
+  const sheet = page.getByTestId('reuse-sheet');
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByTestId('reuse-list')).toHaveCount(1);
+  await expect(sheet).toContainText('Famille Camille');
+  await expect(page).toHaveURL(/\/$/);
+  await Promise.all([hugo, camille, mamie].map((who) => who.api.dispose()));
 });
 
 test('V3AccueilAvantTirage: the draw not made, « Lancer le tirage », my list to write', async ({

@@ -693,7 +693,8 @@ Les anciennes sections de ce fichier sur « Qui voit ta liste ? » à deux choix
 | Maquette | Ce que fait le code | Décidé par |
 |---|---|---|
 | `V3AccueilParticipante` | « Écrire ma liste de cadeaux » est une ligne rose pâle **dans la carte** du Secret Santa où je participe (spec, « Un Secret Santa » ; Q-078 point 4), pas une boîte blanche sous la carte comme la maquette. | Seul (la spec). Voir Q-092 |
-| `V3AccueilAvantTirage` | « Écrire ma liste de cadeaux » est proposé une fois par occasion où je n'ai pas de liste, dans la carte de son premier Secret Santa, tant que je n'en tiens aucune dans la section (règle de 205) : comme la maquette quand les deux occasions sont sans liste, autrement non. Voir Q-092. | Seul |
+| `V3AccueilAvantTirage` | « Écrire ma liste de cadeaux » est proposé une fois par occasion où je n'ai pas de liste, dans la carte de son premier Secret Santa que je joue (une liste vit dans une seule occasion, ticket 201), même si j'en tiens une dans une autre occasion du panneau : comme la maquette. Voir Q-094. | Seul |
+| `V3AccueilOccasions` | Le Bureau et la Famille Camille (Secret Santa que je joue, sans liste à moi) portent chacun « Écrire ma liste de cadeaux », alors que la maquette n'en montre pas dans ces cartes (j'ai une liste ailleurs, Chez Mamie). Voir Q-094. | Seul (Julien, 2 décembre 2026) |
 | (aucune) | Le dernier jour du jeu (le jour de sa fin, avant 18 h), la tuile dit « Dernier jour pour jouer » : la spec dit « Plus que 3 jours » les trois derniers jours, pas ce que dit le dernier. Les jours se comptent là où est la personne (son navigateur). Voir Q-092. | Seul |
 | `V3AccueilOccasions`, `V3AccueilParticipante` | Le texte du jeu est le même quand j'ai déjà joué (« Joue avant le 25 déc. ») : la spec ne dit rien de plus. Sans fin connue, « À toi de jouer » reste. Voir Q-092. | Seul |
 | (aucune) | Le label d'une crémaillère est « 🎉 OCCASION », comme « Autre » (la spec : « sinon »). | Seul (la spec) |

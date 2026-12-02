@@ -89,6 +89,8 @@ const subtitleOf = (person: PublicPerson) => {
 // a full event takes its place.
 const { places, placeTo, placeTitle, placeWhy } = usePartyPlaces(slug);
 const asking = ref(false);
+// « Créer une liste de cadeaux »: the choice over the page when one can be taken up.
+const listStart = useListOccasion();
 /** With nowhere to add someone: what may be created, in its order. */
 const creates = computed(() => {
   const create = people.data.value?.create;
@@ -106,7 +108,7 @@ const creates = computed(() => {
     ? [
         {
           key: 'list',
-          to: `/listes/nouvelle?pour=${slug.value}`,
+          to: undefined,
           label: t('party.lists.new'),
         },
       ]
@@ -227,6 +229,10 @@ const view = computed(() =>
           v-for="row in creates"
           :key="row.key"
           :to="row.to"
+          :on-click="
+            row.key === 'list' ? () => listStart.start(slug) : undefined
+          "
+          :busy="row.key === 'list' && listStart.creating.value"
           :label="row.label"
           :data-testid="`members-create-${row.key}`"
         />
@@ -251,5 +257,11 @@ const view = computed(() =>
         </ul>
       </UiSheet>
     </AdminQueryState>
+    <ListsReuseSheet
+      v-model:open="listStart.sheet.open.value"
+      :lists="listStart.sheet.lists.value"
+      @take="listStart.sheet.take"
+      @create="listStart.sheet.create"
+    />
   </AdminScreen>
 </template>

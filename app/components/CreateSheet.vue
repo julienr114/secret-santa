@@ -31,7 +31,7 @@ const NEW_LIST_PARTY = '/e/nouvelle?pour=liste';
 const home = useHomePartiesQuery(() => step.value === 'list');
 const events = computed(() => home.data.value?.parties ?? []);
 const listChoice = ref(OTHER);
-const { createFor, creating } = useListOccasion();
+const { start, sheet, creating } = useListOccasion();
 /**
  * The line under an event, for a list: its category and its day.
  * @param event - The event.
@@ -65,7 +65,7 @@ watch(
 const onListContinue = async () => {
   if (listChoice.value === OTHER) return go(NEW_LIST_PARTY);
   open.value = false;
-  await createFor(listChoice.value);
+  await start(listChoice.value);
 };
 const title = computed(() =>
   step.value === 'what' ? t('common.create.title') : t('party.create.title'),
@@ -287,4 +287,10 @@ const onContinue = () =>
       />
     </div>
   </UiSheet>
+  <ListsReuseSheet
+    v-model:open="sheet.open.value"
+    :lists="sheet.lists.value"
+    @take="sheet.take"
+    @create="sheet.create"
+  />
 </template>

@@ -115,8 +115,16 @@ const choosing = ref(false);
 const why = ref(false);
 // The email and the line of « Quoi de neuf » that say why (`pourquoi`).
 const route = useRoute();
+const router = useRouter();
 onMounted(() => {
   if (stopped.value && route.query.pourquoi) why.value = true;
+  // « Publier ma liste de cadeaux » from the home (`publier`): the panel of
+  // a draft opens at once, once; the address forgets it.
+  if (route.query.publier) {
+    if (stage.value === 'draft' && !props.readonly) publishing.value = true;
+    const { publier: _asked, ...rest } = route.query;
+    router.replace({ query: rest });
+  }
 });
 /** The row touched: opening goes at once, narrowing asks first. */
 const onChoose = async (next: ListStage | '') => {

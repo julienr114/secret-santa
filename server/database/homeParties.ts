@@ -327,6 +327,7 @@ export const loadHome = async (
       const mineLine = mineHere
         ? lines.lists.get(listKey(mineHere.id, party.id))
         : undefined;
+      const verb = mineLine ? mineVerb(mineLine.facts) : 'write';
       return [
         {
           slug: party.slug,
@@ -395,9 +396,13 @@ export const loadHome = async (
           mine: mineHere
             ? {
                 id: mineHere.id,
-                to: `/listes/${mineHere.id}`,
+                // « Publier » leads to the list with its panel open (`publier`).
+                to:
+                  verb === 'publish'
+                    ? `/listes/${mineHere.id}?publier=1`
+                    : `/listes/${mineHere.id}`,
                 icon: { emoji: mineHere.iconEmoji, color: mineHere.iconColor },
-                verb: mineLine ? mineVerb(mineLine.facts) : 'write',
+                verb,
                 line: mineLine
                   ? mineHomeLine(mineLine.facts)
                   : { parts: [], dot: false },

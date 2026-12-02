@@ -9,6 +9,17 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 **Note de conception pour 201 (en cours), 2 décembre 2026, après le passage du ticket en `en-cours`** — pas une question. Julien : jamais « liste » ni « idée » seules (`vocabulaire.md`, ticket 206). Les maquettes `V3Partage*`, `V3ListeReglages` ont changé en conséquence : le panneau rouvert s'appelle **« Qui la voit ? »** (plus « Qui voit la liste ? ») ; la page s'appelle **« Réglages de la liste de cadeaux »**, fil « Listes de cadeaux · Noël 2026 », dernière ligne **« Supprimer la liste de cadeaux »** ; l'`aria-label` de la roue suit. `listes.md` est à jour.
 
 
+### Q-093 — « Publier ma liste de cadeaux » sur l'accueil : le panneau s'ouvre-t-il tout seul ? (correctif après ticket 213)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé avec la lecture ci-dessous, facile à défaire.
+- **Ce qu'on a trouvé** : le verbe « Publier » de l'accueil (brouillon) menait à `/listes/<id>` sans rien ouvrir. Un brouillon vide y montre « Repartir d'une liste de cadeaux » (la reprise de la page de la liste), ce que Julien a lu comme « on me propose une liste existante » au lieu de publier. Le panneau « Quelle liste de cadeaux ? » (ticket 204) ne s'ouvrait pas depuis ce verbe : il n'existe que sur la tuile « Ma liste de cadeaux » de la page du tirage et sur « Écrire ma liste de cadeaux ».
+- **Les choix** :
+  - A. « Publier ma liste de cadeaux » mène à la liste et ouvre aussitôt « Publier pour… » (`?publier=1`, retiré de l'adresse après ouverture).
+  - B. Il mène à la liste sans rien ouvrir, comme avant.
+  - Sur la tuile « Ma liste de cadeaux » de la page du tirage, avec un brouillon, rien n'ouvre le panneau « Publier » : elle mène à la liste. À garder ou à aligner sur A ?
+- **Ce que je ferais** : A pour l'accueil, la tuile du tirage inchangée.
+
 ### Q-092 — L'accueil sans panneau : ce que les six maquettes ne disent pas, ou se disent différemment (ticket 213)
 
 - **Pour** : la conception
@@ -99,6 +110,7 @@ Les six tickets demandés sont faits, chacun avec `pnpm controle --e2e` passé a
 - **Nouveau, pour 209 (en cours) : un verbe en tête** (Julien : qu'on comprenne que c'est là qu'on agit). « J'organise », « Tu l'organises », « Tu organises Chez Mamie » deviennent **« Organiser »** / **« Organiser Chez Mamie »** ; « Ma liste de cadeaux » devient **« Modifier ma liste de cadeaux »** quand elle existe (« Publier… » en brouillon, « Écrire… » vide ou absente). Le sous-titre dit où on en est. Maquettes `V3Accueil*` et `V3Santa*` à jour, spec « L'accueil » aussi.
 - **Nouveau aussi, pour 209 : plus de panneau rose par occasion** (Julien : « c'est mieux sans »). Un petit label en capitales selon le type (« 🎄 NOËL », « 🎂 ANNIVERSAIRE »…), le titre et le décompte, puis les éléments sur le fond ; 48 px entre deux occasions. Les boîtes, posées sur le fond, restent blanches ; les tuiles dans une carte blanche restent rose pâle. Spec « L'accueil » et les six maquettes à jour.
 - **Et : « Lancer le tirage » prend le rond jaune d'« Organiser »** (🎲 sur `#ffd76a → #ff963a`), pas le corail : ce sont les mêmes droits. Sans sous-titre (Q-090, point 1).
+- **Et le squelette de l'accueil** est refait (`V3ChargementAccueil`) : pour chaque occasion, son label, son titre et son décompte, le carrousel en ronds, la carte d'un Secret Santa en deux demi-tuiles, les boîtes ; 48 px entre deux occasions. 213 étant fait, c'est dans le ticket 214.
 
 ### Q-089 — Ce que les quatre maquettes de la suppression ne disent pas (ticket 202)
 

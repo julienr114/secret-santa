@@ -102,7 +102,7 @@ test('what runs by itself says it has not run yet, and the version', async ({
   for (const name of [
     'Résumé du matin',
     'Rappels avant le jour J',
-    'Devine qui',
+    'Le jeu',
     'Comptes inactifs',
   ]) {
     await expect(tasks).toContainText(name);

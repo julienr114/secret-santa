@@ -60,11 +60,11 @@ test('guardian adds people, an exclusion, and runs an edition to the end', async
   await expect(
     page.getByTestId('new-secret-santa-nom').getByRole('textbox'),
   ).not.toHaveValue('');
-  // « Devine qui » on its card, every pair for a first Secret Santa
+  // The game on its card, every pair for a first Secret Santa
   // (ticket 150); with the organiser alone, it says when it opens.
   const game = page.getByTestId('guess-card');
   await expect(
-    game.getByRole('radio', { name: 'Toutes les paires' }),
+    game.getByRole('radio', { name: 'Qui offre à qui ?' }),
   ).toBeChecked();
   await expect(page.getByTestId('guess-pitch')).toHaveText(
     'À partir de quatre participants.',

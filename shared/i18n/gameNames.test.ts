@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import en from './locales/en';
 import de from './locales/de';
+import fr from './locales/fr';
 
-// « Devine qui » and « le palmarès » are translated in English and German
+// The game was named « Devine qui » until ticket 210: it now takes the name
+// of its action (« Qui m'offre ? », « Qui offre à qui ? »). « Le palmarès » is
+// translated in English and German
 // (ticket 186, docs/spec/v3/vocabulaire.md): the French names never show in
 // them, and « Guess Who » (a board game, a protected mark) never says the
 // game. French keeps both names, so `scripts/controle.mots.json`, which
@@ -47,9 +50,31 @@ describe('the names of the game and of its awards', () => {
     expect(found).toEqual([]);
   });
 
-  it('name them « Guess the Giver » and « Rate den Wichtel »', () => {
-    type Lines = { lines: { game: { title: string } } };
-    expect((en as unknown as Lines).lines.game.title).toBe('Guess the Giver');
-    expect((de as unknown as Lines).lines.game.title).toBe('Rate den Wichtel');
+  it('name the game by its action, in each language (ticket 210)', () => {
+    type Lines = {
+      lines: { game: { titleSanta: string; titleAll: string } };
+    };
+    const game = (dictionary: unknown) => (dictionary as Lines).lines.game;
+    expect(game(en)).toMatchObject({
+      titleSanta: 'Who’s my Santa?',
+      titleAll: 'Who gives to whom?',
+    });
+    expect(game(de)).toMatchObject({
+      titleSanta: 'Wer wichtelt für mich?',
+      titleAll: 'Wer wichtelt für wen?',
+    });
+  });
+
+  it('never show the old names of the game, in any language', () => {
+    const found = [
+      ...flatten(en as unknown as Tree),
+      ...flatten(de as unknown as Tree),
+      ...flatten(fr as unknown as Tree),
+    ]
+      .filter(([, text]) =>
+        /Devine qui|Guess the Giver|Rate den Wichtel/.test(text),
+      )
+      .map(([key]) => key);
+    expect(found).toEqual([]);
   });
 });

@@ -32,7 +32,7 @@ export default {
   },
   game: {
     kicker: 'Das Spiel',
-    title: 'Rate den Wichtel',
+    title: 'Wer wichtelt für mich?',
     text: 'Das kleine Extra an Spaß. Vor dem großen Tag ermitteln alle, wer sie beschenkt. Am Tag selbst gibt es die Siegerehrung … und ein paar Überraschungen.',
   },
   lists: {
@@ -99,7 +99,7 @@ export default {
   },
   shots: {
     home: 'Die Startseite eines Kontos, nach Anlass',
-    palmares: 'Die Siegerehrung von „Rate den Wichtel“',
+    palmares: 'Die Siegerehrung des Spiels',
     santa: 'Ein laufendes Wichteln',
     list: 'Eine Wunschliste, mit den Mitgliedern des Anlasses geteilt',
     byLink: 'Eine Wunschliste, über ihren Link geöffnet',

@@ -33,7 +33,7 @@ export default {
   },
   game: {
     kicker: 'Le jeu',
-    title: 'Devine qui',
+    title: 'Qui m’offre ?',
     text: 'La petite touche de fun en plus. Avant le jour J, tout le monde mène l’enquête pour démasquer qui lui offre. Le jour venu, place au palmarès… et à quelques surprises.',
   },
   lists: {
@@ -101,7 +101,7 @@ export default {
   // The pictures of the large screen, said for those who cannot see them.
   shots: {
     home: 'L’accueil d’un compte, par occasion',
-    palmares: 'Le palmarès de « Devine qui »',
+    palmares: 'Le palmarès du jeu',
     santa: 'Un Secret Santa en cours',
     list: 'Une liste de cadeaux partagée avec les membres de l’occasion',
     byLink: 'Une liste de cadeaux ouverte par son lien',

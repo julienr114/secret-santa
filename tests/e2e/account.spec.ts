@@ -357,9 +357,9 @@ test('without a session, the home page presents the application, and the login i
   await expect(page.getByTestId('landing-ready')).toContainText(
     'Prêt pour Noël ?',
   );
-  // « Devine qui » keeps the surprise of its awards.
+  // The game keeps the surprise of its awards.
   const game = page.getByTestId('landing-game');
-  await expect(game).toContainText('Devine qui');
+  await expect(game).toContainText('Qui m’offre ?');
   for (const word of ['détective', 'mieux caché', 'suspect idéal']) {
     await expect(landing).not.toContainText(word);
   }

@@ -825,7 +825,7 @@ const undone = ref(0);
         <UiTile
           to="#"
           icon="i-lucide-search"
-          title="Devine qui"
+          title="Qui m’offre ?"
           state="award"
           text="Le palmarès t’attend"
           compact
@@ -1085,7 +1085,7 @@ const undone = ref(0);
       <UiChoiceList
         v-model="gameChoice"
         :choices="GAME_CHOICES"
-        label="UiChoiceList grisé : « Devine qui » après un tirage à trois"
+        label="UiChoiceList grisé : le jeu après un tirage à trois"
         titled
       />
       <p class="px-1 text-xs text-muted">

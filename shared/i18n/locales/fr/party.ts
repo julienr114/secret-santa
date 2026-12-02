@@ -75,7 +75,7 @@ export default {
       one: '{count} cadeau offert à {name}',
       other: '{count} cadeaux offerts à {name}',
     },
-    game: 'Devine qui',
+    game: 'Le jeu',
     palmares: 'Le palmarès',
   },
   leave: {

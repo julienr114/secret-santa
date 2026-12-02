@@ -25,7 +25,8 @@ export default {
     over: 'Finished',
   },
   game: {
-    title: 'Guess the Giver',
+    titleSanta: 'Who’s my Santa?',
+    titleAll: 'Who gives to whom?',
     play: 'Your turn',
     until: 'until {end}',
     played: 'You’ve played',

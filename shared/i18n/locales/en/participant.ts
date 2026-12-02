@@ -215,7 +215,8 @@ export default {
     saved: 'Got it',
   },
   game: {
-    title: 'Guess the Giver',
+    titleSanta: 'Who’s my Santa?',
+    titleAll: 'Who gives to whom?',
     introSanta: 'One guess, which you can change until {end}.',
     introAll: 'Who gives to whom? As many guesses as you like, until {end}.',
     closedSince: 'The guesses have been closed since {end}.',
@@ -294,7 +295,7 @@ export default {
       other:
         'The answers come when your organizers reveal the draw. With a surprise.',
     },
-    answersTitle: 'Guess the Giver: the answers',
+    answersTitle: 'The answers',
     answersWaiting: 'The draw is revealed. The answers are waiting for you.',
     answersSeen: 'The draw is revealed. Here is what your guesses were worth.',
     discover: 'Discover the awards',
@@ -312,7 +313,7 @@ export default {
     theirSantaWas: "{name}'s: {giver}",
     right: 'Well spotted',
     youSaid: 'You said {name}',
-    arrived: 'The Guess the Giver awards are here',
+    arrived: 'The awards of the game are here',
     arrivedBody: 'Who gave to whom, and who had guessed?',
     seeMyResult: 'See again who I gave a gift to',
     discoverMyResult: 'Discover who I was giving a gift to',
@@ -437,7 +438,7 @@ export default {
       },
     },
     story: {
-      header: 'Guess the Giver · {label}',
+      header: 'The awards · {label}',
       progress: 'Screen {index} of {count}',
       close: 'Close',
       openingEyebrow: 'The answers are here',

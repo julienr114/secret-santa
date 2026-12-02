@@ -32,7 +32,7 @@ export default {
   },
   game: {
     kicker: 'The game',
-    title: 'Guess the Giver',
+    title: 'Who’s my Santa?',
     text: 'A little extra fun. Before the big day, everyone investigates who is giving to them. On the day, the awards… and a few surprises.',
   },
   lists: {
@@ -99,7 +99,7 @@ export default {
   },
   shots: {
     home: 'The home of an account, by occasion',
-    palmares: 'The awards of “Guess the Giver”',
+    palmares: 'The awards of the game',
     santa: 'A Secret Santa under way',
     list: 'A gift list shared with the members of the occasion',
     byLink: 'A gift list opened by its link',

@@ -357,7 +357,7 @@ export default {
     },
     drawSheet: {
       gameOff:
-        '„Rate den Wichtel“ wird ausgeschaltet: Zu dritt weiß jeder schon, wer ihn beschenkt.',
+        'Das Spiel wird ausgeschaltet: Zu dritt weiß jeder schon, wer ihn beschenkt.',
       drawing: 'Auslosung läuft…',
       title: 'Auslosung starten?',
       description: 'Ein letzter Blick vor der Auslosung.',
@@ -619,11 +619,11 @@ export default {
     group: {
       subtitle: 'Eine Nachricht für alle',
       days: {
-        one: 'Nur noch ein Tag, um Rate den Wichtel zu spielen! 🔍',
-        other: 'Nur noch {count} Tage, um Rate den Wichtel zu spielen! 🔍',
+        one: 'Nur noch ein Tag zum Spielen! 🔍',
+        other: 'Nur noch {count} Tage zum Spielen! 🔍',
       },
-      lastDay: 'Letzter Tag, um Rate den Wichtel zu spielen! 🔍',
-      until: 'Rate den Wichtel läuft bis {end}! 🔍',
+      lastDay: 'Letzter Tag zum Spielen! 🔍',
+      until: 'Das Spiel läuft bis {end}! 🔍',
       count: {
         one: '{count} von {total} hat schon getippt.',
         other: '{count} von {total} haben schon getippt.',
@@ -655,12 +655,12 @@ export default {
     },
   },
   guess: {
-    title: 'Rate den Wichtel',
+    title: 'Das Spiel',
     tagline: 'Das Spiel, das dem Secret Santa Würze gibt.',
     choice: {
       none: 'Ohne',
-      santa: 'Wer beschenkt mich?',
-      all: 'Alle Paare',
+      santa: 'Wer wichtelt für mich?',
+      all: 'Wer wichtelt für wen?',
     },
     pitch: {
       none: 'Kein Spiel: Das Geheimnis bleibt ganz.',
@@ -672,8 +672,8 @@ export default {
       'Ein Tippspiel: Wer beschenkt wen? Die Antworten gibt es am großen Tag.',
     mode: {
       none: 'Keine Tipps',
-      santa: 'Wer beschenkt mich?',
-      all: 'Alle Paare',
+      santa: 'Wer wichtelt für mich?',
+      all: 'Wer wichtelt für wen?',
     },
     needsFour: 'Ab vier Teilnehmenden.',
     needsFourWhy:

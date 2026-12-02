@@ -164,7 +164,7 @@ export default {
     jobs: {
       morning_summary: 'Morning summary',
       reminders: 'Reminders before the day',
-      guesses: 'Guess the Giver',
+      guesses: 'The game',
       purge: 'Inactive accounts',
     },
     jobUnits: {

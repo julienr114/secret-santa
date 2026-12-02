@@ -231,7 +231,11 @@ const isMe = (row: Pick<Row, 'recipientId'>) =>
         <UiPageTitle>{{
           game.revealed
             ? t('participant.game.answersTitle')
-            : t('participant.game.title')
+            : t(
+                game.mode === 'all'
+                  ? 'participant.game.titleAll'
+                  : 'participant.game.titleSanta',
+              )
         }}</UiPageTitle>
         <p class="text-[15px] leading-[1.45] text-toned">
           <template v-if="game.revealed">{{

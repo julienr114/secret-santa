@@ -76,7 +76,7 @@ export default {
       one: '{count} Geschenk an {name} verschenkt',
       other: '{count} Geschenke an {name} verschenkt',
     },
-    game: 'Rate den Wichtel',
+    game: 'Das Spiel',
     palmares: 'Die Siegerehrung',
   },
   leave: {

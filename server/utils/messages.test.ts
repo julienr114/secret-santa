@@ -120,7 +120,7 @@ describe('messageTypesFor', () => {
     expect(request).toContain('hors de l’application');
     expect(request).toContain('Ta réponse reste secrète');
     expect(request).toContain('Quand tout le monde a répondu');
-    expect(request).not.toContain('Devine qui');
+    expect(request).not.toContain('jeu de pronostics');
     expect(
       valueOf(
         buildMessage('answerRequest', {
@@ -128,7 +128,7 @@ describe('messageTypesFor', () => {
           guessEndsAt: '2026-12-25T17:00:00.000Z',
         }),
       ),
-    ).toContain('Devine qui, un jeu de pronostics');
+    ).toContain('un jeu de pronostics où chacun essaie de deviner');
     expect(valueOf(buildEmail('answerCheck', data, 'de')).subject).toBe(
       'la famille Martin: Kannst du deine Antwort prüfen, Léa?',
     );
@@ -424,7 +424,7 @@ describe('defaultMessageType', () => {
   });
 });
 
-describe('« Devine qui » in the messages', () => {
+describe('the game in the messages', () => {
   const game = {
     ...data,
     guessEndsAt: '2026-12-25T17:00:00.000Z',
@@ -432,7 +432,7 @@ describe('« Devine qui » in the messages', () => {
   };
   it('adds a line to « Tirage fait » while the game is on', () => {
     expect(valueOf(buildMessage('drawn', game))).toContain(
-      '🔍 Devine qui, le jeu de pronostics du Secret Santa : qui t’offre ton cadeau ? Tes pronostics jusqu’au 25 décembre à 18 h.',
+      '🔍 Le jeu de pronostics du Secret Santa : qui t’offre ton cadeau ? Tes pronostics jusqu’au 25 décembre à 18 h.',
     );
     expect(valueOf(buildMessage('drawn', data))).not.toContain('Devine');
   });
@@ -443,8 +443,8 @@ describe('« Devine qui » in the messages', () => {
     ).toBe(
       [
         'Salut Léa ! 🔍',
-        'Au Secret Santa de la famille Martin (Noël 2026), on joue à Devine qui, un petit jeu de pronostics.',
-        'Le principe : tu essaies de deviner qui t’offre ton cadeau. Un seul pronostic, que tu peux changer jusqu’au 25 décembre à 18 h.',
+        'Au Secret Santa de la famille Martin (Noël 2026), on joue à un petit jeu de pronostics.',
+        'Le jeu « Qui m’offre ? » : tu essaies de deviner qui t’offre ton cadeau. Un seul pronostic, que tu peux changer jusqu’au 25 décembre à 18 h.',
         'Personne ne voit tes pronostics avant le jour J. Les réponses tombent quand le tirage est dévoilé, avec une surprise pour tous les membres : plus vous êtes nombreux à jouer, plus elle sera belle.',
         'Ton lien, pour jouer :',
         'https://secret-santa.example/p/abc123',
@@ -473,7 +473,7 @@ describe('« Devine qui » in the messages', () => {
       'fr',
     );
     expect(email.subject).toBe(
-      'la famille Martin : le palmarès de Devine qui est arrivé',
+      'la famille Martin : le palmarès du jeu est arrivé',
     );
     expect(email.text).toContain('Bonjour Léa,');
     expect(email.text).toContain('fais-le d’abord');
@@ -481,7 +481,7 @@ describe('« Devine qui » in the messages', () => {
   });
 });
 
-describe('the emails of « Devine qui » (Correction 15)', () => {
+describe('the emails of the game (Correction 15)', () => {
   const game = {
     firstName: 'Rose',
     groupName: 'Famille Camille',
@@ -553,7 +553,7 @@ describe('the emails of « Devine qui » (Correction 15)', () => {
       'fr',
     );
     expect(email.subject).toBe(
-      'Famille Camille : 2 personnes n’ont pas encore joué à Devine qui',
+      'Famille Camille : 2 personnes n’ont pas encore joué',
     );
     expect(email.text).toContain(
       'Rose et Louis n’ont pas encore joué ; Louis n’a pas d’adresse email.',
@@ -658,14 +658,14 @@ describe('the subject of every email (ticket 110)', () => {
       answerRequest: 'Famille Camille : à qui offres-tu un cadeau, Léa ?',
       answerReminder: 'Famille Camille : on attend ta réponse, Léa',
       answerCheck: 'Famille Camille : peux-tu vérifier ta réponse, Léa ?',
-      guessReminder: 'Famille Camille : devine qui t’offre ton cadeau, Léa',
-      guessResults: 'Famille Camille : le palmarès de Devine qui est arrivé',
+      guessReminder:
+        'Famille Camille : à toi de deviner qui t’offre ton cadeau, Léa',
+      guessResults: 'Famille Camille : le palmarès du jeu est arrivé',
       guessAuto:
         'Famille Camille : plus que 2 jours pour deviner qui t’offre ton cadeau',
       guessMore: 'Famille Camille : encore quelques pronostics avant la fin ?',
-      guessPoint:
-        'Famille Camille : 2 personnes n’ont pas encore joué à Devine qui',
-      guessEnd: 'Famille Camille : les pronostics de Devine qui sont fermés',
+      guessPoint: 'Famille Camille : 2 personnes n’ont pas encore joué',
+      guessEnd: 'Famille Camille : les pronostics sont fermés',
     });
   });
 
@@ -704,7 +704,7 @@ describe('the subject of every email (ticket 110)', () => {
     });
   });
 
-  it('never says « Père Noël » in an email of « Devine qui » outside Christmas', () => {
+  it('never says « Père Noël » in an email of the game outside Christmas', () => {
     const elsewhere = { ...game, christmas: false };
     const texts = [
       valueOf(

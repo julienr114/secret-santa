@@ -25,7 +25,8 @@ export default {
     over: 'Beendet',
   },
   game: {
-    title: 'Rate den Wichtel',
+    titleSanta: 'Wer wichtelt für mich?',
+    titleAll: 'Wer wichtelt für wen?',
     play: 'Du bist dran',
     until: 'bis {end}',
     played: 'Du hast getippt',

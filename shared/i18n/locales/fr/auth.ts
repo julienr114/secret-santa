@@ -166,7 +166,7 @@ export default {
     jobs: {
       morning_summary: 'Résumé du matin',
       reminders: 'Rappels avant le jour J',
-      guesses: 'Devine qui',
+      guesses: 'Le jeu',
       purge: 'Comptes inactifs',
     },
     jobUnits: {

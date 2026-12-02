@@ -43,6 +43,8 @@ export type SantaInput = {
   game: {
     to: string;
     state: GameState;
+    /** The game: « Qui m'offre ? » (`santa`) or « Qui offre à qui ? » (`all`). */
+    mode: 'santa' | 'all';
     endsAt: string | null;
     dot: boolean;
   } | null;
@@ -59,7 +61,7 @@ export type SantaInput = {
 /** The colour of the round of a tile or a box. */
 export type Tone = 'coral' | 'mint' | 'honey' | 'lilac';
 
-/** The words of a tile: a text, or the day « Devine qui » ends. */
+/** The words of a tile: a text, or the day the game ends. */
 export type TilePart = LinePart & { day?: string };
 
 /** A tile of a Secret Santa's card, before its words are read. */
@@ -109,7 +111,11 @@ export const santaTiles = (santa: SantaInput): SantaTile[] => {
           to: game.to,
           tone: 'mint',
           emoji: '🕵️',
-          title: part('lines.game.title'),
+          title: part(
+            game.mode === 'all'
+              ? 'lines.game.titleAll'
+              : 'lines.game.titleSanta',
+          ),
           text:
             game.state === 'palmares'
               ? part('lines.game.palmares')

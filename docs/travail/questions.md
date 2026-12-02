@@ -8,6 +8,58 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 **Note de conception pour 201 (en cours), 2 décembre 2026, après le passage du ticket en `en-cours`** — pas une question. Julien : jamais « liste » ni « idée » seules (`vocabulaire.md`, ticket 206). Les maquettes `V3Partage*`, `V3ListeReglages` ont changé en conséquence : le panneau rouvert s'appelle **« Qui la voit ? »** (plus « Qui voit la liste ? ») ; la page s'appelle **« Réglages de la liste de cadeaux »**, fil « Listes de cadeaux · Noël 2026 », dernière ligne **« Supprimer la liste de cadeaux »** ; l'`aria-label` de la roue suit. `listes.md` est à jour.
 
+
+### Résumé de la série du 28 novembre 2026 (Claude Code)
+
+Les six tickets demandés sont faits, chacun avec `pnpm controle --e2e` passé avant son commit (dernier passage : 1273 tests unitaires, 303 parcours). Rien n'est poussé ni déployé par moi ; aucune migration n'est appliquée à distance.
+
+**Fait (ticket : commits)**
+- **182**, plus de morceau d'adresse affiché comme un nom : `f4c8688e`.
+- **179**, le haut d'une liste : `030c2067`, `853cf640` (déjà fait et en ligne avant la série).
+- **181**, retirer la jauge « Dépense » : `5f9d7dfd`, `2f790496` (déjà fait et en ligne avant la série).
+- **180**, un prénom pour tout le monde : `dd0b8c7d`, `4e87ccb3`.
+- **184**, l'IA peut organiser (permission « Organiser ») : `f6a12f6a`, `cad8083c`.
+- **183**, présenter le serveur MCP (`/ia`, `/ia/outils`, `llms.txt`, instructions) : `48cb7b67`, `b7204d39`.
+
+**Bloqué**
+- Rien ne bloque le code. Ce qui attend Julien : publier `0059` après avoir refait le comptage des comptes sans prénom ; choisir si `/ia` et `/ia/outils` sortent du `noindex` (Q-061) ; les questions Q-059 à Q-061, lectures prises, faciles à défaire.
+- Pas fait : la purge des liens et codes d'adresses encore sans compte (`signup_links`, `signup_codes`, ticket 180) ; le résidu `docs/travail/a-concevoir/180-…`, à supprimer par `git rm` (mon effacement forcé a été refusé).
+
+**Migrations à publier, dans l'ordre** (la production est à `0058`, vérifié le 28 novembre 2026), avec `pnpm db:migrate` **puis** `pnpm deploy:prod`
+1. `0059_v3_first_name_required` : `accounts.first_name` en `NOT NULL`, et `signup_links` et `signup_codes`. **Refaire juste avant** : `SELECT COUNT(*) FROM accounts WHERE first_name IS NULL OR TRIM(first_name)=''` doit donner 0 (compté à 0 le 28 novembre 2026). La migration s'arrête d'elle-même, sans rien changer, s'il reste un compte sans prénom.
+2. `0060_v3_assistant_organize` : `assistants.can_organize`.
+
+**À tester à la main par Julien**
+- Un nouveau compte : se connecter avec une adresse neuve, donner son prénom (`/prenom`), arriver sur la bonne page ; « Créer un compte » ; accepter une invitation à tenir une liste avec une adresse neuve.
+- Le super-admin : « Créer un événement pour quelqu'un » avec son champ « Prénom du premier organisateur ».
+- L'IA avec Claude Desktop : « Brancher une IA » avec « Organiser » cochée, puis lui faire préparer un Secret Santa de six participants ; vérifier qu'aucun email n'est parti et que le tirage attend son geste ; « Débrancher » coupe l'IA tout de suite.
+- `/ia`, `/ia/outils` et `/llms.txt` sur le téléphone et sur un écran large.
+- Une liste sans prénom de teneur ne montre jamais le début d'une adresse (maintenant « Quelqu'un »).
+
+## Réponses
+
+### Q-086 — La capture « santa » de la présentation : le résultat d'un tirage (ticket 208)
+
+- **Pour** : Julien
+- **Ce qui bloque** : la capture `santa` (`public/landing/santa-{fr,en,de}.jpg`). Le ticket demande « Tu offres un cadeau à Inès » et sa liste de cadeaux, comme `TelV3TirageVersListe`. Ce résultat ne s'affiche qu'après « Découvrir » (la page montre « Cacher mon résultat ») ; `CLAUDE.md` interdit de cliquer « Découvrir » en démo et le script `landing:captures` ne clique rien, pour qu'aucun résultat de tirage ne sorte jamais. Les anciennes captures montrent encore la page d'une occasion, qui n'existe plus pour un membre (207) : elles sont laissées telles quelles, et `shots.santa` aussi.
+- **Choix** : (a) autoriser, une fois, de cliquer « Découvrir » en local sur le compte d'essai de Camille (données d'essai, jamais un vrai compte) pour la prise de vue ; (b) une maquette fixe (un rendu de la maquette `TelV3TirageVersListe` plutôt qu'une capture de l'application) ; (c) retirer la capture `santa` de la grande page.
+- **Ce que je ferais** : (a), avec la clé d'essai vide et un serveur local jetable, seul cas où l'on ouvre un résultat.
+- **Réponse (Julien, 2 décembre 2026)** : (b), la capture vient des maquettes. Aucun clic sur « Découvrir ». Claude (conception) a rendu `TelV3TirageVersListe` en 390 × 716 à 2x, comme les autres captures, en fr, en et de (textes de `shared/i18n`, données d'essai en français comme dans les autres captures) : `docs/refonte/captures/santa-{fr,en,de}.jpg`. À copier dans `public/landing/` ; `shots.santa` à revoir s'il décrit l'ancienne page. Mise à jour du 2 décembre au soir : les captures viennent maintenant de `V3SantaRecto` (la page redessinée, ticket 212) ; elles remplacent les premières.
+
+### Q-091 — « Devine qui » devient l'action : ce que le ticket ne dit pas (ticket 210)
+
+- **Pour** : la conception, Julien (l'allemand)
+- **Ce qui bloque** : rien. Codé avec les lectures ci-dessous, une ligne chacune.
+- **Ce qu'on a trouvé** :
+  1. **Quand le mode n'est pas connu** (le journal, « Quoi de neuf », les notifications, les emails du palmarès ou de la fermeture, les réglages, une année passée, la tâche « Devine qui » du tableau de bord) : le jeu n'a plus de nom. Lecture : « **Le jeu** » (« The game », « Das Spiel »), comme le surtitre de la landing. « Devine qui : le palmarès est arrivé » devient « Le jeu : le palmarès est arrivé ».
+  2. **Le formulaire de création** : la carte verte s'intitule « Le jeu » (sous-titre inchangé, « Le jeu qui pimente le Secret Santa. ») et ses trois choix sont **« Sans · Qui m'offre ? · Qui offre à qui ? »** (avant : « Sans · Qui m'offre ? · Toutes les paires »). Les panneaux de réglages et la page « Réglages de l'édition » disent les mêmes noms ; seul le titre de leur section passe à « Le jeu ». Les maquettes `DevineReglage*` et `V3TirageNouveau*` montrent encore « Devine qui » et « Toutes les paires ».
+  3. **Les emails de rappel** disent le nom du jeu quand le mode est connu (« Le jeu « Qui m'offre ? » : tu essaies de deviner… »), et sinon « un petit jeu de pronostics ».
+  4. **L'allemand** : « Wer wichtelt für mich? » / « Wer wichtelt für wen? » (ceux de la suggestion du ticket), au lieu de « Wer beschenkt mich? » / « Alle Paare ». « Wichteln » est déjà le mot du Secret Santa partout ; « Wer beschenkt wen? » dirait la même chose sans le mot, et est déjà le texte de plusieurs phrases de la page du jeu. À valider par quelqu'un qui parle allemand.
+  5. **Deux « Qui offre à qui »** : la page « Voir tout le tirage » s'appelle déjà « Qui offre à qui » (sans point d'interrogation, `participant.revealed.pageTitle`). Le jeu `all_pairs` porte maintenant presque le même nom. La carte du jeu (« Qui offre à qui ? ») et la page de tirage ne se rencontrent pas sur le même écran, mais l'oreille les confond.
+  6. **« Chacun devine qui lui offre »** (`modeHint.santaNeutral`, une phrase de réglage, pas le nom) reste : c'est la variante neutre écrite dans `vocabulaire.md`, qui contient aussi « Devine qui » comme nom et « Toutes les paires » dans la section sur les autres langues : la spec `vocabulaire.md` n'a pas encore été mise à jour pour ce renommage (« Guess the Giver », « Rate den Wichtel »).
+- **Ce que je ferais** : ces lectures ; reporter le renommage dans `vocabulaire.md`.
+- **Réponse de Julien et de la conception (2 décembre 2026, soir)** : ces lectures. « Le jeu » quand le mode n'est pas connu ; « Sans · Qui m'offre ? · Qui offre à qui ? » ; l'allemand « Wer wichtelt für mich? » / « Wer wichtelt für wen? ». (5) Pour l'oreille, la page « Voir tout le tirage » devient **« Tout le tirage »**. (6) `vocabulaire.md` est mis à jour par la conception.
+
 ### Q-090 — L'accueil, emojis et effet cliqué : ce que la spec et les maquettes ne disent pas (ticket 209)
 
 - **Pour** : la conception
@@ -46,6 +98,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
   - Une liste supprimée ne se rouvre pas : la ligne du signalement décidé n'a plus « Revenir sur la décision » (le serveur refuse 409), et les autres signalements encore ouverts sur la même liste ne proposent plus « Supprimer » (ils se classent).
   - L'email dit la règle visée (et le lien vers les règles d'usage) seulement quand un signalement a mené à la suppression ; depuis la fiche d'un compte il n'y a ni règle ni signalement. L'adresse de contact est écrite dans le texte (« Écris à … »), et c'est aussi l'adresse de réponse.
 - **Ce que je ferais** : garder ces lectures.
+- **Réponse de la conception (2 décembre 2026, soir)** : ces lectures, toutes.
 
 ### Q-088 — « Voir la liste de cadeaux telle que ses membres la voient » (ticket 202)
 
@@ -54,6 +107,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 - **Ce qu'on a trouvé** : la ligne ouvre `/l/[jeton]`, comme « Voir la liste de cadeaux telle que le lien la montre » d'un signalement. Mais pour un compte qui n'est ni teneur ni membre, ce lien **inscrit** le compte à l'événement de la liste (il la rejoint, ticket 117) ou refuse. Un super-admin n'a pas à devenir membre d'un événement pour modérer.
 - **Choix possibles** : (a) laisser le lien tel quel (le super-admin devient membre) ; (b) le serveur laisse le super-admin lire la liste par son lien sans l'inscrire et sans écrire de visite ; (c) une vue d'administration à part.
 - **Ce que je ferais** : (b), c'est ce qui est codé (`GET /api/l/[jeton]`, le super-admin refusé ou « à rejoindre » lit quand même, en lecture seule). Les gestes d'écriture de cette page (cocher…) restent refusés pour lui.
+- **Réponse de la conception (2 décembre 2026, soir)** : (b), comme codé : le super-admin lit sans être inscrit ni laisser de visite, en lecture seule.
 
 ### Q-087 — Le journal de l'administration, quand il n'y a pas de signalement (ticket 202)
 
@@ -62,14 +116,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 - **Ce qu'on a trouvé** : « l'action est notée au journal de l'administration ». Le seul journal de l'administration est celui de la modération (`moderation_log`), dont chaque ligne tient à un signalement (`report_id` obligatoire). Rien ne l'affiche en dehors de la page d'un signalement.
 - **Choix possibles** : (a) une ligne de `moderation_log` dont `report_id` vaut `list:[id de la liste]` (action `delete_list`, la raison, le super-admin, la date), gardée un an comme le reste ; (b) une migration pour un journal à part ; (c) rien de plus.
 - **Ce que je ferais** : (a), c'est ce qui est codé, sans migration. Depuis un signalement, c'est la ligne du signalement (`delete_list`) qui fait foi, sans doublon. Aucune page ne lit encore ces lignes `list:…` : il faudra un écran de journal si on veut les relire.
-
-### Q-086 — La capture « santa » de la présentation : le résultat d'un tirage (ticket 208)
-
-- **Pour** : Julien
-- **Ce qui bloque** : la capture `santa` (`public/landing/santa-{fr,en,de}.jpg`). Le ticket demande « Tu offres un cadeau à Inès » et sa liste de cadeaux, comme `TelV3TirageVersListe`. Ce résultat ne s'affiche qu'après « Découvrir » (la page montre « Cacher mon résultat ») ; `CLAUDE.md` interdit de cliquer « Découvrir » en démo et le script `landing:captures` ne clique rien, pour qu'aucun résultat de tirage ne sorte jamais. Les anciennes captures montrent encore la page d'une occasion, qui n'existe plus pour un membre (207) : elles sont laissées telles quelles, et `shots.santa` aussi.
-- **Choix** : (a) autoriser, une fois, de cliquer « Découvrir » en local sur le compte d'essai de Camille (données d'essai, jamais un vrai compte) pour la prise de vue ; (b) une maquette fixe (un rendu de la maquette `TelV3TirageVersListe` plutôt qu'une capture de l'application) ; (c) retirer la capture `santa` de la grande page.
-- **Ce que je ferais** : (a), avec la clé d'essai vide et un serveur local jetable, seul cas où l'on ouvre un résultat.
-- **Réponse (Julien, 2 décembre 2026)** : (b), la capture vient des maquettes. Aucun clic sur « Découvrir ». Claude (conception) a rendu `TelV3TirageVersListe` en 390 × 716 à 2x, comme les autres captures, en fr, en et de (textes de `shared/i18n`, données d'essai en français comme dans les autres captures) : `docs/refonte/captures/santa-{fr,en,de}.jpg`. À copier dans `public/landing/` ; `shots.santa` à revoir s'il décrit l'ancienne page. Mise à jour du 2 décembre au soir : les captures viennent maintenant de `V3SantaRecto` (la page redessinée, ticket 212) ; elles remplacent les premières.
+- **Réponse de la conception (2 décembre 2026, soir)** : (a), comme codé. Un écran de journal de l'administration viendra s'il faut relire ces lignes.
 
 ### Q-085 — Ce que la conception doit réécrire après « Organiser » (ticket 207)
 
@@ -83,6 +130,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
   - `regles-d-ecran.md` : l'en-tête d'une carte d'événement.
   - `categories.md` : « sur sa page » (la catégorie est dans « L'occasion »).
 - **Ce que je ferais** : le faire dans ce sens.
+- **Réponse de la conception (2 décembre 2026, soir)** : d'accord, dans ce sens ; c'est à faire par la conception (pas encore fait).
 
 ### Q-084 — « Quitter » : pas de menu « … » sur une liste (ticket 207)
 
@@ -91,6 +139,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 - **Ce qu'on a trouvé** : le ticket veut « Quitter » dans « le menu « … » de ma liste de cadeaux de l'occasion (à dessiner si besoin) ». La page d'une liste n'a pas de menu « … » : seulement la roue, face à l'icône, qui ouvre « Réglages de la liste de cadeaux » (pour ceux qui la tiennent).
 - **Lecture prise** : une rangée « Quitter Famille Camille » dans « Réglages de la liste de cadeaux », une par occasion dont je suis membre sans l'organiser ; dans la page de mon Secret Santa, une rangée en bas. Même panneau (V3FeteQuitter). Quelqu'un qui n'a ni Secret Santa ni liste dans l'occasion ne peut plus la quitter. Une liste en brouillon n'est pas comptée dans « Ta liste sortira… » (seules les listes publiées dans l'occasion le sont ; avant, le texte comptait aussi les brouillons faits pour elle, que « Quitter » ne déplaçait pas).
 - **Ce que je ferais** : ces lectures ; dessiner la rangée.
+- **Réponse de la conception (2 décembre 2026, soir)** : ces lectures. La rangée « Quitter Famille Camille » est à dessiner par la conception.
 
 ### Q-083 — « Inviter quelqu'un » sur « Organiser » n'a pas de cible (ticket 207)
 
@@ -99,6 +148,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 - **Ce qu'on a trouvé** : `V3Organiser` : « Inviter quelqu'un · Un lien à envoyer, ou une adresse email », sans page ; la spec dit qu'on n'invite pas dans un événement mais à un Secret Santa ou à une liste (Q-073, Q-077).
 - **Lecture prise** : la rangée fait ce que fait « Ajouter quelqu'un » de « Membres » : un seul endroit, elle y mène ; plusieurs, un panneau ; aucun, elle ouvre « Membres » (qui dit quoi créer).
 - **Ce que je ferais** : cette lecture, jusqu'à une maquette de l'invitation.
+- **Réponse de la conception (2 décembre 2026, soir)** : cette lecture.
 
 ### Q-082 — « Les années passées · 2025, 2024 » : une rangée, plusieurs années (ticket 207)
 
@@ -107,6 +157,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 - **Ce qu'on a trouvé** : la maquette n'a qu'une rangée vers `V3FeteAnneePassee`, une année. Avant, chaque année avait sa ligne avec ce qu'on y avait fait (« Tu offrais à Zoé »).
 - **Lecture prise** : la rangée ouvre la plus récente ; les autres : « Les événements passés ».
 - **Ce que je ferais** : un choix d'année dans la page d'une année passée, ou une rangée par année.
+- **Réponse de la conception (2 décembre 2026, soir)** : la rangée ouvre la plus récente, et la page d'une année passée a un choix d'année en haut (à dessiner).
 
 ### Q-081 — Qui supprime une occasion (ticket 207)
 
@@ -115,6 +166,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 - **Ce qu'on a trouvé** : la maquette montre « Supprimer Famille Camille · Pour tous ses membres » à l'organisateur ; le serveur ne l'accepte que du super-admin (`delete.post.ts`), comme « Supprimer l'événement » des anciens réglages.
 - **Lecture prise** : la rangée n'est montrée qu'au super-admin, dans son cadre en pointillés, avec le panneau d'avant (identifiant à écrire).
 - **Ce que je ferais** : si l'organisateur doit pouvoir supprimer, c'est une règle et un ticket (route, panneau de confirmation).
+- **Réponse de Julien (2 décembre 2026, soir)** : super-admin seul, comme codé.
 
 ### Q-080 — Ce que « Organiser » garde que la maquette ne montre pas (ticket 207)
 
@@ -123,6 +175,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 - **Ce qu'on a trouvé** : `V3Organiser` ne montre ni la liste des organisateurs et « Ajouter un organisateur » (qui étaient dans `V3FeteReglages`), ni « Pour » (un anniversaire fait pour un proche, ticket 118). La page « Nouvel organisateur » et les routes existent.
 - **Lecture prise** : les garder : « Pour » dans « L'occasion » (anniversaire seulement), « Organisateurs » après « L'occasion ». Les retirer enlèverait des gestes sans autre porte.
 - **Ce que je ferais** : ces lectures ; dessiner où ils vont.
+- **Réponse de la conception (2 décembre 2026, soir)** : ces lectures ; « Organisateurs » et « Pour » sont à dessiner dans `V3Organiser`.
 
 ### Q-079 — L'accueil repensé : où la spec et les maquettes divergent sur les textes (ticket 205)
 
@@ -131,6 +184,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 - **Ce qu'on a trouvé** : (1) les maquettes disent « 6 idées », « 8 idées » (têtes, boîte) : la règle 206 interdit « idée » seule. (2) La spec dit « dans 12 jours » ; les maquettes disent « 8 févr. », « 13 juin » beyond ; rien ne dit où ça bascule (52 jours : « dans 52 jours » ; 68 jours : une date). (3) « 4 idées · tu offres 1 cadeau » (maquette) : la ligne existante ne combine pas les deux ; une carte d'une liste seule dit aussi les nouveautés par un point rouge, pas par un texte.
 - **Lecture prise** : (1) « 6 cadeaux » sous une tête, « 6 idées de cadeaux » dans une boîte ou une carte. (2) On compte jusqu'à 60 jours (comme « Bientôt »), au-delà on dit la date. (3) « 4 idées de cadeaux · Tu offres 1 cadeau », la nouveauté est le point rouge.
 - **Ce que je ferais** : ces lectures.
+- **Réponse de la conception (2 décembre 2026, soir)** : ces lectures. (1) « 6 cadeaux » sous une tête (le carrousel est trop étroit), « 6 idées de cadeaux » partout ailleurs. (2) 60 jours. (3) « 4 idées de cadeaux », la nouveauté par le point rouge ; « Tu offres 1 cadeau » n'est plus sur les maquettes.
 
 ### Q-078 — L'accueil repensé : ce que la spec ne fournit pas ou ne dit pas (ticket 205)
 
@@ -145,6 +199,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
   6. **Un panneau de Noël après le 25 décembre** alors qu'une occasion de Noël est datée plus tard (31 décembre) : tout le panneau passe en « Après la date ».
 - **Lecture prise** : (1) « Le tirage · Pas encore fait » toujours ; « 8 participants » (J'organise avant tirage) ; « Lancer le tirage » sans ligne de couleur. (2) Pas de « Plus tard » (la date est sur chaque panneau). (3) Boîtes jaune (« Préparer… ») et violette (« Reprendre… ») dans le panneau, avant « Qui veut quoi ? ». (4) La boîte violette « Écrire ma liste de cadeaux » seulement quand je n'ai aucune liste dans le panneau et que le panneau n'est pas la carte d'une liste seule ; dans la carte d'un Secret Santa où je participe, la ligne violette. (5) « Famille Camille · Noël 2026 » s'il y en a plusieurs, « Famille Camille » sinon. (6) Le décompte est celui du 25 décembre.
 - **Ce que je ferais** : ces lectures, et demander à la conception si une date de tirage et un « inscrit » doivent exister.
+- **Réponse de la conception (2 décembre 2026, soir)** : (1) pas de date de tirage ni d'« inscrit » : « Le tirage · Pas encore fait », « 8 participants », « Lancer le tirage » sans sous-titre ; les maquettes `V3AccueilAvantTirage` et `V3SantaAvant` sont corrigées. (2) d'accord. (3) d'accord, en boîtes blanches avec leur emoji (🗓️ « Préparer Noël 2027 » sur le rond jaune, ✏️ « Reprendre ma liste de l'an dernier » sur le rond violet), avant « Qui veut quoi ? ». (4) à (6) d'accord.
 
 ### Q-077 — Reprendre une liste de cadeaux : un brouillon ne peut pas être dans deux occasions, et trois textes où la spec et les maquettes divergent (ticket 204)
 
@@ -161,6 +216,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
   - A. Comme codé : pas de brouillon dans le panneau ; on publie d'abord.
   - B. Une migration : un état « brouillon » par ligne `gift_list_parties` (ou la colonne `visibility`, qui ne sert plus), et toutes les lectures qui déduisent « partagé » d'une ligne le filtrent (une trentaine d'endroits : accueil, lignes, membres, actualités, assistant).
 - **Ce que je ferais** : A pour Noël 2026, B si l'on voit en pratique que personne ne publie avant de vouloir reprendre. Pour (2) à (5), les lectures prises. Cette question règle aussi **Q-073** (« Inviter quelqu'un » : le lien copié est l'invitation, et le message est codé).
+- **Réponse de Julien et de la conception (2 décembre 2026, soir)** : (1) A, publiées seulement. (2) à (5) ces lectures (les maquettes ont été corrigées depuis : plus de « Ou en créer une », plus de message).
 
 ### Q-076 — Les textes où « liste » et « idée » restent seuls, faute d'une tournure qui tienne (ticket 206)
 
@@ -174,6 +230,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
   5. **Les descriptions d'outils MCP** (`server/assistant/tools.ts`) : en anglais, lues par l'assistant plus que par la personne ; non repassées. Les noms (`list_my_lists`, `get_list`) ne changent pas.
 - **Lecture prise** : rien changé en (1) à (5). L'écran d'administration `/admin/guide-de-style` et les messages de `v3Compare` (outil de migration) non plus.
 - **Ce que je ferais** : (1) « Un cadeau pour {name}… », « Un autre cadeau… », « Un cadeau… », « Un cadeau pour toi… », « Un autre cadeau pour toi… », étiquette « Cadeau pour {name} » : on écrit un cadeau, ce qui dit de quoi on parle ; (2) « cadeaux » ; (3) « Une suggestion, un souci ? » ; (4) laisser ; (5) repasser en même temps que 183.
+- **Réponse de la conception (2 décembre 2026, soir)** : ce que tu ferais : (1) « Un cadeau pour {name}… », « Un autre cadeau… », « Un cadeau… », « Un cadeau pour toi… », « Un autre cadeau pour toi… », « Cadeau pour {name} » ; (2) « cadeaux » ; (3) « Une suggestion, un souci ? » ; (4) laisser ; (5) avec 183.
 
 ### Q-075 — Les textes de l'ancien partage qui restent, faute de maquette ou parce que la maquette les garde (ticket 201)
 
@@ -182,6 +239,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 - **Ce qu'on a trouvé** : (1) `Landing` et `LandingDesktop` disent encore « Chacun note ses envies, ses goûts et ses tailles. Pour tout le monde, ou juste pour celui qui l'a tiré. » : le choix « juste celui qui m'a tiré » n'existe plus. Le texte du code suit la maquette. (2) Les emails d'invitation par une liste (« {by} a partagé sa liste « {title} » avec toi », `V3ListePartageEmail`) et la phrase de « Quoi de neuf » (« a partagé sa liste avec toi ») disent « partagé » là où l'écran dit « publier » ; ils n'ont plus d'écran qui les provoque tant que 204 n'est pas fait. (3) La page de présentation et `/ia` disent « listes partagées ». (4) « Pas encore partagée » (`lignes.md`, ligne d'une liste en brouillon) : la spec le garde.
 - **Lecture prise** : rien changé en (1), (2), (4) ; (3) laissé.
 - **Ce que je ferais** : (1) « Chacun note ses envies, ses goûts et ses tailles, pour les membres de l'occasion. » ; (2) « a publié sa liste pour toi » ; (4) « Pas encore publiée ».
+- **Réponse de la conception (2 décembre 2026, soir)** : ce que tu ferais : (1) « Chacun note ses envies, ses goûts et ses tailles, pour les membres de l'occasion. » (la landing dit déjà « Celui qui t'a tiré saura quoi t'offrir. ») ; (2) « a publié sa liste de cadeaux pour toi » ; (3) « listes de cadeaux publiées » ; (4) « Pas encore publiée ».
 
 ### Q-074 — « Une seule liste par personne et par occasion » : ce que le code appelle la même personne (ticket 201)
 
@@ -190,6 +248,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 - **Ce qu'on a trouvé** : la spec dit « une personne figure dans une seule liste d'un événement » sans dire comment on reconnaît la même personne, ni ce que « un événement » veut dire pour un événement qui revient chaque année.
 - **Lecture prise** : la même personne = la même ligne de « Mes proches » **ou** le même compte (« Moi » d'un compte, ou personne liée à ce compte, d'une autre famille). **Le prénom seul ne suffit pas** (deux « Léo » de deux familles sont deux enfants ; le ticket 203 demande déjà « c'est le même ? » par un panneau). Seules comptent les listes **de la même année** (`listYear`) : sinon « Reprendre ma liste de l'an dernier » serait refusée. Les brouillons comptent : ils sont déjà dans leur occasion. Refus (409 `already_in_occasion`) : « Ajouter quelqu'un » à une liste, « Repartir d'une liste » (la reprise entière est refusée si l'une des personnes l'est), « Ma liste de cadeaux » depuis mon Secret Santa (quand je suis déjà sur une autre liste de l'occasion cette année, qui n'est pas la mienne à ouvrir). La règle « une liste qui entre dans une occasion » est écrite (`listsInTheWayOf` avec `partyId`) et testée, mais **aucun écran ni route n'y fait entrer une liste** tant que 204 n'est pas fait. Rien n'est vérifié par la migration : une personne déjà dans deux listes d'une occasion les garde.
 - **Ce que je ferais** : cette lecture. Si le prénom doit compter, on s'appuie sur le panneau de `Q-070`.
+- **Réponse de la conception (2 décembre 2026, soir)** : cette lecture.
 
 ### Q-073 — « Inviter quelqu'un » par une liste n'a plus d'entrée (ticket 201)
 
@@ -198,6 +257,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 - **Ce qu'on a trouvé** : `listes.md` dit « la barre ne se déroule plus, la pastille « Quelqu'un d'autre » n'a plus de place » et « Ce qui suit reste en attendant la maquette ». Sans barre qui se déroule, les écrans « Quelqu'un d'autre » et « Reprendre ceux d'un autre événement » n'ont pas de porte ; les laisser ne mènerait nulle part.
 - **Lecture prise** : les deux écrans sont retirés (`ShareInvite`, `ShareTake`, leurs textes), **l'API reste** (`GET/POST /api/lists/[id]/members`, `POST …/members/taken`, essayée dans `membership.spec.ts`). « Ajouter quelqu'un » de « Membres », ligne « À ma liste de cadeaux », mène à la liste (`/listes/[id]`), dont la barre copie le lien (ce qui fait entrer, « Arriver par le lien »). Les emails d'invitation par une liste restent écrits mais ne partent plus de l'application.
 - **Ce que je ferais** : attendre la maquette de 204.
+- **Réponse de la conception (2 décembre 2026, soir)** : réglé par 204 (le lien copié est l'invitation).
 
 ### Q-072 — La confirmation d'un resserrement et les textes de « Réglages de la liste » n'ont pas de maquette (ticket 201)
 
@@ -208,6 +268,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
   - A. Comme codé : un second panneau du bas, un seul bouton, fermer annule. Revenir en brouillon : « Revenir en brouillon ? » · « N membres ne verront plus ta liste. M d'entre eux ont coché un cadeau et ne pourront plus l'ouvrir. Leurs cadeaux restent prévus. » · « Revenir en brouillon ». Du lien aux membres : « Réserver la liste aux membres ? » · « M personnes ont coché… » · « Réserver aux membres ». « Retirer » d'une occasion : le texte de `listes.md` (« Retirer « Chez Mamie » ? », « Ses 9 membres… », « Retirer »). Si personne ne perd rien, ça va sans question.
   - B. Une boîte de dialogue au milieu de l'écran, ou une page.
 - **Ce que je ferais** : A.
+- **Réponse de la conception (2 décembre 2026, soir)** : A, comme codé.
 
 ### Q-071 — La liste créée depuis « Ma liste de cadeaux » naît en brouillon (ticket 201)
 
@@ -217,6 +278,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 - **Lecture prise (A)** : la liste naît **en brouillon**, comme toute liste neuve (barre pointillée, « Publier »). Personne, pas même celui qui m'a tiré, ne la lit avant que je publie : rien ne fuit.
   - B. Elle naît déjà publiée pour les membres de l'occasion : celui qui m'a tiré la lit tout de suite, mais **tous les membres** aussi (ce n'est plus « lui seul »).
 - **Ce que je ferais** : A, avec la visite d'une liste neuve qui dit « Personne ne la voit encore ». Si B, une ligne à changer dans `newListForDraw`.
+- **Réponse de Julien (2 décembre 2026, soir)** : A, en brouillon, comme codé.
 
 ### Q-070 — Le panneau « Anaïs, c'est toi ? » n'a pas de maquette (ticket 203)
 
@@ -227,6 +289,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
   - A. Comme codé : le panneau de choix du ticket 193 (une liste de boutons, toucher suffit). Titre « Anaïs, c'est toi ? », en dessous « Anaïs est déjà sur la liste. », puis « Oui, c'est moi » et « Non, ajouter ». Pour l'une de mes personnes au prénom déjà sur la liste : « Léo, c'est la même personne ? » (le ticket écrivait « le même », au masculin : l'application ne connaît pas le genre), « Oui, c'est la même personne » (rien n'est ajouté, rien n'est relié) et « Non, ajouter ».
   - B. Une autre forme, à dessiner.
 - **Ce que je ferais** : A.
+- **Réponse de la conception (2 décembre 2026, soir)** : A, comme codé.
 
 ### Q-069 — Deux petites animations au défilement sur la page de présentation (hors ticket, demandées par Julien le 30 novembre 2026)
 
@@ -238,36 +301,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
   - B. Ajouter des réponses de l'IA après chaque bulle et trois points qui pulsent : demande de nouveaux textes dans les trois langues.
 - **Ce que je ferais** : A.
 - **Réponse de Julien (30 novembre 2026)** : le plus simple ; les téléphones repartent en arrière quand on remonte. **Codé : A.** À dessiner par la conception si elle veut figer les valeurs (angle, décalage, hauteur d'arrêt, rythme).
-
-
-### Résumé de la série du 28 novembre 2026 (Claude Code)
-
-Les six tickets demandés sont faits, chacun avec `pnpm controle --e2e` passé avant son commit (dernier passage : 1273 tests unitaires, 303 parcours). Rien n'est poussé ni déployé par moi ; aucune migration n'est appliquée à distance.
-
-**Fait (ticket : commits)**
-- **182**, plus de morceau d'adresse affiché comme un nom : `f4c8688e`.
-- **179**, le haut d'une liste : `030c2067`, `853cf640` (déjà fait et en ligne avant la série).
-- **181**, retirer la jauge « Dépense » : `5f9d7dfd`, `2f790496` (déjà fait et en ligne avant la série).
-- **180**, un prénom pour tout le monde : `dd0b8c7d`, `4e87ccb3`.
-- **184**, l'IA peut organiser (permission « Organiser ») : `f6a12f6a`, `cad8083c`.
-- **183**, présenter le serveur MCP (`/ia`, `/ia/outils`, `llms.txt`, instructions) : `48cb7b67`, `b7204d39`.
-
-**Bloqué**
-- Rien ne bloque le code. Ce qui attend Julien : publier `0059` après avoir refait le comptage des comptes sans prénom ; choisir si `/ia` et `/ia/outils` sortent du `noindex` (Q-061) ; les questions Q-059 à Q-061, lectures prises, faciles à défaire.
-- Pas fait : la purge des liens et codes d'adresses encore sans compte (`signup_links`, `signup_codes`, ticket 180) ; le résidu `docs/travail/a-concevoir/180-…`, à supprimer par `git rm` (mon effacement forcé a été refusé).
-
-**Migrations à publier, dans l'ordre** (la production est à `0058`, vérifié le 28 novembre 2026), avec `pnpm db:migrate` **puis** `pnpm deploy:prod`
-1. `0059_v3_first_name_required` : `accounts.first_name` en `NOT NULL`, et `signup_links` et `signup_codes`. **Refaire juste avant** : `SELECT COUNT(*) FROM accounts WHERE first_name IS NULL OR TRIM(first_name)=''` doit donner 0 (compté à 0 le 28 novembre 2026). La migration s'arrête d'elle-même, sans rien changer, s'il reste un compte sans prénom.
-2. `0060_v3_assistant_organize` : `assistants.can_organize`.
-
-**À tester à la main par Julien**
-- Un nouveau compte : se connecter avec une adresse neuve, donner son prénom (`/prenom`), arriver sur la bonne page ; « Créer un compte » ; accepter une invitation à tenir une liste avec une adresse neuve.
-- Le super-admin : « Créer un événement pour quelqu'un » avec son champ « Prénom du premier organisateur ».
-- L'IA avec Claude Desktop : « Brancher une IA » avec « Organiser » cochée, puis lui faire préparer un Secret Santa de six participants ; vérifier qu'aucun email n'est parti et que le tirage attend son geste ; « Débrancher » coupe l'IA tout de suite.
-- `/ia`, `/ia/outils` et `/llms.txt` sur le téléphone et sur un écran large.
-- Une liste sans prénom de teneur ne montre jamais le début d'une adresse (maintenant « Quelqu'un »).
-
-## Réponses
+- **Réponse de la conception (2 décembre 2026, soir)** : les valeurs codées sont les bonnes (38° → 16°, 40 px, 55 % de la fenêtre ; bulles à 0,8 s, 0,3 s).
 
 ### Q-068 — Après « Comment tu t'appelles ? », où revient-on quand la page d'avant était interne (ticket 195)
 

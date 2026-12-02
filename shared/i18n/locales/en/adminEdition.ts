@@ -346,7 +346,7 @@ export default {
     },
     drawSheet: {
       gameOff:
-        '“Guess the Giver” will be turned off: with three, everyone already knows who gives to them.',
+        'The game will be turned off: with three, everyone already knows who gives to them.',
       drawing: 'Drawing…',
       title: 'Start the draw?',
       description: 'One last look before drawing.',
@@ -609,11 +609,11 @@ export default {
     group: {
       subtitle: 'One message for everyone',
       days: {
-        one: 'One day left to play Guess the Giver! 🔍',
-        other: 'Only {count} days left to play Guess the Giver! 🔍',
+        one: 'One day left to play! 🔍',
+        other: 'Only {count} days left to play! 🔍',
       },
-      lastDay: 'Last day to play Guess the Giver! 🔍',
-      until: 'Guess the Giver is on until {end}! 🔍',
+      lastDay: 'Last day to play! 🔍',
+      until: 'The game is on until {end}! 🔍',
       count: {
         one: '{count} out of {total} has already made a guess.',
         other: '{count} out of {total} have already made a guess.',
@@ -645,12 +645,12 @@ export default {
     },
   },
   guess: {
-    title: 'Guess the Giver',
+    title: 'The game',
     tagline: 'The game that spices up the Secret Santa.',
     choice: {
       none: 'None',
-      santa: 'Who gives to me?',
-      all: 'Every pair',
+      santa: 'Who’s my Santa?',
+      all: 'Who gives to whom?',
     },
     pitch: {
       none: 'No game: the mystery stays whole.',
@@ -662,8 +662,8 @@ export default {
       'A guessing game: who gives to whom? The answers come on the big day.',
     mode: {
       none: 'No guesses',
-      santa: 'Who gives to me?',
-      all: 'Every pair',
+      santa: 'Who’s my Santa?',
+      all: 'Who gives to whom?',
     },
     needsFour: 'From four participants.',
     needsFourWhy:

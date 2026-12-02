@@ -474,8 +474,8 @@ test('V3AccueilOccasions: Zoé’s birthday, Christmas in one panel, the others 
   const family = cards.filter({ hasText: 'Famille Camille' });
   await expect(family.getByTestId('home-tile-draw')).toBeVisible();
   const game = family.getByTestId('home-tile-game');
-  await expect(game).toContainText('Devine qui');
-  await expect(game).toContainText(/^Devine quiLe \d+ /);
+  await expect(game).toContainText('Qui offre à qui ?');
+  await expect(game).toContainText(/^Qui offre à qui \?Le \d+ /);
   await expect(game).toHaveAttribute(
     'href',
     new RegExp(`^/p/${familleSanta.tokens.Hugo}/devine$`),

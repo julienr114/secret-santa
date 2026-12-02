@@ -188,7 +188,9 @@ test('the card under the result, then « Je passe mon tour »', async ({
   // The tile says it; the game page offers to come back.
   await open(page, `/p/${state.tokens.Dee}`);
   await expect(
-    page.getByTestId('tile').filter({ hasText: 'Devine qui' }),
+    page
+      .getByTestId('tile')
+      .filter({ hasText: /Qui (m’offre|offre à qui) \?/ }),
   ).toContainText('Tu passes ton tour');
   await open(page, `/p/${state.tokens.Dee}/devine`);
   await expect(page.getByTestId('game-skipped')).toContainText(

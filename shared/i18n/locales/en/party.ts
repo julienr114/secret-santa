@@ -76,7 +76,7 @@ export default {
       one: '{count} gift given to {name}',
       other: '{count} gifts given to {name}',
     },
-    game: 'Guess the Giver',
+    game: 'The game',
     palmares: 'The awards',
   },
   leave: {

@@ -36,12 +36,12 @@ export default {
     },
     answers_abandoned:
       "L'organisateur a abandonné les réponses pour tirer avec l'application",
-    guesses_enabled: 'Devine qui : le jeu de pronostics est ouvert',
-    guesses_closed: 'Devine qui : les pronostics sont fermés',
-    guess_results_ready: 'Devine qui : le palmarès est arrivé',
+    guesses_enabled: 'Le jeu : les pronostics sont ouverts',
+    guesses_closed: 'Le jeu : les pronostics sont fermés',
+    guess_results_ready: 'Le jeu : le palmarès est arrivé',
     guess_auto_reminder_sent: {
-      one: 'Devine qui : un rappel automatique est parti à {count} personne',
-      other: 'Devine qui : un rappel automatique est parti à {count} personnes',
+      one: 'Le jeu : un rappel automatique est parti à {count} personne',
+      other: 'Le jeu : un rappel automatique est parti à {count} personnes',
     },
     guess_reminder_sent: {
       one: "L'organisateur a rappelé le jeu à {count} personne",

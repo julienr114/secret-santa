@@ -220,9 +220,10 @@ export default {
     },
     saved: 'C’est noté',
   },
-  // « Devine qui » (README 22.17, lot 19).
+  // The game (README 22.17, lot 19).
   game: {
-    title: 'Devine qui',
+    titleSanta: 'Qui m’offre ?',
+    titleAll: 'Qui offre à qui ?',
     introSanta: 'Un seul pronostic, que tu peux changer jusqu’au {end}.',
     introAll:
       'Qui offre à qui ? Autant de pronostics que tu veux, jusqu’au {end}.',
@@ -303,7 +304,7 @@ export default {
       other:
         'Les réponses arrivent quand tes organisateurs dévoilent le tirage. Avec une surprise.',
     },
-    answersTitle: 'Devine qui : les réponses',
+    answersTitle: 'Les réponses',
     answersWaiting: 'Le tirage est dévoilé. Les réponses t’attendent.',
     answersSeen: 'Le tirage est dévoilé. Voici ce que valaient tes pronostics.',
     discover: 'Découvrir le palmarès',
@@ -321,7 +322,7 @@ export default {
     theirSantaWas: 'Celui de {name} : {giver}',
     right: 'Bien vu',
     youSaid: 'Tu disais {name}',
-    arrived: 'Le palmarès de Devine qui est arrivé',
+    arrived: 'Le palmarès du jeu est arrivé',
     arrivedBody: 'Qui offrait à qui, et qui avait deviné ?',
     seeMyResult: 'Revoir à qui j’ai offert un cadeau',
     discoverMyResult: 'Découvrir à qui j’offrais un cadeau',
@@ -448,7 +449,7 @@ export default {
       },
     },
     story: {
-      header: 'Devine qui · {label}',
+      header: 'Le palmarès · {label}',
       progress: 'Écran {index} sur {count}',
       close: 'Fermer',
       openingEyebrow: 'Les réponses sont là',

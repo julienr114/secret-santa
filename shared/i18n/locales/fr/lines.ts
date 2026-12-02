@@ -25,7 +25,8 @@ export default {
     over: 'Terminé',
   },
   game: {
-    title: 'Devine qui',
+    titleSanta: 'Qui m’offre ?',
+    titleAll: 'Qui offre à qui ?',
     play: 'À toi de jouer',
     until: 'jusqu’au {end}',
     played: 'Tu as joué',

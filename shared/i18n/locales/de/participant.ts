@@ -223,7 +223,8 @@ export default {
     saved: 'Ist notiert',
   },
   game: {
-    title: 'Rate den Wichtel',
+    titleSanta: 'Wer wichtelt für mich?',
+    titleAll: 'Wer wichtelt für wen?',
     introSanta: 'Ein einziger Tipp, den du bis {end} ändern kannst.',
     introAll: 'Wer beschenkt wen? So viele Tipps, wie du willst, bis {end}.',
     closedSince: 'Die Tipps sind seit {end} geschlossen.',
@@ -302,7 +303,7 @@ export default {
       other:
         'Die Antworten kommen, wenn deine Organisatoren die Auslosung aufdecken. Mit einer Überraschung.',
     },
-    answersTitle: 'Rate den Wichtel: die Antworten',
+    answersTitle: 'Die Antworten',
     answersWaiting:
       'Die Auslosung ist aufgedeckt. Die Antworten warten auf dich.',
     answersSeen: 'Die Auslosung ist aufgedeckt. Das waren deine Tipps wert.',
@@ -322,7 +323,7 @@ export default {
     theirSantaWas: 'Der von {name}: {giver}',
     right: 'Gut erkannt',
     youSaid: 'Du sagtest {name}',
-    arrived: 'Die Siegerehrung von Rate den Wichtel ist da',
+    arrived: 'Die Siegerehrung des Spiels ist da',
     arrivedBody: 'Wer hat wen beschenkt, und wer hatte es erraten?',
     seeMyResult: 'Noch einmal sehen, wen ich beschenkt habe',
     discoverMyResult: 'Entdecken, wen ich beschenkt habe',
@@ -448,7 +449,7 @@ export default {
       },
     },
     story: {
-      header: 'Rate den Wichtel · {label}',
+      header: 'Die Siegerehrung · {label}',
       progress: 'Bild {index} von {count}',
       close: 'Schließen',
       openingEyebrow: 'Die Antworten sind da',

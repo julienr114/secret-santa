@@ -59,13 +59,14 @@ const follow = (
 });
 
 describe('santaTiles', () => {
-  it('gives my draw, « Devine qui » and what I organise, in that order', () => {
+  it('gives my draw, the game and what I organise, in that order', () => {
     const tiles = santaTiles(
       santa({
         mine: { to: '/p/a', drawn: true, dot: false },
         game: {
           to: '/p/a/devine',
           state: 'waiting',
+          mode: 'santa',
           endsAt: '2026-12-15T17:00:00Z',
           dot: false,
         },
@@ -83,7 +84,13 @@ describe('santaTiles', () => {
     const tiles = santaTiles(
       santa({
         mine: { to: '/p/a', drawn: true, dot: false },
-        game: { to: '/p/a/devine', state: 'play', endsAt: null, dot: false },
+        game: {
+          to: '/p/a/devine',
+          state: 'play',
+          mode: 'santa',
+          endsAt: null,
+          dot: false,
+        },
         organiser: follow(),
       }),
     );
@@ -110,13 +117,14 @@ describe('santaTiles', () => {
     ).toBe(true);
   });
 
-  it('tells where « Devine qui » stands: the day it ends, my turn, the palmarès', () => {
+  it('tells where the game stands: the day it ends, my turn, the palmarès', () => {
     const game = (state: 'waiting' | 'play' | 'played' | 'palmares') =>
       santaTiles(
         santa({
           game: {
             to: '/p/a/devine',
             state,
+            mode: 'santa',
             endsAt: '2026-12-15T17:00:00Z',
             dot: false,
           },
@@ -135,12 +143,30 @@ describe('santaTiles', () => {
           game: {
             to: '/p/a/devine',
             state: 'waiting',
+            mode: 'santa',
             endsAt: null,
             dot: false,
           },
         }),
       )[0]?.text,
     ).toBeNull();
+  });
+
+  it('names the game by its action, from the mode (ticket 210)', () => {
+    const title = (mode: 'santa' | 'all') =>
+      santaTiles(
+        santa({
+          game: {
+            to: '/p/a/devine',
+            state: 'play',
+            mode,
+            endsAt: null,
+            dot: false,
+          },
+        }),
+      )[0]?.title.key;
+    expect(title('santa')).toBe('lines.game.titleSanta');
+    expect(title('all')).toBe('lines.game.titleAll');
   });
 
   it('gives the suivi of its organiser by the state of the draw', () => {
@@ -168,13 +194,14 @@ describe('santaTiles', () => {
 });
 
 describe('organiseTiles', () => {
-  it('gives « Le suivi » then « Devine qui », and never the draw', () => {
+  it('gives « Le suivi » then the game, and never the draw', () => {
     const tiles = organiseTiles(
       santa({
         mine: { to: '/p/a', drawn: true, dot: false },
         game: {
           to: '/p/a/devine',
           state: 'waiting',
+          mode: 'santa',
           endsAt: '2026-12-15T17:00:00Z',
           dot: false,
         },
@@ -183,7 +210,7 @@ describe('organiseTiles', () => {
     );
     expect(tiles.map((tile) => [tile.kind, tile.title.key])).toEqual([
       ['organise', 'party.organise.follow'],
-      ['game', 'lines.game.title'],
+      ['game', 'lines.game.titleSanta'],
     ]);
   });
 

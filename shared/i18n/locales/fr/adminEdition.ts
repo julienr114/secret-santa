@@ -345,8 +345,7 @@ export default {
       },
     },
     drawSheet: {
-      gameOff:
-        '« Devine qui » sera éteint : à trois, chacun sait déjà qui lui offre.',
+      gameOff: 'Le jeu sera éteint : à trois, chacun sait déjà qui lui offre.',
       drawing: 'Tirage en cours…',
       title: 'Lancer le tirage ?',
       description: "Un dernier coup d'œil avant de tirer au sort.",
@@ -612,11 +611,11 @@ export default {
     group: {
       subtitle: 'Un message pour tout le monde',
       days: {
-        one: 'Plus qu’un jour pour jouer à Devine qui ! 🔍',
-        other: 'Plus que {count} jours pour jouer à Devine qui ! 🔍',
+        one: 'Plus qu’un jour pour jouer ! 🔍',
+        other: 'Plus que {count} jours pour jouer ! 🔍',
       },
-      lastDay: 'Dernier jour pour jouer à Devine qui ! 🔍',
-      until: 'On joue à Devine qui jusqu’au {end} ! 🔍',
+      lastDay: 'Dernier jour pour jouer ! 🔍',
+      until: 'On joue jusqu’au {end} ! 🔍',
       count: {
         one: '{count} sur {total} a déjà fait son pronostic.',
         other: '{count} sur {total} ont déjà fait leur pronostic.',
@@ -648,12 +647,12 @@ export default {
     },
   },
   guess: {
-    title: 'Devine qui',
+    title: 'Le jeu',
     tagline: 'Le jeu qui pimente le Secret Santa.',
     choice: {
       none: 'Sans',
       santa: 'Qui m’offre ?',
-      all: 'Toutes les paires',
+      all: 'Qui offre à qui ?',
     },
     pitch: {
       none: 'Pas de jeu : le mystère reste entier.',
@@ -665,7 +664,7 @@ export default {
     mode: {
       none: 'Aucun pronostic',
       santa: 'Qui m’offre ?',
-      all: 'Toutes les paires',
+      all: 'Qui offre à qui ?',
     },
     needsFour: 'À partir de quatre participants.',
     needsFourWhy:

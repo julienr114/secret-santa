@@ -304,7 +304,11 @@ const gameTileView = computed(() => {
     key: 'game',
     to: `/p/${token.value}/devine`,
     icon: 'i-lucide-search',
-    title: t('participant.game.title'),
+    title: t(
+      guess?.mode === 'all'
+        ? 'participant.game.titleAll'
+        : 'participant.game.titleSanta',
+    ),
     state: STATES[at],
     text,
     short: text,

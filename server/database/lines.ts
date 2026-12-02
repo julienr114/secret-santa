@@ -118,7 +118,12 @@ export type SantaFacts = {
   participants: number;
   viewed: number;
   /** « Devine qui » for me: where it stands, its end, a news not seen. */
-  game: { state: GameState; endsAt: string | null; dot: boolean } | null;
+  game: {
+    state: GameState;
+    mode: 'santa' | 'all';
+    endsAt: string | null;
+    dot: boolean;
+  } | null;
 };
 
 /** Whether a news of a kind waits on a place. */
@@ -243,6 +248,7 @@ const santaLines = async (
                   ? null
                   : {
                       state,
+                      mode: row.guessMode === 'all' ? 'all' : 'santa',
                       endsAt: row.guessEndsAt,
                       dot: game?.dot ?? false,
                     },

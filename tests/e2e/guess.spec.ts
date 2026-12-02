@@ -92,17 +92,17 @@ test.afterAll(async () => {
   await state.admin?.dispose();
 });
 
-test('the organiser turns « Devine qui » on in the edition settings', async ({
+test('the organiser turns the game on in the edition settings', async ({
   page,
 }) => {
   await apiLogin(page.request, SUPER);
   await open(page, `/admin/${SLUG}/editions/${state.editionId}/reglages`);
   await page.getByTestId('setting-guess').click();
-  await page.getByText('Toutes les paires').click();
+  await page.getByText('Qui offre à qui ?', { exact: true }).click();
   await page.getByTestId('guess-end').fill('18:30');
   await page.getByRole('button', { name: 'Valider' }).click();
   await expect(page.getByTestId('setting-guess')).toContainText(
-    'Toutes les paires',
+    'Qui offre à qui ?',
   );
   await open(page, `/admin/${SLUG}/editions/${state.editionId}`);
   const card = page.getByTestId('game-card');
@@ -112,12 +112,12 @@ test('the organiser turns « Devine qui » on in the edition settings', async ({
   // A tap on the card opens the game's setting at once.
   await page.getByTestId('game-settings').click();
   await expect(
-    page.getByRole('radio', { name: /Toutes les paires/ }),
+    page.getByRole('radio', { name: /Qui offre à qui \?/ }),
   ).toBeChecked();
   await page.getByRole('button', { name: 'Annuler' }).click();
   const { entries } = await ok(await admin().get(`${ADMIN}/journal`));
   expect(entries.map((e: { text: string }) => e.text)).toContain(
-    'Devine qui : le jeu de pronostics est ouvert',
+    'Le jeu : les pronostics sont ouverts',
   );
 });
 
@@ -134,7 +134,9 @@ test('a participant guesses, and a person named twice moves', async ({
   }
   await open(page, `/p/${state.tokens.Anna}`);
   await expect(
-    page.getByTestId('tile').filter({ hasText: 'Devine qui' }),
+    page
+      .getByTestId('tile')
+      .filter({ hasText: /Qui (m’offre|offre à qui) \?/ }),
   ).toContainText('Fais ton pronostic');
   await open(page, `/p/${state.tokens.Anna}/devine`);
   // Everyone else has a line, including the one Anna gives to.
@@ -217,8 +219,8 @@ test('the reveal brings the palmarès, in images then corrected', async ({
   // Closed and announced, in the journal, never a guess.
   const { entries } = await ok(await admin().get(`${ADMIN}/journal`));
   const texts = entries.map((e: { text: string }) => e.text);
-  expect(texts).toContain('Devine qui : les pronostics sont fermés');
-  expect(texts).toContain('Devine qui : le palmarès est arrivé');
+  expect(texts).toContain('Le jeu : les pronostics sont fermés');
+  expect(texts).toContain('Le jeu : le palmarès est arrivé');
   // No more guesses.
   expect((await guess(request, 'Emma', 'Emma', 'Anna')).status()).toBe(409);
 
@@ -227,7 +229,9 @@ test('the reveal brings the palmarès, in images then corrected', async ({
   await open(page, `/p/${state.tokens.Chloé}`);
   await expect(page.getByTestId('revealed-banner')).toBeVisible();
   await expect(page.getByTestId('palmares-card')).toHaveCount(0);
-  const tile = page.getByTestId('tile').filter({ hasText: 'Devine qui' });
+  const tile = page
+    .getByTestId('tile')
+    .filter({ hasText: /Qui (m’offre|offre à qui) \?/ });
   await expect(tile).toContainText('Le palmarès t’attend');
   await tile.click();
   await page.getByRole('link', { name: /Découvrir le palmarès/ }).click();
@@ -395,8 +399,8 @@ test('nobody played: nothing of the game after the reveal', async ({
   expect(done.revealedAt).toBeTruthy();
   const { entries } = await ok(await admin().get(`${group}/journal`));
   const texts = entries.map((e: { text: string }) => e.text);
-  expect(texts).toContain('Devine qui : les pronostics sont fermés');
-  expect(texts).not.toContain('Devine qui : le palmarès est arrivé');
+  expect(texts).toContain('Le jeu : les pronostics sont fermés');
+  expect(texts).not.toContain('Le jeu : le palmarès est arrivé');
   // No tile, no palmarès on the participant's page.
   const me = await ok(await request.get(`/api/p/${tokens.Jo}`));
   expect(me.guess.palmares).toBe(false);
@@ -433,7 +437,7 @@ test('one player: the small palmarès, four screens', async ({ page }) => {
   await ok(await admin().post(`${base}/reveal`, { data: { early: true } }));
   const { entries } = await ok(await admin().get(`${group}/journal`));
   expect(entries.map((e: { text: string }) => e.text)).toContain(
-    'Devine qui : le palmarès est arrivé',
+    'Le jeu : le palmarès est arrivé',
   );
   await open(page, `/p/${tokens.Noé}/devine/palmares`);
   const stories = page.getByTestId('stories');

@@ -685,3 +685,11 @@ Les anciennes sections de ce fichier sur « Qui voit ta liste ? » à deux choix
 | `V3AdminListe` | « Voir la liste de cadeaux telle que ses membres la voient » ouvre `/l/[jeton]` ; le serveur laisse le super-admin la lire sans l'inscrire à l'événement. Pas montrée sans lien. Voir Q-088. | Seul |
 | `V3AdminListeSupprimer` | Le texte de confirmation a trois formes (idées et coches ; idées seules ; liste vide) et « recevra / recevront » ; aucun bouton d'annulation (le retour du panneau annule), comme la maquette. Voir Q-089. | Seul |
 | `V3AdminSignalementSupprimer` | La maquette ne montre ni le bouton de la quatrième décision (« Supprimer la liste de cadeaux et prévenir ») ni la phrase du bas, remplacée par celle qui dit que c'est sans retour. Le signalement décidé n'a plus « Revenir sur la décision ». Voir Q-089. | Seul |
+
+## « Devine qui » devient l'action (ticket 210)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `Devine*`, `V3TirageNouveau*`, `Landing*`, `Tel*` (tout ce qui nomme le jeu) | Les maquettes disent encore « Devine qui » et « Toutes les paires » ; le code dit « Qui m'offre ? » et « Qui offre à qui ? » (en anglais « Who's my Santa? » / « Who gives to whom? », en allemand « Wer wichtelt für mich? » / « Wer wichtelt für wen? »). Seuls les textes changent. | Julien (2 décembre 2026) |
+| `V3TirageNouveau`, `DevineReglage` | Là où le mode n'est pas connu (titre de la carte du formulaire de création, du panneau de réglages, de la rangée « Le jeu » des réglages, journal, « Quoi de neuf », notifications, emails de fin et du palmarès, année passée, tableau de bord) : « Le jeu ». Voir Q-091. | Seul |
+| `DevineEmailRappelEncore`, `DevineEmailRappelAuto`, `DevineEmailOrgaPoint` | Sans le nom du jeu quand le mode n'est pas connu : « un petit jeu de pronostics », « le palmarès du jeu ». Voir Q-091. | Seul |

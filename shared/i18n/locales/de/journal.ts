@@ -39,13 +39,12 @@ export default {
     },
     answers_abandoned:
       'Der Organisator hat die Antworten verworfen, um mit der App auszulosen',
-    guesses_enabled: 'Rate den Wichtel: Das Tippspiel ist eröffnet',
-    guesses_closed: 'Rate den Wichtel: Die Tipps sind geschlossen',
-    guess_results_ready: 'Rate den Wichtel: Die Siegerehrung ist da',
+    guesses_enabled: 'Das Spiel: Die Tipps sind eröffnet',
+    guesses_closed: 'Das Spiel: Die Tipps sind geschlossen',
+    guess_results_ready: 'Das Spiel: Die Siegerehrung ist da',
     guess_auto_reminder_sent: {
-      one: 'Rate den Wichtel: Eine automatische Erinnerung ging an {count} Person',
-      other:
-        'Rate den Wichtel: Eine automatische Erinnerung ging an {count} Personen',
+      one: 'Das Spiel: Eine automatische Erinnerung ging an {count} Person',
+      other: 'Das Spiel: Eine automatische Erinnerung ging an {count} Personen',
     },
     guess_reminder_sent: {
       one: 'Der Organisator hat {count} Person an das Spiel erinnert',

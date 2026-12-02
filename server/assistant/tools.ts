@@ -306,7 +306,7 @@ const santaFields = {
     .enum(['none', 'who_gives_me', 'all_pairs'])
     .optional()
     .describe(
-      'The game "Guess the Giver": "none", "who_gives_me" (each guesses who gives to them) or "all_pairs" (everyone guesses every pair).',
+      'The guessing game, named after its action (formerly "Devine qui"): "none", "who_gives_me" ("Who’s my Santa?": each guesses who gives to them) or "all_pairs" ("Who gives to whom?": everyone guesses every pair).',
     ),
   avoidSame: z
     .boolean()
@@ -1132,7 +1132,7 @@ export const TOOL_SPECS = {
 
   update_secret_santa: tool({
     description:
-      'Changes the settings of a Secret Santa that is not drawn yet, in an event the account organises: name, day, budget, the word for the participants, "Guess the Giver" and « avoid the same person ». Only what is given changes. Nothing is sent.',
+      'Changes the settings of a Secret Santa that is not drawn yet, in an event the account organises: name, day, budget, the word for the participants, the guessing game ("Who’s my Santa?" or "Who gives to whom?") and « avoid the same person ». Only what is given changes. Nothing is sent.',
     input: z
       .object({ secretSantaId: SANTA_ID, ...santaFields })
       .refine(

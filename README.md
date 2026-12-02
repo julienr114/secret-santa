@@ -487,9 +487,9 @@ Visible par tous les participants du groupe (depuis leur page personnelle) et pa
 | `answer_given` / `answer_changed` | « Léa a donné sa réponse » / « Léa a changé sa réponse », **sans son contenu** : le garde-fou contre un organisateur qui sonderait en changeant la sienne |
 | `answers_validated` | « L'organisateur a validé les réponses : le tirage compte pour 5 participants », un jalon |
 | `answers_abandoned` | « L'organisateur a abandonné les réponses pour tirer avec l'application » |
-| `guesses_enabled` | « Devine qui : le jeu de pronostics est ouvert » (22.17), à l'activation du jeu |
-| `guesses_closed` | « Devine qui : les pronostics sont fermés », à l'heure de fin (tâche horaire) ou au dévoilement |
-| `guess_results_ready` | « Devine qui : le palmarès est arrivé », une carte verte avec « Découvrir le palmarès » ; jamais un pronostic |
+| `guesses_enabled` | « Le jeu : les pronostics sont ouverts » (22.17), à l'activation du jeu |
+| `guesses_closed` | « Le jeu : les pronostics sont fermés », à l'heure de fin (tâche horaire) ou au dévoilement |
+| `guess_results_ready` | « Le jeu : le palmarès est arrivé », une carte verte avec « Découvrir le palmarès » ; jamais un pronostic |
 | `guess_reminder_sent` | « L'organisateur a rappelé le jeu à 2 personnes » |
 
 Les événements stockés ne contiennent aucun texte : la phrase est composée à l'affichage, dans la langue du lecteur (section 21). `link_shared` n'est plus émis ; il reste décrit pour d'anciennes lignes. `results_revealed`, l'ancien accès au tirage entier, sert depuis le lot 13 aux résultats dévoilés **avant** la fête : « L'organisateur a dévoilé les résultats avant la fête », une alerte avec son panneau d'explication (22.15) ; d'anciennes lignes, s'il en reste, se lisent de la même façon, ce qui reste vrai (l'organisateur avait vu tous les résultats).
@@ -2361,7 +2361,7 @@ Décidé par Julien le 19 novembre 2026, après des retours de plusieurs personn
 
 - **Plus de jaune dans l'interface.** Tout ce qui signalait en moutarde passe au lilas : encadrés d'avertissement, étiquettes, cadeau à plusieurs, étoile des idées. Seule exception : le fond « citron » des icônes de personne.
 - **Une alerte du journal**, et le bandeau « Le tirage n'est plus secret » qui prend sa couleur : fond `#f1e8fc`, texte `#3b2463`, rond violet `#7b4bc4` à l'icône blanche, lien `#6a3db3`.
-- **« Devine qui : le palmarès est arrivé »**, dans le journal : vert plein `#0b7a5b`, texte blanc, comme le bouton de la page des réponses.
+- **« Le jeu : le palmarès est arrivé »**, dans le journal : vert plein `#0b7a5b`, texte blanc, comme le bouton de la page des réponses.
 - **Contraste** : le corail `#d93a2b` a été choisi pour que le texte blanc d'un bouton reste lisible (4,6 pour 1). Un corail plus vif ne passe pas.
 
 #### Les polices et les formes

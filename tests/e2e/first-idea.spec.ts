@@ -88,9 +88,8 @@ test('the first idea makes the account and the list, said once', async ({
   await made.getByRole('button', { name: 'Compris' }).click();
   await expect(made).toBeHidden();
   await expect(page).toHaveURL(/\/listes\/[^/?]+$/);
-  await expect(page.getByTestId('share-stage')).toContainText(
-    'Seul celui qui t’a tiré la voit',
-  );
+  // A draft like any new list (ticket 201).
+  await expect(page.getByTestId('share-stage')).toContainText('Brouillon');
   await expect(page.getByText('Un livre de cuisine')).toBeVisible();
   const listId = page.url().split('/listes/')[1] ?? '';
 

@@ -48,7 +48,7 @@ INSERT INTO gift_list_holders (id, list_id, account_id, created_at) VALUES
 INSERT INTO gift_list_parties (id, list_id, party_id, visibility, created_at) VALUES
   ('k1', 'lh', 'p1', 'party', '${NOW}'),
   ('k2', 'lc', 'p1', 'party', '${NOW}'),
-  ('k3', 'lz', 'p1', 'giver', '${NOW}'),
+  ('k3', 'lz', 'p1', 'party', '${NOW}'),
   ('k4', 'lz', 'p3', 'party', '${NOW}');
 `;
 
@@ -127,7 +127,7 @@ describe('loadHome', () => {
     expect(bySlug('bureau').organises).toBe(true);
   });
 
-  it('gives the lists in the party, mine, never one kept for a giver', async () => {
+  it('gives the lists in the party, mine, and those shared with its members (the one who drew is one, ticket 201)', async () => {
     const { db, key, hugo } = await setup();
     const home = await loadHome(db, hugo, key, TODAY);
     const famille = home.parties.find((party) => party.slug === 'famille')!;
@@ -146,6 +146,13 @@ describe('loadHome', () => {
         title: { key: 'lines.list.of.one', params: { a: 'Camille' } },
         line: { parts: [{ key: 'lines.list.empty' }], dot: false },
         to: '/l/tokc?depuis=famille',
+      },
+      {
+        id: 'lz',
+        mine: false,
+        title: { key: 'lines.list.of.one', params: { a: 'Zoé' } },
+        line: { parts: [{ key: 'lines.list.empty' }], dot: false },
+        to: '/l/tokz?depuis=famille',
       },
     ]);
   });

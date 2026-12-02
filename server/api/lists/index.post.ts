@@ -1,6 +1,12 @@
 import { useDb } from '#server/database/client';
 import { countLists } from '#server/database/caps';
-import { createList, findHeldList, resumeList } from '#server/database/lists';
+import {
+  createList,
+  deleteList,
+  findHeldList,
+  resumeList,
+} from '#server/database/lists';
+import { resumeInTheWay } from '#server/http/lists';
 import { notFound } from '#server/http/errors';
 import { requireRoom } from '#server/http/caps';
 import { requireAccount } from '#server/http/auth';
@@ -48,6 +54,14 @@ export default defineEventHandler(async (event) => {
   );
   if (source) {
     const list = await findHeldList(db, user.accountId, id);
+    if (list && (await resumeInTheWay(db, list, source))) {
+      // One list per person and per occasion (ticket 201): not made.
+      await deleteList(db, id);
+      throw createError({
+        statusCode: 409,
+        statusMessage: 'already_in_occasion',
+      });
+    }
     if (list) await resumeList(db, list, source);
   }
   setResponseStatus(event, 201);

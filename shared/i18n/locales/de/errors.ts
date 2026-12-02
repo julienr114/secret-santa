@@ -3,7 +3,7 @@ import type { Dict } from '../../types';
 
 export default {
   public_stopped:
-    'Die Administration hat den öffentlichen Link dieser Liste gestoppt: „Alle“ bleibt geschlossen.',
+    'Die Administration hat den öffentlichen Link dieser Liste gestoppt: „Alle mit dem Link“ bleibt geschlossen.',
   reason_required: 'Schreibe die Begründung: sie wird an den Autor gesendet.',
   last_organiser:
     'Du organisierst als einzige Person ein Event, an dem andere teilnehmen. Übergib die Organisation zuerst an jemand anderen.',
@@ -42,8 +42,11 @@ export default {
     'Anonymer Modus ist an: Du kannst es nur allein und anonym schenken. Schalte ihn oben in der Liste aus, um anders zu wählen.',
   not_claimable: 'Diese Person kann nicht mit deinem Konto verknüpft werden.',
   already_on_list: 'Diese Person steht schon auf der Liste.',
+  already_in_occasion:
+    'Diese Person steht schon auf einer anderen Liste dieses Anlasses.',
+  no_occasion: 'Diese Liste gehört zu keinem Anlass.',
   list_shared:
-    'Diese Liste ist schon geteilt: Sie bleibt ohne Personen. Beende das Teilen, um sie nach Personen zu ordnen.',
+    'Diese Liste ist schon veröffentlicht: Sie bleibt ohne Personen. Mach sie wieder zum Entwurf, um sie nach Personen zu ordnen.',
   several_people:
     'Auf der Liste stehen mehrere Personen: Ihre Ideen lassen sich nicht mischen.',
   list_not_linkable:
@@ -125,7 +128,7 @@ export default {
   already_member:
     'Diese Adresse gehört schon einem Mitglied des Events: Die Liste ist für sie offen.',
   list_not_open:
-    'Deine Liste ist nicht mit allen Mitgliedern ihres Events geteilt.',
+    'Deine Liste ist nicht für die Mitglieder ihres Anlasses veröffentlicht.',
   too_many_members: 'Das Event ist voll: 30 Mitglieder sind das Maximum.',
   cannot_disable_self: 'Du kannst dein eigenes Konto nicht deaktivieren.',
   account_not_found:

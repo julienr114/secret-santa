@@ -94,14 +94,14 @@ const places = computed(() =>
   full.value ? [] : (people.data.value?.places ?? []),
 );
 /**
- * Where a place leads: « Choisir les participants », « Inviter
- * quelqu'un ».
+ * Where a place leads: « Choisir les participants », or my list, whose
+ * bar copies the link that makes someone a member (ticket 201).
  * @param place - The Secret Santa or the list.
  * @returns The path.
  */
 const placeTo = (place: AddPlace) =>
   place.kind === 'list'
-    ? `/listes/${place.id}?partage=inviter`
+    ? `/listes/${place.id}`
     : `/admin/${slug.value}/editions/${place.id}/ajouter`;
 /**
  * Its title: « Au Secret Santa » (with its name when several are being

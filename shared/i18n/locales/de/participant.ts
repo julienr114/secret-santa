@@ -3,10 +3,6 @@ import type { Dict } from '../../types';
 
 export default {
   myList: {
-    which: {
-      title: 'Welche Liste für dein Secret Santa?',
-      new: 'Eine neue Liste',
-    },
     ideaLabel: 'Eine Geschenkidee',
     add: 'Hinzufügen',
     accountNote:
@@ -125,9 +121,8 @@ export default {
       list: {
         none: 'Noch nicht geschrieben',
         draft: 'Entwurf, nur du siehst sie',
-        giver: 'Nur sichtbar für die Person, die mich gezogen hat',
-        parties: 'Sichtbar für die Mitglieder des Events',
-        public: 'Sichtbar für alle mit dem Link',
+        members: 'Sichtbar für die Mitglieder',
+        link: 'Sichtbar für alle mit dem Link',
       },
       game: {
         skipped: 'Du setzt aus',

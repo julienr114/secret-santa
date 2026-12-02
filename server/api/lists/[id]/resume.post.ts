@@ -6,7 +6,7 @@ import {
 } from '#server/database/lists';
 import { sharedEventsOf } from '#server/database/listSharing';
 import { notFound } from '#server/http/errors';
-import { requireHeldList } from '#server/http/lists';
+import { requireHeldList, resumeInTheWay } from '#server/http/lists';
 import { validatedBody } from '#server/http/validate';
 import { canResumeInto, isSingleList } from '#server/utils/lists';
 
@@ -29,6 +29,13 @@ export default defineEventHandler(async (event) => {
     })
   ) {
     throw createError({ statusCode: 409, statusMessage: 'list_not_empty' });
+  }
+  // One list per person and per occasion (ticket 201).
+  if (await resumeInTheWay(db, list, source)) {
+    throw createError({
+      statusCode: 409,
+      statusMessage: 'already_in_occasion',
+    });
   }
   // The marks are for the time of a draft: a list already shared is read
   // as it is.

@@ -88,7 +88,7 @@ export default {
     limitClaim:
       'No anonymous tick, none for someone else, no gift given by several.',
     limitNever:
-      'Never: knowing who you give to, seeing an email address other than yours, sending an email, inviting, sharing, starting a draw, deleting a list, an event or an account.',
+      'Never: knowing who you give to, seeing an email address other than yours, sending an email, inviting, publishing a list, starting a draw, deleting a list, an event or an account.',
     refusals: 'The refusals',
     notFound: 'What the tool looks for does not exist, or you cannot see it.',
     notAllowed: 'Your AI does not have the permission.',

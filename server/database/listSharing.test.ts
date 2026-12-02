@@ -3,16 +3,20 @@ import { testDb } from '../../tests/d1';
 import {
   claimersOf,
   elsewhereOf,
+  findMyListFor,
+  leaveOccasion,
+  listsInTheWayOf,
   memberWhereShared,
   membersSeeing,
-  saveSharing,
+  occasionsOf,
+  saveStage,
   sharedEventsOf,
-  sharingOptions,
 } from './listSharing';
 
-// The sharing of a list by stages on a real database (ticket 106): who
-// is a member of an event it is shared in, what « Qui verra ta liste ? »
-// offers and saves, who ticked.
+// The sharing of a list, in three states, on a real database (tickets 106
+// and 201): who is a member of an event it is shared in, what publishing
+// does, leaving an occasion, one list per person and per occasion, who
+// ticked.
 
 const NOW = '2026-11-21T10:00:00.000Z';
 
@@ -59,7 +63,11 @@ const setup = () => {
   sqlite.exec(SETUP);
   return db;
 };
-const camille = { id: 'ac', email: 'camille@x.fr' };
+const setupRaw = () => {
+  const { db, sqlite } = testDb();
+  sqlite.exec(SETUP);
+  return { db, sqlite };
+};
 
 describe('who gets in by an event', () => {
   it('lets in the active members and the organisers of an event it is shared in', async () => {
@@ -77,83 +85,95 @@ describe('who gets in by an event', () => {
   });
 });
 
-describe('« Qui voit ta liste ? »', () => {
-  it('offers my events with their members, ticked where it is shared, never its own', async () => {
+const L1 = { id: 'l1', partyId: 'p1', sharedAt: null as string | null };
+
+describe('the three states of a list (ticket 201)', () => {
+  it('knows its occasions: where it is shared, then the one it was made for', async () => {
     const db = setup();
-    expect(await sharingOptions(db, 'l1', camille)).toEqual([
-      {
-        id: 'p2',
-        slug: 'mamie',
-        name: 'Chez Mamie',
-        santaName: 'Chez Mamie',
-        category: 'christmas',
-        emoji: '🎄',
-        members: 2,
-        shared: false,
-        giver: false,
-        drawn: false,
-      },
+    expect(await occasionsOf(db, L1)).toEqual([
       {
         id: 'p1',
         slug: 'famille',
         name: 'Famille Camille',
-        santaName: 'Famille Camille',
         category: 'christmas',
         emoji: '🎄',
         members: 3,
         shared: true,
-        giver: false,
-        drawn: false,
       },
     ]);
+    const draft = { id: 'l1', partyId: 'p2', sharedAt: null };
+    expect((await occasionsOf(db, draft)).map((one) => one.shared)).toEqual([
+      true,
+      false,
+    ]);
   });
 
-  it('saves the events ticked and the public link, and keeps its own event', async () => {
-    const db = setup();
-    await saveSharing(
-      db,
-      { id: 'l1', sharedAt: null },
-      { partyIds: ['p2'], isPublic: true },
-      NOW,
-    );
-    expect(
-      (await sharedEventsOf(db, 'l1')).map((row) => [row.id, row.visibility]),
-    ).toEqual([['p2', 'party']]);
+  it('publishes for the members of its occasions, then back to a draft', async () => {
+    const { db, sqlite } = setupRaw();
+    sqlite.exec("DELETE FROM gift_list_parties WHERE id = 'in1'");
+    expect(await sharedEventsOf(db, 'l1')).toEqual([]);
+    expect(await saveStage(db, L1, 'members', NOW)).toBe('saved');
+    expect((await sharedEventsOf(db, 'l1')).map((row) => row.id)).toEqual([
+      'p1',
+    ]);
+    expect(await saveStage(db, L1, 'draft', NOW)).toBe('saved');
+    expect(await sharedEventsOf(db, 'l1')).toEqual([]);
+    // Its own party, which holds only its holders, stays.
     const all = await db.query.giftListParties.findMany();
-    expect(all.map((row) => row.partyId).toSorted()).toEqual(['l1', 'p2']);
+    expect(all.map((row) => row.partyId)).toEqual(['l1']);
+  });
+
+  it('opens to anyone with the link and keeps its occasions, to come back to the members', async () => {
+    const db = setup();
+    await saveStage(db, L1, 'link', NOW);
     const [list] = await db.query.giftLists.findMany();
     expect(list?.sharedAt).toBe(NOW);
+    expect((await sharedEventsOf(db, 'l1')).map((row) => row.id)).toEqual([
+      'p1',
+    ]);
+    await saveStage(db, { ...L1, sharedAt: NOW }, 'members', NOW);
+    const [back] = await db.query.giftLists.findMany();
+    expect(back?.sharedAt).toBeNull();
+    expect((await sharedEventsOf(db, 'l1')).map((row) => row.id)).toEqual([
+      'p1',
+    ]);
   });
 
-  it('keeps the one who drew me and all the members of one event together', async () => {
+  it('gives a list that is in no occasion to nobody but the link', async () => {
     const db = setup();
-    await saveSharing(
-      db,
-      { id: 'l1', sharedAt: null },
-      { partyIds: ['p1'], giverIds: ['p1', 'p2'], isPublic: false },
-      NOW,
-    );
     expect(
-      (await sharedEventsOf(db, 'l1'))
-        .map((row) => [row.id, row.visibility, row.giver])
-        .toSorted(),
-    ).toEqual([
-      ['p1', 'party', true],
-      ['p2', 'giver', true],
+      await saveStage(
+        db,
+        { id: 'l1', partyId: null, sharedAt: null },
+        'draft',
+        NOW,
+      ),
+    ).toBe('saved');
+    expect(
+      await saveStage(
+        db,
+        { id: 'l1', partyId: null, sharedAt: null },
+        'members',
+        NOW,
+      ),
+    ).toBe('no_occasion');
+  });
+
+  it('leaves an occasion: its members lose it, the next one becomes its own', async () => {
+    const { db, sqlite } = setupRaw();
+    await saveStage(db, { ...L1, partyId: 'p1' }, 'members', NOW);
+    sqlite.exec(
+      `INSERT INTO gift_list_parties (id, list_id, party_id, created_at) VALUES ('in2', 'l1', 'p2', '${NOW}')`,
+    );
+    await leaveOccasion(db, L1, 'p1', NOW);
+    expect((await sharedEventsOf(db, 'l1')).map((row) => row.id)).toEqual([
+      'p2',
     ]);
-    await saveSharing(
-      db,
-      { id: 'l1', sharedAt: null },
-      { partyIds: [], giverIds: ['p1'], isPublic: false },
-      NOW,
-    );
+    const [list] = await db.query.giftLists.findMany();
+    expect(list?.partyId).toBe('p2');
     expect(
-      (await sharedEventsOf(db, 'l1')).map((row) => [
-        row.id,
-        row.visibility,
-        row.giver,
-      ]),
-    ).toEqual([['p1', 'giver', true]]);
+      await memberWhereShared(db, 'l1', { id: 'ah', email: 'hugo@x.fr' }),
+    ).toBe(false);
   });
 
   it('counts those who see it once each, its holders aside', async () => {
@@ -167,6 +187,101 @@ describe('« Qui voit ta liste ? »', () => {
       'ah',
       'al',
     ]);
+  });
+});
+
+describe('one list per person and per occasion (ticket 201)', () => {
+  const MORE = `
+INSERT INTO family_members (id, account_id, first_name, avatar_emoji, avatar_color, is_self, linked_account_id, created_at) VALUES
+  ('fl', 'ac', 'Léo', '🚀', 'pine', 0, NULL, '${NOW}'),
+  ('fh', 'ah', 'Hugo', '🦌', 'pine', 1, NULL, '${NOW}'),
+  ('fhc', 'ac', 'Hugo', '🦌', 'pine', 0, 'ah', '${NOW}');
+INSERT INTO gift_lists (id, account_id, icon_emoji, icon_color, title, share_token, party_id, created_at, updated_at) VALUES
+  ('l2', 'ah', '🎄', 'pine', 'Noël d''Hugo', 'tok2', 'p1', '${NOW}', '${NOW}');
+INSERT INTO gift_list_holders (id, list_id, account_id, level, created_at) VALUES
+  ('hl2', 'l2', 'ah', 'manage', '${NOW}');
+INSERT INTO gift_list_people (id, list_id, member_id, position) VALUES
+  ('lp2', 'l2', 'fh', 0);
+`;
+  const withMore = () => {
+    const { db, sqlite } = testDb();
+    sqlite.exec(SETUP);
+    sqlite.exec(MORE);
+    return { db, sqlite };
+  };
+  const list = (id: string, partyId: string | null) => ({
+    id,
+    partyId,
+    eventDate: null,
+    createdAt: NOW,
+  });
+
+  it('refuses a person who is on another list of an occasion of this one', async () => {
+    const { db } = withMore();
+    // Hugo is on l2, made for p1 like l1.
+    expect(
+      await listsInTheWayOf(db, list('l1', 'p1'), {
+        person: { memberId: 'fh', accountId: 'ah' },
+      }),
+    ).toEqual(['l2']);
+  });
+
+  it('tells the same person by their account, from another family', async () => {
+    const { db } = withMore();
+    expect(
+      await listsInTheWayOf(db, list('l1', 'p1'), {
+        person: { memberId: 'fhc', accountId: 'ah' },
+      }),
+    ).toEqual(['l2']);
+  });
+
+  it('lets a person who is on no other list, and a person of the same list', async () => {
+    const { db } = withMore();
+    expect(
+      await listsInTheWayOf(db, list('l1', 'p1'), {
+        person: { memberId: 'fl', accountId: null },
+      }),
+    ).toEqual([]);
+    expect(await listsInTheWayOf(db, list('l2', 'p1'))).toEqual([]);
+  });
+
+  it('refuses a list that enters an occasion where one of its people already has a list', async () => {
+    const { db, sqlite } = withMore();
+    // l3, made for p2, holds Hugo, who has l2 in p1.
+    sqlite.exec(`
+INSERT INTO gift_lists (id, account_id, icon_emoji, icon_color, title, share_token, party_id, created_at, updated_at) VALUES
+  ('l3', 'ah', '🎄', 'pine', 'Chez Mamie', 'tok3', 'p2', '${NOW}', '${NOW}');
+INSERT INTO gift_list_people (id, list_id, member_id, position) VALUES ('lp3', 'l3', 'fh', 0);`);
+    expect(await listsInTheWayOf(db, list('l3', 'p2'))).toEqual([]);
+    expect(
+      await listsInTheWayOf(db, list('l3', 'p2'), { partyId: 'p1' }),
+    ).toEqual(['l2']);
+  });
+
+  it('does not count the lists of another year', async () => {
+    const { db } = withMore();
+    expect(
+      await listsInTheWayOf(
+        db,
+        { id: 'l1', partyId: 'p1', eventDate: '2025-12-25', createdAt: NOW },
+        { person: { memberId: 'fh', accountId: 'ah' } },
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe('my list for a Secret Santa (ticket 201)', () => {
+  it('is the one I hold where I figure, in the event', async () => {
+    const db = setup();
+    expect(await findMyListFor(db, 'ac', 'p1')).toEqual({
+      id: 'l1',
+      title: 'Noël 2026',
+      sharedAt: null,
+    });
+    // Another event: none.
+    expect(await findMyListFor(db, 'ac', 'p2')).toBeNull();
+    // Hugo holds none.
+    expect(await findMyListFor(db, 'ah', 'p1')).toBeNull();
   });
 });
 

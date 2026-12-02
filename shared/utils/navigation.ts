@@ -148,30 +148,3 @@ export const invitationPathOf = (path: string): string | null => {
     /^\/e\/([^/]+)\/(?:invitation(?:\/.*)?|membres\/nouvelle\/?)$/.exec(path);
   return match ? `/e/${match[1]}/membres` : null;
 };
-
-/**
- * The levels of the bar of a list (tickets 139, 141): « Quelqu'un
- * d'autre », « Reprendre ceux de » past it, and a question before a step
- * (« Retirer « Chez Mamie » ? », « Ouvrir à tout le monde ? », « Changer
- * de lien ? »), each one further than the first.
- */
-export const SHARE_LEVELS = ['', 'inviter', 'reprendre', 'confirmer'] as const;
-export type ShareLevel = (typeof SHARE_LEVELS)[number];
-
-/**
- * The level of the bar of a list an address asks for (`?partage=`): the
- * first one when it says none, or one that does not exist.
- * @param value - The value of `partage`.
- * @returns The level, '' for the first.
- */
-export const shareLevelOf = (value: unknown): ShareLevel =>
-  SHARE_LEVELS.find((level) => level !== '' && level === value) ?? '';
-
-/**
- * How far a level of the bar of a list is from the first: « Reprendre ceux
- * de » is past « Quelqu'un d'autre ».
- * @param level - The level.
- * @returns 0 for the first.
- */
-export const shareDepth = (level: ShareLevel): number =>
-  ({ '': 0, inviter: 1, confirmer: 1, reprendre: 2 })[level];

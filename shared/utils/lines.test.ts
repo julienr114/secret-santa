@@ -260,7 +260,6 @@ const list: ListFacts = {
   draft: false,
   ideas: 9,
   ticked: 0,
-  giverOnly: false,
   elsewhere: [],
   offered: 0,
   newIdeas: 0,
@@ -392,20 +391,9 @@ describe('listLine, a list I hold', () => {
   });
 
   it('says the ticks since my visit first, with the dot', () => {
-    expect(
-      keys(listLine({ ...list, ticked: 2, giverOnly: true, elsewhere: ['A'] })),
-    ).toEqual({
+    expect(keys(listLine({ ...list, ticked: 2, elsewhere: ['A'] }))).toEqual({
       keys: ['lines.list.for.threeMe', 'lines.list.ticked'],
       dot: true,
-    });
-  });
-
-  it('then that only the one who drew me sees it', () => {
-    expect(
-      keys(listLine({ ...list, giverOnly: true, elsewhere: ['A'] })),
-    ).toEqual({
-      keys: ['lines.list.for.threeMe', 'lines.list.giverOnly'],
-      dot: false,
     });
   });
 

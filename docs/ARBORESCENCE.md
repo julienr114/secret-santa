@@ -87,7 +87,8 @@ flowchart LR
   subgraph listesCadeaux ["Listes de cadeaux (celui qui tient la liste)"]
     uneListe["La liste<br/><small>/listes/[id]</small>"]
     nouvelleListe["Créer une liste de cadeaux"]
-    uneListe --> teneurs["Ceux qui tiennent la liste"]
+    uneListe --> reglages["Réglages de la liste<br/><small>/listes/[id]/reglages</small>"]
+    reglages --> teneurs["Ceux qui tiennent la liste"]
     uneListe --> proches["Mes proches<br/><small>/famille</small>"]
     proches --> membre
     uneListe --> membre["Un de mes proches<br/><small>/famille/[id]</small>"]
@@ -126,7 +127,7 @@ Décidée par Julien le 30 novembre 2026 (`docs/decisions/2026-11-30-retour-comm
 - **Un écran terminé ne reste pas dans l'historique** : après une création, `replace` vers ce qui vient d'être créé ; « Valider » d'une page de saisie revient à l'écran d'avant ; la connexion, `/prenom`, les redirections et les anciennes adresses remplacent la page.
 - **Les onglets ne s'empilent pas** (`replace`) ; toucher l'onglet où l'on est remonte en haut de sa page.
 - **Après un geste qui ferme la page** (supprimer une liste, cesser de la tenir) : `useLeavePage` revient à l'écran d'avant la page, sinon ouvre son parent par défaut en remplaçant.
-- Les panneaux du bas (`UiSheet`) ne sont pas des écrans : ils se ferment, ils ne remontent pas. Les niveaux de la barre de partage d'une liste (`?partage=`) ont leur propre entrée d'historique. **Un panneau du bas ne prend pas encore d'entrée d'historique** : voir Q-067.
+- Les panneaux du bas (`UiSheet`) ne sont pas des écrans : ils se ferment, ils ne remontent pas. Il n'y a plus de niveaux dans la barre de partage d'une liste (ticket 201 : `?partage=` n'existe plus). **Un panneau du bas ne prend pas encore d'entrée d'historique** : voir Q-067.
 - Sans session, ma page d'un Secret Santa et une liste par son lien n'ont pas de « Retour ».
 
 ## Accueil et compte
@@ -237,7 +238,7 @@ Les anciennes adresses du groupe (`/admin/[groupe]`, `…/personnes`, `…/regla
 | Écran | Adresse | Parent par défaut | Panneaux |
 |---|---|---|---|
 | La page du tirage | `/p/[jeton]` | Connecté : d'où l'on vient (l'accueil, la fête, « Quoi de neuf », une année passée), sinon l'accueil ; sans session, pas de « Retour » | Mon icône, À qui offres-tu un cadeau ? |
-| Ma liste de cadeaux (connecté avec mon adresse : ouvre ma liste pour l'événement, `/listes/[id]`, ou une nouvelle où je suis déjà ; quand je tiens des listes de l'année où je figure, « Quelle liste pour ton Secret Santa ? » d'abord, ticket 136 ; sinon « Ton adresse email, pour écrire ta liste ») | `/p/[jeton]/liste` | La page du tirage | Quelle liste pour ton Secret Santa ? (« Annuler » ramène à la page du tirage) |
+| Ma liste de cadeaux (connecté avec mon adresse : ouvre ma liste pour l'événement, `/listes/[id]`, celle que je tiens et où je figure, ou une nouvelle, un brouillon où je suis déjà, ticket 201 ; sinon « Ton adresse email, pour écrire ta liste ») | `/p/[jeton]/liste` | La page du tirage | |
 | Devine qui (pronostics, puis les réponses) | `/p/[jeton]/devine` | La page du tirage | Choisir un pronostic |
 | Le palmarès de Devine qui (images) | `/p/[jeton]/devine/palmares` | Devine qui (la croix et « Voir tous les résultats ») | |
 | Qui offre à qui (une fois le tirage dévoilé) | `/p/[jeton]/tirage` | La page du tirage | |
@@ -251,11 +252,12 @@ L'onglet « Listes » a disparu de la barre du bas (ticket 103), sa page aussi (
 | Écran | Adresse | Parent par défaut | Panneaux |
 |---|---|---|---|
 | Créer une liste de cadeaux (crée le brouillon, puis ouvre la liste sur sa visite, `?visite=creer`) | `/listes/nouvelle` (`?pour=[événement]` : pour cet événement) | Accueil | |
-| La liste (le document ; sa barre du haut se déroule sur place, sans panneau, ticket 135 : l'adresse et « Qui voit ta liste ? » ; plus loin dans la barre, sans quitter la liste, « Quelqu'un d'autre » (`?partage=inviter`, ouvert aussi par « À ma liste de cadeaux » des Membres), « Reprendre ceux de » (`?partage=reprendre`) et les confirmations (`?partage=confirmer`), où « ‹ » et le retour du téléphone reculent d'un niveau, tickets 139 et 141 ; sous mon prénom, « Secret Santa · Famille Camille » mène à ma page du tirage, `/p/[jeton]`, ticket 136) | `/listes/[id]` (`?nouvelle=1` à sa création) | D'où l'on vient (l'accueil, un de ses événements, « Quoi de neuf », « Ce que j'offre ailleurs », une année passée), sinon l'accueil | l'icône de la liste, la date, quelqu'un d'autre, le lien d'une idée, supprimer une idée cochée, « Qui l'offre ? » et son « Quelqu'un d'autre » (ticket 098) |
+| La liste (le document ; sa barre du haut dit qui la voit, ticket 201 : « Brouillon » et « Publier », ou « {occasion} la voit » et « Copier le lien », ou « Quiconque a le lien » ; « Publier », ou le texte de la barre une fois publiée, ouvre un panneau du bas, `UiChoiceSheet`, où toucher une ligne suffit, et la confirmation d'un resserrement est un second panneau ; la roue en face de l'icône mène aux réglages) | `/listes/[id]` (`?nouvelle=1` à sa création ; `?visite=` pour la visite d'une liste neuve) | D'où l'on vient (l'accueil, un de ses événements, « Quoi de neuf », « Ce que j'offre ailleurs », une année passée), sinon l'accueil | l'icône de la liste, la date, « Publier », « Qui voit la liste ? », la confirmation, le lien d'une idée, supprimer une idée cochée, « Qui l'offre ? » et son « Quelqu'un d'autre » (ticket 098) |
 | Ce que j'offre ailleurs | `/offert-ailleurs` | Accueil | |
-| Ceux qui tiennent la liste (cesser de la tenir : là où « Retour » menait depuis la liste) | `/listes/[id]/teneurs` | La liste | |
+| Réglages de la liste (ticket 201, `V3ListeReglages` ; pour ceux qui gèrent la liste) | `/listes/[id]/reglages` | La liste | « Retirer » d'une occasion (confirmation), « Changer de lien » (confirmation) |
+| Ceux qui tiennent la liste (cesser de la tenir : là où « Retour » menait depuis la liste) | `/listes/[id]/teneurs` | Les réglages de la liste (la roue), sinon la liste | |
 | La date d'une liste (un seul champ, ticket 160 ; « Pas de date ») | `/listes/[id]/date` | La liste | |
-| Supprimer la liste (supprimée : là où « Retour » menait depuis la liste) | `/listes/[id]/supprimer` | La liste | |
+| Supprimer la liste (supprimée : là où « Retour » menait depuis la liste) | `/listes/[id]/supprimer` | Les réglages de la liste | |
 | (anciennes adresses) | `/listes/[id]/inviter` et ses pages, `/listes/[id]/message` | mènent à la liste (`gonePathOf`, ticket 139) | |
 | L'invitation à tenir une liste | `/invitation/[jeton]` | Le lien de l'email | Sans session ; accepter connecte et ouvre la liste |
 | Mes proches | `/famille` | La liste d'où l'on vient, sinon l'accueil | |

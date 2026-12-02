@@ -123,10 +123,8 @@ describe('following a list', () => {
 
   it('no longer tells anyone once the list is shared with fewer', async () => {
     const { sqlite, newsOf, idea } = await setup();
-    // Kept for the one who drew Camille only: Hugo may not open it.
-    sqlite.exec(
-      "UPDATE gift_list_parties SET visibility = 'giver' WHERE id = 'k1';",
-    );
+    // Back to a draft: Hugo may not open it.
+    sqlite.exec("DELETE FROM gift_list_parties WHERE id = 'k1';");
     await idea('leo');
     expect(newsOf('ah')).toEqual([]);
     expect(newsOf('ai')).toEqual([]);

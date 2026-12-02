@@ -1,12 +1,14 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
-import { apiLogin, heading, hydrated, seedMembers } from './helpers';
+import { apiLogin, heading, hydrated, seedMembers, seedSql } from './helpers';
 
-// The sharing of a list by stages (ticket 106, docs/spec/v3/listes.md):
-// a list made for an event opens as a draft, read by nobody but its
-// holder; shared with the members of two events, they get in, nobody
-// else, and the ticks are the same everywhere; narrowing says first how
-// many who ticked will lose it, and their ticks stay; public, an outsider
-// who ticked finds it in « Ce que j'offre ailleurs ».
+// The sharing of a list in three states (ticket 201, docs/spec/v3/
+// listes.md, « Le partage d'une liste, le plus simple possible »): a list
+// made for an occasion opens as a draft, read by nobody but its holder;
+// « Publier » gives it to the members of its occasions, or to anyone with
+// the link; narrowing says first who loses it and who ticked, and their
+// ticks stay. A list shared with the members shows nothing to someone
+// without an account; an account that is not a member comes into the
+// occasion by the link, as « Arriver par le lien » says.
 test.describe.configure({ mode: 'serial' });
 
 const CAMILLE = 'camille-partage@example.com';
@@ -60,8 +62,6 @@ test.beforeAll(async ({ playwright, baseURL }) => {
     });
     expect(created.ok(), name).toBe(true);
     const { slug } = (await created.json()) as { slug: string };
-    // Members of before ticket 117, without a Secret Santa that would
-    // change what « Qui verra ta liste ? » offers.
     await seedMembers(slug, members);
     return slug;
   };
@@ -76,8 +76,10 @@ test.afterAll(async () => {
   await state.camille?.dispose();
 });
 
-test('a list made for an event opens as a draft, with the event’s name', async ({
+test('a list made for an occasion opens as a draft, nobody else reads it by any route', async ({
   page,
+  playwright,
+  baseURL,
 }) => {
   await apiLogin(page.request, CAMILLE);
   await page.goto('/');
@@ -88,14 +90,15 @@ test('a list made for an event opens as a draft, with the event’s name', async
     .click();
   await page.getByTestId('create-list').click();
   const occasion = page.getByTestId('list-occasion');
-  await expect(occasion).toContainText(FAMILY);
-  await expect(occasion).toContainText('Noël · 25 décembre');
   await occasion.getByRole('radio', { name: new RegExp(FAMILY) }).check();
   await occasion.getByRole('button', { name: 'Continuer' }).click();
   await expect(page).toHaveURL(/\/listes\/[^/?]+(\?visite=\w+)?$/);
   await hydrated(page);
   await expect(page.getByTestId('list-title')).toHaveValue(FAMILY);
-  await expect(page.getByTestId('share-stage')).toContainText('Brouillon');
+  const bar = page.getByTestId('share-bar');
+  await expect(bar).toContainText('Brouillon');
+  await expect(bar).toContainText('Personne ne la voit encore');
+  await expect(bar.getByTestId('share-publish')).toHaveText('Publier');
   state.listId = page.url().split('?')[0]!.split('/listes/')[1]!;
   const doc = await (await camille().get(`/api/lists/${state.listId}`)).json();
   state.token = doc.list.shareToken;
@@ -112,18 +115,7 @@ test('a list made for an event opens as a draft, with the event’s name', async
     })
   ).json();
   state.idea = idea;
-  // In the card of its event, for its holder alone.
-  await page.goto(`/e/${state.family}`);
-  await hydrated(page);
-  await expect(page.getByTestId('party-lists')).toContainText(
-    'Ma liste de cadeaux',
-  );
-});
 
-test('a draft is read by nobody but its holder, by any route', async ({
-  playwright,
-  baseURL,
-}) => {
   const hugo = await as(playwright, baseURL, HUGO);
   const outsider = await as(playwright, baseURL, OUTSIDER);
   const nobody = await playwright.request.newContext({ baseURL });
@@ -139,15 +131,13 @@ test('a draft is read by nobody but its holder, by any route', async ({
     ).toBe(403);
   }
   expect((await nobody.get(`/api/l/${state.token}`)).status()).toBe(401);
-  // Nor in the event's card for its members.
-  const page = await (await hugo.get(`/api/parties/${state.family}`)).json();
-  expect(page.lists).toEqual([]);
-  await hugo.dispose();
-  await outsider.dispose();
-  await nobody.dispose();
+  // Nor in the card of its occasion for its members.
+  const card = await (await hugo.get(`/api/parties/${state.family}`)).json();
+  expect(card.lists).toEqual([]);
+  await Promise.all([hugo, outsider, nobody].map((one) => one.dispose()));
 });
 
-test('shared in two events: their members get in, nobody else, the same ticks', async ({
+test('« Publier » asks for whom, touching a row publishes and closes', async ({
   page,
   playwright,
   baseURL,
@@ -155,53 +145,61 @@ test('shared in two events: their members get in, nobody else, the same ticks', 
   await apiLogin(page.request, CAMILLE);
   await page.goto(`/listes/${state.listId}`);
   await hydrated(page);
-  await page.getByTestId('share-open').click();
-  const sharing = page.getByTestId('sharing-panel');
-  // A draft: nobody, « Ajouter » already unrolled; each pill is saved at
-  // once and becomes a line, with its members.
-  await expect(sharing.getByTestId('sharing-add')).toHaveAttribute(
-    'aria-expanded',
-    'true',
+  await page.getByTestId('share-publish').click();
+  const sheet = page.getByTestId('choice-sheet');
+  await expect(sheet.getByTestId('choice-row')).toHaveCount(2);
+  await expect(sheet.getByTestId('choice-row').first()).toContainText(FAMILY);
+  await expect(sheet.getByTestId('choice-row').first()).toContainText(
+    'Les 2 membres de',
   );
-  await expect(sharing.getByTestId('sharing-someone-else')).toHaveCount(0);
-  await sharing.getByTestId(`sharing-add-${state.family}`).click();
-  await expect(
-    sharing.getByTestId(`sharing-event-${state.family}`),
-  ).toContainText('2 membres');
-  await expect(page.getByTestId('share-stage')).toContainText(FAMILY);
-  await sharing.getByTestId(`sharing-add-${state.granny}`).click();
-  await expect(
-    sharing.getByTestId(`sharing-event-${state.granny}`),
-  ).toBeVisible();
-  await expect(sharing.getByTestId(`sharing-add-${state.granny}`)).toHaveCount(
-    0,
+  await expect(sheet.getByTestId('choice-row').last()).toContainText(
+    'Quiconque a le lien',
   );
-  await expect(page.getByRole('button', { name: 'Enregistrer' })).toHaveCount(
-    0,
+  await expect(sheet.getByTestId('choice-row').last()).toContainText(
+    'Même sans compte',
   );
-  // In the order they were added.
-  await expect(page.getByTestId('share-stage')).toContainText(
-    `${FAMILY}, ${GRANNY}`,
+  const saved = page.waitForResponse(
+    (response) =>
+      response.url().includes(`/api/lists/${state.listId}/sharing`) &&
+      response.request().method() === 'PUT',
   );
-  await expect(page.getByTestId('share-stage')).toContainText(
-    '3 membres la voient',
-  );
-  // On the home, the line of a list I hold for Léo (lignes.md): « Ma
-  // liste de cadeaux », then whom it is for.
-  await page.goto('/');
-  await hydrated(page);
-  const line = page.getByTestId('home-list').first();
-  await expect(line).toContainText('Ma liste de cadeaux');
-  await expect(line).toContainText('Pour Léo');
+  await sheet.getByTestId('choice-row').first().click();
+  expect((await saved).ok()).toBe(true);
+  await expect(sheet).toHaveCount(0);
+  const bar = page.getByTestId('share-bar');
+  await expect(bar).toContainText(`${FAMILY} la voit`);
+  await expect(bar).toContainText('2 membres');
+  await expect(bar.getByTestId('copy-link')).toHaveText('Copier le lien');
 
   const hugo = await as(playwright, baseURL, HUGO);
-  // A name of his own: without one he is « Quelqu’un », never his address.
-  await hugo.put('/api/auth/profile', { data: { firstName: 'Hugo' } });
   const lea = await as(playwright, baseURL, LEA);
-  const tom = await as(playwright, baseURL, TOM);
   const outsider = await as(playwright, baseURL, OUTSIDER);
-  expect((await outsider.get(`/api/l/${state.token}`)).status()).toBe(403);
-  // Hugo ticks from « Famille Partage »; Léa sees it from « Chez Mamie ».
+  const nobody = await playwright.request.newContext({ baseURL });
+  // A member opens it; without an account, nothing shows.
+  expect((await hugo.get(`/api/l/${state.token}`)).status()).toBe(200);
+  expect((await nobody.get(`/api/l/${state.token}`)).status()).toBe(401);
+  // An account that is not a member comes into the occasion by the link,
+  // as « Arriver par le lien » says (« Léa » is in another occasion).
+  const refused = await outsider.get(`/api/l/${state.token}`);
+  expect(refused.status()).toBe(403);
+  expect((await refused.json()).statusMessage).toBe('list_join');
+  expect((await lea.get(`/api/l/${state.token}`)).status()).toBe(403);
+  expect((await outsider.post(`/api/l/${state.token}/join`)).ok()).toBe(true);
+  expect((await outsider.get(`/api/l/${state.token}`)).status()).toBe(200);
+  const card = await (
+    await camille().get(`/api/parties/${state.family}`)
+  ).json();
+  expect(card.members.count).toBe(3);
+  await Promise.all([hugo, lea, outsider, nobody].map((one) => one.dispose()));
+});
+
+test('a member ticks from the link, and its card shows the list', async ({
+  page,
+  playwright,
+  baseURL,
+}) => {
+  const hugo = await as(playwright, baseURL, HUGO);
+  await hugo.put('/api/auth/profile', { data: { firstName: 'Hugo' } });
   expect(
     (
       await hugo.post(`/api/l/${state.token}/claims`, {
@@ -209,30 +207,15 @@ test('shared in two events: their members get in, nobody else, the same ticks', 
       })
     ).ok(),
   ).toBe(true);
-  expect(
-    (
-      await tom.post(`/api/l/${state.token}/claims`, {
-        data: { ideaId: state.idea, mode: 'group' },
-      })
-    ).ok(),
-  ).toBe(true);
-  const seen = await (await lea.get(`/api/l/${state.token}`)).json();
-  expect(JSON.stringify(seen)).toContain('Hugo');
-  expect(JSON.stringify(seen)).not.toContain('hugo-partage');
-  // A member opens it from the event, without a link, and the pill leads
-  // back there (V3ListeMembre).
-  await apiLogin(page.request, LEA);
-  await page.goto(`/e/${state.granny}`);
+  await hugo.dispose();
+  // The members of the occasion see it in its card, without a link.
+  await apiLogin(page.request, HUGO);
+  await page.goto(`/e/${state.family}`);
   await hydrated(page);
-  await page.getByTestId('party-lists').getByRole('link').first().click();
-  await hydrated(page);
-  await expect(page.getByTestId('list-from-party')).toHaveText(GRANNY);
-  await page.getByTestId('list-from-party').click();
-  await expect(heading(page)).toHaveText(GRANNY);
-  for (const who of [hugo, lea, tom, outsider]) await who.dispose();
+  await expect(page.getByTestId('party-lists')).toContainText('Léo');
 });
 
-test('narrowing says first how many who ticked lose it; their ticks stay', async ({
+test('narrowing says first who loses it and who ticked; their ticks stay', async ({
   page,
   playwright,
   baseURL,
@@ -240,107 +223,169 @@ test('narrowing says first how many who ticked lose it; their ticks stay', async
   await apiLogin(page.request, CAMILLE);
   await page.goto(`/listes/${state.listId}`);
   await hydrated(page);
-  await page.getByTestId('share-open').click();
-  const sharing = page.getByTestId('sharing-panel');
-  await sharing
-    .getByTestId(`sharing-event-${state.family}`)
-    .getByTestId('sharing-remove')
-    .click();
-  // Hugo ticked in « Famille Partage »… and so did Tom, who stays in
-  // through « Chez Mamie »: only Hugo would lose it. Then taking « Chez
-  // Mamie », Tom would.
-  // One level further in the bar; the back cancels.
-  const narrow = page.getByTestId('share-confirm');
-  await expect(narrow.getByRole('heading')).toHaveText(
-    `Retirer « ${FAMILY} » ?`,
+  // Published: touching the text of the bar opens « Qui voit la liste ? »,
+  // the one in force in red, with a tick.
+  await page.getByTestId('share-who').click();
+  const sheet = page.getByTestId('choice-sheet');
+  await expect(sheet.getByTestId('choice-row')).toHaveCount(3);
+  await expect(sheet.getByTestId('choice-row').first()).toContainText(
+    'Personne',
   );
-  await expect(narrow).toContainText('Son membre ne verra plus ta liste.');
-  await expect(narrow).toContainText(
+  await expect(sheet.getByTestId('choice-row').first()).toContainText(
+    'Brouillon : toi seul la vois',
+  );
+  await expect(sheet.locator('[aria-current="true"]')).toContainText(FAMILY);
+  // Back to a draft: Hugo, a member who ticked, would lose it.
+  await sheet.getByTestId('choice-row').first().click();
+  const confirm = page.getByTestId('share-confirm-text');
+  await expect(confirm).toContainText('2 membres ne verront plus ta liste.');
+  await expect(confirm).toContainText(
     '1 d’entre eux a coché un cadeau et ne pourra plus l’ouvrir.',
   );
-  await expect(page.getByTestId('share-link')).toHaveCount(0);
-  await page.getByTestId('share-back').click();
-  await expect(narrow).toHaveCount(0);
-  await expect(
-    sharing.getByTestId(`sharing-event-${state.family}`),
-  ).toBeVisible();
-  await expect(
-    sharing
-      .getByTestId(`sharing-event-${state.family}`)
-      .getByTestId('sharing-remove'),
-  ).toBeFocused();
-  await sharing
-    .getByTestId(`sharing-event-${state.family}`)
-    .getByTestId('sharing-remove')
-    .click();
-  await narrow.getByRole('button', { name: 'Retirer' }).click();
-  await expect(
-    sharing.getByTestId(`sharing-event-${state.family}`),
-  ).toHaveCount(0);
-  await expect(page.getByTestId('share-stage')).toContainText(GRANNY);
-  await sharing
-    .getByTestId(`sharing-event-${state.granny}`)
-    .getByTestId('sharing-remove')
-    .click();
-  const narrowGranny = page.getByTestId('share-confirm');
-  await expect(narrowGranny.getByRole('heading')).toHaveText(
-    `Retirer « ${GRANNY} » ?`,
+  // Closing the question cancels: nothing changed.
+  await page.keyboard.press('Escape');
+  await expect(confirm).toHaveCount(0);
+  await expect(page.getByTestId('share-bar')).toContainText(
+    `${FAMILY} la voit`,
   );
-  await expect(narrowGranny).toContainText(
-    'Ses 2 membres ne verront plus ta liste.',
+  await page.getByTestId('share-who').click();
+  await page.getByTestId('choice-row').first().click();
+  const saved = page.waitForResponse(
+    (response) =>
+      response.url().includes(`/api/lists/${state.listId}/sharing`) &&
+      response.request().method() === 'PUT',
   );
-  // Hugo lost it at the first cross, saved at once: only Tom is left.
-  await expect(narrowGranny).toContainText(
-    '1 d’entre eux a coché un cadeau et ne pourra plus l’ouvrir. Son cadeau reste prévu.',
-  );
-  await narrowGranny.getByRole('button', { name: 'Retirer' }).click();
-  await expect(page.getByTestId('share-stage')).toContainText('Brouillon');
-  // Nobody again: « Ajouter » unrolled.
-  await expect(sharing.getByTestId('sharing-add')).toHaveAttribute(
-    'aria-expanded',
-    'true',
-  );
+  await page.getByTestId('share-confirm-submit').click();
+  expect((await saved).ok()).toBe(true);
+  await expect(page.getByTestId('share-bar')).toContainText('Brouillon');
   // Gone for them, without a trace; their ticks are still on the list.
   const hugo = await as(playwright, baseURL, HUGO);
   expect((await hugo.get(`/api/l/${state.token}`)).status()).toBe(403);
   await hugo.dispose();
   const doc = await (await camille().get(`/api/lists/${state.listId}`)).json();
   expect(doc.planned).toBe(1);
+  expect(doc.sharing.stage).toBe('draft');
 });
 
-test('public: an outsider who ticked finds it in « Ce que j’offre ailleurs »', async ({
+test('anyone with the link: even without an account; back to the members asks who ticked', async ({
   page,
   playwright,
   baseURL,
 }) => {
-  await camille().put(`/api/lists/${state.listId}/sharing`, {
-    data: { parties: [], isPublic: true },
-  });
-  const outsider = await as(playwright, baseURL, OUTSIDER);
-  expect(
-    (
-      await outsider.post(`/api/l/${state.token}/claims`, {
-        data: { ideaId: state.idea, mode: 'group' },
-      })
-    ).ok(),
-  ).toBe(true);
-  await outsider.dispose();
-  await apiLogin(page.request, OUTSIDER);
-  await page.goto('/');
+  await apiLogin(page.request, CAMILLE);
+  await page.goto(`/listes/${state.listId}`);
   await hydrated(page);
-  await expect(page.getByTestId('home-elsewhere')).toContainText(
-    `${FAMILY} · 1 cadeau`,
+  await page.getByTestId('share-publish').click();
+  const saved = page.waitForResponse(
+    (response) =>
+      response.url().includes(`/api/lists/${state.listId}/sharing`) &&
+      response.request().method() === 'PUT',
   );
-  await page.getByTestId('home-elsewhere').click();
-  await expect(heading(page)).toHaveText('Ce que j’offre ailleurs');
-  await expect(page.getByTestId('elsewhere')).toContainText(
-    'Le 25 décembre · tu offres : Circuit de billes',
+  await page.getByTestId('choice-row').last().click();
+  expect((await saved).ok()).toBe(true);
+  const bar = page.getByTestId('share-bar');
+  await expect(bar).toContainText('Quiconque a le lien');
+  await expect(bar).toContainText('Même sans compte');
+  const nobody = await playwright.request.newContext({ baseURL });
+  expect((await nobody.get(`/api/l/${state.token}`)).status()).toBe(200);
+  await nobody.dispose();
+  // The outsider ticks, Hugo too: coming back to the members, the outsider
+  // (who is a member of the occasion by now) keeps it; no question.
+  await page.getByTestId('share-who').click();
+  await page.getByTestId('choice-row').nth(1).click();
+  await expect(bar).toContainText(`${FAMILY} la voit`);
+});
+
+test('« Réglages de la liste »: leave an occasion, change the link, delete', async ({
+  page,
+  playwright,
+  baseURL,
+}) => {
+  // The list is in « Chez Mamie » too, as the lists of before were.
+  await seedSql(
+    `INSERT INTO gift_list_parties (id, list_id, party_id, created_at) VALUES ('seed-granny-${state.listId}', '${state.listId}', (SELECT id FROM parties WHERE slug = '${state.granny}'), '${new Date().toISOString()}');`,
   );
-  // No longer public: it leaves, without a trace.
-  await camille().put(`/api/lists/${state.listId}/sharing`, {
-    data: { parties: [], isPublic: false },
-  });
-  await page.reload();
+  await apiLogin(page.request, CAMILLE);
+  await page.goto(`/listes/${state.listId}`);
   await hydrated(page);
-  await expect(page.getByTestId('elsewhere').getByRole('link')).toHaveCount(0);
+  await expect(page.getByTestId('share-bar')).toContainText(
+    '4 personnes la voient',
+  );
+  await page.getByTestId('list-settings').click();
+  await expect(heading(page)).toHaveText('Réglages de la liste');
+  const occasions = page.getByTestId('settings-occasions');
+  await expect(occasions).toContainText('Elle est visible dans');
+  await expect(occasions).toContainText(FAMILY);
+  await expect(occasions).toContainText(GRANNY);
+  await expect(page.getByTestId('settings-holders')).toBeVisible();
+  await expect(page.getByTestId('list-remove')).toBeVisible();
+  // « Retirer » asks first, like any narrowing: Tom and Léa lose it.
+  await occasions
+    .getByTestId(`settings-occasion-${state.granny}`)
+    .getByTestId('settings-leave')
+    .click();
+  const confirm = page.getByTestId('share-confirm-text');
+  await expect(confirm).toContainText(
+    'Ses 2 membres ne verront plus ta liste.',
+  );
+  const left = page.waitForResponse(
+    (response) =>
+      response.url().includes(`/api/lists/${state.listId}/occasions/`) &&
+      response.request().method() === 'DELETE',
+  );
+  await page.getByTestId('share-confirm-submit').click();
+  expect((await left).ok()).toBe(true);
+  await expect(
+    occasions.getByTestId(`settings-occasion-${state.granny}`),
+  ).toHaveCount(0);
+  const lea = await as(playwright, baseURL, LEA);
+  expect((await lea.get(`/api/l/${state.token}`)).status()).toBe(403);
+  await lea.dispose();
+  // « Changer de lien »: the old one lets nobody in.
+  const renewed = page.waitForResponse(
+    (response) =>
+      response.url().endsWith(`/api/lists/${state.listId}/share`) &&
+      response.request().method() === 'POST',
+  );
+  await page.getByTestId('settings-renew').click();
+  await expect(page.getByTestId('share-confirm-text')).toContainText(
+    'L’ancien lien ne marchera plus',
+  );
+  await page.getByTestId('share-confirm-submit').click();
+  expect((await renewed).ok()).toBe(true);
+  const doc = await (await camille().get(`/api/lists/${state.listId}`)).json();
+  expect(doc.list.shareToken).not.toBe(state.token);
+  const nobody = await playwright.request.newContext({ baseURL });
+  expect((await nobody.get(`/api/l/${state.token}`)).status()).toBe(401);
+  await nobody.dispose();
+  // « Supprimer la liste » leads to the page that says what is lost.
+  await page.getByTestId('list-remove').click();
+  await expect(page).toHaveURL(
+    new RegExp(`/listes/${state.listId}/supprimer$`),
+  );
+});
+
+test('one list per person and per occasion: a second list cannot take Léo', async () => {
+  const second = await camille().post('/api/lists', {
+    data: { icon: { emoji: '🎄', color: 'pine' }, party: state.family },
+  });
+  expect(second.ok()).toBe(true);
+  const { id } = (await second.json()) as { id: string };
+  // Léo is on the first list, made for the same occasion.
+  const family = await (await camille().get('/api/family')).json();
+  const leo = (family.members as { id: string; firstName: string }[]).find(
+    (member) => member.firstName === 'Léo',
+  )!;
+  const refused = await camille().post(`/api/lists/${id}/people`, {
+    data: { memberId: leo.id },
+  });
+  expect(refused.status()).toBe(409);
+  expect((await refused.json()).statusMessage).toBe('already_in_occasion');
+  // A person on no list of the occasion goes in.
+  const zoe = await camille().post(`/api/lists/${id}/people`, {
+    data: {
+      newMember: { firstName: 'Zoé', avatar: { emoji: '🦄', color: 'pine' } },
+    },
+  });
+  expect(zoe.status()).toBe(201);
 });

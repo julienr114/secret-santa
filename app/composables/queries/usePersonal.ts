@@ -59,7 +59,7 @@ export type PersonalState = {
   canAskHints: boolean;
   /** Alerts of the journal since it was last opened from this page. */
   /** The stage of my list for the event (ticket 107), or null. */
-  myList: 'draft' | 'giver' | 'parties' | 'public' | null;
+  myList: 'draft' | 'members' | 'link' | null;
   journalAlerts: number;
   /** Drawn by the app, or already elsewhere (README 22.12). */
   drawMode: 'app' | 'elsewhere';

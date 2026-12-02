@@ -59,14 +59,10 @@ test('« Ajouter quelqu’un »: nowhere, one place, then two', async ({
   });
   expect(list.ok()).toBe(true);
   const listId = (await list.json()).id as string;
-  const { options } = await (
-    await page.request.get(`/api/lists/${listId}/sharing`)
-  ).json();
-  const event = options.find((one: { slug: string }) => one.slug === slug);
   expect(
     (
       await page.request.put(`/api/lists/${listId}/sharing`, {
-        data: { parties: [event.id], givers: [], isPublic: false },
+        data: { stage: 'members' },
       })
     ).ok(),
   ).toBe(true);
@@ -82,7 +78,5 @@ test('« Ajouter quelqu’un »: nowhere, one place, then two', async ({
     'À ma liste de cadeauxPour voir la liste et cocher un cadeau',
   );
   await sheet.getByTestId('members-add-list').getByRole('link').click();
-  await expect(page).toHaveURL(
-    new RegExp(`/listes/${listId}\\?partage=inviter$`),
-  );
+  await expect(page).toHaveURL(new RegExp(`/listes/${listId}$`));
 });

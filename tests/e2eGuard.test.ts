@@ -35,10 +35,6 @@ const IMMEDIATE_READS: Record<string, { count: number; why: string }> = {
     count: 0,
     why: 'none left',
   },
-  'lists-share-bar.spec.ts': {
-    count: 4,
-    why: 'a bar that must not have moved or grown, measured once after the gesture is seen done',
-  },
   'lists-writing-card.spec.ts': {
     count: 2,
     why: 'computed styles of a card already seen (set, not animated)',

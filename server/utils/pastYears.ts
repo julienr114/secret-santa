@@ -10,7 +10,7 @@ export type PartyList = {
   partyId: string;
   accountId: string;
   shareToken: string | null;
-  visibility: 'party' | 'giver' | 'made';
+  visibility: 'party' | 'made';
   year: number;
 };
 

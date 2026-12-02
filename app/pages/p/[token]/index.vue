@@ -181,8 +181,8 @@ const onConfirmAnswer = (personId: string) =>
 
 /**
  * The things to do on the page, one tile each (README 22.16): « Ma liste
- * de cadeaux » (ticket 107), with the stage of my list for the event, the
- * one who drew me first; until the Secret Santa is closed.
+ * de cadeaux » (ticket 107), with the stage of my list for the event;
+ * until the Secret Santa is closed.
  */
 const tiles = computed(() => {
   const state = me.value;

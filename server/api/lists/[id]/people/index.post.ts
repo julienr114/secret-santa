@@ -6,6 +6,7 @@ import {
   peopleOfLists,
 } from '#server/database/lists';
 import { countFamily, countPeople } from '#server/database/caps';
+import { listsInTheWayOf } from '#server/database/listSharing';
 import { tellPersonAdded } from '#server/database/newsEvents';
 import { nowIso } from '#server/http/context';
 import { requireRoom } from '#server/http/caps';
@@ -20,7 +21,8 @@ import { addPersonRefusal, isSingleList } from '#server/utils/lists';
 // ideas nobody gave on their last list, or someone new, who joins my
 // family. On a list without people (lot 27 bis), the first person added
 // takes the ideas already written: the list is then by person. Not once
-// it is shared.
+// it is shared. Never one who is on another list of its occasions, the
+// same year (« Une seule liste par personne et par occasion »).
 export default defineEventHandler(async (event) => {
   const { db, user, list } = await requireHeldList(event);
   const body = await validatedBody(event, addPersonSchema);
@@ -43,6 +45,24 @@ export default defineEventHandler(async (event) => {
     alreadyOnList(people, row.isSelf ? row.accountId : row.linkedAccountId)
   ) {
     throw createError({ statusCode: 409, statusMessage: 'already_on_list' });
+  }
+  // One list per person and per occasion (ticket 201): not on another list
+  // of one of this list's occasions, the same year.
+  if (
+    row &&
+    (
+      await listsInTheWayOf(db, list, {
+        person: {
+          memberId: row.id,
+          accountId: row.isSelf ? row.accountId : row.linkedAccountId,
+        },
+      })
+    ).length > 0
+  ) {
+    throw createError({
+      statusCode: 409,
+      statusMessage: 'already_in_occasion',
+    });
   }
   const memberId = row
     ? row.id

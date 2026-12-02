@@ -294,7 +294,6 @@ const listLines = async (
         .select({
           listId: giftListParties.listId,
           partyId: giftListParties.partyId,
-          visibility: giftListParties.visibility,
           name: parties.name,
           fromList: parties.fromList,
         })
@@ -330,17 +329,12 @@ const listLines = async (
         draft:
           listStage({
             isPublic: Boolean(row?.sharedAt),
-            parties: inEvents.filter((one) => one.visibility === 'party')
-              .length,
-            givers: inEvents.filter((one) => one.visibility === 'giver').length,
+            parties: inEvents.length,
           }) === 'draft',
         ideas: listIdeas.length,
         ticked: unseen
           .filter((one) => one.kind === 'ticked' && one.targetId === list.id)
           .reduce((sum, one) => sum + one.count, 0),
-        giverOnly: inEvents.some(
-          (one) => one.partyId === list.partyId && one.visibility === 'giver',
-        ),
         elsewhere: inEvents
           .filter((one) => one.partyId !== list.partyId && !one.fromList)
           .map((one) => one.name),

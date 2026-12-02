@@ -178,59 +178,30 @@ test('before the draw: waiting screen and gift hints', async ({ page }) => {
   await expect(page.getByTestId('list-address-sent')).toContainText(
     'alice-lutins@example.com',
   );
-  // Logged in with it: her list for the event opens at once, kept for
-  // the one who drew her (V3ListeQuiSecret), with the event's name.
+  // Logged in with it: her list for the event opens at once, a draft like
+  // any new list (V3ListeSecretNouvelle, ticket 201), named for the Secret
+  // Santa.
   await apiLogin(page.request, 'alice-lutins@example.com');
   await open(page, `/p/${tokenOf('Alice')}/liste`);
   await expect(page).toHaveURL(/\/listes\/[^/]+$/);
   await hydrated(page);
+  await expect(page.getByTestId('share-stage')).toContainText('Brouillon');
   await expect(page.getByTestId('share-stage')).toContainText(
-    'Seul celui qui t’a tiré la voit',
+    'Personne ne la voit encore',
   );
   await expect(page.getByTestId('list-title')).toHaveValue(
     'Idées pour le Secret Santa',
   );
-  // « Modifier » unrolls the bar: her Secret Santa is a line of its own,
-  // at its name (V3ListeQuiSecret, ticket 157), and no address: nobody
-  // gets in by the link. The event's members may see it too: two lines
-  // together, and the address; taking the event away again leaves the
-  // Secret Santa alone, without the address.
-  await page.getByTestId('share-open').click();
-  const sharing = page.getByTestId('sharing-panel');
-  const giver = sharing.locator('[data-testid^="sharing-giver-"]');
-  await expect(giver).toContainText('Secret Santa · Famille Lutins');
-  await expect(giver).toContainText('Celui qui t’a tiré la voit');
-  await expect(page.getByTestId('share-link')).toHaveCount(0);
-  await expect(sharing.getByTestId('sharing-renew')).toHaveCount(0);
-  await expect(sharing.getByTestId('sharing-add')).toHaveAttribute(
-    'aria-expanded',
-    'false',
+  // « Publier » offers « Famille Lutins », whose members, the one who drew
+  // her among them, then read it; touching the row publishes.
+  await page.getByTestId('share-publish').click();
+  await expect(page.getByTestId('choice-row').first()).toContainText(
+    'Famille Lutins',
   );
-  await sharing.getByTestId('sharing-add').click();
-  await sharing
-    .locator('[data-testid^="sharing-add-"]')
-    .filter({ hasNotText: 'Secret Santa' })
-    .filter({ hasText: 'Famille Lutins' })
-    .click();
-  const event = sharing.locator('[data-testid^="sharing-event-"]');
-  await expect(event).toContainText('Famille Lutins');
-  await expect(giver).toBeVisible();
-  await expect(page.getByTestId('share-link')).toContainText('/l/');
-  await expect(sharing.getByTestId('sharing-renew')).toBeVisible();
-  await expect(page.getByTestId('share-stage')).toContainText('la voi');
-  await event.getByTestId('sharing-remove').click();
-  await page
-    .getByTestId('share-confirm')
-    .getByRole('button', { name: 'Retirer' })
-    .click();
-  await expect(event).toHaveCount(0);
-  await expect(giver).toBeVisible();
-  await expect(page.getByTestId('share-link')).toHaveCount(0);
+  await page.getByTestId('choice-row').first().click();
   await expect(page.getByTestId('share-stage')).toContainText(
-    'Seul celui qui t’a tiré la voit',
+    'Famille Lutins la voit',
   );
-  await page.getByRole('button', { name: 'Fermer' }).click();
-  await expect(sharing).toHaveCount(0);
   const listId = page.url().split('?')[0]!.split('/listes/')[1] ?? '';
   // Her account keeps the face she had in the Secret Santa: 🦊 on frost.
   const family = await ok(await page.request.get('/api/family'));
@@ -268,9 +239,7 @@ test('before the draw: waiting screen and gift hints', async ({ page }) => {
   expect(await response2.text()).not.toMatch(/livre de cuisine/);
   expect((await participantNamed('Alice')).hasHints).toBe(true);
   await open(page, `/p/${tokenOf('Alice')}`);
-  await expect(page.getByTestId('tile')).toContainText(
-    'Vue seulement par celui qui m’a tiré',
-  );
+  await expect(page.getByTestId('tile')).toContainText('Vue par les membres');
 
   // No result before the draw.
   const early = await page.request.post(`/api/p/${tokenOf('Alice')}/reveal`);

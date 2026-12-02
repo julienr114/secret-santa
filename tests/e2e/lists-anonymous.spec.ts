@@ -75,7 +75,12 @@ const login = async (browser: Browser, email: string, firstName?: string) => {
   }
   return context;
 };
-/** Everything the one who holds the list can read of it, as text. */
+/**
+ * Everything the one who holds the list can read of it, as text. « Qui
+ * l'offre ? » offers the members of its occasions by name, whether they
+ * ticked or not (ticket 201: the one who drew is one): that is not what
+ * the anonymous mode hides, so the offer is left out.
+ */
 const holderView = async () => {
   const api = as(state.receiver).request;
   return (
@@ -87,7 +92,12 @@ const holderView = async () => {
         `/api/l/${state.token}`,
         '/api/past',
         '/api/home',
-      ].map(async (path) => (await api.get(path)).text()),
+      ].map(async (path) => {
+        const text = await (await api.get(path)).text();
+        if (path !== `/api/lists/${state.listId}`) return text;
+        const { candidates: _offered, ...doc } = JSON.parse(text);
+        return JSON.stringify(doc);
+      }),
     )
   ).join('\n');
 };
@@ -143,10 +153,10 @@ test.beforeAll(async ({ playwright, baseURL, browser }) => {
   }
   // The one who receives holds two gift lists.
   const api = as(state.receiver).request;
-  const make = async (title: string) => {
+  const make = async (title: string, party?: string) => {
     const { id } = await ok(
       await api.post('/api/lists', {
-        data: { icon: { emoji: '🎄', color: 'pine' }, title },
+        data: { icon: { emoji: '🎄', color: 'pine' }, title, party },
       }),
     );
     const person = await ok(
@@ -170,7 +180,14 @@ test.beforeAll(async ({ playwright, baseURL, browser }) => {
     }
     return { id, ideas };
   };
-  const first = await make('Noël chez nous');
+  // The first is made for the event of the draw (ticket 201): it is in its
+  // occasion, so that it can be published for the members.
+  const first = await make('Noël chez nous', SLUG);
+  await ok(
+    await api.patch(`/api/lists/${first.id}`, {
+      data: { title: 'Noël chez nous' },
+    }),
+  );
   state.listId = first.id;
   state.ideas = first.ideas;
   const second = await make('Anniversaire de Léo');
@@ -184,46 +201,34 @@ test.afterAll(async () => {
   await Promise.all(Object.values(state.contexts).map((c) => c.close()));
 });
 
-test('a list kept for the one who drew me: they get in, nobody else', async ({
+test('a list published for the members: the one who drew me gets in as one of them, nobody without an account', async ({
   playwright,
   baseURL,
 }) => {
   const api = as(state.receiver).request;
-  // « Celui qui m'a tiré », in the event of the draw (ticket 107).
-  const { options } = await ok(
-    await api.get(`/api/lists/${state.listId}/sharing`),
-  );
-  const party = options.find((o: { slug: string }) => o.slug === SLUG);
-  expect(party.drawn).toBe(true);
-  state.partyId = party.id;
+  // Published for the members of its occasion (ticket 201): the one who
+  // drew is a member like the others.
   await ok(
     await api.put(`/api/lists/${state.listId}/sharing`, {
-      data: { parties: [], givers: [party.id], isPublic: false },
+      data: { stage: 'members' },
     }),
   );
   state.token = (
     await ok(await api.get(`/api/lists/${state.listId}`))
   ).list.shareToken;
-  // The one who drew gets in by their account; the other does not, nor
-  // anyone without a session.
   expect(
     (await as(state.giver).request.get(`/api/l/${state.token}`)).status(),
   ).toBe(200);
   expect(
     (await as(state.other).request.get(`/api/l/${state.token}`)).status(),
-  ).toBe(403);
+  ).toBe(200);
   const guest = await playwright.request.newContext({ baseURL });
   expect((await guest.get(`/api/l/${state.token}`)).status()).toBe(401);
   await guest.dispose();
-  // The other members do not see it in the event.
-  const page = await ok(
-    await as(state.other).request.get(`/api/parties/${SLUG}`),
-  );
-  expect(JSON.stringify(page.lists)).not.toContain(state.listId);
   // Public too, for what follows: whoever has the link gets in.
   await ok(
     await api.put(`/api/lists/${state.listId}/sharing`, {
-      data: { parties: [], givers: [party.id], isPublic: true },
+      data: { stage: 'link' },
     }),
   );
 });
@@ -447,7 +452,7 @@ test('without a session, no bar', async ({ browser }) => {
   await holder.close();
 });
 
-test('no longer shared with the one who drew, the line leads elsewhere', async () => {
+test('back to a draft, the line leads elsewhere', async () => {
   if (!state.admin) throw new Error('admin context missing');
   const api = as(state.receiver).request;
   const read = async () =>
@@ -456,15 +461,13 @@ test('no longer shared with the one who drew, the line leads elsewhere', async (
         await state.admin!.post(`/api/p/${state.tokens[state.giver]}/reveal`),
       )
     ).list;
-  const share = (givers: string[]) =>
-    api.put(`/api/lists/${state.listId}/sharing`, {
-      data: { parties: [], givers, isPublic: false },
-    });
-  // No longer kept for them: the line leads to another list they may
-  // open, the public one.
-  await ok(await share([]));
+  const share = (stage: 'draft' | 'members') =>
+    api.put(`/api/lists/${state.listId}/sharing`, { data: { stage } });
+  // A draft again: the line leads to another list they may open, the
+  // public one.
+  await ok(await share('draft'));
   expect((await read()).title).toBe('Anniversaire de Léo');
-  await ok(await share([state.partyId]));
+  await ok(await share('members'));
   expect((await read()).title).toBe('Noël chez nous');
 });
 

@@ -38,6 +38,7 @@ import {
   memberWhereShared,
   sharedEventsOf,
 } from '#server/database/listSharing';
+import { listStage } from '#server/utils/listSharing';
 import { findEdition, listEditions } from '#server/database/editions';
 import { createParty } from '#server/database/parties';
 import { findPerson } from '#server/database/people';
@@ -346,7 +347,7 @@ export const TOOL_SPECS = {
 
   list_my_lists: tool({
     description:
-      'The gift lists the account holds, of this year and before: id, title, date, where each is shared, and its people (id, first name).',
+      'The gift lists the account holds, of this year and before: id, title, date, who sees each (draft: nobody yet, members: the members of the events listed, link: anyone with the link), and its people (id, first name).',
     input: z.object({}),
     run: async (ctx) => {
       const held = await listsHeldBy(ctx.db, ctx.account.id);
@@ -364,7 +365,10 @@ export const TOOL_SPECS = {
             title: clip(list.title, LIST_TITLE_MAX),
             date: list.eventDate,
             sharing: {
-              public: list.sharedAt !== null,
+              state: listStage({
+                isPublic: list.sharedAt !== null,
+                parties: (events[at] ?? []).length,
+              }),
               events: (events[at] ?? []).map((event) => ({
                 id: event.id,
                 name: clip(event.name, LIST_TITLE_MAX),
@@ -419,7 +423,6 @@ export const TOOL_SPECS = {
         .innerJoin(parties, eq(parties.id, giftListParties.partyId))
         .where(
           and(
-            eq(giftListParties.visibility, 'party'),
             eq(parties.fromList, false),
             or(exists(memberOf), exists(organiser)),
           ),

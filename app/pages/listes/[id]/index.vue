@@ -45,8 +45,8 @@ import type { DropPlace, Lifted } from '~/composables/useListDrag';
 
 // The document of a list, for the one who holds it (README 22.19,
 // maquettes V3ListeNouvelle, ListeTeneur, ListeIdee, ListeIcone). A
-// document, not a form: the bar of its sharing on top, its stage and its
-// link (ListsShareBar, ticket 106); then its square tile, its name, its
+// document, not a form: the bar of its sharing on top, its state and its
+// link (ListsShareBar, tickets 106, 201); then its square tile, its name, its
 // day, the word for the family, the people and their ideas, « Ajouter
 // quelqu'un ». Every text
 // changes by touching it, and is saved as it is left: no « Enregistrer ».
@@ -657,8 +657,10 @@ onBeforeRouteLeave(async (to) => {
         <ListsTourStop step="share">
           <ListsShareBar :doc="doc" :readonly="!doc.manages" />
         </ListsTourStop>
+        <!-- Those who manage the list find its holders in « Réglages de la
+             liste »; a helper, who has no wheel, keeps the line. -->
         <ListsHoldersLine
-          v-if="doc.manages || doc.holders.length > 1"
+          v-if="!doc.manages && doc.holders.length > 1"
           :list-id="list.id"
           :holders="doc.holders"
         />
@@ -686,21 +688,34 @@ onBeforeRouteLeave(async (to) => {
 
         <ListsTourStop step="name">
           <div class="flex flex-col gap-2">
-            <button
-              type="button"
-              class="relative self-start"
-              :aria-label="t('lists.doc.changeIcon')"
-              data-testid="list-icon"
-              @click="iconOpen = true"
-            >
-              <ListsTile :icon="list.icon" size="lg" />
-              <span
-                class="absolute -right-2 -bottom-2 flex size-7 items-center justify-center rounded-full bg-default ring-1 ring-default"
-                aria-hidden="true"
+            <!-- The wheel, opposite the icon, for those who manage the list
+                 (« Réglages de la liste », ticket 201). -->
+            <div class="flex items-start justify-between">
+              <button
+                type="button"
+                class="relative self-start"
+                :aria-label="t('lists.doc.changeIcon')"
+                data-testid="list-icon"
+                @click="iconOpen = true"
               >
-                <UIcon name="i-lucide-pencil" class="size-3.5" />
-              </span>
-            </button>
+                <ListsTile :icon="list.icon" size="lg" />
+                <span
+                  class="absolute -right-2 -bottom-2 flex size-7 items-center justify-center rounded-full bg-default ring-1 ring-default"
+                  aria-hidden="true"
+                >
+                  <UIcon name="i-lucide-pencil" class="size-3.5" />
+                </span>
+              </button>
+              <NuxtLink
+                v-if="doc.manages"
+                :to="`/listes/${list.id}/reglages`"
+                class="flex size-11 items-center justify-center rounded-full text-toned"
+                :aria-label="t('lists.settings.title')"
+                data-testid="list-settings"
+              >
+                <UIcon name="i-lucide-settings" class="size-[22px]" />
+              </NuxtLink>
+            </div>
             <ListsLiveLock
               v-if="titleLock"
               :by="titleLock"
@@ -810,8 +825,6 @@ onBeforeRouteLeave(async (to) => {
               :first="row.index === 0"
               :last="row.index === people.length - 1"
               :single="doc.single"
-              :santas="row.person.member.isSelf ? doc.santas : []"
-              :linkable="row.person.member.isSelf ? doc.linkable : []"
               :manages="doc.manages"
               :tour-me="row.person.member.isSelf"
               :tour-line="lineTour(row.person, row.index)"
@@ -840,17 +853,6 @@ onBeforeRouteLeave(async (to) => {
             :single="doc.single"
           />
         </ListsTourStop>
-        <!-- The red line of what cannot be taken back, for those who
-             manage the list; it leads to the page that says what is lost. -->
-        <UiList v-if="doc.manages">
-          <UiListItem
-            icon="i-lucide-trash-2"
-            tone="danger"
-            :title="t('lists.delete.row')"
-            :to="`/listes/${list.id}/supprimer`"
-            data-testid="list-remove"
-          />
-        </UiList>
       </template>
     </AdminQueryState>
 

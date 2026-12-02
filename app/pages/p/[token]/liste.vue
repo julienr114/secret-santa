@@ -2,14 +2,11 @@
 import { useRequestLinkMutation } from '~/composables/queries/useAuth';
 import { api } from '~/composables/queries/useApi';
 import { usePersonalQuery } from '~/composables/queries/usePersonal';
-import type { LinePart } from '#shared/utils/lines';
 
-// « Ma liste de cadeaux », from my Secret Santa (ticket 107): logged in
-// with my address, my list for the event opens at once, kept for the one
-// who drew me (V3ListeQuiSecret), with me on it already, first
-// (V3ListeSecretNouvelle, ticket 136); when I hold lists of this year where
-// I figure, « Quelle liste pour ton Secret Santa ? » asks which first
-// (V3TirageQuelleListe). With the address the organiser gave and
+// « Ma liste de cadeaux », from my Secret Santa (tickets 107, 201): logged
+// in with my address, my list for the event opens at once, the one I hold
+// where I figure, or a new one, a draft, with me on it already, first
+// (V3ListeSecretNouvelle, ticket 136). With the address the organiser gave and
 // no account yet, the first thing written, an idea or a taste (« En ce
 // moment »), makes the account, opens its session and the list (Q-018,
 // V3ListeCompteCree). Otherwise the address first
@@ -29,42 +26,16 @@ const opening = ref(false);
 const writing = ref(false);
 const back = computed(() => `/p/${token.value}`);
 
-/** A list « Quelle liste pour ton Secret Santa ? » offers (ticket 136). */
-type DrawListChoice = {
-  id: string;
-  title: string;
-  forWhom: LinePart | null;
-  events: string[];
-};
-const NEW_LIST = 'new';
-const choices = ref<DrawListChoice[]>([]);
-const choosing = ref(false);
-const chosen = ref<string>(NEW_LIST);
-const saving = ref(false);
-const { part } = useLineText();
-const choiceRows = computed(() => [
-  ...choices.value.map((list) => ({
-    value: list.id,
-    label: list.title || t('lists.resume.untitled'),
-    hint:
-      [list.forWhom ? part(list.forWhom) : '', list.events.join(', ')]
-        .filter(Boolean)
-        .join(' · ') || undefined,
-  })),
-  { value: NEW_LIST, label: t('participant.myList.which.new') },
-]);
-
 /**
- * Opens my list for the event: the one I have, the one I choose, or a
- * new one with me on it.
- * @param list - The list chosen, if any.
+ * Opens my list for the event: the one I have, or a new one with me on
+ * it.
  * @returns Once on it.
  */
-const openMine = async (list?: string) => {
+const openMine = async () => {
   try {
     const { id, created } = await api<{ id: string; created: boolean }>(
       `/api/p/${token.value}/list`,
-      { method: 'POST', body: list ? { list } : {} },
+      { method: 'POST', body: {} },
     );
     // Made here: its visit opens on it (ticket 149).
     await navigateTo(`/listes/${id}${created ? '?visite=secret' : ''}`, {
@@ -73,31 +44,23 @@ const openMine = async (list?: string) => {
   } catch (error) {
     failure.value = error;
     opening.value = false;
-    saving.value = false;
-    choosing.value = false;
   }
 };
 /**
- * My list for the event, or the lists I could give to the one who draws
- * me: then the sheet asks which (V3TirageQuelleListe).
- * @returns Once on a list, or once the sheet is open.
+ * My list for the event if I have one; else a new one is made.
+ * @returns Once on a list.
  */
 const findMine = async () => {
   opening.value = true;
   try {
-    const found = await api<{
-      list: string | null;
-      choices: DrawListChoice[];
-    }>(`/api/p/${token.value}/list`);
+    const found = await api<{ list: string | null }>(
+      `/api/p/${token.value}/list`,
+    );
     if (found.list) {
       await navigateTo(`/listes/${found.list}`, { replace: true });
       return;
     }
-    if (found.choices.length === 0) return openMine();
-    choices.value = found.choices;
-    chosen.value = found.choices[0]?.id ?? NEW_LIST;
-    opening.value = false;
-    choosing.value = true;
+    await openMine();
   } catch (error) {
     failure.value = error;
     opening.value = false;
@@ -106,15 +69,6 @@ const findMine = async () => {
 onMounted(() => {
   if (loggedIn.value) void findMine();
 });
-const onChoose = (value: string) => {
-  saving.value = true;
-  void openMine(value === NEW_LIST ? undefined : value);
-};
-/** The sheet closed without a choice: back to my Secret Santa. */
-const onChoosing = (open: boolean) => {
-  choosing.value = open;
-  if (!open && !saving.value) void navigateTo(back.value, { replace: true });
-};
 
 const email = ref('');
 watch(
@@ -254,14 +208,5 @@ const onSend = () =>
         <p class="text-sm text-toned">{{ t('participant.myList.confirm') }}</p>
       </template>
     </div>
-    <UiChoiceSheet
-      :open="choosing"
-      :title="t('participant.myList.which.title')"
-      :choices="choiceRows"
-      :value="chosen"
-      data-testid="which-list"
-      @update:open="onChoosing"
-      @choose="onChoose"
-    />
   </ParticipantScreen>
 </template>

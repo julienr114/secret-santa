@@ -1,7 +1,7 @@
 // Messages for API failure reasons (statusMessage of createError).
 export default {
   public_stopped:
-    'L’administrateur a arrêté le lien public de cette liste : « Tout le monde » reste fermé.',
+    'L’administrateur a arrêté le lien public de cette liste : « Quiconque a le lien » reste fermé.',
   reason_required: 'Écris la raison : elle est envoyée à l’auteur.',
   last_organiser:
     'Tu es la seule personne à organiser un événement où d’autres participent. Passe l’organisation à quelqu’un d’autre d’abord.',
@@ -38,8 +38,11 @@ export default {
     'Mode anonyme activé : tu ne peux l’offrir que seul, en anonyme. Désactive-le en haut de la liste pour un autre choix.',
   not_claimable: 'Cette personne ne peut pas être reliée à ton compte.',
   already_on_list: 'Cette personne est déjà sur la liste.',
+  already_in_occasion:
+    'Cette personne figure déjà sur une autre liste de cette occasion.',
+  no_occasion: 'Cette liste n’est dans aucune occasion.',
   list_shared:
-    'Cette liste est déjà partagée : elle reste sans personne. Arrête le partage pour la ranger par personne.',
+    'Cette liste est déjà publiée : elle reste sans personne. Remets-la en brouillon pour la ranger par personne.',
   several_people:
     'Il y a plusieurs personnes sur la liste : leurs idées ne peuvent pas être mélangées.',
   list_not_linkable:
@@ -124,8 +127,7 @@ export default {
     'Les inscriptions sont en pause : pas de nouveau compte ni de nouvel événement pour l’instant. Reviens dans quelques jours.',
   already_member:
     'Cette adresse est déjà celle d’un membre de l’événement : la liste lui est ouverte.',
-  list_not_open:
-    'Ta liste n’est pas partagée avec tous les membres de son événement.',
+  list_not_open: 'Ta liste n’est pas publiée pour les membres de son occasion.',
   too_many_members: 'L’événement est complet : 30 membres, c’est le maximum.',
   cannot_disable_self: 'Tu ne peux pas désactiver ton propre compte.',
   account_not_found:

@@ -207,17 +207,23 @@ test('what one writes or ticks arrives at the others by itself', async () => {
   await expect(leo(camille)).toContainText('taille 6 ans');
   await expect(mamie.locator('body')).toContainText('taille 6 ans');
 
-  // Hugo changes the first name of his account: Camille reads it on the
-  // line that says who holds the list with her, without reloading.
+  // Hugo changes the first name of his account: the list says it with its
+  // holders (Camille finds them in « Réglages de la liste », ticket 201).
+  const holderNames = async () =>
+    (
+      (await (
+        await camille.request.get(`/api/lists/${state.listId}`)
+      ).json()) as { holders: { name: string }[] }
+    ).holders.map((holder) => holder.name);
   if (!state.hugo) throw new Error('Hugo is not logged in');
   await state.hugo.request.put('/api/auth/profile', {
     data: { firstName: 'Hugues' },
   });
-  await expect(camille.getByTestId('holders-line')).toContainText('Hugues');
+  await expect.poll(holderNames).toContain('Hugues');
   await state.hugo.request.put('/api/auth/profile', {
     data: { firstName: 'Hugo' },
   });
-  await expect(camille.getByTestId('holders-line')).toContainText('Hugo.');
+  await expect.poll(holderNames).toContain('Hugo');
 
   // « Ceux qui tiennent la liste » says who is there now.
   const holders = await open('camille', `/listes/${state.listId}/teneurs`);

@@ -13,9 +13,8 @@ describe('inviting someone to a list', () => {
     expect(canInviteToList({ manages: true, ownStage: 'party' })).toBe(true);
   });
 
-  it('is not for a draft, a list kept for the one who drew, or a helper', () => {
+  it('is not for a draft, or a helper', () => {
     expect(canInviteToList({ manages: true, ownStage: null })).toBe(false);
-    expect(canInviteToList({ manages: true, ownStage: 'giver' })).toBe(false);
     expect(canInviteToList({ manages: false, ownStage: 'party' })).toBe(false);
   });
 });
@@ -32,9 +31,8 @@ describe('the link of a list makes one come in', () => {
     expect(entersByListLink(arrival)).toBe(true);
   });
 
-  it('never from a draft or a list kept for the one who drew', () => {
+  it('never from a draft', () => {
     expect(entersByListLink({ ...arrival, ownStage: null })).toBe(false);
-    expect(entersByListLink({ ...arrival, ownStage: 'giver' })).toBe(false);
   });
 
   it('never past 30, nor without a session, nor for a member', () => {

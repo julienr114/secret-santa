@@ -1,7 +1,4 @@
-import type {
-  ElsewhereList,
-  SharingOption,
-} from '#server/database/listSharing';
+import type { ElsewhereList } from '#server/database/listSharing';
 import type {
   HolderView,
   IdeaLine,
@@ -13,7 +10,7 @@ import type { Avatar } from '#server/utils/avatars';
 import type { LinePart } from '#shared/utils/lines';
 import type { HolderLevel } from '#server/utils/listAccess';
 import type { MemberRemoval, ShareAsk } from '#server/utils/lists';
-import type { SharingAsk } from '#server/utils/listSharing';
+import type { ListStage } from '#server/utils/listSharing';
 import type { HintAnswer, HintQuestion, HintText } from '#shared/utils/hints';
 import type { ListOrder } from '#shared/utils/reorder';
 import type { FollowChoice, FollowState } from '#server/utils/follows';
@@ -466,77 +463,41 @@ export const useShareListMutation = (id: Id) =>
   );
 
 /**
- * « Qui voit ta liste ? » (tickets 106, 139): the events offered, whether
- * it is public, whether I am on it, and whether « Quelqu'un d'autre » is
- * offered (ticket 117).
+ * Saves who sees a list (ticket 201): nobody, the members of its
+ * occasions, anyone with the link.
+ * @param id - The list.
+ * @returns The mutation.
  */
-export type ListSharing = {
-  options: SharingOption[];
-  isPublic: boolean;
-  onList: boolean;
-  invite: boolean;
-};
-
-export const useListSharingQuery = (
-  id: Id,
-  enabled: MaybeRefOrGetter<boolean>,
-) =>
-  useApiQuery<ListSharing>(
-    () => keys.sharing(toValue(id)),
-    () => `/api/lists/${toValue(id)}/sharing`,
-    enabled,
-  );
-
 export const useSaveSharingMutation = (id: Id) =>
-  useApiMutation<{ ok: true }, SharingAsk>(
+  useApiMutation<{ ok: true }, { stage: ListStage }>(
     (body) => api(`/api/lists/${toValue(id)}/sharing`, { method: 'PUT', body }),
-    () => [...listKeys(toValue(id)), keys.sharing(toValue(id)), keys.home()],
+    () => [...listKeys(toValue(id)), keys.home()],
   );
 
 /**
- * « Lier à un Secret Santa » (tickets 148, 153): the list, to the Secret Santa
- * of an event; linked elsewhere, it moves here.
+ * « Retirer », in « Réglages de la liste »: the list leaves an occasion.
  * @param id - The list.
- * @returns The mutation, with the event of the Secret Santa.
+ * @returns The mutation, with the occasion.
  */
-export const useLinkDrawMutation = (id: Id) =>
+export const useLeaveOccasionMutation = (id: Id) =>
   useApiMutation<{ ok: true }, string>(
     (partyId) =>
-      api(`/api/lists/${toValue(id)}/draw/${partyId}`, { method: 'PUT' }),
-    () => [
-      ...listKeys(toValue(id)),
-      keys.sharing(toValue(id)),
-      keys.home(),
-      ['p'],
-    ],
+      api(`/api/lists/${toValue(id)}/occasions/${partyId}`, {
+        method: 'DELETE',
+      }),
+    () => [...listKeys(toValue(id)), keys.home()],
   );
 
 /**
- * « Délier », and the cross of « Celui qui m'a tiré » (ticket 148).
+ * How many would lose the list with a narrower sharing: members of the
+ * occasions left, and people who ticked a gift.
  * @param id - The list.
- * @returns The mutation, with the event of the Secret Santa.
- */
-export const useUnlinkDrawMutation = (id: Id) =>
-  useApiMutation<{ ok: true }, string>(
-    (partyId) =>
-      api(`/api/lists/${toValue(id)}/draw/${partyId}`, { method: 'DELETE' }),
-    () => [
-      ...listKeys(toValue(id)),
-      keys.sharing(toValue(id)),
-      keys.home(),
-      ['p'],
-    ],
-  );
-
-/**
- * How many who ticked would lose the list with a narrower sharing.
- * @param id - The list.
- * @param ask - The sharing asked for.
- * @returns The count.
+ * @param ask - The state asked, or the occasion to leave.
+ * @returns The counts.
  */
 export const sharingImpact = (
   id: string,
-  ask: SharingAsk & { from?: string[] },
+  ask: { stage: ListStage } | { leave: string },
 ) =>
   api<{ members: number; claimers: number }>(
     `/api/lists/${id}/sharing/impact`,
@@ -547,40 +508,6 @@ export const sharingImpact = (
   );
 
 /** « Ce que j'offre ailleurs » (ticket 106). */
-/** « Inviter quelqu'un » (ticket 117): whether its link lets in, and the
- * places left in its event. */
-export type ListMembers = {
-  partyId: string | null;
-  partyName: string | null;
-  open: boolean;
-  placesLeft: number;
-};
-
-export const useListMembersQuery = (id: Id) =>
-  useApiQuery<ListMembers>(
-    () => keys.listMembers(toValue(id)),
-    () => `/api/lists/${toValue(id)}/members`,
-  );
-
-/** « Par son adresse email »: a member of its event at once, by the list. */
-export const useInviteToListMutation = (id: Id) =>
-  useApiMutation<{ ok: true }, { firstName: string; email: string }>(
-    (body) =>
-      api(`/api/lists/${toValue(id)}/members`, { method: 'POST', body }),
-    () => [keys.listMembers(toValue(id)), keys.sharing(toValue(id))],
-  );
-
-/** « Reprendre ceux d'un autre événement », into the list's event. */
-export const useTakeToListMutation = (id: Id) =>
-  useApiMutation<{ count: number }, string[]>(
-    (personIds) =>
-      api(`/api/lists/${toValue(id)}/members/taken`, {
-        method: 'POST',
-        body: { personIds },
-      }),
-    () => [keys.listMembers(toValue(id)), keys.sharing(toValue(id))],
-  );
-
 /** Coming into the event of a list by its link (ticket 117). */
 export const useJoinByLinkMutation = (token: Token) =>
   useApiMutation<{ ok: true }>(

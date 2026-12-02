@@ -4,6 +4,51 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 ## Ouvertes
 
+**Note de conception pour 201 (en cours), 2 décembre 2026, après le passage du ticket en `en-cours`** — pas une question. Julien : jamais « liste » ni « idée » seules (`vocabulaire.md`, ticket 206). Les maquettes `V3Partage*`, `V3ListeReglages` ont changé en conséquence : le panneau rouvert s'appelle **« Qui la voit ? »** (plus « Qui voit la liste ? ») ; la page s'appelle **« Réglages de la liste de cadeaux »**, fil « Listes de cadeaux · Noël 2026 », dernière ligne **« Supprimer la liste de cadeaux »** ; l'`aria-label` de la roue suit. `listes.md` est à jour.
+
+### Q-075 — Les textes de l'ancien partage qui restent, faute de maquette ou parce que la maquette les garde (ticket 201)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Laissés tels quels, faciles à changer.
+- **Ce qu'on a trouvé** : (1) `Landing` et `LandingDesktop` disent encore « Chacun note ses envies, ses goûts et ses tailles. Pour tout le monde, ou juste pour celui qui l'a tiré. » : le choix « juste celui qui m'a tiré » n'existe plus. Le texte du code suit la maquette. (2) Les emails d'invitation par une liste (« {by} a partagé sa liste « {title} » avec toi », `V3ListePartageEmail`) et la phrase de « Quoi de neuf » (« a partagé sa liste avec toi ») disent « partagé » là où l'écran dit « publier » ; ils n'ont plus d'écran qui les provoque tant que 204 n'est pas fait. (3) La page de présentation et `/ia` disent « listes partagées ». (4) « Pas encore partagée » (`lignes.md`, ligne d'une liste en brouillon) : la spec le garde.
+- **Lecture prise** : rien changé en (1), (2), (4) ; (3) laissé.
+- **Ce que je ferais** : (1) « Chacun note ses envies, ses goûts et ses tailles, pour les membres de l'occasion. » ; (2) « a publié sa liste pour toi » ; (4) « Pas encore publiée ».
+
+### Q-074 — « Une seule liste par personne et par occasion » : ce que le code appelle la même personne (ticket 201)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé avec la lecture ci-dessous.
+- **Ce qu'on a trouvé** : la spec dit « une personne figure dans une seule liste d'un événement » sans dire comment on reconnaît la même personne, ni ce que « un événement » veut dire pour un événement qui revient chaque année.
+- **Lecture prise** : la même personne = la même ligne de « Mes proches » **ou** le même compte (« Moi » d'un compte, ou personne liée à ce compte, d'une autre famille). **Le prénom seul ne suffit pas** (deux « Léo » de deux familles sont deux enfants ; le ticket 203 demande déjà « c'est le même ? » par un panneau). Seules comptent les listes **de la même année** (`listYear`) : sinon « Reprendre ma liste de l'an dernier » serait refusée. Les brouillons comptent : ils sont déjà dans leur occasion. Refus (409 `already_in_occasion`) : « Ajouter quelqu'un » à une liste, « Repartir d'une liste » (la reprise entière est refusée si l'une des personnes l'est), « Ma liste de cadeaux » depuis mon Secret Santa (quand je suis déjà sur une autre liste de l'occasion cette année, qui n'est pas la mienne à ouvrir). La règle « une liste qui entre dans une occasion » est écrite (`listsInTheWayOf` avec `partyId`) et testée, mais **aucun écran ni route n'y fait entrer une liste** tant que 204 n'est pas fait. Rien n'est vérifié par la migration : une personne déjà dans deux listes d'une occasion les garde.
+- **Ce que je ferais** : cette lecture. Si le prénom doit compter, on s'appuie sur le panneau de `Q-070`.
+
+### Q-073 — « Inviter quelqu'un » par une liste n'a plus d'entrée (ticket 201)
+
+- **Pour** : la conception (ticket 204)
+- **Ce qui bloque** : rien.
+- **Ce qu'on a trouvé** : `listes.md` dit « la barre ne se déroule plus, la pastille « Quelqu'un d'autre » n'a plus de place » et « Ce qui suit reste en attendant la maquette ». Sans barre qui se déroule, les écrans « Quelqu'un d'autre » et « Reprendre ceux d'un autre événement » n'ont pas de porte ; les laisser ne mènerait nulle part.
+- **Lecture prise** : les deux écrans sont retirés (`ShareInvite`, `ShareTake`, leurs textes), **l'API reste** (`GET/POST /api/lists/[id]/members`, `POST …/members/taken`, essayée dans `membership.spec.ts`). « Ajouter quelqu'un » de « Membres », ligne « À ma liste de cadeaux », mène à la liste (`/listes/[id]`), dont la barre copie le lien (ce qui fait entrer, « Arriver par le lien »). Les emails d'invitation par une liste restent écrits mais ne partent plus de l'application.
+- **Ce que je ferais** : attendre la maquette de 204.
+
+### Q-072 — La confirmation d'un resserrement et les textes de « Réglages de la liste » n'ont pas de maquette (ticket 201)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé avec la lecture ci-dessous, facile à refaire.
+- **Ce qu'on a trouvé** : `listes.md` garde la confirmation de « Resserrer le partage » (qui perd l'accès, qui a coché) mais la disait « un niveau de la barre » : la barre ne se déroule plus. Les sept maquettes ne la montrent pas, ni les textes de ce qui revient en brouillon ou du lien aux membres, ni « Retirer » sur une ligne.
+- **Les choix** :
+  - A. Comme codé : un second panneau du bas, un seul bouton, fermer annule. Revenir en brouillon : « Revenir en brouillon ? » · « N membres ne verront plus ta liste. M d'entre eux ont coché un cadeau et ne pourront plus l'ouvrir. Leurs cadeaux restent prévus. » · « Revenir en brouillon ». Du lien aux membres : « Réserver la liste aux membres ? » · « M personnes ont coché… » · « Réserver aux membres ». « Retirer » d'une occasion : le texte de `listes.md` (« Retirer « Chez Mamie » ? », « Ses 9 membres… », « Retirer »). Si personne ne perd rien, ça va sans question.
+  - B. Une boîte de dialogue au milieu de l'écran, ou une page.
+- **Ce que je ferais** : A.
+
+### Q-071 — La liste créée depuis « Ma liste de cadeaux » naît en brouillon (ticket 201)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé avec la lecture prudente, une touche pour l'ouvrir.
+- **Ce qu'on a trouvé** : avant, cette liste était créée « réservée à celui qui m'a tiré », sans brouillon entre les deux : ce que j'écrivais était lu tout de suite. Les trois états n'ont plus ce stade ; la décision dit « Ma liste de cadeaux l'ouvre, ou la crée » sans dire dans quel état. Même question pour la première idée écrite depuis l'email de demande d'idées (`first-idea`).
+- **Lecture prise (A)** : la liste naît **en brouillon**, comme toute liste neuve (barre pointillée, « Publier »). Personne, pas même celui qui m'a tiré, ne la lit avant que je publie : rien ne fuit.
+  - B. Elle naît déjà publiée pour les membres de l'occasion : celui qui m'a tiré la lit tout de suite, mais **tous les membres** aussi (ce n'est plus « lui seul »).
+- **Ce que je ferais** : A, avec la visite d'une liste neuve qui dit « Personne ne la voit encore ». Si B, une ligne à changer dans `newListForDraw`.
+
 ### Q-070 — Le panneau « Anaïs, c'est toi ? » n'a pas de maquette (ticket 203)
 
 - **Pour** : la conception

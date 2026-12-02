@@ -310,35 +310,26 @@ const addIdeas = async (
 };
 
 /**
- * Who sees a list (« Qui verra ta liste ? »): events for all their
- * members, events for « Celui qui m'a tiré », and the public.
+ * Who sees a list (ticket 201): the members of its occasions, anyone with
+ * the link, or nobody.
  * @param as - Who manages it.
  * @param listId - The list.
  * @param share - What to tick.
- * @param share.members - Event names, for all their members.
- * @param share.giver - Event names, for the one who drew me.
- * @param share.isPublic - « Tout le monde, avec le lien ».
+ * @param share.members - The members of its occasions see it.
+ * @param share.isPublic - « Quiconque a le lien ».
  * @returns Its link (token).
  */
 const shareList = async (
   as: Call,
   listId: string,
-  share: { members?: string[]; giver?: string[]; isPublic?: boolean },
+  share: { members?: string[]; isPublic?: boolean },
 ): Promise<string> => {
-  const { options } = await as<{ options: { id: string; name: string }[] }>(
-    'GET',
-    `/api/lists/${listId}/sharing`,
-  );
-  const ids = (names: string[] = []) =>
-    names.map((name) => {
-      const found = options.find((option) => option.name === name);
-      if (!found) throw new Error(`« ${name} » n’est pas proposé au partage.`);
-      return found.id;
-    });
   await as('PUT', `/api/lists/${listId}/sharing`, {
-    parties: ids(share.members),
-    givers: ids(share.giver),
-    isPublic: share.isPublic ?? false,
+    stage: share.isPublic
+      ? 'link'
+      : (share.members ?? []).length > 0
+        ? 'members'
+        : 'draft',
   });
   const doc = await as<ListDoc>('GET', `/api/lists/${listId}`);
   return doc.list.shareToken ?? '';

@@ -55,22 +55,34 @@ watch(open, async (isOpen) => {
         v-for="choice in choices"
         :key="choice.value"
         type="button"
-        class="flex min-h-14 w-full items-center gap-3 px-5 text-left text-[17px] not-first:border-t not-first:border-divider disabled:opacity-50"
-        :class="
+        class="flex w-full items-center gap-3.5 px-5 text-left not-first:border-t not-first:border-divider disabled:opacity-50"
+        :class="[
+          choice.hint || choice.lead
+            ? 'min-h-16 text-base'
+            : 'min-h-14 text-[17px]',
           choice.value === props.value
             ? 'font-bold text-primary-ink'
-            : 'font-medium text-default'
-        "
+            : choice.hint || choice.lead
+              ? 'font-semibold text-default'
+              : 'font-medium text-default',
+        ]"
         :aria-current="choice.value === props.value ? 'true' : undefined"
         :disabled="choice.disabled"
         data-testid="choice-row"
         @click="pick(choice)"
       >
-        <span class="flex min-w-0 grow flex-col py-2">
+        <UIcon
+          v-if="choice.lead"
+          :name="choice.lead"
+          class="size-5.5 shrink-0"
+          :class="choice.value === props.value ? 'text-primary' : 'text-toned'"
+          aria-hidden="true"
+        />
+        <span class="flex min-w-0 grow flex-col gap-0.5 py-2">
           <span>{{ choice.label }}</span>
           <span
             v-if="choice.hint"
-            class="text-[13px] leading-[1.4] font-normal text-toned"
+            class="text-sm leading-[1.35] font-normal text-toned"
             >{{ choice.hint }}</span
           >
         </span>

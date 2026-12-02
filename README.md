@@ -1726,6 +1726,8 @@ Décidé par Julien le 18 novembre 2026. Lots 20 à 22 de `docs/refonte/PLAN.md`
 - **Une idée déjà cochée** par quelqu'un peut être corrigée ; la supprimer demande une confirmation.
 - Un document quitté sans nom ni personne n'est pas gardé.
 
+> **Remplacé le 2 décembre 2026 (ticket 201).** Tout ce qui suit sur le partage d'une liste (le bouton, la barre qui se déroule, « Partage par lien », les stades, « Celui qui m'a tiré », « Qui voit ta liste ? ») est de l'histoire. Aujourd'hui, une liste a **trois états** : **Brouillon** (ceux qui la tiennent), **les membres des occasions où elle est**, **quiconque a le lien** (même sans compte). La barre du haut dit l'état ; « Publier » (brouillon) et le texte de la barre (publiée) ouvrent un panneau du bas où toucher une ligne suffit ; resserrer demande confirmation, ouvrir non. La roue, en face de l'icône de la liste, mène à « Réglages de la liste » (`/listes/[id]/reglages` : ceux qui la tiennent, « Elle est visible dans » avec « Retirer », « Changer de lien », « Supprimer la liste »). Une liste est dans une occasion par une ligne de `gift_list_parties` (jamais pour un brouillon) et par `gift_lists.party_id` ; public se lit à `gift_lists.shared_at`. **Une seule liste par personne et par occasion** (même année) : 409 `already_in_occasion`. Celui qui a tiré quelqu'un est membre de l'occasion : il voit sa liste comme les autres. Les colonnes `visibility` et `giver` de `gift_list_parties` ne sont plus lues (migration `0063`). Voir `docs/spec/v3/listes.md` et `docs/decisions/2026-12-02-une-liste-vit-dans-son-evenement.md`.
+
 #### Brouillon, puis partagée : un seul bouton
 
 Tout en haut du document, au-dessus de l'icône, un seul bouton dit l'état et sert à partager.

@@ -4,8 +4,7 @@ import {
   listStage,
   losingClaimers,
   losingMembers,
-  sharingAsk,
-  sharingView,
+  narrows,
   type Audience,
 } from './listSharing';
 
@@ -18,22 +17,29 @@ const audience = (over: Partial<Audience> = {}): Audience => ({
 
 describe('listStage', () => {
   it('says the widest stage that applies', () => {
-    expect(listStage({ isPublic: false, parties: 0, givers: 0 })).toBe('draft');
-    expect(listStage({ isPublic: false, parties: 0, givers: 1 })).toBe('giver');
-    expect(listStage({ isPublic: false, parties: 2, givers: 1 })).toBe(
-      'parties',
-    );
-    expect(listStage({ isPublic: true, parties: 2, givers: 0 })).toBe('public');
+    expect(listStage({ isPublic: false, parties: 0 })).toBe('draft');
+    expect(listStage({ isPublic: false, parties: 2 })).toBe('members');
+    expect(listStage({ isPublic: true, parties: 2 })).toBe('link');
+    expect(listStage({ isPublic: true, parties: 0 })).toBe('link');
   });
 });
 
 describe('linkLetsIn', () => {
-  it('lets someone in once shared with an event, or open to everyone', () => {
+  it('lets someone in once shared with the members, or with anyone', () => {
     expect(linkLetsIn('draft')).toBe(false);
-    // Only those who drew me: they come by their card, not by the link.
-    expect(linkLetsIn('giver')).toBe(false);
-    expect(linkLetsIn('parties')).toBe(true);
-    expect(linkLetsIn('public')).toBe(true);
+    expect(linkLetsIn('members')).toBe(true);
+    expect(linkLetsIn('link')).toBe(true);
+  });
+});
+
+describe('narrows', () => {
+  it('asks only when fewer people would see the list', () => {
+    expect(narrows('members', 'draft')).toBe(true);
+    expect(narrows('link', 'members')).toBe(true);
+    expect(narrows('link', 'draft')).toBe(true);
+    expect(narrows('draft', 'members')).toBe(false);
+    expect(narrows('members', 'link')).toBe(false);
+    expect(narrows('members', 'members')).toBe(false);
   });
 });
 
@@ -83,46 +89,5 @@ describe('losingMembers', () => {
     expect(
       losingMembers(members, ['me@x.fr'], audience({ isPublic: true })),
     ).toBe(0);
-  });
-});
-
-describe('« Qui je veux » (ticket 139)', () => {
-  const options = [
-    { id: 'p1', shared: true, giver: true, drawn: true },
-    { id: 'p2', shared: false, giver: false, drawn: true },
-    { id: 'p3', shared: false, giver: false, drawn: false },
-  ];
-
-  it('shows those who see it, and offers the rest', () => {
-    const view = sharingView(options, { onList: true, invite: true });
-    expect(view.events.map((o) => o.id)).toEqual(['p1']);
-    expect(view.givers.map((o) => o.id)).toEqual(['p1']);
-    expect(view.addEvents.map((o) => o.id)).toEqual(['p2', 'p3']);
-    expect(view.addGiver).toEqual(['p2']);
-    expect(view.someoneElse).toBe(true);
-    expect(view.nobody).toBe(false);
-  });
-
-  it('offers « Celui qui m’a tiré » only to who is on the list', () => {
-    expect(
-      sharingView(options, { onList: false, invite: false }).addGiver,
-    ).toEqual([]);
-  });
-
-  it('knows a list nobody sees', () => {
-    expect(
-      sharingView(
-        options.map((o) => ({ ...o, shared: false, giver: false })),
-        { onList: true, invite: false },
-      ).nobody,
-    ).toBe(true);
-  });
-
-  it('saves the events and « Celui qui m’a tiré » apart', () => {
-    expect(sharingAsk(options, false)).toEqual({
-      parties: ['p1'],
-      givers: ['p1'],
-      isPublic: false,
-    });
   });
 });

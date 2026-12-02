@@ -885,11 +885,15 @@ export const giftListInvites = sqliteTable(
   ],
 );
 
-// The parties a list is in (docs/spec/v3/modele.md), with the same ticks
-// everywhere. In each: seen by the whole party, or only by the one who
-// drew its holder. « Everyone with a link » stays on the list
-// (`share_token`), on top.
-export const LIST_VISIBILITIES = ['party', 'giver'] as const;
+// The parties a list is shared in (docs/spec/v3/modele.md), with the same
+// ticks everywhere: a row means the whole party sees the list. A draft
+// has none (the party it was made for is `gift_lists.party_id`).
+// « Everyone with a link » is on the list (`shared_at`), on top. Since
+// ticket 201 (migration 0063) `visibility` is always `party` and `giver`
+// is never read: « celui qui m'a tiré » is a member like the others. Both
+// columns stay until the code that ran before is gone; a later migration
+// drops them.
+export const LIST_VISIBILITIES = ['party'] as const;
 
 export const giftListParties = sqliteTable(
   'gift_list_parties',
@@ -904,8 +908,7 @@ export const giftListParties = sqliteTable(
     visibility: text('visibility', { enum: LIST_VISIBILITIES })
       .notNull()
       .default('party'),
-    // « Celui qui m'a tiré » (ticket 139): my part of the list serves my
-    // Secret Santa there, with or without all the members.
+    // No longer read (ticket 201), see above.
     giver: integer('giver', { mode: 'boolean' }).notNull().default(false),
     createdAt: text('created_at').notNull(),
   },

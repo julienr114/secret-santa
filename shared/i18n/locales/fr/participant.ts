@@ -1,11 +1,6 @@
 // The participant's side: personal page, journal.
 export default {
   myList: {
-    // « Quelle liste pour ton Secret Santa ? » (ticket 136).
-    which: {
-      title: 'Quelle liste pour ton Secret Santa ?',
-      new: 'Une nouvelle liste',
-    },
     ideaLabel: 'Une idée de cadeau',
     add: 'Ajouter',
     accountNote:
@@ -124,9 +119,8 @@ export default {
       list: {
         none: 'Pas encore écrite',
         draft: 'Brouillon, toi seul la vois',
-        giver: 'Vue seulement par celui qui m’a tiré',
-        parties: 'Vue par les membres de l’événement',
-        public: 'Vue par toute personne qui a le lien',
+        members: 'Vue par les membres',
+        link: 'Vue par quiconque a le lien',
       },
       game: {
         skipped: 'Tu passes ton tour',

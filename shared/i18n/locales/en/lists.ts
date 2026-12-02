@@ -6,7 +6,6 @@ export default {
     untitled: 'Untitled',
   },
   doc: {
-    santa: 'Secret Santa · {name}',
     drag: {
       handle: 'Move: {name}',
       placed: '{name}, position {position} of {count}',
@@ -136,39 +135,32 @@ export default {
   },
   sharing: {
     draft: 'Draft',
-    draftHint: 'Only you see it',
-    public: 'Public',
-    publicHint: 'Anyone with the link sees it',
-    giverHint: 'Only the one who drew you sees it',
-    giversHint: 'Only those who drew you see it',
-    members: {
-      one: '{count} member sees it',
-      other: '{count} members see it',
+    draftHint: 'Nobody sees it yet',
+    publish: 'Publish',
+    publishTitle: 'Publish for…',
+    whoTitle: 'Who sees the list?',
+    nobody: 'Nobody',
+    nobodyHint: 'Draft: only you see it',
+    link: 'Anyone with the link',
+    linkHint: 'Even without an account',
+    seenBy: '{name} sees it',
+    seenByMany: {
+      one: '{count} person sees it',
+      other: '{count} people see it',
     },
-    nobody: 'Nobody else sees it',
-    share: 'Share',
-    edit: 'Edit',
-    close: 'Close',
-    theLink: 'The link',
-    copyLink: 'Copy the link',
-    title: 'Who sees your list?',
-    membersOf: {
+    membersCount: {
       one: '{count} member',
       other: '{count} members',
     },
-    giverSees: 'The one who drew you sees it',
-    chosen: 'Who I want',
-    everyone: 'Everyone',
-    remove: 'Remove {name}',
-    add: 'Add',
-    someoneElse: 'Someone else',
-    open: {
-      title: 'Open to everyone?',
-      body: 'Anyone with the link will be able to see your list and tick a gift, without an account.',
-      bodyChildren:
-        'Anyone with the link will be able to see your list and tick a gift, without an account. They will also see the first names, ages and sizes.',
-      submit: 'Open',
+    publishMembers: {
+      one: 'The only member of {name}',
+      other: 'The {count} members of {name}',
     },
+    people: {
+      one: '{count} person',
+      other: '{count} people',
+    },
+    copyLink: 'Copy the link',
     changeLink: 'Change the link',
     renew: {
       title: 'Change the link?',
@@ -177,7 +169,6 @@ export default {
     },
     narrow: {
       title: 'Remove “{name}”?',
-      everyoneTitle: 'Remove “Everyone”?',
       members: {
         one: 'Its member will no longer see your list.',
         other: 'Its {count} members will no longer see your list.',
@@ -192,6 +183,14 @@ export default {
         other:
           '{count} people ticked a gift and will no longer open the list. Their gifts are still planned.',
       },
+      stageMembers: {
+        one: '{count} member will no longer see your list.',
+        other: '{count} members will no longer see your list.',
+      },
+      toDraft: 'Go back to a draft?',
+      toDraftSubmit: 'Back to draft',
+      toMembers: 'Keep the list for the members?',
+      toMembersSubmit: 'Keep for the members',
       submit: 'Remove',
     },
     closed: {
@@ -201,6 +200,14 @@ export default {
       title: 'This list is not shared with you',
       body: 'Ask the person who sent you the link to open it to you.',
     },
+  },
+  settings: {
+    title: 'List settings',
+    holders: 'Those who hold it',
+    visibleIn: 'It is visible in',
+    remove: 'Remove',
+    removeFrom: 'Remove from “{name}”',
+    changeLinkHint: 'The old one will stop working',
   },
   live: {
     writing: '{name} is writing…',
@@ -347,22 +354,6 @@ export default {
   // 117, V3ListePartageEmail).
   // « Inviter quelqu'un » to see a list (ticket 117, V3ListeInviter):
   // into its event, by it.
-  inviteMembers: {
-    firstName: 'First name',
-    email: 'Email address',
-    hint: 'They get an email in your name, and become a member of “{name}”.',
-    submit: 'Invite',
-    sent: 'Invitation sent',
-    takeTitle: 'Take those of',
-    takeSubmit: {
-      one: 'Invite · {count} person',
-      other: 'Invite · {count} people',
-    },
-    taken: {
-      one: '{count} invitation sent',
-      other: '{count} invitations sent',
-    },
-  },
   sharedEmail: {
     subject: '{by} shared their list “{title}” with you',
     hello: 'Hello,',
@@ -497,14 +488,6 @@ export default {
     },
     none: 'Nothing',
   },
-  link: {
-    action: 'Link to a Secret Santa',
-    intro: 'The one who drew you will see this list to choose your gift.',
-    linkedTo: 'Linked to “{title}”',
-    linked: 'List linked',
-    linkedMoved: 'List linked. “{title}” no longer is.',
-    unlinked: 'List unlinked',
-  },
   tour: {
     of: '{at} of {count}',
     skip: 'Skip',
@@ -512,7 +495,7 @@ export default {
     secret: {
       me: {
         title: 'Your part',
-        body: 'It is linked to your Secret Santa: the one who drew you reads it as soon as you write.',
+        body: 'That’s you on the list. What you write here, the others will see once the list is published.',
       },
       line: {
         title: 'One idea per line',
@@ -520,7 +503,7 @@ export default {
       },
       share: {
         title: 'Who sees it',
-        body: 'For now, the one who drew you, and only them. “Edit” opens it to others.',
+        body: 'For now, nobody. “Publish” opens it to the members of the occasion, or to anyone with the link.',
       },
       name: {
         title: 'The name and the date',
@@ -546,7 +529,7 @@ export default {
       },
       share: {
         title: 'Nobody sees it yet',
-        body: '“Share” chooses who, whenever you want.',
+        body: '“Publish” chooses who, whenever you want.',
       },
     },
     firstLine: {

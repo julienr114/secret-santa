@@ -200,18 +200,18 @@ describe('listArrival', () => {
     holder: false,
     isPublic: false,
     member: false,
-    giver: false,
   };
 
   it('opens to those who hold it, to members where it is shared, to all when public', () => {
     expect(listArrival({ ...nobody, holder: true })).toBe('open');
     expect(listArrival({ ...nobody, member: true })).toBe('open');
-    expect(listArrival({ ...nobody, loggedIn: false, giver: true })).toBe(
-      'open',
-    );
     expect(listArrival({ ...nobody, loggedIn: false, isPublic: true })).toBe(
       'open',
     );
+  });
+
+  it('shows nothing, not even a way in, to someone without an account when it is shared with the members only (ticket 201)', () => {
+    expect(listArrival({ ...nobody, loggedIn: false })).toBe('login');
   });
 
   it('asks to log in first, and closes to an account it is not shared with', () => {

@@ -14,6 +14,8 @@ export type Choice<V> = {
   disabled?: boolean;
   /** An icon at the end of the row. */
   icon?: string;
+  /** An icon at the start of the row (the sheets of who sees a list). */
+  lead?: string;
   /** « En anonyme » (Correction 30): tinted aubergine once chosen. */
   incognito?: boolean;
 };

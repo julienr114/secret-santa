@@ -128,7 +128,6 @@ export const membersExtras = async (
         eq(giftLists.partyId, partyId),
         eq(giftListHolders.accountId, accountId),
         eq(giftListHolders.level, 'manage'),
-        eq(giftListParties.visibility, 'party'),
       ),
     );
   const people =

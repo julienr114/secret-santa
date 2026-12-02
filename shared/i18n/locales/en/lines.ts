@@ -62,7 +62,6 @@ export default {
     empty: 'No ideas yet',
     ideas: { one: '{count} idea', other: '{count} ideas' },
     ticked: { one: '{count} gift ticked', other: '{count} gifts ticked' },
-    giverOnly: 'only the one who drew you sees it',
     alsoOne: 'also: {name}',
     alsoMany: {
       one: 'also in {count} other event',

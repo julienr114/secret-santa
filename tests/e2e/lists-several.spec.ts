@@ -75,8 +75,13 @@ test('invited by address, Hugo holds the list by coming, and manages it', async 
   const camille = await as('camille');
   await camille.goto(`/listes/${state.listId}`);
   await hydrated(camille);
-  // Alone for now: the way to hold it with others.
-  await camille.getByTestId('holders-line').click();
+  // Alone for now: the way to hold it with others, in « Réglages de la
+  // liste » (ticket 201).
+  await camille.getByTestId('list-settings').click();
+  await expect(camille.getByTestId('settings-holders')).toContainText(
+    'Camille',
+  );
+  await camille.getByTestId('settings-holders').click();
   await expect(heading(camille)).toHaveText('Ceux qui tiennent la liste');
   await expect(camille.getByTestId('holder')).toHaveCount(1);
   await expect(camille.getByTestId('holder')).toContainText('C’est toi');
@@ -102,9 +107,10 @@ test('invited by address, Hugo holds the list by coming, and manages it', async 
   await hugo.goto('/');
   await hydrated(hugo);
   await openList(hugo, 'Noël à deux');
-  await expect(hugo.getByTestId('holders-line')).toContainText(
-    'Tu tiens cette liste avec Camille.',
-  );
+  await hugo.getByTestId('list-settings').click();
+  await expect(hugo.getByTestId('settings-holders')).toContainText('Camille');
+  await hugo.goBack();
+  await hydrated(hugo);
   // He ticks in the document, under his own first name.
   const leo = hugo.getByTestId('list-person').filter({ hasText: 'Léo' });
   await leo.getByTestId('holder-box').first().click();
@@ -114,10 +120,9 @@ test('invited by address, Hugo holds the list by coming, and manages it', async 
   await camille.goto(`/listes/${state.listId}`);
   await hydrated(camille);
   await expect(camille.getByTestId('idea-who')).toContainText(['Hugo']);
-  await expect(camille.getByTestId('holders-line')).toContainText(
-    'Tu tiens cette liste avec Hugo.',
-  );
-  await camille.getByTestId('holders-line').click();
+  await camille.getByTestId('list-settings').click();
+  await expect(camille.getByTestId('settings-holders')).toContainText('Hugo');
+  await camille.getByTestId('settings-holders').click();
   await expect(camille.getByTestId('holder')).toHaveCount(2);
   await expect(camille.getByTestId('holder-invite')).toHaveCount(0);
 

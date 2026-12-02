@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { alreadyOnList, doubtAbout, sameFirstName } from './samePerson';
+import {
+  alreadyOnList,
+  doubtAbout,
+  listsInTheWay,
+  sameFirstName,
+  type OccasionList,
+} from './samePerson';
 
 describe('sameFirstName', () => {
   it('ignores case, accents and spaces', () => {
@@ -49,5 +55,60 @@ describe('doubtAbout', () => {
   });
   it('asks nothing for a name nobody has', () => {
     expect(doubtAbout({ firstName: 'Zoé', isSelf: false }, onList)).toBeNull();
+  });
+});
+
+describe('listsInTheWay', () => {
+  const lea = { memberId: 'm-lea', accountId: 'a-lea' };
+  const list = (
+    id: string,
+    over: Partial<OccasionList> = {},
+  ): OccasionList => ({
+    id,
+    year: 2026,
+    partyIds: ['famille'],
+    people: [lea],
+    ...over,
+  });
+
+  it('finds the other list of the occasion that has the same person', () => {
+    expect(listsInTheWay(list('a'), [list('b')])).toEqual(['b']);
+  });
+
+  it('tells the same person by their account, from another family', () => {
+    const other = list('b', {
+      people: [{ memberId: 'm-other', accountId: 'a-lea' }],
+    });
+    expect(listsInTheWay(list('a'), [other])).toEqual(['b']);
+  });
+
+  it('does not tell two people by their first name', () => {
+    const other = list('b', {
+      people: [{ memberId: 'm-other', accountId: null }],
+    });
+    expect(
+      listsInTheWay(
+        list('a', { people: [{ memberId: 'm', accountId: null }] }),
+        [other],
+      ),
+    ).toEqual([]);
+  });
+
+  it('leaves the lists of another occasion, of another year, and itself', () => {
+    expect(
+      listsInTheWay(list('a'), [
+        list('b', { partyIds: ['amis'] }),
+        list('c', { year: 2025 }),
+        list('a'),
+      ]),
+    ).toEqual([]);
+  });
+
+  it('finds a list that shares one occasion among several', () => {
+    expect(
+      listsInTheWay(list('a', { partyIds: ['famille', 'mamie'] }), [
+        list('b', { partyIds: ['mamie'] }),
+      ]),
+    ).toEqual(['b']);
   });
 });

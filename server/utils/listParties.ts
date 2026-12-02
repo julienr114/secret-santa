@@ -5,8 +5,6 @@
 import { categoryOfEmoji, type PartyCategory } from '#shared/utils/categories';
 import { isIsoDay } from './rules';
 
-export type ListVisibility = 'party' | 'giver';
-
 /** What a list says of itself, enough to make its own party. */
 export type ListForParty = {
   title: string;

@@ -107,17 +107,9 @@ test.beforeAll(async ({ playwright, baseURL }) => {
       data: { icon: { emoji: '🎄', color: 'pine' }, party: slug },
     }),
   );
-  const { options } = await ok(
-    await camille().get(`/api/lists/${listId}/sharing`),
-  );
   await ok(
     await camille().put(`/api/lists/${listId}/sharing`, {
-      data: {
-        isPublic: false,
-        parties: options
-          .filter((option: { slug: string }) => option.slug === slug)
-          .map((option: { id: string }) => option.id),
-      },
+      data: { stage: 'members' },
     }),
   );
   const list = await ok(await camille().get(`/api/lists/${listId}`));

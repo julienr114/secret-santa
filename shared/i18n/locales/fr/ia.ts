@@ -90,7 +90,7 @@ export default {
     limitClaim:
       'Pas de coche anonyme, ni pour quelqu’un d’autre, ni de cadeau à plusieurs.',
     limitNever:
-      'Jamais : savoir à qui tu offres, voir une adresse email autre que la tienne, envoyer un email, inviter, partager, lancer un tirage, supprimer une liste, un événement ou un compte.',
+      'Jamais : savoir à qui tu offres, voir une adresse email autre que la tienne, envoyer un email, inviter, publier une liste, lancer un tirage, supprimer une liste, un événement ou un compte.',
     refusals: 'Les refus',
     notFound: 'Ce que l’outil cherche n’existe pas, ou tu ne peux pas le voir.',
     notAllowed: 'Ton IA n’a pas la permission.',

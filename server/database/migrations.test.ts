@@ -17,6 +17,8 @@ const files = readdirSync(DIR)
   .filter((file) => file.endsWith('.sql'))
   .toSorted();
 const V3 = '0034_v3_parties.sql';
+/** Ticket 201: the one who drew is no longer a stage of the sharing of a list. */
+const SHARING_SIMPLE = '0063_v3_list_sharing_simple.sql';
 
 type Row = Record<string, unknown>;
 
@@ -1056,7 +1058,11 @@ INSERT INTO gift_claims (id, list_id, idea_id, account_id, mode, created_at) VAL
   const migrated = () => {
     const db = v2();
     db.exec(cases);
-    files.filter((file) => file >= V3).forEach((file) => apply(db, file));
+    // The switch of the V3 as it was made: the sharing by stages, before
+    // ticket 201 opened it (0063, tried below).
+    files
+      .filter((file) => file >= V3 && file < SHARING_SIMPLE)
+      .forEach((file) => apply(db, file));
     return db;
   };
   const untouched = v2();
@@ -1155,6 +1161,162 @@ describe('0059, a first name for every account', () => {
     db.exec('ROLLBACK');
     expect(all(db, "SELECT first_name FROM accounts WHERE id = 'n2'")).toEqual([
       { first_name: null },
+    ]);
+  });
+});
+
+describe('0063, the sharing of a list in three states (ticket 201)', () => {
+  const SHARING = SHARING_SIMPLE;
+  const before = () => {
+    const db = new DatabaseSync(':memory:');
+    db.exec('PRAGMA foreign_keys = ON');
+    files.filter((file) => file < SHARING).forEach((file) => apply(db, file));
+    return db;
+  };
+  // Every old state of a list: a draft, the members, only the one who drew
+  // (alone, and beside the members), public (alone, and with the one who
+  // drew), kept apart in a party of its own, and a person on two lists of
+  // one event.
+  const DATA = `
+INSERT INTO accounts (id, email, first_name, created_at) VALUES
+  ('ac', 'camille@x.fr', 'Camille', '${NOW}'),
+  ('ah', 'hugo@x.fr', 'Hugo', '${NOW}'),
+  ('al', 'lea@x.fr', 'Léa', '${NOW}');
+INSERT INTO parties (id, slug, name, rules, created_by, created_at, category, from_list) VALUES
+  ('p1', 'famille', 'Famille Camille', '{}', 'ac', '${NOW}', 'christmas', 0),
+  ('p2', 'mamie', 'Chez Mamie', '{}', 'ac', '${NOW}', 'christmas', 0),
+  ('lown', 'liste-own', 'À part', '{}', 'ac', '${NOW}', 'other', 1);
+INSERT INTO persons (id, party_id, first_name, email, active, created_at) VALUES
+  ('c1', 'p1', 'Camille', 'camille@x.fr', 1, '${NOW}'),
+  ('h1', 'p1', 'Hugo', 'hugo@x.fr', 1, '${NOW}'),
+  ('l2', 'p2', 'Léa', 'lea@x.fr', 1, '${NOW}');
+INSERT INTO gift_lists (id, account_id, icon_emoji, icon_color, title, share_token, shared_at, party_id, created_at, updated_at) VALUES
+  ('lD', 'ac', '🎄', 'pine', 'Brouillon', 'tD', NULL, 'p1', '${NOW}', '${NOW}'),
+  ('lM', 'ac', '🎄', 'pine', 'Membres', 'tM', NULL, 'p1', '${NOW}', '${NOW}'),
+  ('lG', 'ac', '🎄', 'pine', 'Celui qui m''a tiré', 'tG', NULL, 'p1', '${NOW}', '${NOW}'),
+  ('lB', 'ac', '🎄', 'pine', 'Les deux', 'tB', NULL, 'p1', '${NOW}', '${NOW}'),
+  ('lP', 'ac', '🎄', 'pine', 'Publique', 'tP', '${NOW}', 'p1', '${NOW}', '${NOW}'),
+  ('lPG', 'ac', '🎄', 'pine', 'Publique et tiré', 'tPG', '${NOW}', 'p1', '${NOW}', '${NOW}'),
+  ('lS', 'ac', '🎄', 'pine', 'À part', 'tS', NULL, 'lown', '${NOW}', '${NOW}'),
+  ('lT', 'ac', '🎄', 'pine', 'Une autre pour la même', 'tT', NULL, 'p1', '${NOW}', '${NOW}');
+INSERT INTO gift_list_holders (id, list_id, account_id, level, created_at) VALUES
+  ('h-D', 'lD', 'ac', 'manage', '${NOW}'), ('h-M', 'lM', 'ac', 'manage', '${NOW}'),
+  ('h-G', 'lG', 'ac', 'manage', '${NOW}'), ('h-B', 'lB', 'ac', 'manage', '${NOW}'),
+  ('h-P', 'lP', 'ac', 'manage', '${NOW}'), ('h-PG', 'lPG', 'ac', 'manage', '${NOW}'),
+  ('h-S', 'lS', 'ac', 'manage', '${NOW}'), ('h-T', 'lT', 'ac', 'manage', '${NOW}');
+INSERT INTO family_members (id, account_id, first_name, avatar_emoji, avatar_color, is_self, created_at) VALUES
+  ('fc', 'ac', 'Camille', '🦌', 'pine', 1, '${NOW}');
+INSERT INTO gift_list_people (id, list_id, member_id, position) VALUES
+  ('p-G', 'lG', 'fc', 0), ('p-T', 'lT', 'fc', 0), ('p-M', 'lM', 'fc', 0);
+INSERT INTO gift_list_ideas (id, list_id, list_person_id, text, position, created_at) VALUES
+  ('i-G', 'lG', 'p-G', 'Un livre', 0, '${NOW}'),
+  ('i-M', 'lM', 'p-M', 'Un vélo', 0, '${NOW}');
+INSERT INTO gift_claims (id, list_id, idea_id, account_id, mode, created_at) VALUES
+  ('k-M', 'lM', 'i-M', 'ah', 'alone', '${NOW}');
+INSERT INTO gift_list_parties (id, list_id, party_id, visibility, giver, created_at) VALUES
+  ('r-M', 'lM', 'p1', 'party', 0, '${NOW}'),
+  ('r-G', 'lG', 'p1', 'giver', 1, '${NOW}'),
+  ('r-B1', 'lB', 'p1', 'party', 1, '${NOW}'),
+  ('r-B2', 'lB', 'p2', 'giver', 1, '${NOW}'),
+  ('r-PG', 'lPG', 'p1', 'giver', 1, '${NOW}'),
+  ('r-S', 'lS', 'lown', 'party', 0, '${NOW}');
+`;
+  const migrated = () => {
+    const db = before();
+    db.exec(DATA);
+    db.exec('BEGIN');
+    db.exec(readFileSync(join(DIR, SHARING), 'utf8'));
+    db.exec('COMMIT');
+    return db;
+  };
+  /** Who sees a list through its events, by the rule of the code: an active member of an event it is in. */
+  const SEEN = `SELECT DISTINCT a.id AS account, r.list_id AS list FROM gift_list_parties r JOIN persons p ON p.party_id = r.party_id AND p.active = 1 JOIN accounts a ON a.email = p.email ORDER BY a.id, r.list_id`;
+
+  it('opens to the members what only the one who drew saw, and nothing else changes', () => {
+    const db = before();
+    db.exec(DATA);
+    const seenBefore = all(
+      db,
+      `SELECT a.id AS account, r.list_id AS list FROM gift_list_parties r JOIN persons p ON p.party_id = r.party_id AND p.active = 1 JOIN accounts a ON a.email = p.email WHERE r.visibility = 'party' ORDER BY a.id, r.list_id`,
+    );
+    const after = migrated();
+    const seenAfter = all(after, SEEN);
+    // Nobody who saw a list loses it.
+    seenBefore.forEach((row) => expect(seenAfter).toContainEqual(row));
+    // The lists that only the one who drew saw are seen by the members of
+    // their event: Camille and Hugo in « Famille Camille », Léa in
+    // « Chez Mamie » for the one shared there.
+    expect(seenAfter).toContainEqual({ account: 'ah', list: 'lG' });
+    expect(seenAfter).toContainEqual({ account: 'ah', list: 'lB' });
+    expect(seenAfter).toContainEqual({ account: 'al', list: 'lB' });
+    expect(seenAfter).toContainEqual({ account: 'ah', list: 'lPG' });
+  });
+
+  it('leaves no stage of the one who drew', () => {
+    const db = migrated();
+    expect(
+      all(
+        db,
+        "SELECT id FROM gift_list_parties WHERE visibility <> 'party' OR giver <> 0",
+      ),
+    ).toEqual([]);
+  });
+
+  it('keeps every list, idea, tick and link, a draft a draft, a public list public', () => {
+    const db = migrated();
+    expect(all(db, 'SELECT count(*) AS n FROM gift_lists')).toEqual([{ n: 8 }]);
+    expect(all(db, 'SELECT count(*) AS n FROM gift_list_ideas')).toEqual([
+      { n: 2 },
+    ]);
+    expect(all(db, 'SELECT count(*) AS n FROM gift_claims')).toEqual([
+      { n: 1 },
+    ]);
+    expect(all(db, 'SELECT count(*) AS n FROM gift_list_parties')).toEqual([
+      { n: 6 },
+    ]);
+    expect(
+      all(
+        db,
+        'SELECT id FROM gift_lists WHERE shared_at IS NOT NULL ORDER BY id',
+      ),
+    ).toEqual([{ id: 'lP' }, { id: 'lPG' }]);
+    expect(
+      all(
+        db,
+        "SELECT share_token FROM gift_lists WHERE id IN ('lP', 'lM') ORDER BY id",
+      ),
+    ).toEqual([{ share_token: 'tM' }, { share_token: 'tP' }]);
+    // The draft is in no event but the one it was made for: no row.
+    expect(
+      all(db, "SELECT id FROM gift_list_parties WHERE list_id = 'lD'"),
+    ).toEqual([]);
+    expect(all(db, 'PRAGMA foreign_key_check')).toEqual([]);
+  });
+
+  it('keeps a person on two lists of one event on both', () => {
+    const db = migrated();
+    expect(
+      all(
+        db,
+        "SELECT list_id FROM gift_list_people WHERE member_id = 'fc' ORDER BY list_id",
+      ),
+    ).toEqual([{ list_id: 'lG' }, { list_id: 'lM' }, { list_id: 'lT' }]);
+  });
+
+  it('matches the Drizzle snapshot of the table', () => {
+    const db = migrated();
+    expect(
+      all(
+        db,
+        "SELECT name FROM pragma_table_info('gift_list_parties') ORDER BY cid",
+      ).map((row) => row.name),
+    ).toEqual([
+      'id',
+      'list_id',
+      'party_id',
+      'visibility',
+      'created_at',
+      'giver',
     ]);
   });
 });

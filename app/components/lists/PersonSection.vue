@@ -38,13 +38,6 @@ const props = defineProps<{
    * at the edge.
    */
   single?: boolean;
-  /**
-   * « Secret Santa · Famille Camille » under my own name (tickets 136,
-   * 148, V3ListeSecret): a pill that opens the sheet of the link.
-   */
-  santas?: ListDocument['santas'];
-  /** What « Lier à un Secret Santa » offers, in my menu (tickets 148, 153). */
-  linkable?: ListDocument['linkable'];
   /** Whether I manage the list. */
   manages?: boolean;
   /** My name and my pill, a step of the visit (ticket 149). */
@@ -240,17 +233,6 @@ const planned = computed(
     props.person.ideas.filter((idea) => idea.view.kind !== 'free').length +
     props.person.offList.length,
 );
-/**
- * « Lier à un Secret Santa » (tickets 153, 155): in my part, while one of
- * my Secret Santa of the year, drawn, is not linked to this list (linked
- * to another, it moves here: docs/spec/v3/listes.md, « Lier et délier »);
- * it opens the sheet of ListsDrawLink.
- */
-const drawLink = ref<{ ask: () => void } | null>(null);
-const canLink = computed(
-  () =>
-    member.value.isSelf && props.manages && (props.linkable ?? []).length > 0,
-);
 const menuOpen = ref(false);
 const confirming = ref(false);
 watch(menuOpen, (open) => {
@@ -283,15 +265,6 @@ const menu = computed(() =>
             icon: 'i-lucide-user',
             to: `/famille/${member.value.id}?liste=${props.listId}&place=${props.person.id}`,
           },
-          ...(canLink.value
-            ? [
-                {
-                  label: t('lists.link.action'),
-                  icon: 'i-lucide-mail',
-                  onSelect: () => drawLink.value?.ask(),
-                },
-              ]
-            : []),
           // The same as dragging, without dragging.
           ...(drag && !props.first
             ? [
@@ -433,14 +406,6 @@ const explained = ref<string | null>(null);
           <p v-if="details" class="text-sm leading-[1.4] text-toned">
             {{ details }}
           </p>
-          <ListsDrawLink
-            v-if="member.isSelf"
-            ref="drawLink"
-            :list-id="listId"
-            :santas="santas ?? []"
-            :linkable="linkable ?? []"
-            :manages="manages"
-          />
         </div>
         <UDropdownMenu
           v-model:open="menuOpen"

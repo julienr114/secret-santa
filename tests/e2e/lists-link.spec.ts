@@ -253,7 +253,7 @@ test('no longer public: the link says nothing of the list, the ticks stay', asyn
   await apiLogin(holder, HOLDER);
   await ok(
     await holder.put(`/api/lists/${state.listId}/sharing`, {
-      data: { parties: [], isPublic: false },
+      data: { stage: 'draft' },
     }),
   );
   // Logged out: log in first, if it was shared with you (V3ListeFermee).
@@ -285,7 +285,7 @@ test('no longer public: the link says nothing of the list, the ticks stay', asyn
   // Public again: the same link, and what was ticked is still there.
   await ok(
     await holder.put(`/api/lists/${state.listId}/sharing`, {
-      data: { parties: [], isPublic: true },
+      data: { stage: 'link' },
     }),
   );
   await holder.dispose();

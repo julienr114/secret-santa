@@ -61,9 +61,9 @@ export const memberNotes = (
   ];
 };
 
-/** The stage of a list in its own event: for all its members, for the
- * one who drew, or not shared there. */
-export type OwnStage = 'party' | 'giver' | null;
+/** The stage of a list in its own event: for all its members, or not
+ * shared there. */
+export type OwnStage = 'party' | null;
 
 /**
  * Whether the one who holds a list may make someone come into its event
@@ -83,8 +83,8 @@ export const canInviteToList = (list: {
  * Whether opening the link of a list makes one a member of its event
  * (docs/spec/v3/listes.md, « Arriver par le lien »): logged in, not in
  * already, the list shared with all the members of its own event, and a
- * place left before 30. A draft, a list kept for the one who drew, or one
- * shared only in other events makes nobody come in.
+ * place left before 30. A draft, or a list shared only in other events,
+ * makes nobody come in.
  * @param arrival - Who arrives, and the list.
  * @param arrival.loggedIn - Whether they have a session.
  * @param arrival.ownStage - The list's stage in its own event.

@@ -65,7 +65,6 @@ export default {
       one: '{count} Geschenk abgehakt',
       other: '{count} Geschenke abgehakt',
     },
-    giverOnly: 'nur wer dich gezogen hat, sieht sie',
     alsoOne: 'auch: {name}',
     alsoMany: {
       one: 'auch in {count} weiteren Event',

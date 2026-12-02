@@ -60,7 +60,7 @@ export default {
       },
       list: {
         title: 'Your gift list',
-        text: 'Seen by the people you choose. If you open it to everyone, by anyone with the link.',
+        text: 'Seen by you alone while it is a draft. Published, by the members of its occasions, or by anyone with the link if you choose so.',
       },
       ticks: {
         title: 'What you tick on other people’s lists',

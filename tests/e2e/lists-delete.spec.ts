@@ -70,8 +70,9 @@ test('a list is deleted on purpose, after reading what is lost', async ({
   // A shared list never goes by the way an empty document does.
   expect((await api.delete(`/api/lists/${id}`)).status()).toBe(409);
 
-  // The red line, then the page that says what is lost.
-  await page.goto(`/listes/${id}`);
+  // The red line, in « Réglages de la liste » (ticket 201), then the page
+  // that says what is lost.
+  await page.goto(`/listes/${id}/reglages`);
   await hydrated(page);
   await page.getByTestId('list-remove').click();
   await expect(heading(page)).toHaveText('Supprimer « Noël à effacer » ?');

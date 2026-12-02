@@ -24,29 +24,21 @@ Règle : une ligne s'ajoute ici dès qu'un écran codé s'écarte d'une maquette
 | `V3QuoiDeNeuf` | La section d'une liste hors de mes événements a la tuile de la catégorie « Autre ». | Seul |
 | `CreateSheet` | « Créer » ne change pas : ses événements gardent leur carré teinté (ticket 143). | Ticket 143 |
 
-## « Qui voit ta liste ? », deux choix, et la barre en plus petit (V3, tickets 139 et 141)
+## Le partage d'une liste, le plus simple possible (V3, ticket 201)
+
+Les anciennes sections de ce fichier sur « Qui voit ta liste ? » à deux choix, la barre qui se déroule et ses niveaux (tickets 135, 138, 139 et 141) sont parties avec ces écrans.
 
 | Maquette | Ce que fait le code | Décidé par |
 |---|---|---|
-| `V3ListeQuiModifier`, `V3ListeQuiAjouter` | Les lignes des événements sont dans l'ordre de leurs noms ; la phrase de la barre repliée les nomme dans l'ordre où la liste y a été partagée. | Seul |
-| `V3ListeQuiAjouter`, `V3ListeQuiSecret` | Une pastille « Secret Santa · … » par Secret Santa où je participe et qui n'est pas lié (ticket 157) ; son nom est celui de la pastille sous mon prénom et du panneau du lien (`invitePlace`). Ajouter ou retirer un Secret Santa ne demande jamais : personne ne perd l'accès qu'il avait par l'événement. Lié à plusieurs Secret Santa et à rien d'autre, la barre repliée nomme leurs événements dans l'ordre où ils ont été liés. | Seul |
-| `V3ListeQuiRetirer`, `V3ListeQuiOuvrir`, `V3ListeLienChanger` | Revenir de « Tout le monde » à « Qui je veux » quand quelqu'un a coché pose la même question, un niveau plus loin, titrée « Retirer « Tout le monde » ? » (la spec ne donne que son texte). Une confirmation, comme « Quelqu'un d'autre », a son adresse (`?partage=confirmer`) ; ouverte directement, l'adresse mène au premier niveau. | Seul |
-| `V3ListeInviter`, `V3ListeInviterEmail` | À 30 membres, le niveau dit « L'événement est complet » à la place des champs. Une erreur de l'envoi s'affiche sous le texte, avant « Inviter ». | Seul |
-| `V3ListeInviterReprendre` | Ne sont proposés que les événements que j'organise, comme au ticket 117 ; une pastille choisie coche d'office ses membres qui ont une adresse. | Seul |
-| `V3ListeInviteEnvoyee` | Après « Inviter », « Ajouter » est replié et le clavier se ferme, pour que le message reste en bas de l'écran. | Seul |
-| `FeteMembres` (« À ma liste ») | Mène à la liste, la barre déroulée sur « Quelqu'un d'autre » (`?partage=inviter`). | Seul |
-
-## La barre déroulée passe par-dessus la liste (V3, ticket 138)
-
-| Maquette | Ce que fait le code | Décidé par |
-|---|---|---|
-| Toutes les déroulées | Toucher en dehors de la barre la replie et ne fait que cela : ce qui était sous le doigt n'est ni pressé ni sélectionné (la barre du haut et celle du bas comprises). Le focus revient au bouton, comme avec « Fermer ». | Seul |
-
-## La barre d'une liste se déroule (V3, ticket 135)
-
-| Maquette | Ce que fait le code | Décidé par |
-|---|---|---|
-| Toutes les déroulées | Échap replie la barre sans rien changer, comme « Fermer », d'où que l'on soit. Pendant le chargement de « Qui voit ta liste ? », un squelette sous son titre. | Seul |
+| `V3PartageBrouillon` | Le bord en pointillés est `border-2 border-dashed border-accented` (le jeton gris le plus proche du `#9d909a` de la maquette). Une liste faite pour aucune occasion (créée par « Créer une liste » sans occasion, ou dont on a retiré toutes les occasions) n'a, sous « Publier », que la ligne du lien : la maquette ne montre pas ce cas. | Seul |
+| `V3PartagePublier`, `V3PartageQui` | `UiChoiceSheet` a une icône **au début** de la ligne (`lead`, 22 px, rouge quand c'est la ligne choisie) ; une ligne avec description ou icône fait 64 px (la maquette), 56 px sans (la langue, ticket 193), le libellé en 16 px et la description en 14 px. Quand la liste est dans plusieurs occasions, la ligne dit « Famille Camille et Chez Mamie » et « 21 personnes » (maquette `V3PartageQui`) ; dans une seule, « Les 12 membres de Famille Camille » ou « Le seul membre de … ». | Seul |
+| `V3PartageMembres`, `V3PartageDeux` | « 12 membres » est le nombre de membres actifs de l'occasion, celui de la ligne du panneau ; avec plusieurs occasions, « 21 personnes la voient » compte chacun une fois, ceux qui tiennent la liste exceptés (`membersSeeing`). | Seul |
+| (aucune) | **La confirmation d'un resserrement** (revenir en brouillon, du lien aux membres, « Retirer » d'une occasion) est un second panneau du bas (`ListsConfirmSheet`), un seul bouton, fermer annule : la barre ne se déroule plus, le « niveau de la barre » de `listes.md` n'a plus de place. Textes écrits en codant, à relire : « Revenir en brouillon ? », « Réserver la liste aux membres ? », « N membres ne verront plus ta liste » (Q-072). | Seul |
+| `V3ListeReglages` | La page est `/listes/[id]/reglages`, pour ceux qui gèrent la liste ; la roue est `settings` de Lucide dans un bouton de 44 px, en face de l'icône. « Elle est visible dans » n'est montrée que si la liste est publiée dans au moins une occasion. « Changer de lien » n'est montré que si le lien fait entrer quelqu'un (pas un brouillon). Ses lignes « Ceux qui la tiennent » et « Supprimer la liste » mènent aux pages qui existaient. « Retirer » est un bouton rouge de 44 px, sans la flèche des autres lignes. | Seul |
+| `V3PartageBrouillon` | La ligne « Ceux qui tiennent la liste » sous la barre disparaît pour ceux qui gèrent la liste (elle est dans les réglages) ; celui qui « aide à écrire », qui n'a pas de roue, la garde. | Seul |
+| `V3PartageLien` | « Quiconque a le lien » ne demande plus de confirmation à l'ouverture (« Ouvrir ne demande rien »), pas même quand la liste a des personnes sans compte : « Elle y verra aussi les prénoms, âges et tailles » n'est plus dit. | `listes.md` |
+| `V3PartageQui` (lien arrêté par l'administrateur) | La maquette n'a pas ce cas : la ligne « Quiconque a le lien » est grisée, et la phrase rouge sous le nom de la barre (« Lien public arrêté ») ouvre un panneau « Arrêté par l'administrateur » avec la raison et « Règles d'usage » / « Contester ». | Seul |
+| `FeteMembres` (« À ma liste ») | Mène à la liste (`/listes/[id]`), dont la barre copie le lien : le niveau « Quelqu'un d'autre » n'existe plus. Les écrans d'invitation par une liste (`V3ListeInviter*`) attendent le ticket 204 ; l'API (`/api/lists/[id]/members`) reste. | Seul |
 
 ## On entre par un Secret Santa ou par une liste (V3, ticket 117)
 
@@ -56,7 +48,6 @@ Règle : une ligne s'ajoute ici dès qu'un écran codé s'écarte d'une maquette
 | `V3FeteMembresComplet` | À 30 membres, l'état remplace la ligne « Ajouter quelqu'un » (ticket 158) : le lien du Secret Santa s'ouvre depuis sa page. | Seul |
 | `V3FeteMembresReprendre` | Le contexte au-dessus du titre est le fil de l'écran (le nom de l'événement, sans emoji). Une pastille choisie a l'anneau rouge des pastilles de l'application, pas le fond vert. Ne sont proposés que les événements que j'organise (leurs adresses ne sont lues que par leurs organisateurs), jamais celui où l'on ajoute, ni quelqu'un qui y est déjà par son adresse ; sans personne de nouveau, « Personne de nouveau à ajouter ». | Seul |
 | `V3FeteNouvelle` | « Continuer » crée l'événement et mène droit au Secret Santa ou à la liste : plus d'étape « Qui en fait partie ? ». | Julien (décision du 21 novembre 2026) |
-| `V3ListeQui`, `V3ListeQuiModifier` | « Quelqu'un d'autre » n'est proposé qu'une fois la liste partagée avec les membres de son événement : ni sur un brouillon, ni sur une liste réservée à celui qui a tiré (`listes.md`). Une adresse déjà membre de l'événement est refusée : « la liste lui est ouverte ». | Seul (`listes.md`) |
 | `V3ListePartageEmail` | Comme les autres emails : le lien est écrit en entier sous « Voir la liste : » (pas de bouton), et le pied n'a pas encore « Ne plus recevoir d'emails », « Signaler » ni « Ce que l'application fait de tes données » (tickets 130 et 132). | Seul (les autres emails) |
 | `V3ListeFermee`, `V3ListeFermeeConnecte` | Connecté, quand le lien fait entrer dans l'événement de la liste, la page montre le squelette de la liste le temps d'y entrer, puis la liste. | Seul |
 | `V3FeteRejoindre` | Pendant qu'elle charge, la page du lien d'un Secret Santa montre un squelette à sa forme (le titre, une carte) au lieu d'un bloc gris (noté par le ticket 114). | Seul (`regles-d-ecran.md`) |

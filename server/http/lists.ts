@@ -34,16 +34,12 @@ import { loadYears, timelineOf } from '#server/database/years';
 import { avatarOf, type Avatar } from '#server/utils/avatars';
 import { findAccountById } from '#server/database/accounts';
 import {
-  linkChoicesOf,
-  santaLinesOf,
-  type LinkChoice,
-  type SantaLine,
-} from '#server/database/drawLists';
-import {
   accountsWhereShared,
+  listsInTheWayOf,
   membersSeeing,
   memberWhereShared,
-  sharedEventsOf,
+  occasionsOf,
+  type Occasion,
 } from '#server/database/listSharing';
 import { listStage, type ListStage } from '#server/utils/listSharing';
 import { requireAccount } from '#server/http/auth';
@@ -434,7 +430,7 @@ export type ListDocument = {
   holders: HolderView[];
   /** The one looking manages the list: shares, invites, deletes. */
   manages: boolean;
-  /** What its top bar says of its sharing (ticket 106). */
+  /** What its top bar says of its sharing (tickets 106, 201). */
   sharing: SharingSummary;
   /**
    * The list it was taken from, while it is a draft: its title, or, taken from the year before
@@ -446,17 +442,6 @@ export type ListDocument = {
   } | null;
   /** The band of a list of a year over (ticket 119), or null. */
   past: PastListBand | null;
-  /**
-   * « Secret Santa · Famille Camille » under my own name (tickets 136,
-   * 148, V3ListeSecret): one per Secret Santa where I take part whose
-   * event the list is linked to, each leading to my page there.
-   */
-  santas: SantaLine[];
-  /**
-   * What « Lier à mon Secret Santa » offers under my name (ticket 148),
-   * for one who manages the list and figures on it: empty otherwise.
-   */
-  linkable: LinkChoice[];
   /**
    * What the one looking has seen of the visit of a new list (ticket
    * 149), on any device: the visit, and the note on the first line.
@@ -470,53 +455,49 @@ export type ListDocument = {
   candidates: Candidate[];
 };
 
-/**
- * The document of a list for one of those who hold it.
- * @param db - The database.
- * @param list - The list.
- * @param accountId - The holder looking.
- * @returns What the screen shows.
- */
 /** The stage of a list's sharing, as its top bar says it. */
 export type SharingSummary = {
   stage: ListStage;
-  /** The events it is shared in, all members or the one who drew. */
-  events: string[];
-  /** How many members of these events see it, its holders aside. */
+  /**
+   * The occasions it is in: shared there (its members see it) or the one
+   * it was made for while a draft.
+   */
+  occasions: Occasion[];
+  /**
+   * How many people see it, or would see it once published: the active
+   * members of its occasions, once each, its holders aside.
+   */
   members: number;
   /**
    * The administrator stopped its public link (ticket 132): why, and the
-   * rule it broke. « Tout le monde » stays closed.
+   * rule it broke. « Quiconque a le lien » stays closed.
    */
   stopped: { reason: string; rule: string } | null;
 };
 
 /**
  * What the top bar of a list says of its sharing (docs/spec/v3/listes.md,
- * « La barre du haut d'une liste »).
+ * « Le partage d'une liste, le plus simple possible »).
  * @param db - The database.
  * @param list - The list.
  * @param holders - Those who hold it.
- * @returns The stage, the events and how many see it.
+ * @returns The stage, the occasions and how many see it.
  */
 const sharingSummary = async (
   db: Db,
   list: GiftListRow,
   holders: readonly { email: string }[],
 ): Promise<SharingSummary> => {
-  const events = await sharedEventsOf(db, list.id);
-  const all = events.filter((row) => row.visibility === 'party');
-  const stage = listStage({
-    isPublic: list.sharedAt !== null,
-    parties: all.length,
-    givers: events.length - all.length,
-  });
+  const occasions = await occasionsOf(db, list);
   return {
-    stage,
-    events: (stage === 'giver' ? events : all).map((row) => row.name),
+    stage: listStage({
+      isPublic: list.sharedAt !== null,
+      parties: occasions.filter((one) => one.shared).length,
+    }),
+    occasions,
     members: await membersSeeing(
       db,
-      all.map((row) => row.id),
+      occasions.map((one) => one.id),
       holders.map((holder) => holder.email),
     ),
     stopped: list.publicStoppedAt
@@ -604,7 +585,6 @@ export const pastBandOf = async (
       holder: false,
       isPublic: one.sharedAt !== null,
       member: account ? await memberWhereShared(db, one.id, account) : false,
-      giver: false,
     });
     return arrival === 'open' && one.shareToken ? `/l/${one.shareToken}` : null;
   };
@@ -626,7 +606,6 @@ export const listDocument = async (
   db: Db,
   list: GiftListRow,
   accountId: string,
-  dataKey: CryptoKey,
 ): Promise<ListDocument> => {
   const viewer: Viewer = { accountId, role: 'holder' };
   const people = (await peopleOfLists(db, [list.id])).get(list.id) ?? [];
@@ -677,13 +656,6 @@ export const listDocument = async (
         ? await resumedFromOf(db, list, list.carriedFrom)
         : null,
     past: await pastBandOf(db, list, accountId),
-    ...(await mySantaLines(
-      db,
-      list.id,
-      people,
-      { id: accountId, manages },
-      dataKey,
-    )),
     candidates: await candidatesOf(db, list.id, accountId, holders, claims),
     tours: await toursOf(db, accountId),
   };
@@ -700,38 +672,6 @@ const toursOf = async (db: Db, accountId: string) => {
   return {
     visit: account?.listTourSeen ?? true,
     firstLine: account?.firstLineNoteSeen ?? true,
-  };
-};
-
-/**
- * The Secret Santa under my name on a list, when I figure on it (tickets
- * 136, 148): those it is linked to, and those it may be linked to when I
- * manage it; none otherwise.
- * @param db - The database.
- * @param listId - The list.
- * @param people - Its people.
- * @param viewer - The holder looking.
- * @param viewer.id - Their account.
- * @param viewer.manages - Whether they manage the list.
- * @param dataKey - The key of the personal links.
- * @returns The pills and the choices of « Lier ».
- */
-const mySantaLines = async (
-  db: Db,
-  listId: string,
-  people: readonly ListPerson[],
-  viewer: { id: string; manages: boolean },
-  dataKey: CryptoKey,
-): Promise<{ santas: SantaLine[]; linkable: LinkChoice[] }> => {
-  const none = { santas: [], linkable: [] };
-  if (!people.some((person) => person.member.accountId === viewer.id)) {
-    return none;
-  }
-  const account = await findAccountById(db, viewer.id);
-  if (!account) return none;
-  return {
-    santas: await santaLinesOf(db, listId, account, dataKey),
-    linkable: viewer.manages ? await linkChoicesOf(db, listId, account) : [],
   };
 };
 
@@ -769,6 +709,41 @@ export const candidatesOf = async (
     })),
     written: await writtenGiversOf(db, listId),
   });
+};
+
+/**
+ * Whether taking up an old list would put on this one a person who is on
+ * another list of its occasions the same year (« Une seule liste par
+ * personne et par occasion », ticket 201).
+ * @param db - The database.
+ * @param list - The new list.
+ * @param source - The old list.
+ * @returns True when one of the people would be twice in an occasion.
+ */
+export const resumeInTheWay = async (
+  db: Db,
+  list: GiftListRow,
+  source: GiftListRow,
+): Promise<boolean> => {
+  const [there, taken] = await Promise.all([
+    peopleOfLists(db, [list.id]),
+    peopleOfLists(db, [source.id]),
+  ]);
+  const onList = new Set((there.get(list.id) ?? []).map((p) => p.member.id));
+  const added = (taken.get(source.id) ?? []).filter(
+    (p) => !p.member.placeholder && !onList.has(p.member.id),
+  );
+  const found = await Promise.all(
+    added.map(
+      async (p) =>
+        (
+          await listsInTheWayOf(db, list, {
+            person: { memberId: p.member.id, accountId: p.member.accountId },
+          })
+        ).length > 0,
+    ),
+  );
+  return found.some(Boolean);
 };
 
 /** A list as those who open its link see it. */

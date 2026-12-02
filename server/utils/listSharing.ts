@@ -1,38 +1,48 @@
-// The sharing of a list by stages (docs/spec/v3/listes.md, ticket 106).
+// The sharing of a list, in three states (docs/spec/v3/listes.md, « Le
+// partage d'une liste, le plus simple possible », ticket 201): a draft,
+// the members of the occasions the list is in, anyone with the link.
 // Pure.
 
-/** What the top bar of a list says of its sharing. */
-export type ListStage = 'draft' | 'giver' | 'parties' | 'public';
+/** What a list's top bar says of its sharing. */
+export type ListStage = 'draft' | 'members' | 'link';
+
+/** The states a holder chooses among, from the narrowest to the widest. */
+export const LIST_STAGES = ['draft', 'members', 'link'] as const;
 
 /**
  * The stage a list's top bar shows: the widest that applies.
  * @param list - What its sharing holds.
  * @param list.isPublic - Whether anyone with the link gets in.
- * @param list.parties - The events whose members all see it.
- * @param list.givers - The events where only the one who drew its holder
- * sees it.
+ * @param list.parties - The occasions whose members all see it.
  * @returns The stage.
  */
 export const listStage = (list: {
   isPublic: boolean;
   parties: number;
-  givers: number;
 }): ListStage => {
-  if (list.isPublic) return 'public';
-  if (list.parties > 0) return 'parties';
-  return list.givers > 0 ? 'giver' : 'draft';
+  if (list.isPublic) return 'link';
+  return list.parties > 0 ? 'members' : 'draft';
 };
 
 /**
- * Whether the link of a list lets anyone in (ticket 157): shared with an
- * event at least, or open to everyone. Only then does its bar show the
- * address and « Copier le lien », and « Changer de lien »; a draft, or a
- * list only those who drew me see, has neither.
+ * Whether the link of a list lets anyone in: not on a draft, which shows
+ * nothing, but on a list shared with the members or with anyone. Only
+ * then does its bar show « Copier le lien », and « Réglages de la liste »
+ * « Changer de lien ».
  * @param stage - The stage of its sharing.
  * @returns Whether the link lets someone in.
  */
-export const linkLetsIn = (stage: ListStage): boolean =>
-  stage === 'parties' || stage === 'public';
+export const linkLetsIn = (stage: ListStage): boolean => stage !== 'draft';
+
+/**
+ * Whether a change of stage narrows who sees the list (« Resserrer le
+ * partage »): it asks first. Opening it asks nothing.
+ * @param from - The stage as it stands.
+ * @param to - The stage asked.
+ * @returns True when fewer people would see it.
+ */
+export const narrows = (from: ListStage, to: ListStage): boolean =>
+  LIST_STAGES.indexOf(to) < LIST_STAGES.indexOf(from);
 
 /** Who gets in under a sharing: everyone, or these addresses and accounts. */
 export type Audience = {
@@ -104,69 +114,3 @@ export const losingMembers = (
       )
       .map((member) => member.email ?? member.id),
   ).size;
-
-/** An event as « Qui voit ta liste ? » knows it (ticket 139). */
-export type SharingState = {
-  id: string;
-  /** All its members see the list. */
-  shared: boolean;
-  /** « Celui qui m'a tiré » is there. */
-  giver: boolean;
-  /** I take part there in a Secret Santa not closed. */
-  drawn: boolean;
-};
-
-/** What is saved at each gesture: the events, « Celui qui m'a tiré », public. */
-export type SharingAsk = {
-  parties: string[];
-  givers: string[];
-  isPublic: boolean;
-};
-
-/**
- * The sharing as it stands, to save with one change.
- * @param options - The events offered, with how the list is shared there.
- * @param isPublic - « Tout le monde ».
- * @returns What to save.
- */
-export const sharingAsk = (
-  options: readonly SharingState[],
-  isPublic: boolean,
-): SharingAsk => ({
-  parties: options.filter((o) => o.shared).map((o) => o.id),
-  givers: options.filter((o) => o.giver).map((o) => o.id),
-  isPublic,
-});
-
-/**
- * What « Qui je veux » shows (docs/spec/v3/listes.md, ticket 139): a
- * line per event the list is shared in, a line « Celui qui m'a tiré » per
- * event where it is there; behind « Ajouter », the other events, « Celui
- * qui m'a tiré » (where I take part in a Secret Santa and it is not yet
- * there, when I am on the list) and « Quelqu'un d'autre » (when it is
- * shared with all the members of its own event). « Ajouter » is open
- * while nobody sees it.
- * @param options - The events offered.
- * @param list - What the list says.
- * @param list.onList - I am one of its people.
- * @param list.invite - Shared with all the members of its own event.
- * @returns The lines and the pills.
- */
-export const sharingView = <T extends SharingState>(
-  options: readonly T[],
-  list: { onList: boolean; invite: boolean },
-) => {
-  const events = options.filter((o) => o.shared);
-  const givers = options.filter((o) => o.giver);
-  return {
-    events,
-    givers,
-    /** The events where « Celui qui m'a tiré » may be added. */
-    addGiver: list.onList
-      ? options.filter((o) => o.drawn && !o.giver).map((o) => o.id)
-      : [],
-    addEvents: options.filter((o) => !o.shared),
-    someoneElse: list.invite,
-    nobody: events.length === 0 && givers.length === 0,
-  };
-};

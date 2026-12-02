@@ -6,7 +6,7 @@ import { apiLogin, hydrated, heading } from './helpers';
 // reported without an account; it reaches the super-admin, who stops the
 // public link of the list: the address no longer opens it for those who are
 // not in an event it is shared in; the holder reads why in the bar of the
-// list, where « Tout le monde » is shut; the decision can be taken back.
+// list, where « Quiconque a le lien » is shut; the decision can be taken back.
 // The contact address is in the configuration: the rules of use and
 // security.txt are published (without it they answer 404).
 test.describe.configure({ mode: 'serial' });
@@ -135,7 +135,7 @@ test('the address no longer opens the list for a stranger', async ({
   expect(opened.status()).toBe(401);
 });
 
-test('the holder reads why in the bar, and « Tout le monde » is shut', async ({
+test('the holder reads why from the bar, and « Quiconque a le lien » is shut', async ({
   page,
 }) => {
   await apiLogin(page.request, HOLDER);
@@ -144,18 +144,17 @@ test('the holder reads why in the bar, and « Tout le monde » is shut', async (
   await expect(page.getByTestId('share-stage')).toContainText(
     'Lien public arrêté',
   );
-  await expect(page.getByTestId('share-open')).toHaveText('Pourquoi ?');
-  await page.getByTestId('share-open').click();
-  await expect(page.getByTestId('share-stopped')).toContainText(
+  await page.getByTestId('share-stopped-open').click();
+  await expect(page.getByRole('dialog')).toContainText(
     'Arrêté par l’administrateur',
   );
   await expect(page.getByTestId('share-stopped-why')).toHaveText(REASON);
-  await expect(
-    page.getByTestId('sharing-choice').getByRole('radio').last(),
-  ).toBeDisabled();
-  // The list is still there, and its holder cannot open it to everyone.
+  await page.keyboard.press('Escape');
+  await page.getByTestId('share-publish').click();
+  await expect(page.getByTestId('choice-row').last()).toBeDisabled();
+  // The list is still there, and its holder cannot open it to anyone.
   const again = await page.request.put(`/api/lists/${state.id}/sharing`, {
-    data: { parties: [], givers: [], isPublic: true },
+    data: { stage: 'link' },
   });
   expect(again.status()).toBe(409);
 });
@@ -182,7 +181,7 @@ test('the decision can be taken back', async ({ page }) => {
   expect(opened.ok()).toBe(true);
   await apiLogin(page.request, HOLDER);
   const again = await page.request.put(`/api/lists/${state.id}/sharing`, {
-    data: { parties: [], givers: [], isPublic: true },
+    data: { stage: 'link' },
   });
   expect(again.ok()).toBe(true);
 });

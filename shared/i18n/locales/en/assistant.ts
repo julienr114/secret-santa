@@ -85,7 +85,7 @@ export default {
     neverDrawText: 'No draw result is given to it, not even yours.',
     neverTicks: 'See who ticked a gift.',
     neverActs:
-      'Send an email, share a list, run a draw, delete anything at all.',
+      'Send an email, publish a list, run a draw, delete anything at all.',
     leaves: 'What it reads goes to its publisher.',
     leavesText:
       'The first names and ages of your people, your gift ideas: you choose to trust it with them. You can unplug it at any time in “My account”.',

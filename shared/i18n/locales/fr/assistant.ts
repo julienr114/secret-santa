@@ -86,7 +86,7 @@ export default {
       'Aucun résultat de tirage ne lui est donné, pas même le tien.',
     neverTicks: 'Voir qui a coché un cadeau.',
     neverActs:
-      'Envoyer un email, partager une liste, lancer un tirage, supprimer quoi que ce soit.',
+      'Envoyer un email, publier une liste, lancer un tirage, supprimer quoi que ce soit.',
     leaves: 'Ce qu’elle lit part chez son éditeur.',
     leavesText:
       'Les prénoms et les âges de tes proches, tes idées de cadeaux : c’est toi qui choisis de les lui confier. Tu peux la débrancher à tout moment dans « Mon compte ».',

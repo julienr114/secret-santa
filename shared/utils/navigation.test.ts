@@ -7,9 +7,6 @@ import {
   invitationPathOf,
   partyPathOf,
   pastPathOf,
-  SHARE_LEVELS,
-  shareDepth,
-  shareLevelOf,
   tabOf,
 } from './navigation';
 
@@ -151,21 +148,6 @@ describe('gonePathOf', () => {
     const moved = partyPathOf('/admin/famille/reglages/mot');
     expect(moved).toBe('/e/famille/reglages/mot');
     expect(gonePathOf(moved ?? '')).toBe('/e/famille/reglages');
-  });
-});
-
-describe('the levels of the bar of a list (ticket 139)', () => {
-  it('reads the level an address asks for, the first one otherwise', () => {
-    expect(shareLevelOf('inviter')).toBe('inviter');
-    expect(shareLevelOf('reprendre')).toBe('reprendre');
-    expect(shareLevelOf(undefined)).toBe('');
-    expect(shareLevelOf('autre')).toBe('');
-    expect(shareLevelOf(['inviter'])).toBe('');
-  });
-
-  it('knows a question as one level further', () => {
-    expect(shareLevelOf('confirmer')).toBe('confirmer');
-    expect(SHARE_LEVELS.map(shareDepth)).toEqual([0, 1, 2, 1]);
   });
 });
 

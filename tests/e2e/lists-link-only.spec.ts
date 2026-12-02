@@ -71,7 +71,7 @@ test('an idea with only a link is written, named and erased like the others', as
     list: { shareToken: string };
   };
   await page.request.put(`/api/lists/${id}/sharing`, {
-    data: { isPublic: true, parties: [] },
+    data: { stage: 'link' },
   });
   const outside = await browser.newPage();
   await outside.goto(`/l/${doc.list.shareToken}`);

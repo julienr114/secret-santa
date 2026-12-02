@@ -170,12 +170,9 @@ export default {
   },
   sharing: {
     stopped: 'Öffentlicher Link gestoppt',
-    why: 'Warum?',
     stoppedBy: 'Von der Administration gestoppt',
     rules: 'Die Nutzungsregeln',
     contest: 'Widersprechen',
-    everyoneLocked:
-      'Alle bleibt geschlossen, bis die Administration es wieder öffnet.',
   },
   usage: {
     title: 'Die Nutzungsregeln',

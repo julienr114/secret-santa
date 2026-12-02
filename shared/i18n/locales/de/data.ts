@@ -60,7 +60,7 @@ export default {
       },
       list: {
         title: 'Deine Wunschliste',
-        text: 'Gesehen von den Personen, die du wählst. Öffnest du sie für alle, von jeder Person mit dem Link.',
+        text: 'Nur von dir gesehen, solange sie ein Entwurf ist. Veröffentlicht, von den Mitgliedern ihrer Anlässe oder, wenn du es willst, von jeder Person mit dem Link.',
       },
       ticks: {
         title: 'Was du auf den Listen anderer abhakst',

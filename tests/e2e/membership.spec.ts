@@ -3,10 +3,11 @@ import { apiLogin, heading, hydrated, seedMembers, seedSql } from './helpers';
 
 // One comes into an event by a Secret Santa or by a list, never by the
 // event itself (ticket 117, docs/decisions/2026-11-21-on-entre-par-un-
-// secret-santa-ou-par-une-liste.md): « Inviter quelqu'un » on a list
-// shared with all the members of its event, by an address or by its link;
-// a draft, a list kept for the one who drew, an event at 30 let nobody in;
-// a list in two events lets in only its own; « Membres » says by where.
+// secret-santa-ou-par-une-liste.md): a list published for the members of
+// its event lets someone in by an address or by its link (the screens of
+// « Inviter quelqu'un » wait for ticket 204: the API is tried here); a
+// draft, an event at 30 let nobody in; a list in two events lets in only
+// its own; « Membres » says by where.
 test.describe.configure({ mode: 'serial' });
 
 const CAMILLE = 'camille-entree@example.com';
@@ -67,25 +68,25 @@ const newList = async (slug: string) => {
   return { id: id as string, token: doc.list.shareToken as string };
 };
 
-/** Shares a list with all the members of some events, or with the one who drew. */
-const share = async (
-  listId: string,
-  slugs: string[],
-  givers: string[] = [],
-) => {
-  const { options } = await ok(
-    await camille().get(`/api/lists/${listId}/sharing`),
-  );
-  const idsOf = (wanted: string[]) =>
-    options
-      .filter((option: { slug: string }) => wanted.includes(option.slug))
-      .map((option: { id: string }) => option.id);
-  await ok(
+/** Publishes a list for the members of its occasions (ticket 201). */
+const publish = async (listId: string) =>
+  ok(
     await camille().put(`/api/lists/${listId}/sharing`, {
-      data: { isPublic: false, parties: idsOf(slugs), givers: idsOf(givers) },
+      data: { stage: 'members' },
     }),
   );
-};
+/** Back to a draft: the list is in no event's sharing any more. */
+const draft = async (listId: string) =>
+  ok(
+    await camille().put(`/api/lists/${listId}/sharing`, {
+      data: { stage: 'draft' },
+    }),
+  );
+/** In another event too, as the lists of before were (no screen does it). */
+const alsoIn = async (listId: string, slug: string) =>
+  seedSql(
+    `INSERT OR IGNORE INTO gift_list_parties (id, list_id, party_id, created_at) VALUES ('seed-${listId}-${slug}', '${listId}', (SELECT id FROM parties WHERE slug = '${slug}'), '${new Date().toISOString()}');`,
+  );
 
 /** The members of an event, as its organiser reads them. */
 const membersOf = async (slug: string) =>
@@ -124,13 +125,7 @@ test('no route adds someone to an event by itself', async () => {
   expect([404, 405]).toContain(response.status());
 });
 
-test('a draft lets nobody in, and offers no « Inviter quelqu’un »', async ({
-  page,
-}) => {
-  const { invite } = await ok(
-    await camille().get(`/api/lists/${state.listId}/sharing`),
-  );
-  expect(invite).toBe(false);
+test('a draft lets nobody in', async ({ page }) => {
   await apiLogin(page.request, ZOE);
   await page.goto(`/l/${state.token}`);
   await hydrated(page);
@@ -139,37 +134,16 @@ test('a draft lets nobody in, and offers no « Inviter quelqu’un »', async ({
   expect(persons.map((person) => person.email)).not.toContain(ZOE);
 });
 
-test('shared with all its members, the list invites by an address', async ({
+test('published for the members, the list lets someone in by an address', async ({
   page,
 }) => {
-  // Shared in its own event and in another one.
-  await share(state.listId, [state.slug, state.other]);
-  await apiLogin(page.request, CAMILLE);
-  await page.goto(`/listes/${state.listId}`);
-  await hydrated(page);
-  await page.getByTestId('share-open').click();
-  await page.getByTestId('sharing-add').click();
-  await page.getByTestId('sharing-someone-else').click();
-  // One level further in the bar, without leaving the list.
-  const invite = page.getByTestId('share-invite');
-  await expect(invite.getByRole('heading')).toHaveText('Quelqu’un d’autre');
-  await expect(invite).toContainText(
-    'Cette personne reçoit un email à ton nom, et devient membre de « Famille Entrée ».',
-  );
-  await expect(page.getByTestId('share-link')).toHaveCount(0);
-  await expect(page).toHaveURL(new RegExp(`/listes/${state.listId}\\?`));
-  await page.getByTestId('invite-first-name').fill('Louis');
-  await page.getByTestId('invite-address').fill(LOUIS);
-  await page.getByTestId('invite-submit').click();
-  // Back to the first level, which says so.
-  await expect(
-    page.getByText('Invitation envoyée', { exact: true }),
-  ).toBeVisible();
-  await expect(page.getByTestId('share-link')).toContainText(
-    `/l/${state.token}`,
-  );
-  await expect(page.getByTestId('share-invite')).toHaveCount(0);
-
+  // In its own event and in another one.
+  await publish(state.listId);
+  await alsoIn(state.listId, state.other);
+  const invited = await camille().post(`/api/lists/${state.listId}/members`, {
+    data: { firstName: 'Louis', email: LOUIS },
+  });
+  expect(invited.ok()).toBe(true);
   // Louis is a member of the list's event, by the list; not of the other.
   const { persons } = await membersOf(state.slug);
   const louis = persons.find((person) => person.email === LOUIS);
@@ -177,6 +151,7 @@ test('shared with all its members, the list invites by an address', async ({
   const other = await membersOf(state.other);
   expect(other.persons.map((person) => person.email)).not.toContain(LOUIS);
   // « Membres » no longer says by where (ticket 158).
+  await apiLogin(page.request, CAMILLE);
   await page.goto(`/e/${state.slug}/membres`);
   await hydrated(page);
   await expect(
@@ -224,11 +199,8 @@ test('a link of a list shared only in another event lets nobody in', async ({
   page,
 }) => {
   // Shared with all of « Chez Mamie », not with its own event.
-  await share(state.listId, [state.other]);
-  const { invite } = await ok(
-    await camille().get(`/api/lists/${state.listId}/sharing`),
-  );
-  expect(invite).toBe(false);
+  await draft(state.listId);
+  await alsoIn(state.listId, state.other);
   await apiLogin(page.request, ZOE);
   await page.goto(`/l/${state.token}`);
   await hydrated(page);
@@ -239,14 +211,16 @@ test('a link of a list shared only in another event lets nobody in', async ({
   }
 });
 
-test('a list kept for the one who drew lets nobody in', async ({ page }) => {
+test('back to a draft, a list lets nobody in, the one who drew included (ticket 201)', async ({
+  page,
+}) => {
   // Camille takes part in a Secret Santa of her event.
   await ok(
     await camille().post(`/api/admin/${state.slug}/editions`, {
       data: { label: `Noël ${year}`, year, eventDate: `${year}-12-25` },
     }),
   );
-  await share(state.listId, [], [state.slug]);
+  await draft(state.listId);
   await apiLogin(page.request, ZOE);
   await page.goto(`/l/${state.token}`);
   await hydrated(page);
@@ -256,7 +230,7 @@ test('a list kept for the one who drew lets nobody in', async ({ page }) => {
 });
 
 test('at 30 members, its link lets nobody else in', async ({ page }) => {
-  await share(state.listId, [state.slug]);
+  await publish(state.listId);
   const { persons } = await membersOf(state.slug);
   await seedMembers(
     state.slug,
@@ -272,86 +246,33 @@ test('at 30 members, its link lets nobody else in', async ({ page }) => {
   await expect(page.getByTestId('list-closed')).toBeVisible();
   expect((await membersOf(state.slug)).persons).toHaveLength(30);
   // « Inviter quelqu'un » says the event is full.
-  await apiLogin(page.request, CAMILLE);
-  await page.goto(`/listes/${state.listId}?partage=inviter`);
-  await hydrated(page);
-  await expect(page.getByTestId('invite-full')).toContainText(
-    'L’événement est complet',
-  );
+  const full = await camille().post(`/api/lists/${state.listId}/members`, {
+    data: { firstName: 'Trop', email: 'trop-entree@example.com' },
+  });
+  expect(full.status()).toBe(409);
   await seedSql(
     `DELETE FROM persons WHERE id LIKE 'seed-${state.slug}-Plein%';`,
   );
 });
 
-test('in the bar, « Reprendre ceux de » is one level further; the back goes one level', async ({
-  page,
-}) => {
+test('« Reprendre ceux d’un autre événement » makes those ticked members of the list’s event', async () => {
   const from = await newEvent('Bureau Entrée');
-  await seedMembers(from, [
+  const ids = await seedMembers(from, [
     ['Nadia', 'nadia-entree@example.com'],
     ['Karim', 'karim-entree@example.com'],
     'Tom',
   ]);
-  await share(state.listId, [state.slug]);
-  await apiLogin(page.request, CAMILLE);
-  await page.goto(`/listes/${state.listId}`);
-  await hydrated(page);
-  await page.getByTestId('share-open').click();
-  await page.getByTestId('sharing-add').click();
-  await page.getByTestId('sharing-someone-else').click();
-  await page.getByTestId('invite-first-name').fill('Inès');
-  await page.getByTestId('invite-take').click();
-  const take = page.getByTestId('share-take');
-  await expect(take.getByRole('heading')).toHaveText('Reprendre ceux de');
-  // The back of the phone goes back one level, what was written kept;
-  // the focus goes back to what was touched.
-  await page.goBack();
-  await expect(page.getByTestId('share-invite')).toBeVisible();
-  await expect(page.getByTestId('invite-first-name')).toHaveValue('Inès');
-  await expect(page.getByTestId('invite-take')).toBeFocused();
-  await page.goForward();
-  await expect(take).toBeVisible();
-  // One event among mine, its members ticked; without an address, the box
-  // stays empty.
-  await take.getByRole('button', { name: /Bureau Entrée/ }).click();
-  await expect(
-    take.getByRole('checkbox', { name: 'Reprendre Nadia' }),
-  ).toBeChecked();
-  await expect(
-    take.getByRole('checkbox', { name: 'Reprendre Tom' }),
-  ).toBeDisabled();
-  await expect(take.getByTestId('take-submit')).toHaveText(
-    'Inviter · 2 personnes',
+  await publish(state.listId);
+  // Nadia ticked; Karim not; Tom has no address.
+  const taken = await camille().post(
+    `/api/lists/${state.listId}/members/taken`,
+    { data: { personIds: [ids.Nadia] } },
   );
-  await take.getByRole('checkbox', { name: 'Reprendre Karim' }).uncheck();
-  await take.getByTestId('take-submit').click();
-  // Back to the first level, on the same list.
-  await expect(
-    page.getByText('1 invitation envoyée', { exact: true }),
-  ).toBeVisible();
-  await expect(page.getByTestId('share-link')).toBeVisible();
-  await expect(page).toHaveURL(new RegExp(`/listes/${state.listId}$`));
+  expect(taken.ok()).toBe(true);
   const { persons } = await membersOf(state.slug);
   const emails = persons.map((person) => person.email);
   expect(emails).toContain('nadia-entree@example.com');
   expect(emails).not.toContain('karim-entree@example.com');
-  // « Fermer » folds it from any level; unrolled again, the first level,
-  // what was written forgotten.
-  await page.getByTestId('sharing-add').click();
-  await page.getByTestId('sharing-someone-else').click();
-  await page.getByTestId('invite-first-name').fill('Léa');
-  await page.getByRole('button', { name: 'Fermer' }).click();
-  await expect(page.getByTestId('share-content')).toHaveCount(0);
-  await expect(page).toHaveURL(new RegExp(`/listes/${state.listId}$`));
-  await page.getByTestId('share-open').click();
-  await expect(page.getByTestId('share-link')).toBeVisible();
-  await page.getByTestId('sharing-add').click();
-  await page.getByTestId('sharing-someone-else').click();
-  await expect(page.getByTestId('invite-first-name')).toHaveValue('');
-  // « ‹ » goes back to the first level, on what was touched.
-  await page.getByTestId('share-back').click();
-  await expect(page.getByTestId('share-link')).toBeVisible();
-  await expect(page.getByTestId('sharing-someone-else')).toBeFocused();
 });
 
 test('« Qui reprendre ? » makes those of another event participants', async ({

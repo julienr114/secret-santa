@@ -62,7 +62,7 @@ const open = async (
 const shareWithEvent = async (listId: string) =>
   ok(
     await hugo().put(`/api/lists/${listId}/sharing`, {
-      data: { parties: [state.partyId], givers: [], isPublic: false },
+      data: { stage: 'members' },
     }),
   );
 
@@ -107,8 +107,9 @@ test.beforeAll(async ({ browser }) => {
       data: { listPersonId: leo.id, text: 'Circuit de billes' },
     }),
   );
-  const { options } = await ok(await hugo().get(`/api/lists/${id}/sharing`));
-  state.partyId = options.find((o: { slug: string }) => o.slug === slug).id;
+  state.partyId = (
+    await ok(await hugo().get(`/api/lists/${id}`))
+  ).sharing.occasions[0].id;
   await shareWithEvent(id);
   state.oldToken = (
     await ok(await hugo().get(`/api/lists/${id}`))

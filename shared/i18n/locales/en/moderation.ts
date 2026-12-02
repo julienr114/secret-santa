@@ -168,11 +168,9 @@ export default {
   },
   sharing: {
     stopped: 'Public link stopped',
-    why: 'Why?',
     stoppedBy: 'Stopped by the administrator',
     rules: 'The usage rules',
     contest: 'Contest',
-    everyoneLocked: 'Everyone stays closed until the administrator reopens it.',
   },
   usage: {
     title: 'The usage rules',

@@ -170,11 +170,11 @@ test('an empty new list starts from an old one', async () => {
           .title,
     )
     .toBe('Noël 2026');
-  await page.getByTestId('share-open').click();
-  const sheet = page.getByTestId('sharing-panel');
-  await sheet.getByText('Tout le monde', { exact: true }).click();
-  await page.getByTestId('share-confirm-submit').click();
-  await expect(page.getByTestId('share-stage')).toContainText('Publique');
+  await page.getByTestId('share-publish').click();
+  await page.getByTestId('choice-row').last().click();
+  await expect(page.getByTestId('share-stage')).toContainText(
+    'Quiconque a le lien',
+  );
   await expect(page.getByTestId('idea-carried')).toHaveCount(0);
   await expect(page.getByTestId('resumed-from')).toHaveCount(0);
   await page.close();

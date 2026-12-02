@@ -87,7 +87,7 @@ export default {
       'Ihr wird kein Ergebnis der Auslosung gegeben, auch nicht deins.',
     neverTicks: 'Sehen, wer ein Geschenk abgehakt hat.',
     neverActs:
-      'Eine E-Mail senden, eine Liste teilen, eine Auslosung starten, irgendetwas löschen.',
+      'Eine E-Mail senden, eine Liste veröffentlichen, eine Auslosung starten, irgendetwas löschen.',
     leaves: 'Was sie liest, geht an ihren Anbieter.',
     leavesText:
       'Die Vornamen und das Alter deiner Leute, deine Geschenkideen: Du entscheidest, sie ihr anzuvertrauen. Du kannst sie jederzeit unter „Mein Konto“ trennen.',

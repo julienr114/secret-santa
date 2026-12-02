@@ -1,5 +1,5 @@
 import type { H3Event } from 'h3';
-import { and, count, desc, eq, gt, inArray, or } from 'drizzle-orm';
+import { and, count, desc, eq, gt, inArray, isNotNull, or } from 'drizzle-orm';
 import type { Db } from '#server/database/client';
 import {
   accounts,
@@ -128,10 +128,7 @@ export const receiverListOf = async (
     .where(
       and(
         eq(giftListHolders.accountId, input.accountId),
-        or(
-          inArray(giftListParties.visibility, ['party', 'giver']),
-          gt(giftLists.sharedAt, ''),
-        ),
+        or(isNotNull(giftListParties.id), gt(giftLists.sharedAt, '')),
       ),
     )
     .orderBy(desc(giftLists.updatedAt));

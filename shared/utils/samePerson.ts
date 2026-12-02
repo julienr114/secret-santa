@@ -70,3 +70,55 @@ export const doubtAbout = (
       }
     : null;
 };
+
+/** A person on a list: their row of a family, and their account if any. */
+export type PersonRef = { memberId: string; accountId: string | null };
+
+/** A list as the rule « une seule liste par personne et par occasion » reads it. */
+export type OccasionList = {
+  id: string;
+  /** Its year (`listYear`): the lists of the years before do not count. */
+  year: number;
+  /** The occasions it is in. */
+  partyIds: readonly string[];
+  /** The people on it. */
+  people: readonly PersonRef[];
+};
+
+/**
+ * Whether two people are the same (ticket 201): the same row of a family,
+ * or the same account. A first name alone is not enough here: two « Léo »
+ * of two families are two children.
+ * @param a - A person.
+ * @param b - Another.
+ * @returns True when they are.
+ */
+export const samePerson = (a: PersonRef, b: PersonRef): boolean =>
+  a.memberId === b.memberId ||
+  (a.accountId !== null && a.accountId === b.accountId);
+
+/**
+ * The lists that already hold a person of this list in one of its
+ * occasions, the same year: « Une seule liste par personne et par
+ * occasion » (docs/spec/v3/listes.md). A list may carry several people and
+ * be in several occasions; what it cannot do is share an occasion with
+ * another list that has one of its people.
+ * @param list - The list, with what it is about to hold.
+ * @param others - The other lists of its occasions.
+ * @returns The ids of the lists in the way, none when it may go.
+ */
+export const listsInTheWay = (
+  list: OccasionList,
+  others: readonly OccasionList[],
+): string[] =>
+  others
+    .filter(
+      (other) =>
+        other.id !== list.id &&
+        other.year === list.year &&
+        other.partyIds.some((id) => list.partyIds.includes(id)) &&
+        other.people.some((one) =>
+          list.people.some((mine) => samePerson(one, mine)),
+        ),
+    )
+    .map((other) => other.id);

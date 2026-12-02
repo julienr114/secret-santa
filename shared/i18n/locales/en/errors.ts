@@ -3,7 +3,7 @@ import type { Dict } from '../../types';
 
 export default {
   public_stopped:
-    'The administrator stopped the public link of this list: “Everyone” stays closed.',
+    'The administrator stopped the public link of this list: “Anyone with the link” stays closed.',
   reason_required: 'Write the reason: it is sent to the author.',
   last_organiser:
     'You are the only person organising an event with other people in it. Hand the organising over to someone first.',
@@ -36,8 +36,11 @@ export default {
     'Anonymous mode is on: you can only give it alone, anonymously. Turn it off at the top of the list for another choice.',
   not_claimable: 'This person cannot be linked to your account.',
   already_on_list: 'This person is already on the list.',
+  already_in_occasion:
+    'This person is already on another list of this occasion.',
+  no_occasion: 'This list is in no occasion.',
   list_shared:
-    'This list is already shared: it stays without people. Stop sharing it to sort it by person.',
+    'This list is already published: it stays without people. Put it back to a draft to sort it by person.',
   several_people:
     'There are several people on the list: their ideas cannot be mixed.',
   list_not_linkable:
@@ -115,7 +118,7 @@ export default {
     'Sign-ups are paused: no new account or new event for now. Come back in a few days.',
   already_member:
     'This address is already that of a member of the event: the list is open to them.',
-  list_not_open: 'Your list is not shared with all the members of its event.',
+  list_not_open: 'Your list is not published for the members of its occasion.',
   too_many_members: 'The event is full: 30 members is the most it can have.',
   cannot_disable_self: 'You cannot disable your own account.',
   account_not_found:

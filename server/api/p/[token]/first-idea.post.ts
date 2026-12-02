@@ -80,25 +80,26 @@ export default defineEventHandler(async (event) => {
     .limit(1);
   // A new list, with me on it already, first (ticket 136).
   const made = { selfPersonId: null as string | null };
-  const listId = await myListFor(
-    db,
-    account.id,
-    group,
-    async () => {
-      const list = await newListForDraw(
-        db,
-        account.id,
-        group,
-        drawListTitle(
-          localeOf(person.language),
-          await santaNameForSubject(db, edition),
-        ),
-      );
-      made.selfPersonId = list.selfPersonId;
-      return list.id;
-    },
-    now,
-  );
+  const listId = await myListFor(db, account.id, group, async () => {
+    const list = await newListForDraw(
+      db,
+      account.id,
+      group,
+      drawListTitle(
+        localeOf(person.language),
+        await santaNameForSubject(db, edition),
+      ),
+    );
+    // Already on another list of the event this year (ticket 201).
+    if (!list) {
+      throw createError({
+        statusCode: 409,
+        statusMessage: 'already_in_occasion',
+      });
+    }
+    made.selfPersonId = list.selfPersonId;
+    return list.id;
+  });
   const list = await findList(db, listId);
   const listPersonId =
     made.selfPersonId ??

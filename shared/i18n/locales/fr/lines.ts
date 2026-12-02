@@ -62,7 +62,6 @@ export default {
     empty: 'Pas encore d’idées',
     ideas: { one: '{count} idée', other: '{count} idées' },
     ticked: { one: '{count} cadeau coché', other: '{count} cadeaux cochés' },
-    giverOnly: 'seul celui qui t’a tiré la voit',
     alsoOne: 'aussi : {name}',
     alsoMany: {
       one: 'aussi dans {count} autre événement',

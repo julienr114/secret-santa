@@ -169,12 +169,9 @@ export default {
   },
   sharing: {
     stopped: 'Lien public arrêté',
-    why: 'Pourquoi ?',
     stoppedBy: 'Arrêté par l’administrateur',
     rules: 'Les règles d’usage',
     contest: 'Contester',
-    everyoneLocked:
-      'Tout le monde est fermé tant que l’administrateur ne l’a pas rouvert.',
   },
   usage: {
     title: 'Les règles d’usage',

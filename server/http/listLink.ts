@@ -2,13 +2,7 @@ import type { H3Event } from 'h3';
 import { useDb } from '#server/database/client';
 import { findAccountById } from '#server/database/accounts';
 import { findHolding, findListByToken } from '#server/database/lists';
-import { drewHolderWhere } from '#server/database/anonymous';
-import {
-  memberWhereShared,
-  sharedEventsOf,
-} from '#server/database/listSharing';
-import { dataKeyOf, secretsOf } from '#server/http/context';
-import { verifyParticipation } from '#server/utils/anonymous';
+import { memberWhereShared } from '#server/database/listSharing';
 import { optionalAccount, requireAccount } from '#server/http/auth';
 import { roleOnList, settleArrivals } from '#server/http/lists';
 import { canWriteIdeas, listArrival } from '#server/utils/listAccess';
@@ -42,13 +36,13 @@ export const eventItLetsIn = async (db: Db, list: GiftListRow) => {
 /**
  * A list by the token of its link, for whoever may get in (docs/spec/v3/
  * listes.md, « Arriver par le lien »): those who hold it, the members of
- * an event it is shared in, the one who drew a holder where it is kept
- * for that one (by their account, or the participation their link
- * vouched for), everyone once it is public. An account its link makes a
- * member of its event gets 403 `list_join` (ticket 117). Anyone else gets
- * the same refusal whether the list exists or not, so that a link says
- * nothing: 401 `list_login` without a session, 403 `list_not_shared`
- * with one.
+ * an event it is shared in (the one who drew a holder is one), everyone
+ * once it is public. An account its link makes a member of its event
+ * gets 403 `list_join` (ticket 117). Anyone else gets the same refusal
+ * whether the list exists or not, so that a link says nothing: 401
+ * `list_login` without a session (a list shared with the members shows
+ * nothing to someone without an account, ticket 201), 403
+ * `list_not_shared` with one.
  * @param event - The request, with the token in its path.
  * @returns The database and the list.
  */
@@ -67,32 +61,11 @@ export const listOfLink = async (event: H3Event) => {
     !holder &&
     (await memberWhereShared(db, list.id, account)),
   );
-  const giver =
-    list && !holder && !member && !list.sharedAt
-      ? await drewHolderWhere(
-          db,
-          list.id,
-          (await sharedEventsOf(db, list.id))
-            .filter((row) => row.visibility === 'giver')
-            .map((row) => row.id),
-          {
-            email: account?.email ?? '',
-            participationId: await verifyParticipation(
-              typeof getQuery(event).p === 'string'
-                ? String(getQuery(event).p)
-                : null,
-              secretsOf(event).dataKey,
-            ),
-          },
-          await dataKeyOf(event),
-        )
-      : false;
   const enters = Boolean(
     list &&
     account &&
     !holder &&
     !member &&
-    !giver &&
     !list.sharedAt &&
     (await eventItLetsIn(db, list)),
   );
@@ -101,7 +74,6 @@ export const listOfLink = async (event: H3Event) => {
     holder,
     isPublic: Boolean(list?.sharedAt),
     member,
-    giver,
     enters,
   });
   if (list && arrival === 'open') return { db, list };

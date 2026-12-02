@@ -77,11 +77,11 @@ INSERT INTO gift_list_ideas (id, list_id, list_person_id, text, position, create
   ('iecharpe', 'lc', 'lpz', 'Une écharpe', 0, '${NOW}'),
   ('ibonnet', 'lc', 'lpz', 'Un bonnet', 1, '${NOW}'),
   ('icasque', 'lb', 'lpb', 'Un casque audio', 0, '${NOW}');
--- Corinne's list is open to the members of the event; Basile's only to
--- the one who drew him.
-INSERT INTO gift_list_parties (id, list_id, party_id, visibility, giver, created_at) VALUES
-  ('gp1', 'lc', 'p1', 'party', 0, '${NOW}'),
-  ('gp2', 'lb', 'p1', 'giver', 1, '${NOW}');
+-- Corinne's list is open to the members of the event; Basile's is a draft
+-- (the one who drew a holder sees a list as a member, once it is published,
+-- ticket 201).
+INSERT INTO gift_list_parties (id, list_id, party_id, created_at) VALUES
+  ('gp1', 'lc', 'p1', '${NOW}');
 UPDATE gift_lists SET shared_at = '${NOW}', share_token = 'tokc' WHERE id = 'lc';
 INSERT INTO gift_claims (id, list_id, idea_id, account_id, mode, anonymous, closed, created_at) VALUES
   ('k1', 'la', 'ivelo', 'c', 'alone', 0, 0, '${NOW}'),

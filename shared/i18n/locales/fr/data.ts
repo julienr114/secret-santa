@@ -57,7 +57,7 @@ export default {
       },
       list: {
         title: 'Ta liste de cadeaux',
-        text: 'Vue par les personnes que tu choisis. Si tu l’ouvres à tout le monde, par quiconque a le lien.',
+        text: 'Vue par toi seul tant qu’elle est un brouillon. Publiée, par les membres de ses occasions, ou par quiconque a le lien si tu le choisis.',
       },
       ticks: {
         title: 'Ce que tu coches chez les autres',

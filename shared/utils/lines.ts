@@ -178,8 +178,6 @@ export type ListFacts = {
   ideas: number;
   /** Ticks on it since my last visit (I hold it). */
   ticked: number;
-  /** Here, only the one who drew me sees it (I hold it). */
-  giverOnly: boolean;
   /** The other events it is in (I hold it). */
   elsewhere: readonly string[];
   /** The gifts I offer on it (someone else's). */
@@ -273,7 +271,6 @@ const heldLine = (facts: ListFacts): LineText => {
       true,
     );
   }
-  if (facts.giverOnly) return text([first, part('lines.list.giverOnly')]);
   const [only] = facts.elsewhere;
   if (facts.elsewhere.length === 1 && only !== undefined) {
     return text([first, part('lines.list.alsoOne', { name: only })]);

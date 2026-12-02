@@ -156,54 +156,6 @@ const receiverIdsOf = async (
   ).filter((id): id is string => id !== null);
 
 /**
- * Whether I drew one of those who hold a list, in a Secret Santa of these
- * events (« Celui qui m'a tiré », ticket 107). The draw is decrypted here
- * and nothing but yes or no leaves: not who, not which draw.
- * @param db - The database.
- * @param listId - The list.
- * @param partyIds - The events where it is kept for the one who drew.
- * @param mine - My address, and a participation my link vouched for.
- * @param mine.email - The address of the account looking.
- * @param mine.participationId - A participation its link vouched for.
- * @param dataKey - The key of the draws.
- * @returns True when I drew one of its holders there.
- */
-export const drewHolderWhere = async (
-  db: Db,
-  listId: string,
-  partyIds: readonly string[],
-  mine: { email: string; participationId: string | null },
-  dataKey: CryptoKey,
-): Promise<boolean> => {
-  if (partyIds.length === 0) return false;
-  const rows = (await myParticipations(db, mine)).filter(
-    (row) =>
-      partyIds.includes(row.edition.partyId) &&
-      row.edition.status !== 'preparing',
-  );
-  if (rows.length === 0) return false;
-  const receiverIds = await receiverIdsOf(db, rows, dataKey);
-  if (receiverIds.length === 0) return false;
-  const holders = new Set(
-    (
-      await db
-        .select({ email: accounts.email })
-        .from(giftListHolders)
-        .innerJoin(accounts, eq(accounts.id, giftListHolders.accountId))
-        .where(eq(giftListHolders.listId, listId))
-    ).map((row) => row.email),
-  );
-  const receivers = await db
-    .select({ email: persons.email })
-    .from(persons)
-    .where(inArray(persons.id, receiverIds));
-  return receivers.some(
-    (receiver) =>
-      receiver.email !== null && holders.has(receiver.email.toLowerCase()),
-  );
-};
-
-/**
  * Whether, in a draw still secret, one of these participations gives to
  * someone a gift list is about (who holds it, or figures on it with an
  * account). The draw is decrypted here, for the one who gives only, and

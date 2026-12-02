@@ -393,10 +393,7 @@ export const tellNewIdeas = (
         .where(eq(giftLists.id, input.listId))
         .limit(1),
       db
-        .select({
-          partyId: giftListParties.partyId,
-          visibility: giftListParties.visibility,
-        })
+        .select({ partyId: giftListParties.partyId })
         .from(giftListParties)
         .where(eq(giftListParties.listId, input.listId)),
       db
@@ -508,9 +505,7 @@ export const tellNewIdeas = (
     const readers = [
       ...(await memberAccounts(
         db,
-        events
-          .filter((event) => event.visibility === 'party')
-          .map((event) => event.partyId),
+        events.map((event) => event.partyId),
       )),
       ...claimers.map((row) => row.accountId),
     ].filter((id) => !told.has(id));

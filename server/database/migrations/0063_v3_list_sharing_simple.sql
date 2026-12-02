@@ -1,0 +1,12 @@
+-- Ticket 201: the sharing of a list in three states (draft, the members of
+-- its occasions, anyone with the link). « Celui qui m'a tiré » is no longer
+-- a stage: the one who drew a holder is a member of the event and sees the
+-- list like the others. Julien (2 December 2026): « tout ouvrir ». A list
+-- that only the one who drew its holder saw (`visibility = 'giver'`, or
+-- `giver = 1` beside the members) is now seen by all the members of that
+-- event. Nothing is deleted: no list, no idea, no tick. A list public by
+-- its link stays so (`gift_lists.shared_at`), a draft stays a draft (no
+-- row here), a person on several lists of one event keeps them all.
+-- Both columns stay, no longer read: the code that ran before reads them
+-- until it is replaced; a later migration drops them.
+UPDATE `gift_list_parties` SET `visibility` = 'party', `giver` = 0 WHERE `visibility` = 'giver' OR `giver` = 1;

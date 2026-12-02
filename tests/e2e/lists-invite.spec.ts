@@ -131,12 +131,12 @@ test('invited by his pill, Hugo accepts with his account and helps write', async
     'Tu tiens cette liste avec Camille.',
   );
   // He reads the sharing, and does not touch it (ListeAidePartage): the
-  // stage, not who chose it (ticket 141). A draft lets nobody in by its
-  // link: his bar has nothing to unroll, no button (ticket 157).
+  // state, not who chose it (ticket 141). A draft lets nobody in by its
+  // link: his bar has no « Publier », no link to copy (tickets 157, 201).
   await expect(hugo.getByTestId('share-stage')).toContainText('Brouillon');
   await expect(hugo.getByTestId('share-stage')).not.toContainText('choisi par');
-  await expect(hugo.getByTestId('share-open')).toHaveCount(0);
-  await expect(hugo.getByTestId('share-link')).toHaveCount(0);
+  await expect(hugo.getByTestId('share-publish')).toHaveCount(0);
+  await expect(hugo.getByTestId('copy-link')).toHaveCount(0);
   expect(
     (
       await context.request.post(`/api/lists/${state.listId}/share`, {
@@ -147,20 +147,27 @@ test('invited by his pill, Hugo accepts with his account and helps write', async
   expect(
     (
       await context.request.put(`/api/lists/${state.listId}/sharing`, {
-        data: { parties: [], isPublic: true },
+        data: { stage: 'link' },
       })
     ).status(),
   ).toBe(403);
-  // Camille makes it public: he reads it, still with « Le lien » only.
+  // Camille opens it to anyone with the link: he reads it, and may copy
+  // the link, but not change who sees it.
   await camille.request.put(`/api/lists/${state.listId}/sharing`, {
-    data: { parties: [], isPublic: true },
+    data: { stage: 'link' },
   });
   await hugo.reload();
   await hydrated(hugo);
-  await expect(hugo.getByTestId('share-stage')).toContainText('Publique');
-  await expect(hugo.getByTestId('share-open')).toHaveText('Le lien');
+  await expect(hugo.getByTestId('share-stage')).toContainText(
+    'Quiconque a le lien',
+  );
+  await expect(hugo.getByTestId('copy-link')).toHaveText('Copier le lien');
+  await expect(hugo.getByTestId('share-who')).not.toHaveAttribute(
+    'aria-haspopup',
+    'dialog',
+  );
   await camille.request.put(`/api/lists/${state.listId}/sharing`, {
-    data: { parties: [], isPublic: false },
+    data: { stage: 'draft' },
   });
   await hugo.reload();
   await hydrated(hugo);
@@ -284,7 +291,8 @@ test('an address without an account creates it by the link, once', async ({
   // Logged in without a second email, on the list, which he manages.
   await tonton.waitForURL(`**/listes/${state.listId}`);
   await hydrated(tonton);
-  await expect(tonton.getByTestId('share-open')).not.toHaveText('Le lien');
+  // A draft, which he manages: he may publish it.
+  await expect(tonton.getByTestId('share-publish')).toBeVisible();
   const mine = await (
     await context.request.get(`/api/lists/${state.listId}/holders`)
   ).json();

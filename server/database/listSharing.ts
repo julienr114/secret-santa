@@ -7,44 +7,49 @@ import {
   exists,
   inArray,
   isNotNull,
-  ne,
   or,
 } from 'drizzle-orm';
 import type { Db } from './client';
 import {
   accounts,
+  familyMembers,
   giftClaims,
   giftListHolders,
   giftListIdeas,
   giftListParties,
+  giftListPeople,
   giftLists,
   giftOffList,
   parties,
   partyOrganisers,
-  participations,
   partyYears,
   persons,
-  secretSantas,
 } from './schema';
 import { newId, nowIso } from '#server/http/context';
-import { invitePlace } from '#server/utils/invite';
-import { subjectSantaName } from '#server/utils/messages';
 import {
   listStage,
   type Audience,
   type ListStage,
 } from '#server/utils/listSharing';
 import { partyEmoji, type PartyCategory } from '#shared/utils/categories';
+import {
+  listsInTheWay,
+  type OccasionList,
+  type PersonRef,
+} from '#shared/utils/samePerson';
 import { listYear } from '#shared/utils/years';
 import { loadYears, timelineOf } from './years';
 
-// The sharing of a list by stages (docs/spec/v3/listes.md, ticket 106):
-// draft, the members of one or several events, public. Who gets in is
-// decided on arrival on its address.
+// The sharing of a list, in three states (docs/spec/v3/listes.md, tickets
+// 106 and 201): a draft, the members of the occasions the list is in,
+// anyone with the link. A list is in an occasion by a row of
+// `gift_list_parties` (once it is not a draft) and by the occasion it was
+// made for (`gift_lists.party_id`). Who gets in is decided on arrival on
+// its address.
 
 /**
  * Whether an account is a member, or an organiser, of an event the list
- * is shared in with all its members.
+ * is in, once it is no draft.
  * @param db - The database.
  * @param listId - The list.
  * @param account - Its id and its address.
@@ -82,7 +87,6 @@ export const memberWhereShared = async (
     .where(
       and(
         eq(giftListParties.listId, listId),
-        eq(giftListParties.visibility, 'party'),
         or(exists(member), exists(organiser)),
       ),
     )
@@ -146,8 +150,8 @@ export const occasionDate = async (
   return current.date;
 };
 
-/** An event the list is shared in, or may be, as « Qui verra ta liste ? » shows it. */
-export type SharingOption = {
+/** An occasion a list is in, as « Qui voit la liste ? » shows it. */
+export type Occasion = {
   id: string;
   slug: string;
   name: string;
@@ -155,41 +159,77 @@ export type SharingOption = {
   emoji: string | null;
   /** Its active members. */
   members: number;
-  /** All its members see it. */
+  /** The list is shared there (not a draft): its members see it. */
   shared: boolean;
-  /** « Celui qui m'a tiré » there (ticket 139): my part of the list
-   * serves my Secret Santa, with or without all the members. */
-  giver: boolean;
-  /** I take part there in a Secret Santa not closed: « Celui qui m'a
-   * tiré » may be chosen. */
-  drawn: boolean;
-  /**
-   * That Secret Santa, named as the pill under my name (ticket 157):
-   * « Famille Camille », « Les enfants · Famille Camille » when its year
-   * has several. Its event's name when I take part in none.
-   */
-  santaName: string;
 };
 
 /**
- * The events a list is shared in (its own aside), with how.
+ * The events a list is shared in (its own aside), in the order they were
+ * shared in.
  * @param db - The database.
  * @param listId - The list.
  * @returns One row per event.
  */
 export const sharedEventsOf = (db: Db, listId: string) =>
   db
-    .select({
-      id: parties.id,
-      name: parties.name,
-      visibility: giftListParties.visibility,
-      giver: giftListParties.giver,
-    })
+    .select({ id: parties.id, name: parties.name })
     .from(giftListParties)
     .innerJoin(parties, eq(parties.id, giftListParties.partyId))
     .where(and(eq(giftListParties.listId, listId), eq(parties.fromList, false)))
     // In the order they were shared in; saved together, by name.
     .orderBy(asc(giftListParties.createdAt), asc(parties.name));
+
+/**
+ * The occasions a list is in: those it is shared in, then the one it was
+ * made for when it is not shared there (a draft), each with its members.
+ * @param db - The database.
+ * @param list - The list.
+ * @param list.id - Its id.
+ * @param list.partyId - The occasion it was made for.
+ * @returns The occasions, the shared ones first.
+ */
+export const occasionsOf = async (
+  db: Db,
+  list: { id: string; partyId: string | null },
+): Promise<Occasion[]> => {
+  const shared = await sharedEventsOf(db, list.id);
+  const ids = [
+    ...new Set([
+      ...shared.map((row) => row.id),
+      ...(list.partyId ? [list.partyId] : []),
+    ]),
+  ];
+  if (ids.length === 0) return [];
+  const [rows, counts] = await Promise.all([
+    db
+      .select()
+      .from(parties)
+      .where(and(inArray(parties.id, ids), eq(parties.fromList, false))),
+    db
+      .select({ partyId: persons.partyId, n: count() })
+      .from(persons)
+      .where(and(inArray(persons.partyId, ids), eq(persons.active, true)))
+      .groupBy(persons.partyId),
+  ]);
+  const members = new Map(counts.map((row) => [row.partyId, row.n]));
+  const sharedIds = new Set(shared.map((row) => row.id));
+  return ids.flatMap((id) => {
+    const party = rows.find((row) => row.id === id);
+    return party
+      ? [
+          {
+            id: party.id,
+            slug: party.slug,
+            name: party.name,
+            category: party.category,
+            emoji: partyEmoji(party),
+            members: members.get(party.id) ?? 0,
+            shared: sharedIds.has(party.id),
+          },
+        ]
+      : [];
+  });
+};
 
 /**
  * Who gets in under a sharing, holders aside: the addresses of the active
@@ -294,169 +334,31 @@ export const membersSeeing = async (
 };
 
 /**
- * The events « Qui verra ta liste ? » offers: those I belong to, and
- * those the list is already shared in, each with its members.
- * @param db - The database.
- * @param listId - The list.
- * @param account - Me.
- * @param account.id - My account.
- * @param account.email - My address.
- * @returns The events, by name.
- */
-export const sharingOptions = async (
-  db: Db,
-  listId: string,
-  account: { id: string; email: string },
-): Promise<SharingOption[]> => {
-  const shared = await sharedEventsOf(db, listId);
-  const mine = await db
-    .select({ id: parties.id })
-    .from(parties)
-    .where(
-      and(
-        eq(parties.fromList, false),
-        or(
-          exists(
-            db
-              .select({ id: persons.id })
-              .from(persons)
-              .where(
-                and(
-                  eq(persons.partyId, parties.id),
-                  eq(persons.email, account.email),
-                  eq(persons.active, true),
-                ),
-              ),
-          ),
-          exists(
-            db
-              .select({ id: partyOrganisers.partyId })
-              .from(partyOrganisers)
-              .where(
-                and(
-                  eq(partyOrganisers.partyId, parties.id),
-                  eq(partyOrganisers.accountId, account.id),
-                ),
-              ),
-          ),
-        ),
-      ),
-    );
-  const ids = [
-    ...new Set([...mine.map((p) => p.id), ...shared.map((p) => p.id)]),
-  ];
-  if (ids.length === 0) return [];
-  const [rows, counts] = await Promise.all([
-    db.select().from(parties).where(inArray(parties.id, ids)),
-    db
-      .select({ partyId: persons.partyId, n: count() })
-      .from(persons)
-      .where(and(inArray(persons.partyId, ids), eq(persons.active, true)))
-      .groupBy(persons.partyId),
-  ]);
-  const members = new Map(counts.map((row) => [row.partyId, row.n]));
-  const checked = new Set(
-    shared.filter((row) => row.visibility === 'party').map((row) => row.id),
-  );
-  const givers = new Set(
-    shared.filter((row) => row.giver).map((row) => row.id),
-  );
-  const takingPart = await db
-    .select({
-      partyId: secretSantas.partyId,
-      yearId: secretSantas.yearId,
-      label: secretSantas.label,
-    })
-    .from(participations)
-    .innerJoin(persons, eq(persons.id, participations.personId))
-    .innerJoin(secretSantas, eq(secretSantas.id, participations.secretSantaId))
-    .where(
-      and(
-        inArray(secretSantas.partyId, ids),
-        eq(persons.email, account.email),
-        ne(secretSantas.status, 'closed'),
-      ),
-    );
-  const drawn = new Set(takingPart.map((row) => row.partyId));
-  const siblings = await db
-    .select({ yearId: secretSantas.yearId })
-    .from(secretSantas)
-    .where(
-      inArray(secretSantas.yearId, [
-        '',
-        ...new Set(takingPart.map((row) => row.yearId)),
-      ]),
-    );
-  /** The name of my Secret Santa in an event, as under my name. */
-  const santaName = (party: { id: string; name: string }) => {
-    const santa = takingPart.find((row) => row.partyId === party.id);
-    return santa
-      ? invitePlace(
-          party.name,
-          subjectSantaName(
-            santa.label,
-            siblings.filter((one) => one.yearId === santa.yearId).length,
-          ),
-        )
-      : party.name;
-  };
-  return rows
-    .map((party) => ({
-      id: party.id,
-      slug: party.slug,
-      name: party.name,
-      category: party.category,
-      emoji: partyEmoji(party),
-      members: members.get(party.id) ?? 0,
-      shared: checked.has(party.id),
-      giver: givers.has(party.id),
-      drawn: drawn.has(party.id),
-      santaName: santaName(party),
-    }))
-    .toSorted((a, b) => a.name.localeCompare(b.name));
-};
-
-/**
- * Saves « Qui voit ta liste ? »: the events shared with all their
- * members, those where the one who drew me sees it (ticket 139: both may
- * be true of one event), and whether it is public. Its own event, which
- * holds only its holders, stays.
+ * Changes who sees a list (docs/spec/v3/listes.md, ticket 201). Draft: the
+ * list leaves the events it was shared in, and is public no more. The
+ * members: it is shared in every occasion it is in, and is not public.
+ * Anyone with the link: public, and still in its occasions, so that
+ * coming back to the members is one gesture. A list that is in no
+ * occasion cannot be given to the members.
  * @param db - The database.
  * @param list - The list, with since when it is public.
- * @param sharing - What is asked.
- * @param sharing.partyIds - The events shared with all their members.
- * @param sharing.giverIds - The events of « Celui qui m'a tiré ».
- * @param sharing.isPublic - « Tout le monde ».
+ * @param list.id - Its id.
+ * @param list.partyId - The occasion it was made for.
+ * @param list.sharedAt - Since when it is public, or null.
+ * @param stage - The state asked.
  * @param now - ISO date.
- * @returns Once saved.
+ * @returns Once saved; `no_occasion` when the members are asked of a list
+ * that is in none.
  */
-export const saveSharing = async (
+export const saveStage = async (
   db: Db,
-  list: { id: string; sharedAt: string | null },
-  sharing: {
-    partyIds: readonly string[];
-    giverIds?: readonly string[];
-    isPublic: boolean;
-  },
+  list: { id: string; partyId: string | null; sharedAt: string | null },
+  stage: ListStage,
   now: string,
-) => {
-  const shared = await sharedEventsOf(db, list.id);
-  const givers = new Set(sharing.giverIds ?? []);
-  const wanted = new Map(
-    [...new Set([...givers, ...sharing.partyIds])].map((id) => [
-      id,
-      {
-        visibility: sharing.partyIds.includes(id)
-          ? ('party' as const)
-          : ('giver' as const),
-        giver: givers.has(id),
-      },
-    ]),
-  );
-  const dropped = shared
-    .filter((row) => !wanted.has(row.id))
-    .map((row) => row.id);
-  const sharedAt = sharing.isPublic ? (list.sharedAt ?? now) : null;
+): Promise<'saved' | 'no_occasion'> => {
+  const occasions = await occasionsOf(db, list);
+  if (stage === 'members' && occasions.length === 0) return 'no_occasion';
+  const sharedAt = stage === 'link' ? (list.sharedAt ?? now) : null;
   await db.batch([
     db
       .update(giftLists)
@@ -467,26 +369,193 @@ export const saveSharing = async (
       .where(
         and(
           eq(giftListParties.listId, list.id),
-          inArray(giftListParties.partyId, dropped.length ? dropped : ['']),
+          inArray(
+            giftListParties.partyId,
+            stage === 'draft' && occasions.length > 0
+              ? occasions.map((one) => one.id)
+              : [''],
+          ),
         ),
       ),
-    ...[...wanted].map(([partyId, { visibility, giver }]) =>
+    ...(stage === 'draft' ? [] : occasions).map((occasion) =>
       db
         .insert(giftListParties)
         .values({
           id: newId(),
           listId: list.id,
-          partyId,
-          visibility,
-          giver,
+          partyId: occasion.id,
           createdAt: now,
         })
-        .onConflictDoUpdate({
-          target: [giftListParties.listId, giftListParties.partyId],
-          set: { visibility, giver },
-        }),
+        .onConflictDoNothing(),
     ),
   ]);
+  return 'saved';
+};
+
+/**
+ * Takes a list out of an occasion (« Réglages de la liste », « Retirer »).
+ * Its members no longer see it; if it was the occasion the list was made
+ * for, that becomes the next one it is in, or none. Nothing else changes:
+ * its ideas, its ticks.
+ * @param db - The database.
+ * @param list - The list.
+ * @param list.id - Its id.
+ * @param list.partyId - The occasion it was made for.
+ * @param partyId - The occasion left.
+ * @param now - ISO date.
+ * @returns Once saved.
+ */
+export const leaveOccasion = async (
+  db: Db,
+  list: { id: string; partyId: string | null },
+  partyId: string,
+  now: string,
+) => {
+  const next = (await sharedEventsOf(db, list.id)).find(
+    (row) => row.id !== partyId,
+  );
+  await db.batch([
+    db
+      .delete(giftListParties)
+      .where(
+        and(
+          eq(giftListParties.listId, list.id),
+          eq(giftListParties.partyId, partyId),
+        ),
+      ),
+    db
+      .update(giftLists)
+      .set({
+        ...(list.partyId === partyId ? { partyId: next?.id ?? null } : {}),
+        updatedAt: now,
+      })
+      .where(eq(giftLists.id, list.id)),
+  ]);
+};
+
+/** A person as the rule of the occasions reads them. */
+const refOf = (row: {
+  memberId: string;
+  isSelf: boolean;
+  accountId: string | null;
+  linkedAccountId: string | null;
+}): PersonRef => ({
+  memberId: row.memberId,
+  accountId: row.isSelf ? row.accountId : row.linkedAccountId,
+});
+
+/**
+ * The lists that already hold a person of this one in one of its
+ * occasions, the same year (« Une seule liste par personne et par
+ * occasion », ticket 201): for the person about to be added, or the
+ * occasion the list is about to enter. A draft counts: it is in its
+ * occasion too.
+ * @param db - The database.
+ * @param list - The list.
+ * @param list.id - Its id.
+ * @param list.partyId - The occasion it was made for.
+ * @param list.eventDate - Its date.
+ * @param list.createdAt - When it was made.
+ * @param adding - What it is about to hold: a person, an occasion.
+ * @param adding.person - The person (their row of a family).
+ * @param adding.partyId - The occasion.
+ * @returns The ids of the lists in the way.
+ */
+export const listsInTheWayOf = async (
+  db: Db,
+  list: {
+    id: string;
+    partyId: string | null;
+    eventDate: string | null;
+    createdAt: string;
+  },
+  adding: { person?: PersonRef; partyId?: string } = {},
+): Promise<string[]> => {
+  const mine = await occasionsOf(db, list);
+  const partyIds = [
+    ...new Set([
+      ...mine.map((one) => one.id),
+      ...(adding.partyId ? [adding.partyId] : []),
+    ]),
+  ];
+  if (partyIds.length === 0) return [];
+  const [peopleHere, inThere, madeThere] = await Promise.all([
+    peopleRefsOf(db, [list.id]),
+    db
+      .select({
+        listId: giftListParties.listId,
+        partyId: giftListParties.partyId,
+      })
+      .from(giftListParties)
+      .where(inArray(giftListParties.partyId, partyIds)),
+    db
+      .select({ listId: giftLists.id, partyId: giftLists.partyId })
+      .from(giftLists)
+      .where(inArray(giftLists.partyId, partyIds)),
+  ]);
+  const at = new Map<string, Set<string>>();
+  for (const row of [...inThere, ...madeThere]) {
+    if (row.partyId) {
+      at.set(row.listId, (at.get(row.listId) ?? new Set()).add(row.partyId));
+    }
+  }
+  const otherIds = [...at.keys()].filter((id) => id !== list.id);
+  if (otherIds.length === 0) return [];
+  const [others, people] = await Promise.all([
+    db.select().from(giftLists).where(inArray(giftLists.id, otherIds)),
+    peopleRefsOf(db, otherIds),
+  ]);
+  const asked: OccasionList = {
+    id: list.id,
+    year: listYear(list),
+    partyIds,
+    people: [
+      ...(peopleHere.get(list.id) ?? []),
+      ...(adding.person ? [adding.person] : []),
+    ],
+  };
+  return listsInTheWay(
+    asked,
+    others.map((other) => ({
+      id: other.id,
+      year: listYear(other),
+      partyIds: [...(at.get(other.id) ?? [])],
+      people: people.get(other.id) ?? [],
+    })),
+  );
+};
+
+/**
+ * The people of some lists, as the rule of the occasions reads them.
+ * @param db - The database.
+ * @param listIds - The lists.
+ * @returns Their people, by list.
+ */
+const peopleRefsOf = async (
+  db: Db,
+  listIds: readonly string[],
+): Promise<Map<string, PersonRef[]>> => {
+  const rows = await db
+    .select({
+      listId: giftListPeople.listId,
+      memberId: familyMembers.id,
+      isSelf: familyMembers.isSelf,
+      accountId: familyMembers.accountId,
+      linkedAccountId: familyMembers.linkedAccountId,
+    })
+    .from(giftListPeople)
+    .innerJoin(familyMembers, eq(familyMembers.id, giftListPeople.memberId))
+    .where(
+      and(
+        inArray(giftListPeople.listId, [...listIds]),
+        eq(familyMembers.placeholder, false),
+      ),
+    );
+  return rows.reduce(
+    (acc, row) =>
+      acc.set(row.listId, [...(acc.get(row.listId) ?? []), refOf(row)]),
+    new Map<string, PersonRef[]>(),
+  );
 };
 
 /** A public list where I offer something, as « Ce que j'offre ailleurs » shows it. */
@@ -603,40 +672,43 @@ export const membersOf = async (db: Db, partyIds: readonly string[]) =>
         );
 
 /**
- * The lists I hold linked to the Secret Santa of an event (« Celui qui m'a
- * tiré », ticket 148), of any year, the most recently changed first.
- * Made for the event or shared with all its members, a list is not linked.
+ * Whether I am on a list (ticket 139): my « Moi », or a person of someone
+ * else's family linked to my account.
  * @param db - The database.
+ * @param listId - The list.
  * @param accountId - My account.
- * @param partyId - The event.
- * @returns The lists.
+ * @returns True when I am one of its people.
  */
-export const linkedListsOf = (db: Db, accountId: string, partyId: string) =>
-  db
-    .select({
-      id: giftLists.id,
-      title: giftLists.title,
-      sharedAt: giftLists.sharedAt,
-      eventDate: giftLists.eventDate,
-      createdAt: giftLists.createdAt,
-    })
-    .from(giftListHolders)
-    .innerJoin(giftLists, eq(giftLists.id, giftListHolders.listId))
-    .innerJoin(
-      giftListParties,
+const amOnList = async (
+  db: Db,
+  listId: string,
+  accountId: string,
+): Promise<boolean> => {
+  const [found] = await db
+    .select({ id: giftListPeople.id })
+    .from(giftListPeople)
+    .innerJoin(familyMembers, eq(familyMembers.id, giftListPeople.memberId))
+    .where(
       and(
-        eq(giftListParties.listId, giftLists.id),
-        eq(giftListParties.partyId, partyId),
-        eq(giftListParties.giver, true),
+        eq(giftListPeople.listId, listId),
+        or(
+          and(
+            eq(familyMembers.accountId, accountId),
+            eq(familyMembers.isSelf, true),
+          ),
+          eq(familyMembers.linkedAccountId, accountId),
+        ),
       ),
     )
-    .where(eq(giftListHolders.accountId, accountId))
-    .orderBy(desc(giftLists.updatedAt));
+    .limit(1);
+  return Boolean(found);
+};
 
 /**
- * The list of my Secret Santa for an event (tickets 107, 136, 148): the
- * one I hold linked to it, of its current year. Unlinked, there is none:
- * « Ma liste de cadeaux » asks again.
+ * The list of my Secret Santa for an event (tickets 107, 136, 201): the
+ * one I hold where I figure, in that event (made for it or shared in it),
+ * of its current year. The one who drew me sees it as a member of the
+ * event, once it is no draft. None: « Ma liste de cadeaux » makes one.
  * @param db - The database.
  * @param accountId - My account.
  * @param partyId - The event.
@@ -647,11 +719,41 @@ export const findMyListFor = async (
   accountId: string,
   partyId: string,
 ) => {
-  const held = await linkedListsOf(db, accountId, partyId);
-  if (held.length === 0) return null;
+  const held = await db
+    .selectDistinct({
+      id: giftLists.id,
+      title: giftLists.title,
+      sharedAt: giftLists.sharedAt,
+      partyId: giftLists.partyId,
+      eventDate: giftLists.eventDate,
+      createdAt: giftLists.createdAt,
+      updatedAt: giftLists.updatedAt,
+    })
+    .from(giftListHolders)
+    .innerJoin(giftLists, eq(giftLists.id, giftListHolders.listId))
+    .leftJoin(
+      giftListParties,
+      and(
+        eq(giftListParties.listId, giftLists.id),
+        eq(giftListParties.partyId, partyId),
+      ),
+    )
+    .where(
+      and(
+        eq(giftListHolders.accountId, accountId),
+        or(eq(giftLists.partyId, partyId), isNotNull(giftListParties.id)),
+      ),
+    )
+    .orderBy(desc(giftLists.updatedAt));
   // A list of a year over stays there (ticket 108).
   const current = await currentYearOf(db, partyId);
-  const list = held.find((row) => !current || listYear(row) >= current.year);
+  const here = held.filter((row) => !current || listYear(row) >= current.year);
+  const figures = await Promise.all(
+    here.map(async (row) =>
+      (await amOnList(db, row.id, accountId)) ? row : null,
+    ),
+  );
+  const list = figures.find((row) => row !== null);
   return list
     ? { id: list.id, title: list.title, sharedAt: list.sharedAt }
     : null;
@@ -675,42 +777,29 @@ export const myListStage = async (
   const events = await sharedEventsOf(db, list.id);
   return listStage({
     isPublic: list.sharedAt !== null,
-    parties: events.filter((row) => row.visibility === 'party').length,
-    givers: events.filter((row) => row.visibility === 'giver').length,
+    parties: events.length,
   });
 };
 
 /**
- * My list for an event, from my Secret Santa (ticket 107): one I hold
- * that is made for it or shared in it, else a new one, made for it and
- * kept for the one who drew me, with no draft in between
- * (docs/spec/v3/listes.md, « Une nouvelle liste »).
+ * My list for an event, from my Secret Santa (ticket 107): the one I hold
+ * where I figure, else a new one, made for it (a draft, like any new
+ * list, docs/spec/v3/listes.md, « Une nouvelle liste »).
  * @param db - The database.
  * @param accountId - My account.
  * @param party - The event of the draw.
  * @param party.id - Its id.
- * @param party.name - Its name, which the list takes.
  * @param make - Makes the list when there is none: its id.
- * @param now - ISO date.
  * @returns The list's id.
  */
 export const myListFor = async (
   db: Db,
   accountId: string,
-  party: { id: string; name: string },
+  party: { id: string },
   make: () => Promise<string>,
-  now: string,
 ): Promise<string> => {
   const held = await findMyListFor(db, accountId, party.id);
-  if (held) return held.id;
-  const id = await make();
-  await saveSharing(
-    db,
-    { id, sharedAt: null },
-    { partyIds: [], giverIds: [party.id], isPublic: false },
-    now,
-  );
-  return id;
+  return held ? held.id : make();
 };
 
 /**
@@ -764,7 +853,7 @@ export const wroteListFor = async (
 };
 
 /**
- * The accounts of the events a list is shared in with all their members
+ * The accounts of the events a list is shared in with their members
  * (« Cocher pour quelqu'un », ticket 098): its active members who have an
  * account, by their address, and its organisers. Those without an account
  * are not known to the app: nobody may give for them under their name.
@@ -776,12 +865,7 @@ export const accountsWhereShared = async (db: Db, listId: string) => {
   const shared = db
     .select({ partyId: giftListParties.partyId })
     .from(giftListParties)
-    .where(
-      and(
-        eq(giftListParties.listId, listId),
-        eq(giftListParties.visibility, 'party'),
-      ),
-    );
+    .where(eq(giftListParties.listId, listId));
   const [members, organisers] = await Promise.all([
     db
       .select({ account: accounts })

@@ -89,7 +89,7 @@ export default {
     limitClaim:
       'Kein anonymes Häkchen, keines für jemand anderen, kein Geschenk von mehreren.',
     limitNever:
-      'Nie: wissen, wen du beschenkst, eine andere E-Mail-Adresse als deine sehen, eine E-Mail senden, einladen, teilen, eine Auslosung starten, eine Liste, eine Veranstaltung oder ein Konto löschen.',
+      'Nie: wissen, wen du beschenkst, eine andere E-Mail-Adresse als deine sehen, eine E-Mail senden, einladen, eine Liste veröffentlichen, eine Auslosung starten, eine Liste, eine Veranstaltung oder ein Konto löschen.',
     refusals: 'Die Ablehnungen',
     notFound:
       'Was das Werkzeug sucht, gibt es nicht, oder du kannst es nicht sehen.',

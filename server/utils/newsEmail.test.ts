@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  groupReady,
   buildNewsEmail,
   buildSummaryEmail,
   emailWhen,
@@ -405,5 +406,22 @@ describe('the phone first (tickets 124, 191)', () => {
     ];
     const plan = planNewsEmails(waiting, '2026-11-24T08:00:00.000Z');
     expect(plan.summaries.get('hugo')?.map((one) => one.id)).toEqual(['rest']);
+  });
+});
+
+describe('groupReady (ticket 200)', () => {
+  const first = '2026-12-02T09:00:00.000Z';
+  const at = (minutes: number) =>
+    new Date(Date.parse(first) + minutes * 60_000).toISOString();
+
+  it('waits thirty minutes after the last change', () => {
+    expect(groupReady({ at: first }, at(29))).toBe(false);
+    expect(groupReady({ at: first }, at(30))).toBe(true);
+  });
+
+  it('goes two hours after the first change not sent, even if it moves', () => {
+    const moving = { at: at(110), pendingSince: first };
+    expect(groupReady(moving, at(119))).toBe(false);
+    expect(groupReady(moving, at(120))).toBe(true);
   });
 });

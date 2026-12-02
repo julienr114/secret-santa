@@ -86,6 +86,9 @@ export const sendNewsEmails = async (
       level: row.level,
       mailable: row.mailable,
       at: row.updatedAt,
+      count: row.count,
+      emailedCount: row.emailedCount,
+      pendingSince: row.pendingSince,
       mode: account.emailNews,
       summarySentOn: account.summarySentOn,
       phone: Boolean(phone),
@@ -125,7 +128,13 @@ export const sendNewsEmails = async (
     (
       await db
         .update(news)
-        .set({ emailedAt: now })
+        // What an email told is counted: the next one tells only the new
+        // ones (ticket 200).
+        .set({
+          emailedAt: now,
+          emailedCount: sql`${news.count}`,
+          pendingSince: null,
+        })
         .where(and(inArray(news.id, anyOf(wanted)), isNull(news.emailedAt)))
         .returning({ id: news.id })
     ).map((row) => row.id),
@@ -155,6 +164,17 @@ export const sendNewsEmails = async (
     const line = section?.news.find((one) => one.id === newsId);
     return section && line ? { section, line } : null;
   };
+  /** How many an email told already, by news. */
+  const emailedOf = new Map(
+    [...plan.summaries.values()]
+      .flat()
+      .map((one) => [one.id, one.emailedCount ?? 0]),
+  );
+  /** The news since an email told some: the difference, « autres ». */
+  const onlyNew = (total: number, told: number) => ({
+    count: Math.max(1, total - told),
+    others: told > 0,
+  });
   const singles = plan.single.flatMap((one) => {
     const owner = owners.find((account) => account.id === one.accountId);
     const found = claimed.has(one.id) ? placed(one.accountId, one.id) : null;
@@ -166,6 +186,7 @@ export const sendNewsEmails = async (
             firstName: owner.firstName,
             news: {
               ...found.line,
+              ...onlyNew(found.line.count, one.emailedCount ?? 0),
               place: found.section.title,
               link: linkOf(found.line.to, localeOf(owner.language)),
             },
@@ -184,7 +205,12 @@ export const sendNewsEmails = async (
     ids: ReadonlySet<string>,
     locale: Locale,
   ): SummaryBlock[] => {
-    const lines = section.news.filter((line) => ids.has(line.id));
+    const lines = section.news
+      .filter((line) => ids.has(line.id))
+      .map((line) => ({
+        ...line,
+        ...onlyNew(line.count, emailedOf.get(line.id) ?? 0),
+      }));
     if (lines.length === 0) return [];
     return [
       {

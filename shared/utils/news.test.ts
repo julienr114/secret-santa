@@ -212,3 +212,19 @@ describe('« Quoi de neuf » as one list (ticket 178)', () => {
     );
   });
 });
+
+describe('newsText « others » (ticket 200)', () => {
+  const base = { count: 2, name: null, detail: null } as const;
+  it('says the new ones only for a counted kind', () => {
+    expect(newsText({ ...base, kind: 'ticked', others: true }).key).toBe(
+      'news.kind.tickedOthers',
+    );
+    expect(newsText({ ...base, kind: 'ticked' }).key).toBe('news.kind.ticked');
+    expect(
+      newsText({ ...base, kind: 'followed_ideas', others: true }).key,
+    ).toBe('news.kind.followed_ideasListOthers');
+    expect(newsText({ ...base, kind: 'envelope', others: true }).key).toBe(
+      'news.kind.envelope',
+    );
+  });
+});

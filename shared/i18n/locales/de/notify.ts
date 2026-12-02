@@ -46,6 +46,10 @@ export default {
         one: '{count} Geschenk wurde auf deiner Liste abgehakt',
         other: '{count} Geschenke wurden auf deiner Liste abgehakt',
       },
+      tickedOthers: {
+        one: '{count} weiteres Geschenk wurde auf deiner Liste abgehakt',
+        other: '{count} weitere Geschenke wurden auf deiner Liste abgehakt',
+      },
       joined_gift: '{name} beteiligt sich an deinem Gemeinschaftsgeschenk',
       revealed: 'Die Auslosung ist aufgedeckt',
       palmares: 'Die Siegerehrung von Rate den Wichtel ist da',
@@ -58,9 +62,17 @@ export default {
         one: '{count} neue Idee für {name}',
         other: '{count} neue Ideen für {name}',
       },
+      followed_ideasOthers: {
+        one: '{count} weitere neue Idee für {name}',
+        other: '{count} weitere neue Ideen für {name}',
+      },
       followed_ideasList: {
         one: '{count} neue Idee auf der Liste',
         other: '{count} neue Ideen auf der Liste',
+      },
+      followed_ideasListOthers: {
+        one: '{count} weitere neue Idee auf der Liste',
+        other: '{count} weitere neue Ideen auf der Liste',
       },
       followed_person: '{name} steht auf der Liste',
       link_stopped: 'der öffentliche Link von {name} wurde gestoppt',

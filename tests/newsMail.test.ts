@@ -162,20 +162,25 @@ describe('the emails of the news', () => {
     expect(sent).toHaveLength(0);
   });
 
-  it('sends a news counted again after it went', async () => {
+  it('sends a news counted again after it went, as the new ones only', async () => {
     const { db, sent, run } = await setup();
+    const later = (from: string) =>
+      new Date(Date.parse(from) + 30 * 60_000).toISOString();
     await addNews(
       db,
       newsFor(['ai'], { kind: 'ticked', targetId: 'lz', partyId: null }),
       DAY,
     );
-    expect(await run(DAY)).toBe(1);
+    // It waits for things to settle (ticket 200).
+    expect(await run(DAY)).toBe(0);
+    expect(await run(later(DAY))).toBe(1);
     await addNews(
       db,
       newsFor(['ai'], { kind: 'ticked', targetId: 'lz', partyId: null }),
       EVENING,
     );
-    expect(await run(EVENING)).toBe(1);
-    expect(sent.at(-1)!.subject).toContain('2 cadeaux ont été cochés');
+    expect(await run(EVENING)).toBe(0);
+    expect(await run(later(EVENING))).toBe(1);
+    expect(sent.at(-1)!.subject).toContain('1 autre cadeau a été coché');
   });
 });

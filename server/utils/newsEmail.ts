@@ -1,6 +1,7 @@
 import { emailSubject, escapeHtml, type Email } from './messages';
 import { translate, translateKey, type Locale } from '#shared/i18n';
 import {
+  GROUPED_KINDS,
   NEWS_EMAIL,
   newsText,
   type EmailNews,
@@ -17,6 +18,15 @@ import {
 
 /** The wait of the phones, ten minutes; the net is three times this. */
 export const PHONE_WAIT_MS = 10 * 60_000;
+
+/**
+ * A news counted again in the day (« 3 cadeaux ont été cochés ») goes by
+ * email once it has been quiet for this long (ticket 200)…
+ */
+export const GROUP_QUIET_MS = 30 * 60_000;
+
+/** …and at the latest this long after its first change not yet sent. */
+export const GROUP_MAX_MS = 2 * 60 * 60_000;
 
 /** The summary goes from this hour on (UTC), once a day. */
 export const SUMMARY_HOUR_UTC = 8;
@@ -91,6 +101,23 @@ export const emailWhen = (
 export const goesNow = (when: EmailWhen, at: string, now: string): boolean =>
   when === 'now' ||
   (when === 'wait' && Date.parse(now) - Date.parse(at) >= PHONE_WAIT_MS);
+
+/**
+ * Whether a news counted again in the day is ready to go by email
+ * (ticket 200): thirty minutes after its last change, or two hours after
+ * the first change not sent, even if it still moves.
+ * @param news - Its last change and the first one not sent (ISO).
+ * @param news.at - Its last change.
+ * @param news.pendingSince - The first change not sent, if known.
+ * @param now - Now (ISO).
+ * @returns True when it may go.
+ */
+export const groupReady = (
+  news: { at: string; pendingSince?: string | null },
+  now: string,
+): boolean =>
+  Date.parse(now) - Date.parse(news.at) >= GROUP_QUIET_MS ||
+  Date.parse(now) - Date.parse(news.pendingSince ?? news.at) >= GROUP_MAX_MS;
 
 /**
  * Whether the summary of an account is due: once a day, from the
@@ -196,7 +223,7 @@ export const buildNewsEmail = (
       { event: data.news.place },
       translateKey(
         locale,
-        `notify.news.subject.${data.news.kind}${data.news.kind === 'followed_ideas' && !data.news.name ? 'List' : ''}`,
+        `notify.news.subject.${data.news.kind}${data.news.kind === 'followed_ideas' && !data.news.name ? 'List' : ''}${data.news.others && GROUPED_KINDS.includes(data.news.kind) ? 'Others' : ''}`,
         params,
       ),
     ),
@@ -325,6 +352,11 @@ export type WaitingNews = {
   at: string;
   mode: EmailNews;
   summarySentOn: string | null;
+  /** How many it counts, and how many an email told already (ticket 200). */
+  count?: number;
+  emailedCount?: number;
+  /** The first change not sent, for a news counted again (ticket 200). */
+  pendingSince?: string | null;
   /** A phone of the account is told (ticket 124). */
   phone?: boolean;
   /** When the phones of the account were tried, if they were. */
@@ -368,7 +400,11 @@ export const planNewsEmails = (
       when === 'wait'
         ? Boolean(news.pushedAt) ||
           Date.parse(now) - Date.parse(news.at) >= 3 * PHONE_WAIT_MS
-        : goesNow(when, news.at, now),
+        : goesNow(when, news.at, now) &&
+          // A news counted again waits for things to settle (ticket 200).
+          (when !== 'now' ||
+            !GROUPED_KINDS.includes(news.kind) ||
+            groupReady(news, now)),
     )
     .map(({ news }) => news)
     .slice(0, max);

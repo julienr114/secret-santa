@@ -72,7 +72,13 @@ export const addNews = async (
       db
         .update(news)
         // Counted again, it may go by email again (ticket 121).
-        .set({ count: one.count, updatedAt: now, emailedAt: null })
+        .set({
+          count: one.count,
+          updatedAt: now,
+          emailedAt: null,
+          // The first change not sent keeps its time (ticket 200).
+          pendingSince: sql`coalesce(${news.pendingSince}, ${now})`,
+        })
         .where(eq(news.id, one.id)),
     ),
     ...added.map((one) =>
@@ -90,6 +96,7 @@ export const addNews = async (
         mailable: one.mailable ?? true,
         createdAt: now,
         updatedAt: now,
+        pendingSince: now,
       }),
     ),
   ];

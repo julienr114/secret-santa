@@ -45,6 +45,10 @@ export default {
         one: '{count} gift was ticked on your list',
         other: '{count} gifts were ticked on your list',
       },
+      tickedOthers: {
+        one: '{count} more gift was ticked on your list',
+        other: '{count} more gifts were ticked on your list',
+      },
       joined_gift: '{name} joins your group gift',
       revealed: 'the draw is revealed',
       palmares: 'the Guess the Giver awards are here',
@@ -57,9 +61,17 @@ export default {
         one: '{count} new idea for {name}',
         other: '{count} new ideas for {name}',
       },
+      followed_ideasOthers: {
+        one: '{count} more new idea for {name}',
+        other: '{count} more new ideas for {name}',
+      },
       followed_ideasList: {
         one: '{count} new idea on the list',
         other: '{count} new ideas on the list',
+      },
+      followed_ideasListOthers: {
+        one: '{count} more new idea on the list',
+        other: '{count} more new ideas on the list',
       },
       followed_person: '{name} is on the list',
       link_stopped: 'the public link of {name} was stopped',

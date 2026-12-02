@@ -1161,6 +1161,11 @@ export const news = sqliteTable(
     // service answered « accepted »). A news that left by a phone does not
     // go by email.
     pushDeliveredAt: text('push_delivered_at'),
+    // Ticket 200: for a news counted again in the day, how many an email
+    // told already, and when its first change not sent happened. An email
+    // after that counts only the new ones.
+    emailedCount: integer('emailed_count').notNull().default(0),
+    pendingSince: text('pending_since'),
     // Ticket 178: when the account wiped it from « Quoi de neuf ». Wiping
     // counts as seen; it does not come back.
     clearedAt: text('cleared_at'),

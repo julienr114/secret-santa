@@ -343,7 +343,18 @@ export type NewsWords = {
   count: number;
   name: string | null;
   detail: string | null;
+  /**
+   * Only the news since an email already told some (ticket 200): « 2
+   * autres cadeaux ont été cochés ».
+   */
+  others?: boolean;
 };
+
+/**
+ * The kinds whose words carry a count, and that the day counts again
+ * (ticket 200): their email waits for things to settle.
+ */
+export const GROUPED_KINDS: readonly NewsKind[] = ['ticked', 'followed_ideas'];
 
 /**
  * The words of a news, as a key of `news.kind` and its values: the same
@@ -352,6 +363,15 @@ export type NewsWords = {
  * @returns The key and its values.
  */
 export const newsText = (
+  line: NewsWords,
+): { key: string; params: { count: number; name: string; detail: string } } => {
+  const said = baseNewsText(line);
+  return line.others && GROUPED_KINDS.includes(line.kind)
+    ? { ...said, key: `${said.key}Others` }
+    : said;
+};
+
+const baseNewsText = (
   line: NewsWords,
 ): { key: string; params: { count: number; name: string; detail: string } } => {
   const params = {

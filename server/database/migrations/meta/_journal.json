@@ -435,6 +435,13 @@
       "when": 1796037807410,
       "tag": "0061_v3_news_push_delivered",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "6",
+      "when": 1796216371921,
+      "tag": "0062_v3_news_grouped_email",
+      "breakpoints": true
     }
   ]
 }

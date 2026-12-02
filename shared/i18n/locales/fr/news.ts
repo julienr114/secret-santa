@@ -54,6 +54,10 @@ export default {
       one: '{count} cadeau a été coché sur ta liste',
       other: '{count} cadeaux ont été cochés sur ta liste',
     },
+    tickedOthers: {
+      one: '{count} autre cadeau a été coché sur ta liste',
+      other: '{count} autres cadeaux ont été cochés sur ta liste',
+    },
     joined_gift: '{name} se joint à ton cadeau à plusieurs : {detail}',
     revealed: 'Le tirage est dévoilé : qui a offert à qui',
     palmares: 'Le palmarès de Devine qui est là',
@@ -67,9 +71,17 @@ export default {
       one: '{count} nouvelle idée pour {name}',
       other: '{count} nouvelles idées pour {name}',
     },
+    followed_ideasOthers: {
+      one: '{count} autre nouvelle idée pour {name}',
+      other: '{count} autres nouvelles idées pour {name}',
+    },
     followed_ideasList: {
       one: '{count} nouvelle idée sur la liste',
       other: '{count} nouvelles idées sur la liste',
+    },
+    followed_ideasListOthers: {
+      one: '{count} autre nouvelle idée sur la liste',
+      other: '{count} autres nouvelles idées sur la liste',
     },
     followed_person: '{name} est sur la liste',
     link_stopped: 'Le lien public de « {name} » a été arrêté',

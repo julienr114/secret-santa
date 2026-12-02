@@ -1,24 +1,27 @@
 <script setup lang="ts">
 import type { HomeParty } from '#server/database/homeParties';
 import {
+  occasionLabel,
   sectionBody,
   sectionWhen,
   type HomePanel,
 } from '#shared/utils/homeSections';
 import { formatShortDay } from '~/utils/labels';
 
-// A panel of the home (docs/spec/v3/accueil-et-creation.md, « L'accueil »,
-// ticket 205): an occasion, or Christmas of a year for all its occasions,
-// with what I have to do in it: « Qui veut quoi ? » first, just under the
-// title (ticket 209), then the cards of its Secret Santa, what I organise,
-// my gift list. After the date, only the palmarès in white tiles with
-// confetti and « Revoir Noël 2026 » (Q-009).
+// A section of the home (docs/spec/v3/accueil-et-creation.md, « L'accueil »,
+// tickets 205 and 213): an occasion, or Christmas of a year for all its
+// occasions, with what I have to do in it. No tinted panel: a small label in
+// capitals by type, the title on the left and the countdown on the right,
+// then its elements on the ground of the page, 14 px apart. « Qui veut quoi ? »
+// comes first, just under the title (ticket 209), then the cards of its
+// Secret Santa, what I organise, my gift list. After the date, only the
+// palmarès in white tiles with confetti and « Revoir Noël 2026 » (Q-009).
 const props = defineProps<{
   panel: Extract<HomePanel<HomeParty>, { kind: 'panel' }>;
   /** « 2026-12-02 ». */
   today: string;
 }>();
-const { t, locale } = useT();
+const { t, tk, locale } = useT();
 const words = useLineText();
 const title = computed(() =>
   props.panel.season === null
@@ -35,6 +38,9 @@ const when = computed(() => {
 });
 const over = computed(
   () => sectionWhen(props.panel.date, props.today)?.kind === 'ago',
+);
+const label = computed(() =>
+  occasionLabel(props.panel.parties[0]?.category ?? 'other'),
 );
 const body = computed(() => sectionBody(props.panel.parties));
 /** The palmarès of the Secret Santa of the panel, to look at again. */
@@ -65,12 +71,29 @@ const members = (party: HomeParty) =>
 </script>
 
 <template>
-  <UiTonePanel
-    :title="title"
-    :when="when"
+  <section
+    class="flex flex-col gap-3.5"
     :data-key="panel.key"
     data-testid="home-panel"
   >
+    <div class="flex flex-col gap-0.5 px-1">
+      <span
+        class="text-[11.5px] font-extrabold tracking-[0.06em] text-toned uppercase"
+        data-testid="panel-label"
+        ><UiEmoji :emoji="label.emoji" /> {{ tk(label.key) }}</span
+      >
+      <div class="flex items-baseline justify-between gap-2">
+        <h2 class="font-display text-[22px] leading-[1.15] font-bold">
+          {{ title }}
+        </h2>
+        <span
+          v-if="when"
+          class="text-sm font-bold whitespace-nowrap text-primary"
+          data-testid="panel-when"
+          >{{ when }}</span
+        >
+      </div>
+    </div>
     <template v-if="over">
       <div
         v-if="palmares.length > 0"
@@ -131,7 +154,7 @@ const members = (party: HomeParty) =>
         :to="`/e/${party.slug}`"
         :title="
           panel.season === null
-            ? t('home.organise')
+            ? t('home.tile.organise')
             : t('home.panel.organises', { name: party.name })
         "
         :text="members(party)"
@@ -143,7 +166,7 @@ const members = (party: HomeParty) =>
         variant="box"
         tone="lilac"
         :to="box.mine.to"
-        :title="t('lines.list.mine')"
+        :title="t(`home.mine.${box.mine.verb}`)"
         :text="words.line(box.mine.line)"
         :dot="box.mine.line.dot ? t('lines.dot') : undefined"
         data-testid="home-mine"
@@ -164,5 +187,5 @@ const members = (party: HomeParty) =>
       />
       <HomeListCard v-if="body.single" :head="body.single" />
     </template>
-  </UiTonePanel>
+  </section>
 </template>

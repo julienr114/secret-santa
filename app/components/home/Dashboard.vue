@@ -5,9 +5,9 @@ import { useHomePartiesQuery } from '~/composables/queries/useHome';
 import { useElsewhereQuery } from '~/composables/queries/useLists';
 
 // The home of a logged-in account (docs/spec/v3/accueil-et-creation.md,
-// « L'accueil », ticket 205; V3AccueilOccasions and its five siblings): a
-// tinted panel per occasion by date, one for all of Christmas of a year,
-// each with what I have to do in it; « Bientôt », the birthdays of my
+// « L'accueil », tickets 205 and 213; V3AccueilOccasions and its five
+// siblings): a section per occasion by date, 48 px apart, one for all of
+// Christmas of a year, each with what I have to do in it; « Bientôt », the birthdays of my
 // people, after the first Christmas; then « Les événements passés » and
 // « Ce que j'offre ailleurs ». A new account sees two cards instead. Which
 // parties are still on the home after their date, and at which date, the
@@ -133,7 +133,7 @@ const greeting = computed(() =>
       </template>
 
       <template v-else>
-        <div class="flex flex-col gap-8">
+        <div class="flex flex-col gap-12">
           <template v-for="panel in panels" :key="panelKey(panel)">
             <HomeSection
               v-if="panel.kind === 'panel'"

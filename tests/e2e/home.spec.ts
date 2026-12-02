@@ -162,7 +162,7 @@ test('a panel for Christmas, one for a birthday, « Bientôt » for the people',
   );
   // Chez Mamie, his, without a Secret Santa: the box of what he organises.
   await expect(season.getByTestId('home-organised')).toContainText(
-    'Tu organises Chez Mamie',
+    'Organiser Chez Mamie',
   );
   // He takes part in the office and organises it: his draw, what he
   // organises, and « Lancer le tirage » while it is not made.

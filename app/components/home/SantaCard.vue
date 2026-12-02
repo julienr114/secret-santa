@@ -5,21 +5,24 @@ import type {
   HomeSanta,
 } from '#server/database/homeParties';
 import {
+  gameClosing,
   launchOf,
   santaTiles,
   tileRows,
   type SantaTile,
 } from '#shared/utils/homeSections';
 import { shortDay } from '#shared/utils/dates';
+import { daysBetween } from '#shared/utils/homeParties';
 import { formatShortDay } from '~/utils/labels';
 
 // A Secret Santa on the home (docs/spec/v3/accueil-et-creation.md, « Un
 // Secret Santa », ticket 205): a white card, « SECRET SANTA », the name of
 // its occasion and its date; under it pale pink tiles with an emoji on a
 // round (my draw ✉️, the game 🕵️, what I organise 📣), two a row at most;
-// for its organiser, before the draw, « Lancer le tirage » 🎲; then my gift
-// list for this occasion, or the call to write it. Never whom I draw: only
-// whether I did.
+// for its organiser, before the draw, « Lancer le tirage » 🎲 on the yellow
+// round of « Organiser » (the same rights); then my gift list for this
+// occasion, headed by its verb (« Modifier », « Publier », « Écrire »).
+// Never whom I draw: only whether I did.
 const props = defineProps<{
   party: HomeParty;
   santa: HomeSanta;
@@ -29,7 +32,7 @@ const props = defineProps<{
 }>();
 const { t, tk, locale } = useT();
 const words = useLineText();
-// The day « Devine qui » ends is read in the zone of the browser.
+// The day the game ends is read in the zone of the browser.
 const mounted = ref(false);
 onMounted(() => {
   mounted.value = true;
@@ -42,6 +45,8 @@ const title = computed(() =>
     ? `${props.party.name} · ${props.santa.label}`
     : props.party.name,
 );
+/** A day « 2026-12-25 », where the person is. */
+const localDay = (date: Date) => date.toLocaleDateString('sv-SE');
 /**
  * The words of a tile's line of colour.
  * @param tile - The tile.
@@ -52,9 +57,15 @@ const textOf = (tile: SantaTile, long: boolean): string | null => {
   const piece = long && tile.textLong ? tile.textLong : tile.text;
   if (!piece) return null;
   if (!piece.day) return tk(piece.key, piece.params);
-  return mounted.value
-    ? tk(piece.key, { date: shortDay(piece.day, locale.value) })
-    : null;
+  if (!mounted.value) return null;
+  // « Joue avant le 25 déc. », then, in the last days, « Plus que 3 jours
+  // pour jouer ».
+  const closing = gameClosing(
+    daysBetween(localDay(new Date()), localDay(new Date(piece.day))),
+  );
+  return closing
+    ? tk(closing.key, closing.params)
+    : tk(piece.key, { date: shortDay(piece.day, locale.value) });
 };
 const dotOf = (tile: SantaTile) => (tile.dot ? t('lines.dot') : undefined);
 /** « Écrire ma liste de cadeaux » leads to the draw's own page for it. */
@@ -117,7 +128,7 @@ const writeTo = computed(() =>
     <UiToneTile
       v-if="launch"
       variant="line"
-      tone="coral"
+      tone="honey"
       emoji="🎲"
       :to="launch"
       :title="t('home.tile.launch')"
@@ -128,7 +139,7 @@ const writeTo = computed(() =>
       variant="line"
       tone="lilac"
       :to="mine.to"
-      :title="t('lines.list.mine')"
+      :title="t(`home.mine.${mine.verb}`)"
       :text="words.line(mine.line)"
       :dot="mine.line.dot ? t('lines.dot') : undefined"
       data-testid="home-mine"
@@ -141,7 +152,7 @@ const writeTo = computed(() =>
       tone="lilac"
       emoji="✏️"
       :to="writeTo"
-      :title="party.resume ? t('party.lists.resume') : t('home.box.write')"
+      :title="party.resume ? t('party.lists.resume') : t('home.mine.write')"
       :data-testid="party.resume ? 'home-resume' : 'home-write'"
     />
   </section>

@@ -54,7 +54,7 @@ const choose = () => {
       emoji="✏️"
       :to="reusable.length > 0 ? undefined : created"
       :on-press="reusable.length > 0 ? choose : undefined"
-      :title="t('home.box.write')"
+      :title="t('home.mine.write')"
       data-testid="home-write"
     />
     <ListsReuseSheet

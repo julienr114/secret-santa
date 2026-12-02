@@ -1,7 +1,5 @@
 // The home of the V3 (docs/spec/v3/accueil-et-creation.md, ticket 103).
 export default {
-  /** Ticket 156: the rows of what I organise. */
-  organise: 'Du organisierst es',
   title: 'Startseite',
   hello: 'Hallo {name}',
   helloNobody: 'Hallo',
@@ -23,8 +21,13 @@ export default {
     draw: 'Die Auslosung',
     give: 'Wem schenke ich?',
     notDrawn: 'Noch nicht gelost',
-    on: 'Am {date}',
-    organise: 'Ich organisiere',
+    play: 'Mitspielen bis {date}',
+    playLast: {
+      one: 'Nur noch {count} Tag zum Mitspielen',
+      other: 'Nur noch {count} Tage zum Mitspielen',
+    },
+    playToday: 'Letzter Tag zum Mitspielen',
+    organise: 'Organisieren',
     participants: { one: '{count} Teilnehmer', other: '{count} Teilnehmer' },
     viewed: '{viewed} von {count} haben nachgesehen',
     viewedLong: '{viewed} von {count} haben ihre Auslosung gesehen',
@@ -34,9 +37,22 @@ export default {
   panel: {
     ago: { one: 'vor {count} Tag', other: 'vor {count} Tagen' },
     review: '{name} noch einmal ansehen',
-    organises: 'Du organisierst {name}',
+    organises: '{name} organisieren',
   },
-  box: { write: 'Meine Wunschliste schreiben' },
+  /** Ticket 213: the small label in capitals over an occasion, by its type. */
+  label: {
+    christmas: 'Weihnachten',
+    birthday: 'Geburtstag',
+    wedding: 'Hochzeit',
+    birth: 'Geburt',
+    other: 'Anlass',
+  },
+  /** Ticket 213: the verb at the head of my gift list. */
+  mine: {
+    edit: 'Meine Wunschliste bearbeiten',
+    publish: 'Meine Wunschliste veröffentlichen',
+    write: 'Meine Wunschliste schreiben',
+  },
   heads: {
     title: 'Wer wünscht sich was?',
     empty: 'Noch leer',

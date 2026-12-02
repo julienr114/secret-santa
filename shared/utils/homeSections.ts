@@ -4,12 +4,59 @@ import { stackOf, type Stack } from './lists';
 import type { GameState, LinePart } from './lines';
 
 // The sections of the home (docs/spec/v3/accueil-et-creation.md, « L'accueil
-// », ticket 205): what a panel says of its date, the tiles of a Secret
-// Santa, what a panel holds and in which order, the heads of « Qui veut
-// quoi ? ». Pure: the server gives the facts, the components translate.
+// », tickets 205 and 213): the label of an occasion, what a section says of
+// its date, the tiles of a Secret Santa, what a section holds and in which
+// order, the heads of « Qui veut quoi ? ». Pure: the server gives the facts,
+// the components translate.
 
 /** How many days ahead a panel counts down; farther, it says the day. */
 export const COUNTDOWN_DAYS = 60;
+
+const part = (key: string, params?: LinePart['params']): LinePart =>
+  params ? { key, params } : { key };
+
+/** What the small label over an occasion says: an emoji and a word. */
+export type OccasionLabel = { emoji: string; key: string };
+
+/**
+ * The small label in capitals over an occasion, by its type: « 🎄 Noël »,
+ * « 🎂 Anniversaire », « 💍 Mariage », « 🍼 Naissance », else « 🎉 Occasion »
+ * (the housewarming too). The only place of the home with the emoji of a
+ * category.
+ * @param category - The category of the occasion.
+ * @returns Its emoji and the key of its word.
+ */
+export const occasionLabel = (category: PartyCategory): OccasionLabel => {
+  const known = {
+    christmas: '🎄',
+    birthday: '🎂',
+    wedding: '💍',
+    birth: '🍼',
+  } as const;
+  return category in known
+    ? {
+        emoji: known[category as keyof typeof known],
+        key: `home.label.${category}`,
+      }
+    : { emoji: '🎉', key: 'home.label.other' };
+};
+
+/** The last days of the game, when it says how many are left. */
+export const GAME_LAST_DAYS = 3;
+
+/**
+ * What the tile of the game says in its last days, from the day it ends
+ * (« Plus que 3 jours pour jouer »).
+ * @param daysLeft - Whole days from today to the day the game ends, both
+ *   read where the person is.
+ * @returns The words; null before the last days: the day is said instead.
+ */
+export const gameClosing = (daysLeft: number): LinePart | null => {
+  if (daysLeft > GAME_LAST_DAYS) return null;
+  return daysLeft <= 0
+    ? part('home.tile.playToday')
+    : part('home.tile.playLast', { count: daysLeft });
+};
 
 /** What a panel says on its right. */
 export type SectionWhen =
@@ -61,7 +108,7 @@ export type SantaInput = {
 /** The colour of the round of a tile or a box. */
 export type Tone = 'coral' | 'mint' | 'honey' | 'lilac';
 
-/** The words of a tile: a text, or the day the game ends. */
+/** The words of a tile: a text, or the day the game ends (`gameClosing`). */
 export type TilePart = LinePart & { day?: string };
 
 /** A tile of a Secret Santa's card, before its words are read. */
@@ -79,12 +126,9 @@ export type SantaTile = {
   dot: boolean;
 };
 
-const part = (key: string, params?: LinePart['params']): LinePart =>
-  params ? { key, params } : { key };
-
 /**
  * The tiles of a Secret Santa, in their order: my draw (✉️ coral), the
- * game (🕵️ green), « J'organise » (📣 yellow). Never whom I drew.
+ * game (🕵️ green), « Organiser » (📣 yellow). Never whom I drew.
  * @param santa - What I am to it.
  * @returns The tiles; none for a Secret Santa I only see.
  */
@@ -119,10 +163,10 @@ export const santaTiles = (santa: SantaInput): SantaTile[] => {
           text:
             game.state === 'palmares'
               ? part('lines.game.palmares')
-              : game.state === 'play'
-                ? part('lines.game.play')
-                : game.endsAt
-                  ? { ...part('home.tile.on'), day: game.endsAt }
+              : game.endsAt
+                ? { ...part('home.tile.play'), day: game.endsAt }
+                : game.state === 'play'
+                  ? part('lines.game.play')
                   : null,
           textLong: null,
           dot: game.dot,

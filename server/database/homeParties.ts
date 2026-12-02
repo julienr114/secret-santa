@@ -22,7 +22,9 @@ import {
   headName,
   listNames,
   mineHomeLine,
+  mineVerb,
   type LinePart,
+  type MineVerb,
   type LineText,
 } from '#shared/utils/lines';
 import type { SantaInput } from '#shared/utils/homeSections';
@@ -49,6 +51,8 @@ export type HomeMine = {
   to: string;
   /** The icon of its page, drawn in a rounded square (ticket 209). */
   icon: { emoji: string; color: string };
+  /** « Modifier », « Publier » (a draft) or « Écrire » (no gift yet). */
+  verb: MineVerb;
   line: LineText;
 };
 
@@ -393,6 +397,7 @@ export const loadHome = async (
                 id: mineHere.id,
                 to: `/listes/${mineHere.id}`,
                 icon: { emoji: mineHere.iconEmoji, color: mineHere.iconColor },
+                verb: mineLine ? mineVerb(mineLine.facts) : 'write',
                 line: mineLine
                   ? mineHomeLine(mineLine.facts)
                   : { parts: [], dot: false },

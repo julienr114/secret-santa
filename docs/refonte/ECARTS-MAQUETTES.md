@@ -631,9 +631,8 @@ Les anciennes sections de ce fichier sur « Qui voit ta liste ? » à deux choix
 |---|---|---|
 | `V3AccueilOccasions` et les cinq autres | Un point rouge sur une tuile, une boîte ou une carte quand quelque chose est nouveau (ton enveloppe, le jeu, le palmarès, un cadeau coché) : la règle « un point rouge a toujours sa ligne dans Quoi de neuf » (ticket 142) tient. Les maquettes n'en montrent que sur les têtes. | Seul |
 | `V3AccueilOccasions`, `V3AccueilGrandParent` | « 6 idées », « 8 idées » sous une tête devient « 6 cadeaux » (règle 206 : jamais « idée » seule). Dans la boîte et la carte, « 6 idées de cadeaux ». Voir Q-079. | Seul (règle 206) |
-| `V3AccueilAvantTirage` | « 6 inscrits sur 8 » devient « 8 participants » et « Lancer le tirage » n'a pas de ligne de couleur (« 2 n'ont pas encore répondu ») : rien ne fournit « inscrit » ni « répondu ». « Le tirage · Le 1er déc. » dit « Pas encore fait » : aucune date de tirage n'existe. Voir Q-078. | Seul |
+| `V3AccueilAvantTirage` | « Le tirage · Le 1er déc. » dit « Pas encore fait » : aucune date de tirage n'existe. Voir Q-078 (la maquette est corrigée sur « 8 participants » et « Lancer le tirage » sans sous-titre). | Seul |
 | `V3AccueilOccasions`, `V3AccueilGrandParent` | Les décomptes au-delà de 60 jours disent la date (« 8 févr. »), en deçà « dans 12 jours » : la maquette ne dit pas où elle bascule (52 jours se compte, 68 se date). Voir Q-079. | Seul |
-| `V3AccueilOccasions` (Zoé) | L'ordre des boîtes d'un panneau est toujours : cartes de Secret Santa, « Tu l'organises », ma liste de cadeaux, « Qui veut quoi ? ». La maquette de Zoé met ma liste avant « Tu l'organises ». | Seul (l'ordre de la maquette de Noël) |
 | `V3AccueilOccasions` | « Plus tard » et « Bientôt » : « Plus tard » n'existe plus (chaque panneau dit sa date, les maquettes n'en ont pas) ; « Bientôt » (l'anniversaire d'un proche) reste après le premier Noël. Voir Q-078. | Seul |
 | (aucune) | « Préparer Noël 2027 » (organisateur) est une boîte jaune et « Reprendre ma liste de cadeaux de l'an dernier » une boîte violette, dans le panneau. Voir Q-078. | Seul |
 | (aucune) | L'icône (la tuile) d'un événement n'est plus sur l'accueil : les panneaux n'en ont pas. | Seul (les maquettes) |
@@ -645,15 +644,10 @@ Les anciennes sections de ce fichier sur « Qui voit ta liste ? » à deux choix
 | Maquette | Ce que fait le code | Décidé par |
 |---|---|---|
 | Les six maquettes de l'accueil | Le carrousel « Qui veut quoi ? » ne rogne plus le liseré blanc, l'ombre ni le point rouge des têtes : la rangée a de l'air en haut et en bas, compensé par des marges négatives. | Julien (2 décembre 2026) |
-| `V3AccueilAvantTirage` | « Lancer le tirage » n'a pas de sous-titre corail (« 2 n'ont pas encore répondu ») : rien ne fournit « répondu ». Voir Q-090. | Seul |
-| `V3AccueilAvantTirage`, `V3AccueilOccasions` | Le texte du jeu dit « Le 15 déc. » (la spec), pas « Joue avant le 25 déc. ». Son titre reste « Devine qui » jusqu'au ticket 210. Voir Q-090. | Seul (la spec) |
-| (aucune) | « Préparer Noël 2027 » : l'icône `calendar-plus` (Lucide) en blanc sur un rond jaune ; la boîte suit la règle (blanche). Voir Q-090. | Seul |
-| `V3AccueilOccasions` (Zoé) | Toujours « Tu l'organises » avant ma liste de cadeaux (voir Q-078). | Seul |
-| Toutes | Ma liste de cadeaux dit « Pour … » ou, pour moi seul, « N idées de cadeaux » ; « Brouillon » et « Encore vide » s'ajoutent après « Pour … » et, pour moi seul, remplacent le compte. | Seul |
 | Toutes | L'effet cliqué d'une boîte : fond `#f5eeeb` (la maquette dit « légèrement grisé »). Les boîtes et la carte d'une liste seule le prennent aussi. | Seul |
 | `V3OrganiserSansSecret` | La boîte « Organiser un Secret Santa » de la page « Organiser » prend le style de l'accueil (blanche, ✉️ sur rond corail), sans le dégradé corail de la maquette. Les tuiles de « Organiser » prennent aussi la règle de fond. | Seul |
 | Toutes | Le point rouge d'une boîte ou d'une tuile en ligne est avant la flèche, au milieu de la hauteur ; dans une demi-tuile, en haut à droite sur la ligne de l'icône (spec). | Seul (la spec) |
-| (aucune) | Les images de ✉️ 🕵️ 📣 🎲 🏆 ✏️ rejoignent `public/emoji` (`shared/utils/homeEmojis.ts`). | Seul |
+| (aucune) | Les images de ✉️ 🕵️ 📣 🎲 🏆 ✏️ rejoignent `public/emoji` (`shared/utils/homeEmojis.ts`) ; celles de 🗓️ et des labels d'occasion (🎄 🎂 💍 🍼 🎉) s'y ajoutent au ticket 213. | Seul |
 
 ## « Organiser », la page d'une occasion (ticket 207)
 
@@ -693,3 +687,15 @@ Les anciennes sections de ce fichier sur « Qui voit ta liste ? » à deux choix
 | `Devine*`, `V3TirageNouveau*`, `Landing*`, `Tel*` (tout ce qui nomme le jeu) | Les maquettes disent encore « Devine qui » et « Toutes les paires » ; le code dit « Qui m'offre ? » et « Qui offre à qui ? » (en anglais « Who's my Santa? » / « Who gives to whom? », en allemand « Wer wichtelt für mich? » / « Wer wichtelt für wen? »). Seuls les textes changent. | Julien (2 décembre 2026) |
 | `V3TirageNouveau`, `DevineReglage` | Là où le mode n'est pas connu (titre de la carte du formulaire de création, du panneau de réglages, de la rangée « Le jeu » des réglages, journal, « Quoi de neuf », notifications, emails de fin et du palmarès, année passée, tableau de bord) : « Le jeu ». Voir Q-091. | Seul |
 | `DevineEmailRappelEncore`, `DevineEmailRappelAuto`, `DevineEmailOrgaPoint` | Sans le nom du jeu quand le mode n'est pas connu : « un petit jeu de pronostics », « le palmarès du jeu ». Voir Q-091. | Seul |
+
+## L'accueil sans panneau, un label et un verbe en tête (ticket 213)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `V3AccueilParticipante` | « Écrire ma liste de cadeaux » est une ligne rose pâle **dans la carte** du Secret Santa où je participe (spec, « Un Secret Santa » ; Q-078 point 4), pas une boîte blanche sous la carte comme la maquette. | Seul (la spec). Voir Q-092 |
+| `V3AccueilAvantTirage` | « Écrire ma liste de cadeaux » est proposé une fois par occasion où je n'ai pas de liste, dans la carte de son premier Secret Santa, tant que je n'en tiens aucune dans la section (règle de 205) : comme la maquette quand les deux occasions sont sans liste, autrement non. Voir Q-092. | Seul |
+| (aucune) | Le dernier jour du jeu (le jour de sa fin, avant 18 h), la tuile dit « Dernier jour pour jouer » : la spec dit « Plus que 3 jours » les trois derniers jours, pas ce que dit le dernier. Les jours se comptent là où est la personne (son navigateur). Voir Q-092. | Seul |
+| `V3AccueilOccasions`, `V3AccueilParticipante` | Le texte du jeu est le même quand j'ai déjà joué (« Joue avant le 25 déc. ») : la spec ne dit rien de plus. Sans fin connue, « À toi de jouer » reste. Voir Q-092. | Seul |
+| (aucune) | Le label d'une crémaillère est « 🎉 OCCASION », comme « Autre » (la spec : « sinon »). | Seul (la spec) |
+| (aucune) | Ma liste de cadeaux en brouillon ou vide dit son état par le verbe (« Publier », « Écrire »), plus par le sous-titre ; le sous-titre reste « Pour … », ou « N idées de cadeaux » pour moi seul (rien si elle est vide), et les cadeaux cochés. | Seul (la spec) |
+| (aucune) | « Organiser {nom} » en allemand : « {nom} organisieren ». « Joue avant le … » : « Mitspielen bis … » ; « Plus que 3 jours pour jouer » : « Nur noch 3 Tage zum Mitspielen ». Textes à relire par quelqu'un qui parle allemand. | Seul |

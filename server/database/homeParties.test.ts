@@ -135,7 +135,10 @@ describe('loadHome', () => {
       to: '/listes/lh',
       // The icon of its page, for the rounded square of the home (ticket 209).
       icon: { emoji: '🎄', color: 'pine' },
-      line: { parts: [{ key: 'lines.list.empty' }], dot: false },
+      // No gift yet: « Écrire ma liste de cadeaux » (ticket 213), and the
+      // verb says it, not the line under it.
+      verb: 'write',
+      line: { parts: [], dot: false },
     });
     expect(famille.others.map((head) => head.id)).toEqual(['lc', 'lz']);
     const [camille, zoe] = famille.others;

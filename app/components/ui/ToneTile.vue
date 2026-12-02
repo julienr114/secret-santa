@@ -8,8 +8,8 @@ import { OWN_INK, TONE_INK, discGradient } from '~/utils/tones';
 // title and, in the ink of its tone, a line of text only when it says
 // something. One rule of ground: a pale pink tile in a white card (`tile`,
 // half its width, icon above the text; `line`, the whole width, icon, text
-// and chevron), a white box posed on the panel (`box`). `plain` is a white
-// tile posed on the panel, with the confetti of a palmarès. Pressed, the
+// and chevron), a white box posed on the page (`box`). `plain` is a white
+// tile posed on the page, with the confetti of a palmarès. Pressed, the
 // ground darkens and the tile shrinks to 95 % for about 120 ms; with
 // reduced motion, the ground alone. A red dot says something is new.
 const props = withDefaults(
@@ -18,10 +18,8 @@ const props = withDefaults(
     to?: string;
     onPress?: () => void;
     tone: Tone;
-    /** The emoji of its round; none when the `icon` slot or `lucide` says. */
+    /** The emoji of its round; none when the `icon` slot says. */
     emoji?: string;
-    /** A Lucide icon on the round, for what no emoji says. */
-    lucide?: string;
     title: string;
     text?: string | null;
     variant?: 'tile' | 'line' | 'box';
@@ -29,7 +27,7 @@ const props = withDefaults(
     dot?: string;
     /** The ink of the line under the title, when it is not its tone's. */
     ink?: keyof typeof OWN_INK;
-    /** A white tile on the panel, with confetti (a palmarès). */
+    /** A white tile on the page, with confetti (a palmarès). */
     plain?: boolean;
     /** What tells one palmarès tile's confetti from another's. */
     confetti?: number;
@@ -38,7 +36,6 @@ const props = withDefaults(
     to: undefined,
     onPress: undefined,
     emoji: undefined,
-    lucide: undefined,
     text: null,
     variant: 'tile',
     dot: undefined,
@@ -104,7 +101,6 @@ const round = computed(() =>
         aria-hidden="true"
       >
         <UiEmoji v-if="emoji" :emoji="emoji" />
-        <UIcon v-else-if="lucide" :name="lucide" class="size-1/2 text-white" />
       </span>
     </slot>
     <span

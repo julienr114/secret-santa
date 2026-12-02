@@ -9,6 +9,20 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 **Note de conception pour 201 (en cours), 2 décembre 2026, après le passage du ticket en `en-cours`** — pas une question. Julien : jamais « liste » ni « idée » seules (`vocabulaire.md`, ticket 206). Les maquettes `V3Partage*`, `V3ListeReglages` ont changé en conséquence : le panneau rouvert s'appelle **« Qui la voit ? »** (plus « Qui voit la liste ? ») ; la page s'appelle **« Réglages de la liste de cadeaux »**, fil « Listes de cadeaux · Noël 2026 », dernière ligne **« Supprimer la liste de cadeaux »** ; l'`aria-label` de la roue suit. `listes.md` est à jour.
 
 
+### Q-092 — L'accueil sans panneau : ce que les six maquettes ne disent pas, ou se disent différemment (ticket 213)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé avec les lectures ci-dessous, une ligne chacune, faciles à défaire.
+- **Ce qu'on a trouvé** :
+  1. **Où va « Écrire ma liste de cadeaux »** : `V3AccueilParticipante` la montre en boîte blanche sous la carte du Secret Santa ; `V3AccueilAvantTirage` en ligne rose pâle dans la carte, une fois dans chacune des deux cartes (deux occasions) ; la spec (« Un Secret Santa ») la met dans la carte, sous les tuiles ; `V3AccueilOccasions` met ma liste d'une occasion sans Secret Santa (Chez Mamie) en boîte blanche.
+  2. **Le dernier jour du jeu** : la spec dit « Plus que 3 jours pour jouer » les trois derniers jours ; elle ne dit pas ce que dit la tuile le jour même (avant 18 h).
+  3. **Le texte du jeu quand j'ai déjà joué** (`played`) : la spec ne dit que « Joue avant le 25 déc. », « Plus que 3 jours », puis « Le palmarès ».
+  4. **« Écrire ma liste de cadeaux » avec le sous-titre** (« Écrire… · Pour … ») quand la liste existe mais est vide pour moi seul : « Pour moi » n'existe pas.
+  5. **Le label d'une crémaillère** : le code a une catégorie « Crémaillère » (🏡) que la liste du ticket n'a pas.
+  6. **L'allemand** : « Organisieren », « Meine Wunschliste bearbeiten / veröffentlichen / schreiben » sont ceux du ticket ; pour « Organiser Chez Mamie » : « Chez Mamie organisieren » ; « Mitspielen bis 25. Dez. » ; « Nur noch 3 Tage zum Mitspielen ».
+- **Lecture prise** : (1) la spec : ligne dans la carte, jamais deux de mes listes, « Écrire » proposé une fois par occasion où je ne tiens rien tant que je n'ai aucune liste dans la section (règle de 205, inchangée) ; ma liste d'une occasion sans Secret Santa en boîte blanche. (2) « Dernier jour pour jouer » (en : « Last day to play », de : « Letzter Tag zum Mitspielen »). (3) Le même texte, tant qu'il y a une fin ; sans fin, « À toi de jouer ». (4) Pas de sous-titre. (5) « 🎉 OCCASION », comme « Autre ». (6) Ces textes, à relire par quelqu'un qui parle allemand.
+- **Ce que je ferais** : ces lectures ; redessiner `V3AccueilParticipante` (ligne dans la carte) si la spec a raison.
+
 ### Résumé de la série du 28 novembre 2026 (Claude Code)
 
 Les six tickets demandés sont faits, chacun avec `pnpm controle --e2e` passé avant son commit (dernier passage : 1273 tests unitaires, 303 parcours). Rien n'est poussé ni déployé par moi ; aucune migration n'est appliquée à distance.
@@ -131,6 +145,7 @@ Les six tickets demandés sont faits, chacun avec `pnpm controle --e2e` passé a
   - `categories.md` : « sur sa page » (la catégorie est dans « L'occasion »).
 - **Ce que je ferais** : le faire dans ce sens.
 - **Réponse de la conception (2 décembre 2026, soir)** : d'accord, dans ce sens ; c'est à faire par la conception (pas encore fait).
+  Fait le soir même : `fete.md` (« Organiser », « Quitter », « Une année passée »), `navigation.md`, `lignes.md`, `listes.md`, `regles-d-ecran.md` ; `categories.md` n'avait rien à changer.
 
 ### Q-084 — « Quitter » : pas de menu « … » sur une liste (ticket 207)
 
@@ -140,6 +155,7 @@ Les six tickets demandés sont faits, chacun avec `pnpm controle --e2e` passé a
 - **Lecture prise** : une rangée « Quitter Famille Camille » dans « Réglages de la liste de cadeaux », une par occasion dont je suis membre sans l'organiser ; dans la page de mon Secret Santa, une rangée en bas. Même panneau (V3FeteQuitter). Quelqu'un qui n'a ni Secret Santa ni liste dans l'occasion ne peut plus la quitter. Une liste en brouillon n'est pas comptée dans « Ta liste sortira… » (seules les listes publiées dans l'occasion le sont ; avant, le texte comptait aussi les brouillons faits pour elle, que « Quitter » ne déplaçait pas).
 - **Ce que je ferais** : ces lectures ; dessiner la rangée.
 - **Réponse de la conception (2 décembre 2026, soir)** : ces lectures. La rangée « Quitter Famille Camille » est à dessiner par la conception.
+  Dessiné : une rangée « Quitter Famille Camille » en bas des pages `V3Santa*`, et « Quitter Chez Mamie » dans `V3ListeReglages`.
 
 ### Q-083 — « Inviter quelqu'un » sur « Organiser » n'a pas de cible (ticket 207)
 
@@ -158,6 +174,7 @@ Les six tickets demandés sont faits, chacun avec `pnpm controle --e2e` passé a
 - **Lecture prise** : la rangée ouvre la plus récente ; les autres : « Les événements passés ».
 - **Ce que je ferais** : un choix d'année dans la page d'une année passée, ou une rangée par année.
 - **Réponse de la conception (2 décembre 2026, soir)** : la rangée ouvre la plus récente, et la page d'une année passée a un choix d'année en haut (à dessiner).
+  Dessiné : le choix d'année (2025, 2024) sous l'en-tête de `V3FeteAnneePassee`.
 
 ### Q-081 — Qui supprime une occasion (ticket 207)
 
@@ -176,6 +193,7 @@ Les six tickets demandés sont faits, chacun avec `pnpm controle --e2e` passé a
 - **Lecture prise** : les garder : « Pour » dans « L'occasion » (anniversaire seulement), « Organisateurs » après « L'occasion ». Les retirer enlèverait des gestes sans autre porte.
 - **Ce que je ferais** : ces lectures ; dessiner où ils vont.
 - **Réponse de la conception (2 décembre 2026, soir)** : ces lectures ; « Organisateurs » et « Pour » sont à dessiner dans `V3Organiser`.
+  Dessiné : « Organisateurs » dans `V3Organiser` et `V3OrganiserSansSecret` ; « Pour » dans la nouvelle `V3OrganiserAnniversaire` ; « Supprimer » dit « Réservé au super-admin » (Q-081) ; « Créer un Secret Santa » en boîte blanche (Q-090, point 6).
 
 ### Q-079 — L'accueil repensé : où la spec et les maquettes divergent sur les textes (ticket 205)
 

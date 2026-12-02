@@ -6,6 +6,7 @@ import {
   headName,
   listNames,
   mineHomeLine,
+  mineVerb,
   shownOnHome,
   gameLine,
   listLine,
@@ -494,16 +495,17 @@ describe('mineHomeLine', () => {
     ]);
   });
 
-  it('says a draft and an empty list, and lights its dot for the gifts ticked', () => {
-    expect(mineHomeLine({ ...list, draft: true }).parts.at(-1)?.key).toBe(
-      'lines.list.draft',
+  it('leaves a draft and an empty list to the verb, and lights its dot for the gifts ticked', () => {
+    expect(mineHomeLine({ ...list, draft: true }).parts).toEqual([
+      { key: 'lines.list.for.threeMe', params: { a: 'Léo', b: 'Zoé' } },
+    ]);
+    expect(mineHomeLine({ ...list, ideas: 0 }).parts.map((p) => p.key)).toEqual(
+      ['lines.list.for.threeMe'],
     );
-    expect(mineHomeLine({ ...list, ideas: 0 }).parts.at(-1)?.key).toBe(
-      'lines.list.empty',
-    );
+    expect(mineHomeLine({ ...list, people: [], ideas: 0 }).parts).toEqual([]);
     expect(
-      mineHomeLine({ ...list, people: [], ideas: 0 }).parts.map((p) => p.key),
-    ).toEqual(['lines.list.empty']);
+      mineHomeLine({ ...list, people: [], ideas: 2, draft: true }).parts,
+    ).toEqual([{ key: 'lines.list.ideas', params: { count: 2 } }]);
     const ticked = mineHomeLine({ ...list, ticked: 2 });
     expect(ticked.dot).toBe(true);
     expect(ticked.parts.at(-1)).toEqual({
@@ -511,6 +513,15 @@ describe('mineHomeLine', () => {
       params: { count: 2 },
     });
     expect(mineHomeLine(list).dot).toBe(false);
+  });
+});
+
+describe('mineVerb', () => {
+  it('publishes a draft, writes an empty list, edits the others (ticket 213)', () => {
+    expect(mineVerb({ draft: true, ideas: 0 })).toBe('publish');
+    expect(mineVerb({ draft: true, ideas: 4 })).toBe('publish');
+    expect(mineVerb({ draft: false, ideas: 0 })).toBe('write');
+    expect(mineVerb({ draft: false, ideas: 4 })).toBe('edit');
   });
 });
 

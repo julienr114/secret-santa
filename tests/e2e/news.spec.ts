@@ -157,7 +157,9 @@ test('an event before Christmas is above it; each line says where things are', a
     page.getByTestId('home-panel').getByRole('heading', { level: 2 }),
   ).toHaveText([/crémaillère/, /^Noël/]);
 
-  const card = page.getByTestId('home-panel').filter({ hasText: /^Noël/ });
+  const card = page.getByTestId('home-panel').filter({
+    has: page.getByRole('heading', { level: 2, name: /^Noël/ }),
+  });
   await expect(card.getByTestId('home-santa')).toContainText(
     'Famille Nouvelles',
   );

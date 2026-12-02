@@ -2,7 +2,7 @@
 // A row that overflows the edge to say it scrolls (ticket 205, « Qui veut
 // quoi ? »): along with the finger, with the arrows of the keyboard from
 // one link to the next, and no bar to see. The links inside it are its
-// items; the panel around it cuts what goes beyond. The row clips what
+// items; the row cuts what goes beyond. The row clips what
 // leaves it above and below too (an overflow on one side clips both): the
 // white ring, the shadow and the red dot of a head would be cut, so it has
 // room all round, taken back by negative margins (Julien, 2 December 2026:

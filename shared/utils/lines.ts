@@ -335,30 +335,38 @@ const othersLine = (facts: ListFacts): LineText => {
 export const listLine = (facts: ListFacts): LineText =>
   facts.holder ? heldLine(facts) : othersLine(facts);
 
+/** The verb that heads my list on the home. */
+export type MineVerb = 'edit' | 'publish' | 'write';
+
 /**
- * The text of my list in its box on the home (accueil-et-creation.md, « Ma
- * liste de cadeaux, hors Secret Santa », ticket 209): whom it is for
- * (« Pour Léo, Zoé et moi »), or its gifts when it is for me alone (« 2
- * idées de cadeaux »). A draft and an empty list say so after it.
+ * The verb at the head of my list on the home (accueil-et-creation.md, « Une
+ * occasion que j'organise », ticket 213): « Publier » while it is a draft,
+ * « Écrire » while it holds no gift, « Modifier » otherwise.
+ * @param facts - The list I hold.
+ * @returns The verb: its words are `home.mine.<verb>`.
+ */
+export const mineVerb = (
+  facts: Pick<ListFacts, 'draft' | 'ideas'>,
+): MineVerb => (facts.draft ? 'publish' : facts.ideas === 0 ? 'write' : 'edit');
+
+/**
+ * The text under the verb of my list on the home (accueil-et-creation.md, «
+ * Ma liste de cadeaux, hors Secret Santa », tickets 209 and 213): whom it
+ * is for (« Pour Léo, Zoé et moi »), or its gifts when it is for me alone
+ * (« 2 idées de cadeaux »); nothing for a list for me alone without a gift.
+ * The verb says a draft and an empty list.
  * @param facts - The list I hold.
  * @returns The text; lit by the gifts ticked on it since my last visit.
  */
 export const mineHomeLine = (facts: ListFacts): LineText => {
-  const who = forWhom(facts.people);
-  const state = facts.draft
-    ? part('lines.list.draft')
-    : facts.ideas === 0
-      ? part('lines.list.empty')
-      : null;
+  const main =
+    forWhom(facts.people) ??
+    (facts.ideas > 0 ? part('lines.list.ideas', { count: facts.ideas }) : null);
   const ticked =
     facts.ticked > 0
       ? [part('lines.list.ticked', { count: facts.ticked })]
       : [];
-  const main = who ?? state ?? part('lines.list.ideas', { count: facts.ideas });
-  return text(
-    [main, ...(who && state ? [state] : []), ...ticked],
-    facts.ticked > 0,
-  );
+  return text([...(main ? [main] : []), ...ticked], facts.ticked > 0);
 };
 
 /**

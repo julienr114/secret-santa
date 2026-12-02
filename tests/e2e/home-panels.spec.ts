@@ -7,15 +7,17 @@ import {
 } from '@playwright/test';
 import { addPeople, apiLogin, hydrated, seedSql } from './helpers';
 
-// The home repensée (tickets 205 and 209; V3AccueilOccasions, V3AccueilParticipante,
-// V3AccueilGrandParent, V3AccueilDeuxListes, V3AccueilAvantTirage,
-// V3AccueilApresNoel): a tinted panel per occasion, Christmas in one, the
-// card of a Secret Santa with its tiles, the boxes, « Qui veut quoi ? » as a
-// carousel of heads. Each test is one of the six maquettes, with the world
-// it needs made by the API; none reads what another made. The home never
-// holds whom someone draws. Ticket 209: « Qui veut quoi ? » first, one rule
-// of ground (a pale pink tile in a card, a white box on the panel), emojis on
-// a round in a gradient, the press that darkens and shrinks.
+// The home repensée (tickets 205, 209 and 213; V3AccueilOccasions,
+// V3AccueilParticipante, V3AccueilGrandParent, V3AccueilDeuxListes,
+// V3AccueilAvantTirage, V3AccueilApresNoel): a section per occasion with its
+// label, its title and its countdown, Christmas in one, the card of a Secret
+// Santa with its tiles, the boxes, « Qui veut quoi ? » as a carousel of
+// heads. Each test is one of the six maquettes, with the world it needs made
+// by the API; none reads what another made. The home never holds whom
+// someone draws. Ticket 209: « Qui veut quoi ? » first, one rule of ground
+// (a pale pink tile in a card, a white box on the page), emojis on a round
+// in a gradient, the press that darkens and shrinks. Ticket 213: no tinted
+// panel, a verb at the head (« Organiser », « Modifier ma liste de cadeaux »).
 
 /** A day from today, ISO (UTC, like the server). */
 const inDays = (days: number) =>
@@ -172,6 +174,8 @@ const makeSanta = async (
     people: { firstName: string; email: string }[];
     draw?: boolean;
     game?: boolean;
+    /** When the game ends; ten days from now by default. */
+    gameEnds?: string;
   },
 ): Promise<Santa> => {
   const base = `/api/admin/${slug}`;
@@ -205,7 +209,11 @@ const makeSanta = async (
     if (options.game) {
       await ok(
         await who.api.put(`${base}/editions/${id}/guess`, {
-          data: { mode: 'all', endsAt: GAME_ENDS, timeZone: 'Europe/Paris' },
+          data: {
+            mode: 'all',
+            endsAt: options.gameEnds ?? GAME_ENDS,
+            timeZone: 'Europe/Paris',
+          },
         }),
       );
     }
@@ -431,8 +439,36 @@ test('V3AccueilOccasions: Zoé’s birthday, Christmas in one panel, the others 
 
   const birthday = panel(page, 'L’anniversaire de Zoé aux panneaux');
   await expect(birthday.getByTestId('panel-when')).toHaveText('dans 12 jours');
+  // No tinted panel (ticket 213): a small label in capitals by type, over
+  // the title on the left and the countdown on the right, on the ground of
+  // the page; 14 px between the blocks of an occasion, 48 px between two.
+  await expect(birthday.getByTestId('panel-label')).toHaveText('Anniversaire');
+  await expect(birthday.getByTestId('panel-label')).toHaveCSS(
+    'text-transform',
+    'uppercase',
+  );
+  await expect(
+    birthday.getByTestId('panel-label').locator('img'),
+  ).toHaveAttribute('src', '/emoji/1f382.png');
+  await expectStyle(birthday, 'bg', 'rgba(0, 0, 0, 0)');
+  const label = (await birthday.getByTestId('panel-label').boundingBox())!;
+  const heading = (await birthday
+    .getByRole('heading', { level: 2 })
+    .boundingBox())!;
+  const when = (await birthday.getByTestId('panel-when').boundingBox())!;
+  expect(label.y).toBeLessThan(heading.y);
+  expect(when.x).toBeGreaterThan(heading.x + heading.width);
+  expect(
+    Math.abs(when.y + when.height / 2 - (heading.y + heading.height / 2)),
+  ).toBeLessThan(12);
+  const head = (await birthday
+    .getByTestId('panel-label')
+    .locator('..')
+    .boundingBox())!;
+  const first = (await birthday.getByTestId('home-organised').boundingBox())!;
+  expect(first.y - (head.y + head.height)).toBeCloseTo(14, 0);
   await expect(birthday.getByTestId('home-mine')).toContainText(
-    'Ma liste de cadeaux',
+    'Modifier ma liste de cadeaux',
   );
   // Whom it is for, nothing more; its icon is a rounded square.
   await expect(birthday.getByTestId('home-mine')).toContainText('Pour Zoé');
@@ -448,7 +484,7 @@ test('V3AccueilOccasions: Zoé’s birthday, Christmas in one panel, the others 
   await expectStyle(listIcon, 'image', 'linear-gradient', true);
   await expectStyle(birthday.getByTestId('home-mine'), 'bg', WHITE);
   await expect(birthday.getByTestId('home-organised')).toContainText(
-    'Tu l’organises',
+    'Organiser',
   );
   await expect(birthday.getByTestId('home-organised')).toContainText('membre');
   await expect(birthday.getByTestId('home-santa')).toHaveCount(0);
@@ -456,6 +492,14 @@ test('V3AccueilOccasions: Zoé’s birthday, Christmas in one panel, the others 
   const noel = panel(page, `Noël ${CHRISTMAS}`);
   const cards = noel.getByTestId('home-santa');
   await expect(cards).toHaveCount(2);
+  await expect(noel.getByTestId('panel-label')).toHaveText('Noël');
+  await expect(noel.getByTestId('panel-label').locator('img')).toHaveAttribute(
+    'src',
+    '/emoji/1f384.png',
+  );
+  const above = (await birthday.boundingBox())!;
+  const below = (await noel.boundingBox())!;
+  expect(below.y - (above.y + above.height)).toBeCloseTo(48, 0);
   // The office, first by its date: my draw and what I organise, side by
   // side; no launch, the draw is made.
   const office = cards.filter({ hasText: 'Bureau, 3e étage' });
@@ -464,7 +508,7 @@ test('V3AccueilOccasions: Zoé’s birthday, Christmas in one panel, the others 
     'À qui j’offre ?',
   );
   await expect(office.getByTestId('home-tile-organise')).toContainText(
-    'J’organise',
+    'Organiser',
   );
   await expect(office.getByTestId('home-tile-organise')).toContainText(
     '0 sur 5 ont vu',
@@ -475,7 +519,7 @@ test('V3AccueilOccasions: Zoé’s birthday, Christmas in one panel, the others 
   await expect(family.getByTestId('home-tile-draw')).toBeVisible();
   const game = family.getByTestId('home-tile-game');
   await expect(game).toContainText('Qui offre à qui ?');
-  await expect(game).toContainText(/^Qui offre à qui \?Le \d+ /);
+  await expect(game).toContainText(/^Qui offre à qui \?Joue avant le \d+ /);
   await expect(game).toHaveAttribute(
     'href',
     new RegExp(`^/p/${familleSanta.tokens.Hugo}/devine$`),
@@ -486,7 +530,7 @@ test('V3AccueilOccasions: Zoé’s birthday, Christmas in one panel, the others 
   expect(follow!.width).toBeGreaterThan(draw!.width * 1.8);
   // The occasion organised without a Secret Santa: its box, by its name.
   await expect(noel.getByTestId('home-organised')).toContainText(
-    'Tu organises Chez Mamie',
+    'Organiser Chez Mamie',
   );
   await expect(noel.getByTestId('home-organised')).toHaveAttribute(
     'href',
@@ -542,6 +586,11 @@ test('V3AccueilOccasions: Zoé’s birthday, Christmas in one panel, the others 
   );
   await expect(tontons.getByTestId('home-heads')).toHaveCount(0);
   const weddings = panel(page, 'Le mariage de Karim');
+  await expect(weddings.getByTestId('panel-label')).toHaveText('Mariage');
+  await expect(
+    weddings.getByTestId('panel-label').locator('img'),
+  ).toHaveAttribute('src', '/emoji/1f48d.png');
+  await expect(tontons.getByTestId('panel-label')).toHaveText('Anniversaire');
   await expect(weddings.getByTestId('home-single')).toContainText(
     'La liste de cadeaux de Karim',
   );
@@ -688,7 +737,10 @@ test('V3AccueilParticipante: my draw and the game to play, my list to write, the
     `/p/${santa.tokens.Sophie}`,
   );
   await expect(card.getByTestId('home-tile-game')).toContainText(
-    'À toi de jouer',
+    'Qui offre à qui ?',
+  );
+  await expect(card.getByTestId('home-tile-game')).toContainText(
+    /Joue avant le \d+ /,
   );
   // Not its organiser: no yellow tile, no launch, no box of what I organise.
   await expect(card.getByTestId('home-tile-organise')).toHaveCount(0);
@@ -834,6 +886,70 @@ test('V3AccueilGrandParent: a list in a card, my list in a box, the lists of the
   );
 });
 
+test('ticket 213: the verb at the head of my gift list, and the last days of the game', async ({
+  page,
+  playwright,
+  baseURL,
+}) => {
+  const id = 'pan-verbs';
+  const hugo = await account(playwright, baseURL, id, 'Hugo', '🐧');
+  const camille = await account(playwright, baseURL, id, 'Camille');
+  // A draft: « Publier »; a list with no gift yet: « Écrire »; each says
+  // whom it is for, and the verb says where it stands.
+  const draft = await makeParty(hugo, {
+    category: 'birthday',
+    name: 'Anniversaire du brouillon',
+    date: inDays(20),
+  });
+  await makeList(hugo, draft, ['Zoé'], { ideas: 2, draft: true });
+  const empty = await makeParty(hugo, {
+    category: 'housewarming',
+    name: 'Crémaillère de la liste vide',
+    date: inDays(40),
+  });
+  await makeList(hugo, empty, ['Léo']);
+  // The game ends in two days: the tile says how many are left.
+  const famille = await makeParty(camille, {
+    category: 'christmas',
+    name: 'Famille Camille',
+    date: `${CHRISTMAS}-12-25`,
+  });
+  await makeSanta(camille, famille, {
+    date: `${CHRISTMAS}-12-25`,
+    draw: true,
+    game: true,
+    gameEnds: new Date(Date.now() + 2 * 86_400_000).toISOString(),
+    people: [
+      { firstName: hugo.firstName, email: hugo.email },
+      ...['Zéphyrin', 'Wilfrid'].map((firstName) => ({
+        firstName,
+        email: addressOf(id, firstName),
+      })),
+    ],
+  });
+
+  await open(page, hugo);
+  const drafts = panel(page, 'Anniversaire du brouillon');
+  await expect(drafts.getByTestId('home-mine')).toContainText(
+    'Publier ma liste de cadeaux',
+  );
+  await expect(drafts.getByTestId('home-mine')).toContainText('Pour Zoé');
+  const empties = panel(page, 'Crémaillère de la liste vide');
+  // The housewarming has no label of its own: « Occasion ».
+  await expect(empties.getByTestId('panel-label')).toHaveText('Occasion');
+  await expect(
+    empties.getByTestId('panel-label').locator('img'),
+  ).toHaveAttribute('src', '/emoji/1f389.png');
+  await expect(empties.getByTestId('home-mine')).toContainText(
+    'Écrire ma liste de cadeaux',
+  );
+  await expect(empties.getByTestId('home-mine')).toContainText('Pour Léo');
+  await expect(page.getByTestId('home-tile-game')).toContainText(
+    'Plus que 2 jours pour jouer',
+  );
+  await Promise.all([hugo, camille].map((who) => who.api.dispose()));
+});
+
 test('V3AccueilDeuxListes: a list of mine in each card, the two draws, the heads', async ({
   page,
   playwright,
@@ -956,10 +1072,11 @@ test('V3AccueilAvantTirage: the draw not made, « Lancer le tirage », my list t
   // The one lively call, to the follow-up where the draw is run.
   const launch = family.getByTestId('home-launch');
   await expect(launch).toContainText('Lancer le tirage');
-  // A line like the others: pale pink, 🎲 on a coral round, no coral ground.
+  // A line like the others: pale pink, 🎲 on the yellow round of « Organiser » (the same rights), no subtitle.
   await expectStyle(launch, 'bg', PINK);
   await expectStyle(launch, 'image', 'none');
-  await expectRound(launch, '1f3b2', 'coral');
+  await expect(launch).toHaveText('Lancer le tirage');
+  await expectRound(launch, '1f3b2', 'honey');
   await expectPressed(page, launch, PINK_PRESSED, { shrinks: true });
   await expect(launch).toHaveAttribute(
     'href',

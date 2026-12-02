@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   COUNTDOWN_DAYS,
+  gameClosing,
   headFaces,
   homePanels,
   launchOf,
+  occasionLabel,
   orderHeads,
   organiseTiles,
   santaTiles,
@@ -38,6 +40,53 @@ describe('sectionWhen', () => {
 
   it('says nothing without a date', () => {
     expect(sectionWhen(null, TODAY)).toBeNull();
+  });
+});
+
+describe('occasionLabel', () => {
+  it('gives each type its emoji and its word, « Occasion » for the others', () => {
+    expect(occasionLabel('christmas')).toEqual({
+      emoji: '🎄',
+      key: 'home.label.christmas',
+    });
+    expect(occasionLabel('birthday')).toEqual({
+      emoji: '🎂',
+      key: 'home.label.birthday',
+    });
+    expect(occasionLabel('wedding')).toEqual({
+      emoji: '💍',
+      key: 'home.label.wedding',
+    });
+    expect(occasionLabel('birth')).toEqual({
+      emoji: '🍼',
+      key: 'home.label.birth',
+    });
+    expect(occasionLabel('housewarming')).toEqual({
+      emoji: '🎉',
+      key: 'home.label.other',
+    });
+    expect(occasionLabel('other')).toEqual({
+      emoji: '🎉',
+      key: 'home.label.other',
+    });
+  });
+});
+
+describe('gameClosing', () => {
+  it('counts the days left in the last three, and says nothing before', () => {
+    expect(gameClosing(4)).toBeNull();
+    expect(gameClosing(3)).toEqual({
+      key: 'home.tile.playLast',
+      params: { count: 3 },
+    });
+    expect(gameClosing(1)).toEqual({
+      key: 'home.tile.playLast',
+      params: { count: 1 },
+    });
+  });
+
+  it('says it is the last day on the day it ends', () => {
+    expect(gameClosing(0)).toEqual({ key: 'home.tile.playToday' });
   });
 });
 
@@ -131,11 +180,11 @@ describe('santaTiles', () => {
         }),
       )[0]?.text;
     expect(game('waiting')).toMatchObject({
-      key: 'home.tile.on',
+      key: 'home.tile.play',
       day: '2026-12-15T17:00:00Z',
     });
-    expect(game('played')).toMatchObject({ key: 'home.tile.on' });
-    expect(game('play')?.key).toBe('lines.game.play');
+    expect(game('played')).toMatchObject({ key: 'home.tile.play' });
+    expect(game('play')).toMatchObject({ key: 'home.tile.play' });
     expect(game('palmares')?.key).toBe('lines.game.palmares');
     expect(
       santaTiles(
@@ -150,6 +199,22 @@ describe('santaTiles', () => {
         }),
       )[0]?.text,
     ).toBeNull();
+  });
+
+  it('keeps « À toi de jouer » when my turn comes without an end', () => {
+    expect(
+      santaTiles(
+        santa({
+          game: {
+            to: '/p/a/devine',
+            state: 'play',
+            mode: 'santa',
+            endsAt: null,
+            dot: false,
+          },
+        }),
+      )[0]?.text?.key,
+    ).toBe('lines.game.play');
   });
 
   it('names the game by its action, from the mode (ticket 210)', () => {

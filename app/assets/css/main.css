@@ -237,15 +237,14 @@
   --shadow-tile: 0 0 0 2px #ffffff, 0 3px 8px rgb(90 40 60 / 0.22);
   --shadow-tile-sm: 0 0 0 1.5px #ffffff, 0 1px 3px rgb(90 40 60 / 0.2);
 
-  /* The home (tickets 205 and 209, docs/spec/v3/accueil-et-creation.md,
-     « L'accueil »): the tinted panel of an occasion; one rule of ground,
-     a pale pink tile in a white card, a white box on the panel, each a
+  /* The home (tickets 205, 209 and 213, docs/spec/v3/accueil-et-creation.md,
+     « L'accueil »): no tinted panel; one rule of ground, a pale pink tile
+     in a white card, a white box on the page, each a
      step darker once pressed. The icons are emojis on a round in a vivid
      gradient of two shades (150°), with the ink of the line under their
      title: coral is my draw and the launch, mint the game, honey what I
      organise, lilac the writing of my gift list. Honey is the only yellow
      of the interface: it says « organiser ». */
-  --color-panel: #ffeee6;
   --color-tile: #fff3ee;
   --color-tile-pressed: #fbe1d6;
   --color-box-pressed: #f5eeeb;

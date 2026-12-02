@@ -1,7 +1,5 @@
 // The home of the V3 (docs/spec/v3/accueil-et-creation.md, ticket 103).
 export default {
-  /** Ticket 156: the rows of what I organise. */
-  organise: 'You organise it',
   title: 'Home',
   hello: 'Hello {name}',
   helloNobody: 'Hello',
@@ -23,8 +21,13 @@ export default {
     draw: 'The draw',
     give: 'Who do I give to?',
     notDrawn: 'Not drawn yet',
-    on: 'On {date}',
-    organise: 'I organise',
+    play: 'Play before {date}',
+    playLast: {
+      one: 'Only {count} day left to play',
+      other: 'Only {count} days left to play',
+    },
+    playToday: 'Last day to play',
+    organise: 'Organize',
     participants: { one: '{count} participant', other: '{count} participants' },
     viewed: '{viewed} of {count} have seen it',
     viewedLong: '{viewed} of {count} have seen their draw',
@@ -34,9 +37,22 @@ export default {
   panel: {
     ago: { one: 'it was {count} day ago', other: 'it was {count} days ago' },
     review: 'Look back at {name}',
-    organises: 'You organise {name}',
+    organises: 'Organize {name}',
   },
-  box: { write: 'Write my gift list' },
+  /** Ticket 213: the small label in capitals over an occasion, by its type. */
+  label: {
+    christmas: 'Christmas',
+    birthday: 'Birthday',
+    wedding: 'Wedding',
+    birth: 'Birth',
+    other: 'Occasion',
+  },
+  /** Ticket 213: the verb at the head of my gift list. */
+  mine: {
+    edit: 'Edit my gift list',
+    publish: 'Publish my gift list',
+    write: 'Write my gift list',
+  },
   heads: {
     title: 'Who wants what?',
     empty: 'Still empty',

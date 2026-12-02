@@ -6,6 +6,13 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 **Note de conception pour 201 (en cours), 2 décembre 2026, après le passage du ticket en `en-cours`** — pas une question. Julien : jamais « liste » ni « idée » seules (`vocabulaire.md`, ticket 206). Les maquettes `V3Partage*`, `V3ListeReglages` ont changé en conséquence : le panneau rouvert s'appelle **« Qui la voit ? »** (plus « Qui voit la liste ? ») ; la page s'appelle **« Réglages de la liste de cadeaux »**, fil « Listes de cadeaux · Noël 2026 », dernière ligne **« Supprimer la liste de cadeaux »** ; l'`aria-label` de la roue suit. `listes.md` est à jour.
 
+### Q-086 — La capture « santa » de la présentation : le résultat d'un tirage (ticket 208)
+
+- **Pour** : Julien
+- **Ce qui bloque** : la capture `santa` (`public/landing/santa-{fr,en,de}.jpg`). Le ticket demande « Tu offres un cadeau à Inès » et sa liste de cadeaux, comme `TelV3TirageVersListe`. Ce résultat ne s'affiche qu'après « Découvrir » (la page montre « Cacher mon résultat ») ; `CLAUDE.md` interdit de cliquer « Découvrir » en démo et le script `landing:captures` ne clique rien, pour qu'aucun résultat de tirage ne sorte jamais. Les anciennes captures montrent encore la page d'une occasion, qui n'existe plus pour un membre (207) : elles sont laissées telles quelles, et `shots.santa` aussi.
+- **Choix** : (a) autoriser, une fois, de cliquer « Découvrir » en local sur le compte d'essai de Camille (données d'essai, jamais un vrai compte) pour la prise de vue ; (b) une maquette fixe (un rendu de la maquette `TelV3TirageVersListe` plutôt qu'une capture de l'application) ; (c) retirer la capture `santa` de la grande page.
+- **Ce que je ferais** : (a), avec la clé d'essai vide et un serveur local jetable, seul cas où l'on ouvre un résultat.
+
 ### Q-085 — Ce que la conception doit réécrire après « Organiser » (ticket 207)
 
 - **Pour** : la conception

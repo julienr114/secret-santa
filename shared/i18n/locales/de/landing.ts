@@ -28,7 +28,7 @@ export default {
   ideas: {
     kicker: 'Die Geschenkideen',
     title: 'Geschenkideen, damit es passt',
-    text: 'Jede Person notiert Wünsche, Vorlieben und Größen. Für alle, oder nur für die Person, die sie gezogen hat.',
+    text: 'Jede Person notiert Wünsche, Vorlieben und Größen. Wer dich gezogen hat, weiß, was dir gefällt.',
   },
   game: {
     kicker: 'Das Spiel',
@@ -42,7 +42,7 @@ export default {
     p1: 'Schluss mit doppelten Geschenken.',
     p2: 'Ein großes Geschenk? Dann legt zusammen.',
     p3: 'Zu zweit auf derselben Wunschliste, live.',
-    p4: 'Einmal eingeladen, finden die Liebsten alle Wunschlisten.',
+    p4: 'Alle Wunschlisten des Anlasses, an einem Ort.',
   },
   data: {
     kicker: 'Die Daten',
@@ -69,7 +69,7 @@ export default {
     },
     yearly: {
       title: 'Von Jahr zu Jahr',
-      text: 'Veranstaltungen, Ausschlüsse und frühere Auslosungen bleiben.',
+      text: 'Anlässe, Ausschlüsse und frühere Auslosungen bleiben.',
     },
     languages: {
       title: 'In drei Sprachen',
@@ -98,10 +98,10 @@ export default {
     languages: 'Sprachen',
   },
   shots: {
-    home: 'Die Startseite eines Kontos',
+    home: 'Die Startseite eines Kontos, nach Anlass',
     palmares: 'Die Siegerehrung von „Rate den Wichtel“',
     santa: 'Ein laufendes Wichteln',
-    list: 'Eine Wunschliste mit ihren Titeln und Sternen',
+    list: 'Eine Wunschliste, mit den Mitgliedern des Anlasses geteilt',
     byLink: 'Eine Wunschliste, über ihren Link geöffnet',
   },
 } satisfies Dict<typeof fr>;

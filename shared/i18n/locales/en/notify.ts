@@ -84,7 +84,7 @@ export default {
       other: 'Under the Tree: {count} pieces of news since yesterday',
     },
     intro: 'Here’s what’s waiting for you.',
-    openParty: 'Open the event',
+    openParty: 'Open the app',
     openList: 'Open the gift list',
     footer: 'Only one summary a day, and only when there’s something new.',
   },

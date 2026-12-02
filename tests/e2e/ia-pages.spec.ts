@@ -167,6 +167,12 @@ test('the page of the tools lists the 18, by permission', async ({ page }) => {
   );
   await expect(addLine).toContainText('Ajoute une draisienne pour Zoé');
   await expect(page.getByTestId('ia-refusals')).toContainText('not_allowed');
+  // The words: a gift list is a draft, for the members or open by its link; an
+  // occasion is `event` in the tools.
+  const words = page.getByTestId('ia-words');
+  await expect(words).toContainText('Liste de cadeaux');
+  await expect(words).toContainText('Occasion');
+  await expect(words).toContainText('event dans les outils');
 });
 
 test('the pages are in three languages, the names of the tools never translate', async ({

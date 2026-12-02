@@ -68,8 +68,8 @@ export default {
     },
     alsoOne: 'auch: {name}',
     alsoMany: {
-      one: 'auch in {count} weiteren Event',
-      other: 'auch in {count} weiteren Events',
+      one: 'auch in {count} weiteren Anlass',
+      other: 'auch in {count} weiteren Anlässen',
     },
     offer: {
       one: 'Du schenkst {count} Geschenk',

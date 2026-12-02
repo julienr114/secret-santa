@@ -71,12 +71,16 @@ export default {
       'Your AI does there what you would do yourself, in your name, with the permissions you give it. It never knows who gives to whom.',
     words: 'The words',
     list: 'Gift list',
-    listText: 'A gift list, with its people and, for each, its lines.',
+    listText:
+      'A gift list has people (who it is made for) and, for each, lines. It is a draft, published for the members of its occasions, or open to anyone with the link.',
     line: 'Line',
     lineText:
       'A gift idea (a text, a link, 0 to 3 stars) or a title that sorts them.',
     claim: 'Tick',
     claimText: 'Say “I give this”. The person does not see it.',
+    occasion: 'Occasion',
+    occasionText:
+      'A Christmas, a birthday… (event in the tools). Its members see the gift lists published for it. It can have Secret Santas.',
     asks: 'Asks for: ',
     prepares:
       'Your AI prepares, you launch: the invitations and the draw stay with you, in the application.',
@@ -103,11 +107,11 @@ export default {
       example: '“What can you do?”',
     },
     list_my_lists: {
-      does: 'The gift lists you hold.',
+      does: 'The gift lists you hold, from this year and before, and who sees each (draft, the members, anyone with the link).',
       example: '“Show me my gift lists.”',
     },
     list_lists_shared_with_me: {
-      does: 'The gift lists of others, through your events.',
+      does: 'The gift lists of others, through your occasions.',
       example: '“Which gift lists can I look at for Christmas?”',
     },
     get_list: {

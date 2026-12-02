@@ -652,3 +652,12 @@ Les anciennes sections de ce fichier sur « Qui voit ta liste ? » à deux choix
 | `V3Organiser` | « Inviter quelqu'un » mène là où mène « Ajouter quelqu'un » de « Membres » (un seul endroit : tout droit ; plusieurs : un panneau ; aucun : « Membres »). La maquette n'a pas de cible. Voir Q-083. | Seul |
 | `V3FeteQuitter` | « Quitter Famille Camille » n'est plus sur la page de l'occasion : c'est une rangée de la page de mon Secret Santa et de « Réglages de la liste de cadeaux » (la liste n'a pas de menu « … »). Panneau inchangé. Voir Q-084. | Seul |
 | `V3FeteReglages` | Plus d'écran à part : fondu dans « Organiser » ; `/e/[fête]/reglages` mène à la page. | Julien (ticket 207) |
+
+## Les captures de la présentation (ticket 208)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `LandingDesktop` (`TelV3AccueilOccasions`) | La capture `home` est l'accueil de Hugo sur les données d'essai : Noël 2026, le Secret Santa « Famille Camille, Chez Mamie », « Ma liste de cadeaux », « Qui veut quoi ? ». Les données d'essai n'ont ni l'anniversaire de Zoé ni les deux Secret Santa du panneau de la maquette. | Seul |
+| `LandingDesktop` (`TelV3PartageMembres`) | La capture `list` est la liste de Camille publiée pour les membres de son occasion (« Famille Camille, Chez Mamie », 7 membres) : son titre est plus long que celui de la maquette et ses membres sont ceux des données d'essai. | Seul |
+| `LandingDesktop` (`TelV3TirageVersListe`) | La capture `santa` n'est pas refaite : voir Q-086. | Seul |
+

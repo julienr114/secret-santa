@@ -86,7 +86,7 @@ export default {
       other: 'Under the Tree: {count} Neuigkeiten seit gestern',
     },
     intro: 'Das wartet auf dich.',
-    openParty: 'Veranstaltung öffnen',
+    openParty: 'App öffnen',
     openList: 'Wunschliste öffnen',
     footer: 'Nur eine Zusammenfassung am Tag, und nur wenn es Neues gibt.',
   },

@@ -134,27 +134,24 @@ const session = async (email: string): Promise<BrowserContext> => {
   return context;
 };
 try {
-  // Camille organises the family and holds lists; Lou holds the public
-  // list of the wedding; Paul organises the Secret Santa of the office,
-  // which has its palmarès.
+  // Camille holds the list of the family, which must be published for its
+  // members first (the seed leaves it a draft: « Publier », « Les membres »);
+  // Hugo has the home of an occasion; Lou holds the public list of the
+  // wedding; Paul organises the Secret Santa of the office, which has its
+  // palmarès. The picture `santa` is not taken here (ticket 208): it is the
+  // result of a draw, which is only shown by a click this script never makes.
   const camille = await session(at('camille'));
+  const hugo = await session(at('hugo'));
   const lou = await session(at('lou'));
   const paul = await session(at('paul'));
   const camillePage = await camille.newPage();
+  const hugoPage = await hugo.newPage();
   const paulPage = await paul.newPage();
 
-  const groups = await get<{ groups: { slug: string; name: string }[] }>(
-    camille,
-    '/api/admin/groups',
-  );
-  const family = groups?.groups.find((g) => g.name.startsWith('Famille'));
   const lists = await get<{
-    coming: { id: string; title: string; status: string }[];
+    coming: { id: string; title: string }[];
   }>(camille, '/api/lists');
-  const mine =
-    lists?.coming.find(
-      (list) => list.status === 'draft' && list.title.startsWith('Famille'),
-    ) ?? lists?.coming[0];
+  const mine = lists?.coming.find((list) => list.title.startsWith('Famille'));
   const louLists = await get<{ coming: { id: string; title: string }[] }>(
     lou,
     '/api/lists',
@@ -180,8 +177,7 @@ try {
   const edition = detail?.editions?.[0];
 
   for (const locale of Object.keys(LOCALES)) {
-    await shoot(camillePage, '/', 'home', locale);
-    if (family) await shoot(camillePage, `/e/${family.slug}`, 'santa', locale);
+    await shoot(hugoPage, '/', 'home', locale);
     if (mine) await shoot(camillePage, `/listes/${mine.id}`, 'list', locale);
     if (weddingDoc?.list.shareToken) {
       await shoot(
@@ -199,6 +195,7 @@ try {
     }
   }
   await camille.close();
+  await hugo.close();
   await lou.close();
   await paul.close();
   // The colours of the top and of the bottom of each picture, for the phones.

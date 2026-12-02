@@ -29,7 +29,7 @@ export default {
   ideas: {
     kicker: 'Les idées de cadeaux',
     title: 'Des idées de cadeaux pour ne pas tomber à côté',
-    text: 'Chacun note ses envies, ses goûts et ses tailles. Pour tout le monde, ou juste pour celui qui l’a tiré.',
+    text: 'Chacun note ses envies, ses goûts et ses tailles. Celui qui t’a tiré saura quoi t’offrir.',
   },
   game: {
     kicker: 'Le jeu',
@@ -43,7 +43,7 @@ export default {
     p1: 'Fini les deux cadeaux identiques.',
     p2: 'Un gros cadeau ? On se met à plusieurs.',
     p3: 'À deux sur la même liste de cadeaux, en direct.',
-    p4: 'Invités une fois, les proches retrouvent toutes les listes de cadeaux.',
+    p4: 'Toutes les listes de cadeaux de la fête, au même endroit.',
   },
   data: {
     kicker: 'Les données',
@@ -70,7 +70,7 @@ export default {
     },
     yearly: {
       title: 'D’une année à l’autre',
-      text: 'Les événements, les exclusions et les anciens tirages restent.',
+      text: 'Les occasions, les exclusions et les anciens tirages restent.',
     },
     languages: {
       title: 'En trois langues',
@@ -100,10 +100,10 @@ export default {
   },
   // The pictures of the large screen, said for those who cannot see them.
   shots: {
-    home: 'L’accueil d’un compte',
+    home: 'L’accueil d’un compte, par occasion',
     palmares: 'Le palmarès de « Devine qui »',
     santa: 'Un Secret Santa en cours',
-    list: 'Une liste de cadeaux avec ses titres et ses étoiles',
+    list: 'Une liste de cadeaux partagée avec les membres de l’occasion',
     byLink: 'Une liste de cadeaux ouverte par son lien',
   },
 };

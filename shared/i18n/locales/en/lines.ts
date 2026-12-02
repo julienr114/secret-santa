@@ -65,8 +65,8 @@ export default {
     ticked: { one: '{count} gift ticked', other: '{count} gifts ticked' },
     alsoOne: 'also: {name}',
     alsoMany: {
-      one: 'also in {count} other event',
-      other: 'also in {count} other events',
+      one: 'also in {count} other occasion',
+      other: 'also in {count} other occasions',
     },
     offer: {
       one: 'You’re giving {count} gift',

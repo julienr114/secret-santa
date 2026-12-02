@@ -73,12 +73,15 @@ export default {
     words: 'Les mots',
     list: 'Liste de cadeaux',
     listText:
-      'Une liste de cadeaux, avec ses personnes et, pour chacune, ses lignes.',
+      'Une liste de cadeaux a des personnes (pour qui elle est faite) et, pour chacune, des lignes. Elle est en brouillon, publiée pour les membres de ses occasions, ou ouverte à quiconque a le lien.',
     line: 'Ligne',
     lineText:
       'Une idée de cadeau (un texte, un lien, de 0 à 3 étoiles) ou un titre qui range.',
     claim: 'Cocher',
     claimText: 'Dire « j’offre ça ». La personne ne le voit pas.',
+    occasion: 'Occasion',
+    occasionText:
+      'Un Noël, un anniversaire… (event dans les outils). Ses membres voient les listes de cadeaux publiées pour elle. Elle peut avoir des Secret Santa.',
     asks: 'Demande : ',
     prepares:
       'Ton IA prépare, tu lances : les invitations et le tirage restent à toi, dans l’application.',
@@ -105,11 +108,11 @@ export default {
       example: '« Qu’est-ce que tu peux faire ? »',
     },
     list_my_lists: {
-      does: 'Les listes de cadeaux que tu tiens.',
+      does: 'Les listes de cadeaux que tu tiens, de cette année et d’avant, et qui voit chacune (brouillon, les membres, quiconque a le lien).',
       example: '« Montre-moi mes listes de cadeaux. »',
     },
     list_lists_shared_with_me: {
-      does: 'Les listes de cadeaux des autres, par tes événements.',
+      does: 'Les listes de cadeaux des autres, par tes occasions.',
       example: '« Quelles listes de cadeaux je peux regarder pour Noël ? »',
     },
     get_list: {

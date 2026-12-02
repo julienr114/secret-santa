@@ -88,7 +88,7 @@ export default {
       other: 'Under the Tree : {count} nouveautés depuis hier',
     },
     intro: 'Voici ce qui t’attend.',
-    openParty: 'Ouvrir l’événement',
+    openParty: 'Ouvrir l’application',
     openList: 'Ouvrir la liste de cadeaux',
     footer: 'Un seul résumé par jour, et seulement s’il y a du nouveau.',
   },

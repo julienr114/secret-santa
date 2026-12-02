@@ -22,7 +22,7 @@ usePublicSeo({
     t('ia.outils.description', { count: Object.keys(TOOL_DOC).length }),
 });
 const question = computed(() => around(t('ia.question', { link: '\u0000' })));
-const WORDS = ['list', 'line', 'claim'] as const;
+const WORDS = ['list', 'line', 'claim', 'occasion'] as const;
 const REFUSALS = [
   ['not_found', 'notFound'],
   ['not_allowed', 'notAllowed'],

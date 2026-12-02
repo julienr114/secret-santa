@@ -65,8 +65,8 @@ export default {
     ticked: { one: '{count} cadeau coché', other: '{count} cadeaux cochés' },
     alsoOne: 'aussi : {name}',
     alsoMany: {
-      one: 'aussi dans {count} autre événement',
-      other: 'aussi dans {count} autres événements',
+      one: 'aussi dans {count} autre occasion',
+      other: 'aussi dans {count} autres occasions',
     },
     offer: {
       one: 'Tu offres {count} cadeau',

@@ -72,12 +72,15 @@ export default {
     words: 'Die Wörter',
     list: 'Wunschliste',
     listText:
-      'Eine Wunschliste, mit ihren Personen und, für jede, ihren Zeilen.',
+      'Eine Wunschliste hat Personen (für die sie gemacht ist) und, für jede, Zeilen. Sie ist ein Entwurf, für die Mitglieder ihrer Anlässe veröffentlicht, oder für alle offen, die den Link haben.',
     line: 'Zeile',
     lineText:
       'Eine Geschenkidee (ein Text, ein Link, 0 bis 3 Sterne) oder ein Titel, der ordnet.',
     claim: 'Abhaken',
     claimText: 'Sagen „Das schenke ich“. Die Person sieht es nicht.',
+    occasion: 'Anlass',
+    occasionText:
+      'Ein Weihnachten, ein Geburtstag… (event in den Tools). Seine Mitglieder sehen die für ihn veröffentlichten Wunschlisten. Er kann Wichteln haben.',
     asks: 'Verlangt: ',
     prepares:
       'Deine KI bereitet vor, du startest: die Einladungen und die Auslosung bleiben bei dir, in der Anwendung.',
@@ -105,11 +108,11 @@ export default {
       example: '„Was kannst du hier tun?“',
     },
     list_my_lists: {
-      does: 'Die Wunschlisten, die du führst.',
+      does: 'Die Wunschlisten, die du führst, von diesem Jahr und davor, und wer jede sieht (Entwurf, die Mitglieder, alle mit dem Link).',
       example: '„Zeig mir meine Wunschlisten.“',
     },
     list_lists_shared_with_me: {
-      does: 'Die Wunschlisten anderer, über deine Veranstaltungen.',
+      does: 'Die Wunschlisten anderer, über deine Anlässe.',
       example: '„Welche Wunschlisten kann ich für Weihnachten ansehen?“',
     },
     get_list: {

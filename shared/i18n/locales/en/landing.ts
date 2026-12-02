@@ -28,7 +28,7 @@ export default {
   ideas: {
     kicker: 'Gift ideas',
     title: 'Gift ideas, so you don’t miss',
-    text: 'Everyone notes their wishes, tastes and sizes. For all, or just for whoever drew them.',
+    text: 'Everyone notes their wishes, tastes and sizes. Whoever drew you will know what to give.',
   },
   game: {
     kicker: 'The game',
@@ -42,7 +42,7 @@ export default {
     p1: 'No more identical gifts.',
     p2: 'A big gift? Chip in together.',
     p3: 'Two people on the same gift list, live.',
-    p4: 'Invited once, your people find every gift list.',
+    p4: 'Every gift list of the occasion, in one place.',
   },
   data: {
     kicker: 'The data',
@@ -69,7 +69,7 @@ export default {
     },
     yearly: {
       title: 'From year to year',
-      text: 'Events, exclusions and past draws stay.',
+      text: 'Occasions, exclusions and past draws stay.',
     },
     languages: {
       title: 'In three languages',
@@ -98,10 +98,10 @@ export default {
     languages: 'Languages',
   },
   shots: {
-    home: 'The home of an account',
+    home: 'The home of an account, by occasion',
     palmares: 'The awards of “Guess the Giver”',
     santa: 'A Secret Santa under way',
-    list: 'A gift list with its titles and its stars',
+    list: 'A gift list shared with the members of the occasion',
     byLink: 'A gift list opened by its link',
   },
 } satisfies Dict<typeof fr>;

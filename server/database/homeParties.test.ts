@@ -89,72 +89,65 @@ describe('loadHome', () => {
     });
   });
 
-  it('gives the Secret Santas of the year: mine by my link, the organiser’s by its page', async () => {
+  it('gives the Secret Santas of the year: mine by my link, the organiser’s by its follow-up', async () => {
     const { db, key, hugo } = await setup();
     const home = await loadHome(db, hugo, key, TODAY);
     const bySlug = (slug: string) =>
       home.parties.find((party) => party.slug === slug)!;
+    // I take part, I do not organise: my page, no follow-up.
     expect(bySlug('famille').secretSantas).toEqual([
       {
         id: 's1',
         label: 'Noël 2026',
-        to: '/p/jeton-hugo',
-        line: { parts: [{ key: 'lines.santa.notDrawn' }], dot: false },
-        organiser: null,
+        mine: { to: '/p/jeton-hugo', drawn: false, dot: false },
         game: null,
+        organiser: null,
       },
     ]);
-    // Not its organiser: the arrow, no wheel.
     expect(bySlug('famille').organises).toBe(false);
-    // Organised without taking part: it speaks to the organiser.
+    // Organised without taking part: only the follow-up, with its counts.
     expect(bySlug('bureau').secretSantas).toEqual([
       {
         id: 's2',
         label: 'Noël 2026',
-        to: '/admin/bureau/editions/s2',
-        line: {
-          parts: [
-            { key: 'lines.organiser.prepare' },
-            { key: 'lines.organiser.participants', params: { count: 0 } },
-          ],
-          dot: false,
-        },
-        organiser: null,
+        mine: null,
         game: null,
+        organiser: {
+          to: '/admin/bureau/editions/s2',
+          status: 'preparing',
+          revealed: false,
+          participants: 0,
+          viewed: 0,
+        },
       },
     ]);
-    // Its organiser: the wheel in the header of its card.
     expect(bySlug('bureau').organises).toBe(true);
+    expect(bySlug('bureau').members).toBe(0);
+    expect(bySlug('famille').members).toBe(3);
   });
 
-  it('gives the lists in the party, mine, and those shared with its members (the one who drew is one, ticket 201)', async () => {
+  it('gives my list of the party, and the lists of the others as heads (the one who drew is one, ticket 201)', async () => {
     const { db, key, hugo } = await setup();
     const home = await loadHome(db, hugo, key, TODAY);
     const famille = home.parties.find((party) => party.slug === 'famille')!;
-    expect(famille.lists).toEqual([
-      {
-        id: 'lh',
-        mine: true,
-        title: { key: 'lines.list.mine' },
-        line: { parts: [{ key: 'lines.list.empty' }], dot: false },
-        to: '/listes/lh',
-      },
-      {
-        id: 'lc',
-        mine: false,
-        // Made for nobody: named after those who hold it.
-        title: { key: 'lines.list.of.one', params: { a: 'Camille' } },
-        line: { parts: [{ key: 'lines.list.empty' }], dot: false },
-        to: '/l/tokc?depuis=famille',
-      },
-      {
-        id: 'lz',
-        mine: false,
-        title: { key: 'lines.list.of.one', params: { a: 'Zoé' } },
-        line: { parts: [{ key: 'lines.list.empty' }], dot: false },
-        to: '/l/tokz?depuis=famille',
-      },
-    ]);
+    expect(famille.mine).toEqual({
+      id: 'lh',
+      to: '/listes/lh',
+      line: { parts: [{ key: 'lines.list.empty' }], dot: false },
+    });
+    expect(famille.others.map((head) => head.id)).toEqual(['lc', 'lz']);
+    const [camille, zoe] = famille.others;
+    // Made for nobody: named after those who hold it.
+    expect(camille).toMatchObject({
+      to: '/l/tokc?depuis=famille',
+      name: 'Camille',
+      label: { key: 'home.heads.name.one', params: { a: 'Camille' } },
+      line: { parts: [{ key: 'home.heads.empty' }], dot: false },
+      followed: false,
+      offered: 0,
+    });
+    expect(camille?.faces).toHaveLength(1);
+    expect(zoe?.name).toBe('Zoé');
   });
 
   it('gives my people with their birth dates, not the one that carries nobody', async () => {
@@ -190,7 +183,8 @@ describe('loadHome', () => {
       date: '2027-12-25',
       prepare: null,
       resume: 'lh',
-      lists: [],
+      mine: null,
+      others: [],
     });
     expect(home.past).toEqual({ latest: 'Famille Camille', others: 2 });
   });

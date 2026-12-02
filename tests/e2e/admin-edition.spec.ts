@@ -491,7 +491,7 @@ test('a guardian cannot reach another group', async ({ page, request }) => {
   // An organiser only sees their own groups, and the others refuse them.
   await page.goto('/');
   await hydrated(page);
-  await expect(page.getByTestId('home-party')).toContainText(GROUP.name);
+  await expect(page.getByTestId('home-panel')).toContainText(GROUP.name);
   await expect(page.getByText('Autre famille')).toHaveCount(0);
   await expect(
     page.getByRole('link', { name: 'Nouveau', exact: true }),

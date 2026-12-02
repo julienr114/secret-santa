@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, count, eq, inArray } from 'drizzle-orm';
 import type { Db } from './client';
 import {
   familyMembers,
@@ -12,10 +12,20 @@ import {
   type AccountRow,
 } from './schema';
 import { loadYears, timelineOf, todayOnServer } from './years';
-import { gamePath, listKey, loadLines } from './lines';
+import { listKey, loadLines } from './lines';
 import { decrypt } from '#server/utils/crypto';
 import type { PartyCategory } from '#shared/utils/categories';
-import type { LinePart, LineText } from '#shared/utils/lines';
+import type { Avatar } from '#server/utils/avatars';
+import {
+  cardLine,
+  headLine,
+  headName,
+  listNames,
+  mineHomeLine,
+  type LinePart,
+  type LineText,
+} from '#shared/utils/lines';
+import type { SantaInput } from '#shared/utils/homeSections';
 import {
   listToResume,
   listYear,
@@ -23,12 +33,39 @@ import {
   yearToPrepare,
 } from '#shared/utils/years';
 
-// The home of the V3 (docs/spec/v3/accueil-et-creation.md, ticket 103):
-// the parties I am a member or an organiser of, each with its Secret
-// Santas and the lists of its members, as the page of a party shows them
-// (ticket 104); and my people, for the birthdays to come. A few queries
-// for all the parties at once: D1 caps the queries of one request. Never
-// a result of a draw.
+// The home of the V3 (docs/spec/v3/accueil-et-creation.md, tickets 103 and
+// 205): the parties I am a member or an organiser of, each with its Secret
+// Santas (what the tiles need), my list there, and the lists of the others
+// as heads; and my people, for the birthdays to come. A few queries for all
+// the parties at once: D1 caps the queries of one request. Never a result
+// of a draw.
+
+/** A Secret Santa of a party, for its card. */
+export type HomeSanta = SantaInput & { id: string; label: string };
+
+/** My list in a party, for its box or its line in a card. */
+export type HomeMine = {
+  id: string;
+  to: string;
+  line: LineText;
+};
+
+/** The list of someone else, as a head of « Qui veut quoi ? » or a card. */
+export type HomeHead = {
+  id: string;
+  to: string;
+  /** The first name it is under, for the order. */
+  name: string;
+  label: LinePart;
+  faces: Avatar[];
+  /** Under the head. */
+  line: LineText;
+  /** Alone on a panel, in a card. */
+  card: { title: LinePart; line: LineText };
+  followed: boolean;
+  offered: number;
+  fresh: boolean;
+};
 
 export type HomeParty = {
   slug: string;
@@ -49,40 +86,18 @@ export type HomeParty = {
   prepare: number | null;
   /** « Reprendre ma liste de l'an dernier »: the list to take again. */
   resume: string | null;
-  /**
-   * « Créer un Secret Santa » (ticket 151): I organise it, and it has none
-   * this year.
-   */
-  createSanta: boolean;
-  /**
-   * I organise it: the header of its card has a wheel, « Gérer
-   * l'événement », instead of the arrow (ticket 159).
-   */
+  /** I organise it: its yellow box, « 9 membres ». */
   organises: boolean;
+  /** How many members it has. */
+  members: number;
   /**
-   * The Secret Santas of its current year I take part in or organise,
-   * with their text (lignes.md) and their « Devine qui ».
+   * The Secret Santas of its current year I take part in or organise.
    */
-  secretSantas: {
-    id: string;
-    label: string;
-    to: string | null;
-    line: LineText | null;
-    /**
-     * « Tu l'organises » (ticket 156): I take part and organise it; its
-     * organiser's text and its follow-up. Null otherwise.
-     */
-    organiser: { line: LineText; to: string } | null;
-    game: { line: LineText; to: string } | null;
-  }[];
-  /** Its lists I may see: in the party for all its members, or mine. */
-  lists: {
-    id: string;
-    mine: boolean;
-    title: LinePart;
-    line: LineText | null;
-    to: string | null;
-  }[];
+  secretSantas: HomeSanta[];
+  /** The list I hold in it (one: the latest). */
+  mine: HomeMine | null;
+  /** The lists of the others I may see in it. */
+  others: HomeHead[];
 };
 
 export type HomeData = {
@@ -144,7 +159,7 @@ export const loadHome = async (
   const ids = [...new Set([...mine.map((row) => row.partyId), ...organises])];
   if (ids.length === 0) return { parties: [], people, past: null };
 
-  const [rows, years, shares, made] = await Promise.all([
+  const [rows, years, shares, made, memberCounts] = await Promise.all([
     db.select().from(parties).where(inArray(parties.id, ids)),
     loadYears(db, ids),
     db
@@ -175,6 +190,11 @@ export const loadHome = async (
       .from(giftLists)
       .where(inArray(giftLists.partyId, ids))
       .orderBy(asc(giftLists.createdAt)),
+    db
+      .select({ partyId: persons.partyId, n: count() })
+      .from(persons)
+      .where(inArray(persons.partyId, ids))
+      .groupBy(persons.partyId),
   ]);
   // One row per list and event: shared there, else made for there.
   const links = [
@@ -289,6 +309,14 @@ export const loadHome = async (
         .filter((list) => myLists.has(list.id))
         .map((list) => ({ id: list.id, year: listYear(list) }))
         .toSorted((a, b) => b.year - a.year);
+      const visible = (list: (typeof inParty)[number]) =>
+        listYear(list) >= current.year;
+      const mineHere = inParty
+        .filter((list) => myLists.has(list.id) && visible(list))
+        .toSorted((a, b) => listYear(b) - listYear(a))[0];
+      const mineLine = mineHere
+        ? lines.lists.get(listKey(mineHere.id, party.id))
+        : undefined;
       return [
         {
           slug: party.slug,
@@ -313,51 +341,91 @@ export const loadHome = async (
             { recurring: party.recurring, current, mine: mineByYear },
             today,
           ),
-          createSanta: organiser && santas.length === 0,
           organises: organiser,
+          members: memberCounts.find((row) => row.partyId === party.id)?.n ?? 0,
           secretSantas: santas
             .filter((santa) => organiser || paths.has(santa.id))
-            .map((santa) => {
+            .map((santa): HomeSanta => {
               const path = paths.get(santa.id) ?? null;
-              const line = lines.santas.get(santa.id);
-              const follow = `/admin/${party.slug}/editions/${santa.id}`;
+              const facts = lines.santas.get(santa.id);
+              const line = facts?.line;
               return {
                 id: santa.id,
                 label: santa.label,
-                // My own page first; the organiser's otherwise.
-                to: path ?? (organiser ? follow : null),
-                line: line?.line ?? null,
-                organiser:
-                  path && organiser && line
-                    ? { line: line.organiser, to: follow }
-                    : null,
+                // My own page, when I take part.
+                mine: path
+                  ? {
+                      to: path,
+                      drawn: facts?.facts.drawn ?? false,
+                      dot: line?.dot ?? false,
+                    }
+                  : null,
                 game:
-                  line?.game && path
-                    ? { line: line.game, to: gamePath(path, line.game) }
+                  facts?.facts.game && path
+                    ? {
+                        to:
+                          facts.facts.game.state === 'palmares'
+                            ? `${path}/devine/palmares`
+                            : `${path}/devine`,
+                        ...facts.facts.game,
+                      }
+                    : null,
+                organiser:
+                  organiser && facts
+                    ? {
+                        to: `/admin/${party.slug}/editions/${santa.id}`,
+                        status: facts.facts.status,
+                        revealed: facts.facts.revealed,
+                        participants: facts.facts.participants,
+                        viewed: facts.facts.viewed,
+                      }
                     : null,
               };
             }),
-          // The lists of its current year; those of before are in its
-          // years over (ticket 108).
-          lists: inParty
-            .filter(
-              (list) =>
-                listYear(list) >= current.year &&
-                (list.visibility === 'party' || myLists.has(list.id)) &&
-                // Someone else's list is shown only when it says whose it is.
-                (lines.lists.get(listKey(list.id, party.id))?.shown ?? true),
-            )
-            .map((list) => {
-              const line = lines.lists.get(listKey(list.id, party.id));
-              return {
-                id: list.id,
-                mine: myLists.has(list.id),
-                title: line?.title ?? { key: 'lines.list.mine' },
-                line: line?.line ?? null,
-                to: myLists.has(list.id)
-                  ? `/listes/${list.id}`
-                  : `/l/${list.shareToken}?depuis=${party.slug}`,
-              };
+          mine: mineHere
+            ? {
+                id: mineHere.id,
+                to: `/listes/${mineHere.id}`,
+                line: mineLine
+                  ? mineHomeLine(mineLine.facts)
+                  : { parts: [], dot: false },
+              }
+            : null,
+          // The lists of its current year that someone else holds, shared
+          // with its members; those of before are in its years over
+          // (ticket 108). Someone else's list is shown only when it says
+          // whose it is.
+          others: inParty
+            .filter((list) => {
+              const read = lines.lists.get(listKey(list.id, party.id));
+              return (
+                !myLists.has(list.id) &&
+                list.visibility === 'party' &&
+                visible(list) &&
+                (read?.shown ?? false)
+              );
+            })
+            .flatMap((list): HomeHead[] => {
+              const read = lines.lists.get(listKey(list.id, party.id));
+              if (!read) return [];
+              const names = listNames(read.facts);
+              return [
+                {
+                  id: list.id,
+                  to: `/l/${list.shareToken}?depuis=${party.slug}`,
+                  name: names[0] ?? '',
+                  label: headName(names),
+                  faces: read.faces,
+                  line: headLine(read.facts),
+                  card: {
+                    title: read.title,
+                    line: cardLine(read.facts),
+                  },
+                  followed: read.followed,
+                  offered: read.facts.offered,
+                  fresh: read.facts.ideasNews,
+                },
+              ];
             }),
         },
       ];

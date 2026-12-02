@@ -114,9 +114,9 @@ test('home → a list → « Retour »: the home', async ({ page }) => {
   await page.goto('/');
   await hydrated(page);
   await page
-    .getByTestId('home-party')
-    .filter({ hasText: 'Famille Retour' })
-    .getByTestId('home-list')
+    .getByTestId('home-panel')
+    .locator('[data-testid="home-head"], [data-testid="home-single"]')
+    .first()
     .click();
   await expect(page).toHaveURL(new RegExp(`/l/${state.shareToken}`));
   await back(page).click();

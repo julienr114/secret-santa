@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  cardLine,
+  gameState,
+  headLine,
+  headName,
+  listNames,
+  mineHomeLine,
   shownOnHome,
   gameLine,
   listLine,
@@ -439,5 +445,126 @@ describe('listLine, someone else’s list', () => {
     expect(listLine({ ...theirs, ideas: 4, newIdeas: 4 }).parts).toEqual([
       { key: 'lines.list.newIdeas', params: { count: 4 } },
     ]);
+  });
+});
+
+describe('gameState', () => {
+  const game: GameFacts = {
+    shown: true,
+    open: false,
+    played: false,
+    resultsOut: false,
+    resultsSeen: false,
+    palmaresNews: false,
+    playNews: false,
+    endsAt: null,
+  };
+
+  it('is null when the game is not shown', () => {
+    expect(gameState({ ...game, shown: false })).toBeNull();
+  });
+
+  it('goes from waiting, to my turn, to played, to the palmarès', () => {
+    expect(gameState(game)).toBe('waiting');
+    expect(gameState({ ...game, open: true })).toBe('play');
+    expect(gameState({ ...game, open: true, played: true })).toBe('played');
+    expect(gameState({ ...game, open: true, resultsOut: true })).toBe(
+      'palmares',
+    );
+  });
+});
+
+describe('listNames', () => {
+  it('names the people a list is made for, else those who hold it', () => {
+    expect(listNames(list)).toEqual(['Léo', 'Zoé', 'Hugo']);
+    expect(listNames({ ...list, people: [], holders: ['Camille'] })).toEqual([
+      'Camille',
+    ]);
+  });
+});
+
+describe('mineHomeLine', () => {
+  it('says whom it is for, then where it stands (« Pour moi · 2 idées de cadeaux »)', () => {
+    expect(
+      mineHomeLine({ ...list, people: [{ name: 'Hugo', me: true }], ideas: 2 })
+        .parts,
+    ).toEqual([
+      { key: 'lines.list.for.me' },
+      { key: 'lines.list.ideas', params: { count: 2 } },
+    ]);
+    expect(mineHomeLine({ ...list, ideas: 6 }).parts[0]).toEqual({
+      key: 'lines.list.for.threeMe',
+      params: { a: 'Léo', b: 'Zoé' },
+    });
+  });
+
+  it('says a draft and an empty list, and lights its dot for the gifts ticked', () => {
+    expect(mineHomeLine({ ...list, draft: true }).parts.at(-1)?.key).toBe(
+      'lines.list.draft',
+    );
+    expect(mineHomeLine({ ...list, ideas: 0 }).parts.at(-1)?.key).toBe(
+      'lines.list.empty',
+    );
+    const ticked = mineHomeLine({ ...list, ticked: 2 });
+    expect(ticked.dot).toBe(true);
+    expect(ticked.parts.at(-1)).toEqual({
+      key: 'lines.list.ticked',
+      params: { count: 2 },
+    });
+    expect(mineHomeLine(list).dot).toBe(false);
+  });
+});
+
+describe('headLine', () => {
+  const head = { ideas: 8, offered: 0, ideasNews: false };
+
+  it('says « Encore vide », « 8 cadeaux » or « 2 prévus » where I offer', () => {
+    expect(headLine({ ...head, ideas: 0 }).parts).toEqual([
+      { key: 'home.heads.empty' },
+    ]);
+    expect(headLine(head).parts).toEqual([
+      { key: 'home.heads.gifts', params: { count: 8 } },
+    ]);
+    expect(headLine({ ...head, offered: 2 }).parts).toEqual([
+      { key: 'home.heads.offered', params: { count: 2 } },
+    ]);
+  });
+
+  it('lights its dot for a news not seen yet', () => {
+    expect(headLine({ ...head, ideasNews: true }).dot).toBe(true);
+    expect(headLine(head).dot).toBe(false);
+  });
+});
+
+describe('cardLine', () => {
+  it('says the gifts, what I offer and what is new, or « Encore vide »', () => {
+    expect(cardLine({ ideas: 4, offered: 1, ideasNews: false }).parts).toEqual([
+      { key: 'lines.list.ideas', params: { count: 4 } },
+      { key: 'lines.list.offer', params: { count: 1 } },
+    ]);
+    expect(cardLine({ ideas: 0, offered: 0, ideasNews: false }).parts).toEqual([
+      { key: 'home.heads.empty' },
+    ]);
+    expect(cardLine({ ideas: 3, offered: 0, ideasNews: true }).dot).toBe(true);
+  });
+});
+
+describe('headName', () => {
+  it('names one, two, or the first and the others', () => {
+    expect(headName(['Mamie'])).toEqual({
+      key: 'home.heads.name.one',
+      params: { a: 'Mamie' },
+    });
+    expect(headName(['Papi', 'Mamine'])).toEqual({
+      key: 'home.heads.name.two',
+      params: { a: 'Papi', b: 'Mamine' },
+    });
+    expect(headName(['Tonton', 'Léa', 'Max'])).toEqual({
+      key: 'home.heads.name.more',
+      params: { a: 'Tonton', count: 2 },
+    });
+    expect(headName(['Hugo', 'A', 'B', 'C'])).toMatchObject({
+      params: { a: 'Hugo', count: 3 },
+    });
   });
 });

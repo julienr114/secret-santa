@@ -1,7 +1,6 @@
 // The home of the V3 (docs/spec/v3/accueil-et-creation.md, ticket 103).
 export default {
   /** Ticket 156: the rows of what I organise. */
-  manage: 'Event verwalten',
   organise: 'Du organisierst es',
   title: 'Startseite',
   hello: 'Hallo {name}',
@@ -9,7 +8,6 @@ export default {
   start: 'Womit fangen wir an?',
   christmas: 'Weihnachten {year}',
   soon: 'Bald',
-  later: 'Später',
   age: { one: 'wird {count}', other: 'wird {count}' },
   prepare: 'Vorbereiten',
   prepareYear: '{name} vorbereiten',
@@ -19,6 +17,40 @@ export default {
   },
   past: 'Vergangene Events',
   elsewhere: 'Was ich anderswo schenke',
+  /** The small title of the card of a Secret Santa. */
+  santa: 'Secret Santa',
+  tile: {
+    draw: 'Die Auslosung',
+    give: 'Wem schenke ich?',
+    notDrawn: 'Noch nicht gelost',
+    on: 'Am {date}',
+    organise: 'Ich organisiere',
+    participants: { one: '{count} Teilnehmer', other: '{count} Teilnehmer' },
+    viewed: '{viewed} von {count} haben nachgesehen',
+    viewedLong: '{viewed} von {count} haben ihre Auslosung gesehen',
+    allViewed: 'Alle haben nachgesehen',
+    launch: 'Auslosung starten',
+  },
+  panel: {
+    ago: { one: 'vor {count} Tag', other: 'vor {count} Tagen' },
+    review: '{name} noch einmal ansehen',
+    organises: 'Du organisierst {name}',
+  },
+  box: { write: 'Meine Wunschliste schreiben' },
+  heads: {
+    title: 'Wer wünscht sich was?',
+    empty: 'Noch leer',
+    offered: { one: '{count} geplant', other: '{count} geplant' },
+    gifts: { one: '{count} Geschenk', other: '{count} Geschenke' },
+    name: {
+      one: '{a}',
+      two: '{a} und {b}',
+      more: {
+        one: '{a} und {count} weiterer',
+        other: '{a} und {count} weitere',
+      },
+    },
+  },
   empty: {
     secretSanta: {
       title: 'Ein Wichteln',

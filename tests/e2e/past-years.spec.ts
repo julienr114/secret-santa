@@ -91,7 +91,7 @@ test('the home offers to prepare the year to come and to take my list again', as
   await page.goto('/');
   await hydrated(page);
   const card = page
-    .getByTestId('home-party')
+    .getByTestId('home-panel')
     .filter({ hasText: 'Famille Annees' });
   await expect(card.getByTestId('home-prepare')).toHaveText(
     `Préparer Noël ${year}`,
@@ -107,8 +107,13 @@ test('the home offers to prepare the year to come and to take my list again', as
   // As many Secret Santa as last year, to prepare, their year moved on.
   await card.getByTestId('home-prepare').click();
   await expect(card.getByTestId('home-prepare')).toHaveCount(0);
-  await expect(card.getByRole('link', { name: `Noël ${year}` })).toBeVisible();
-  await expect(card.getByRole('link', { name: 'Les enfants' })).toBeVisible();
+  await expect(card.getByTestId('home-santa')).toHaveCount(2);
+  await expect(card.getByTestId('home-santa').first()).toContainText(
+    `Noël ${year}`,
+  );
+  await expect(card.getByTestId('home-santa').nth(1)).toContainText(
+    'Les enfants',
+  );
 });
 
 test('the year over is in « Les événements passés », read only', async ({
@@ -167,7 +172,7 @@ test('my list of last year is taken again, its ideas marked for me alone', async
   await page.goto('/');
   await hydrated(page);
   await page
-    .getByTestId('home-party')
+    .getByTestId('home-panel')
     .filter({ hasText: 'Famille Annees' })
     .getByTestId('home-resume')
     .click();

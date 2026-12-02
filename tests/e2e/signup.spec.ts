@@ -156,7 +156,7 @@ test('they create their group and organise up to 3 Secret Santa', async ({
   ]);
   await page.goto('/');
   await hydrated(page);
-  await expect(page.getByTestId('home-party')).toContainText(GROUP.name);
+  await expect(page.getByTestId('home-panel')).toContainText(GROUP.name);
 });
 
 test('the super-admin sees every party, sets a limit and disables an account', async ({

@@ -190,9 +190,10 @@ test('its link lets a logged-in account into its own event only', async ({
   // Her home has the event now.
   await page.goto('/');
   await hydrated(page);
-  await expect(
-    page.getByTestId('home-party').filter({ hasText: 'Famille Entrée' }),
-  ).toHaveCount(1);
+  // A panel of its own (its name is on it unless it is Christmas, which
+  // is one panel for all the occasions).
+  await expect(page.getByTestId('home-panel')).toHaveCount(1);
+  await expect(page.getByTestId('home-single')).toHaveCount(1);
 });
 
 test('a link of a list shared only in another event lets nobody in', async ({

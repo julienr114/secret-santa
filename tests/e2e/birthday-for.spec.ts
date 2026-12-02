@@ -85,7 +85,7 @@ test('« Bientôt » no longer proposes hers, even at another date', async ({
   await hydrated(page);
   await expect(
     page
-      .getByTestId('home-party')
+      .getByTestId('home-panel')
       .filter({ hasText: 'L’anniversaire de Zoé 4' }),
   ).toBeVisible();
   await expect(page.getByTestId('home-birthday')).toHaveCount(0);

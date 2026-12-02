@@ -53,7 +53,7 @@ test('the home and an event show their skeleton, then their content in its place
   const skeletonTop = await topOf(page, 'main > [aria-busy="true"]');
   const bannerTop = await topOf(page, 'header');
   home();
-  await expect(page.getByTestId('home-party')).toContainText('Noël chez Rose');
+  await expect(page.getByTestId('home-panel')).toContainText('Noël chez Rose');
   await expect(skeleton).toHaveCount(0);
   expect(await topOf(page, 'main > *')).toBe(skeletonTop);
   expect(await topOf(page, 'header')).toBe(bannerTop);
@@ -71,6 +71,6 @@ test('the home and an event show their skeleton, then their content in its place
 
   // Back home, the screen already shown does not go through its skeleton.
   await page.goBack();
-  await expect(page.getByTestId('home-party')).toBeVisible();
+  await expect(page.getByTestId('home-panel')).toBeVisible();
   await expect(skeleton).toHaveCount(0);
 });

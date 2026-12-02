@@ -1,24 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import {
-  comingBirthdays,
-  daysBetween,
-  daysUntilChristmas,
-  homeBlocks,
-} from './homeParties';
+import { comingBirthdays, daysBetween, homeBlocks } from './homeParties';
 
 const TODAY = '2026-11-20';
-
-describe('daysUntilChristmas', () => {
-  it('counts to 25 December, whatever the parties', () => {
-    expect(daysUntilChristmas(TODAY)).toBe(35);
-    expect(daysUntilChristmas('2026-12-24')).toBe(1);
-    expect(daysUntilChristmas('2026-12-25')).toBe(0);
-  });
-
-  it('counts to the next one once it is past', () => {
-    expect(daysUntilChristmas('2026-12-26')).toBe(364);
-  });
-});
 
 describe('daysBetween', () => {
   it('counts whole days, across a change of hour', () => {
@@ -44,10 +27,10 @@ describe('homeBlocks', () => {
         ? 'soon'
         : block.kind === 'season'
           ? `season ${block.year}: ${block.parties.map((p) => p.name).join(', ')}`
-          : `${block.later ? 'later' : 'cards'}: ${block.parties.map((p) => p.name).join(', ')}`,
+          : `cards: ${block.parties.map((p) => p.name).join(', ')}`,
     );
 
-  it('groups the Christmas parties of a year by date, then « Bientôt », then the others later', () => {
+  it('groups the Christmas parties of a year by date, then « Bientôt », then the others', () => {
     expect(
       shape([
         party('Famille Camille', 'christmas', '2026-12-25'),
@@ -58,7 +41,7 @@ describe('homeBlocks', () => {
     ).toEqual([
       'season 2026: Bureau, Chez Mamie, Famille Camille',
       'soon',
-      'later: Les 40 ans de Tonton',
+      'cards: Les 40 ans de Tonton',
     ]);
   });
 
@@ -73,7 +56,7 @@ describe('homeBlocks', () => {
       'cards: La crémaillère d’Inès',
       'season 2026: Famille Camille',
       'soon',
-      'later: Les 40 ans de Tonton',
+      'cards: Les 40 ans de Tonton',
     ]);
   });
 
@@ -84,7 +67,7 @@ describe('homeBlocks', () => {
         party('Léo', 'birthday', '2026-12-20'),
         party('Famille Camille', 'christmas', '2026-12-25'),
       ]),
-    ).toEqual(['season 2026: Bureau, Famille Camille', 'soon', 'later: Léo']);
+    ).toEqual(['season 2026: Bureau, Famille Camille', 'soon', 'cards: Léo']);
   });
 
   it('without Christmas: cards without a title, a party a few days past at the top, one without a date last, then « Bientôt »', () => {
@@ -107,7 +90,7 @@ describe('homeBlocks', () => {
     ).toEqual([
       'season 2026: Cette année',
       'soon',
-      'later: Tonton',
+      'cards: Tonton',
       'season 2027: Plus tard',
     ]);
   });

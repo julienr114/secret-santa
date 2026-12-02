@@ -131,6 +131,21 @@ export type GameFacts = {
   endsAt: string | null;
 };
 
+/** Where « Devine qui » stands for one who takes part. */
+export type GameState = 'waiting' | 'play' | 'played' | 'palmares';
+
+/**
+ * Where the game stands, or null when it is not shown.
+ * @param facts - Where the game and I are.
+ * @returns The state, or null.
+ */
+export const gameState = (facts: GameFacts): GameState | null => {
+  if (!facts.shown) return null;
+  if (facts.resultsOut) return 'palmares';
+  if (facts.open && !facts.played) return 'play';
+  return facts.open ? 'played' : 'waiting';
+};
+
 /**
  * The text of « Devine qui » (lignes.md, « La ligne « Devine qui » »), or
  * null when the line is not shown.
@@ -138,13 +153,14 @@ export type GameFacts = {
  * @returns The text, or null.
  */
 export const gameLine = (facts: GameFacts): LineText | null => {
-  if (!facts.shown) return null;
-  if (facts.resultsOut) {
+  const state = gameState(facts);
+  if (state === null) return null;
+  if (state === 'palmares') {
     return facts.resultsSeen
       ? text([part('lines.game.palmares')])
       : text([part('lines.game.palmaresNew')], facts.palmaresNews);
   }
-  if (facts.open && !facts.played) {
+  if (state === 'play') {
     return text(
       facts.endsAt
         ? [
@@ -155,7 +171,7 @@ export const gameLine = (facts: GameFacts): LineText | null => {
       facts.playNews,
     );
   }
-  if (facts.open) {
+  if (state === 'played') {
     return text([part('lines.game.played'), part('lines.game.answerDay')]);
   }
   return text([part('lines.game.waiting')]);
@@ -189,6 +205,19 @@ export type ListFacts = {
 };
 
 /**
+ * The first names a list is for: the people it is made for, else those
+ * who hold it.
+ * @param facts - The list.
+ * @returns The first names, in their order.
+ */
+export const listNames = (
+  facts: Pick<ListFacts, 'people' | 'holders'>,
+): string[] =>
+  facts.people.length > 0
+    ? facts.people.map((person) => person.name)
+    : [...facts.holders];
+
+/**
  * The title of a list (lignes.md): « Ma liste » when I hold it, else
  * « La liste de » and those it is made for, or those who hold it.
  * @param facts - The list.
@@ -196,10 +225,7 @@ export type ListFacts = {
  */
 export const listTitle = (facts: ListFacts): LinePart => {
   if (facts.holder) return part('lines.list.mine');
-  const names =
-    facts.people.length > 0
-      ? facts.people.map((person) => person.name)
-      : facts.holders;
+  const names = listNames(facts);
   // Nobody to name (no person, and holders with no first name): never a
   // bare « La liste de » (27 November 2026, seen in production).
   if (names.length === 0) {
@@ -308,3 +334,78 @@ const othersLine = (facts: ListFacts): LineText => {
  */
 export const listLine = (facts: ListFacts): LineText =>
   facts.holder ? heldLine(facts) : othersLine(facts);
+
+/**
+ * The text of my list in its box on the home (accueil-et-creation.md,
+ * « Ma liste de cadeaux, hors Secret Santa »): whom it is for, « moi »
+ * last, then where it stands.
+ * @param facts - The list I hold.
+ * @returns The text; lit by the gifts ticked on it since my last visit.
+ */
+export const mineHomeLine = (facts: ListFacts): LineText => {
+  const who = peopleNames('lines.list.for', facts.people);
+  const state = facts.draft
+    ? part('lines.list.draft')
+    : facts.ideas === 0
+      ? part('lines.list.empty')
+      : part('lines.list.ideas', { count: facts.ideas });
+  const ticked =
+    facts.ticked > 0
+      ? [part('lines.list.ticked', { count: facts.ticked })]
+      : [];
+  return text([...(who ? [who] : []), state, ...ticked], facts.ticked > 0);
+};
+
+/**
+ * The text under a head of « Qui veut quoi ? »: « 2 prévus » where I
+ * offer, « 8 cadeaux », « Encore vide »; the dot of a news not seen yet.
+ * @param facts - The list of someone else.
+ * @returns The text.
+ */
+export const headLine = (
+  facts: Pick<ListFacts, 'ideas' | 'offered' | 'ideasNews'>,
+): LineText => {
+  if (facts.ideas === 0) return text([part('home.heads.empty')]);
+  return text(
+    [
+      facts.offered > 0
+        ? part('home.heads.offered', { count: facts.offered })
+        : part('home.heads.gifts', { count: facts.ideas }),
+    ],
+    facts.ideasNews,
+  );
+};
+
+/**
+ * The text of someone else's list when it stands alone on the home, in a
+ * card: its gifts, what I offer on it; « Encore vide ». What is new is the dot.
+ * @param facts - The list of someone else.
+ * @returns The text.
+ */
+export const cardLine = (
+  facts: Pick<ListFacts, 'ideas' | 'offered' | 'ideasNews'>,
+): LineText => {
+  if (facts.ideas === 0) return text([part('home.heads.empty')]);
+  return text(
+    [
+      part('lines.list.ideas', { count: facts.ideas }),
+      ...(facts.offered > 0
+        ? [part('lines.list.offer', { count: facts.offered })]
+        : []),
+    ],
+    facts.ideasNews,
+  );
+};
+
+/**
+ * The name under a head: « Mamie », « Papi et Mamine », « Tonton et 2
+ * autres » (accueil-et-creation.md, « Qui veut quoi ? »).
+ * @param names - The first names, in their order.
+ * @returns The piece.
+ */
+export const headName = (names: readonly string[]): LinePart => {
+  const [a = '', b = ''] = names;
+  if (names.length <= 1) return part('home.heads.name.one', { a });
+  if (names.length === 2) return part('home.heads.name.two', { a, b });
+  return part('home.heads.name.more', { a, count: names.length - 1 });
+};

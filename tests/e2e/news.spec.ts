@@ -152,32 +152,22 @@ test('an event before Christmas is above it; each line says where things are', a
   await page.goto('/');
   await hydrated(page);
   await expect(heading(page)).toHaveText('Bonjour Hugo');
-  // The housewarming comes first, without a title, then « Noël ».
-  const first = page.getByTestId('home-before');
-  await expect(first.getByRole('heading', { level: 3 })).toHaveText(
-    'La crémaillère d’Inès',
-  );
-  const order = await page
-    .locator('[data-testid="home-before"], [data-testid="home-season"]')
-    .evaluateAll((nodes) =>
-      nodes.map((node) => node.getAttribute('data-testid')),
-    );
-  expect(order).toEqual(['home-before', 'home-season']);
-
-  const card = page
-    .getByTestId('home-party')
-    .filter({ hasText: 'Famille Nouvelles' });
-  await expect(card.getByTestId('home-santa')).toContainText('Le Secret Santa');
-  await expect(card.getByTestId('home-santa')).toContainText('Pas encore tiré');
-  // Camille's list for Léo, never opened: its idea is new to Hugo.
-  await expect(card.getByTestId('home-list')).toContainText(
-    'La liste de cadeaux de Léo',
-  );
-  await expect(card.getByTestId('home-list')).toContainText(
-    '1 nouvelle idée de cadeau',
-  );
+  // The housewarming comes first, in its panel, then « Noël ».
   await expect(
-    card.getByTestId('home-list').getByTestId('new-dot'),
+    page.getByTestId('home-panel').getByRole('heading', { level: 2 }),
+  ).toHaveText([/crémaillère/, /^Noël/]);
+
+  const card = page.getByTestId('home-panel').filter({ hasText: /^Noël/ });
+  await expect(card.getByTestId('home-santa')).toContainText(
+    'Famille Nouvelles',
+  );
+  await expect(card.getByTestId('home-tile-draw')).toContainText(
+    'Pas encore fait',
+  );
+  // Camille's list for Léo, never opened: its idea is new to Hugo, a dot.
+  await expect(card.getByTestId('home-head')).toContainText('Léo');
+  await expect(
+    card.getByTestId('home-head').getByTestId('new-dot'),
   ).toHaveCount(1);
   await expect(page.getByTestId('news-count')).toHaveCount(1);
 });
@@ -190,10 +180,10 @@ test('the draw: a news, a count, a dot; « Quoi de neuf » clears nothing, the e
   await page.goto('/');
   await hydrated(page);
   const santa = page
-    .getByTestId('home-party')
+    .getByTestId('home-santa')
     .filter({ hasText: 'Famille Nouvelles' })
-    .getByTestId('home-santa');
-  await expect(santa).toContainText('Ton enveloppe t’attend');
+    .getByTestId('home-tile-draw');
+  await expect(santa).toContainText('À qui j’offre ?');
   await expect(santa.getByTestId('new-dot')).toHaveCount(1);
   // Being added to the Secret Santa, the draw and Camille's idea.
   await expect(page.getByTestId('news-count')).toHaveText('3');
@@ -208,11 +198,9 @@ test('the draw: a news, a count, a dot; « Quoi de neuf » clears nothing, the e
   await expect(envelope).toContainText('Famille Nouvelles');
   await expect(envelope.getByTestId('new-dot')).toHaveCount(1);
   await expect(
-    page
-      .getByTestId('news-line')
-      .filter({
-        hasText: 'Camille a ajouté des idées de cadeaux à sa liste de cadeaux',
-      }),
+    page.getByTestId('news-line').filter({
+      hasText: 'Camille a ajouté des idées de cadeaux à sa liste de cadeaux',
+    }),
   ).toHaveCount(1);
   await expect(
     page
@@ -237,7 +225,7 @@ test('the draw: a news, a count, a dot; « Quoi de neuf » clears nothing, the e
   await expect(page.getByTestId('news-count')).toHaveText('2');
   await page.goto('/');
   await hydrated(page);
-  await expect(santa).toContainText('Tu sais à qui tu offres');
+  await expect(santa).toContainText('À qui j’offre ?');
   await expect(santa.getByTestId('new-dot')).toHaveCount(0);
   // Never who Hugo drew, on the line of the Secret Santa.
   await expect(santa).not.toContainText(/Camille|Inès|Louis/);
@@ -256,11 +244,8 @@ test('opening the list clears its news and its dot, and marks its new idea in th
   );
   await page.goto('/');
   await hydrated(page);
-  const line = page
-    .getByTestId('home-party')
-    .filter({ hasText: 'Famille Nouvelles' })
-    .getByTestId('home-list');
-  await expect(line).toContainText('1 nouvelle idée de cadeau');
+  const line = page.getByTestId('home-head');
+  await expect(line.getByTestId('new-dot')).toHaveCount(1);
   const seen = page.waitForResponse('**/api/news/seen');
   await line.click();
   await expect(page).toHaveURL(new RegExp(`/l/${state.shareToken}`));
@@ -278,7 +263,7 @@ test('opening the list clears its news and its dot, and marks its new idea in th
   ).toHaveCount(0);
   await page.goto('/');
   await hydrated(page);
-  await expect(line).toContainText('2 idées de cadeaux');
+  await expect(line).toContainText('2 cadeaux');
   await expect(line.getByTestId('new-dot')).toHaveCount(0);
   // Had Hugo drawn Camille, her new idea is told on his own Secret Santa
   // (« De nouvelles idées t'attendent »), seen by opening his page.

@@ -6,6 +6,28 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 **Note de conception pour 201 (en cours), 2 décembre 2026, après le passage du ticket en `en-cours`** — pas une question. Julien : jamais « liste » ni « idée » seules (`vocabulaire.md`, ticket 206). Les maquettes `V3Partage*`, `V3ListeReglages` ont changé en conséquence : le panneau rouvert s'appelle **« Qui la voit ? »** (plus « Qui voit la liste ? ») ; la page s'appelle **« Réglages de la liste de cadeaux »**, fil « Listes de cadeaux · Noël 2026 », dernière ligne **« Supprimer la liste de cadeaux »** ; l'`aria-label` de la roue suit. `listes.md` est à jour.
 
+### Q-079 — L'accueil repensé : où la spec et les maquettes divergent sur les textes (ticket 205)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé avec les lectures ci-dessous, une clé ou une constante chacune.
+- **Ce qu'on a trouvé** : (1) les maquettes disent « 6 idées », « 8 idées » (têtes, boîte) : la règle 206 interdit « idée » seule. (2) La spec dit « dans 12 jours » ; les maquettes disent « 8 févr. », « 13 juin » beyond ; rien ne dit où ça bascule (52 jours : « dans 52 jours » ; 68 jours : une date). (3) « 4 idées · tu offres 1 cadeau » (maquette) : la ligne existante ne combine pas les deux ; une carte d'une liste seule dit aussi les nouveautés par un point rouge, pas par un texte.
+- **Lecture prise** : (1) « 6 cadeaux » sous une tête, « 6 idées de cadeaux » dans une boîte ou une carte. (2) On compte jusqu'à 60 jours (comme « Bientôt »), au-delà on dit la date. (3) « 4 idées de cadeaux · Tu offres 1 cadeau », la nouveauté est le point rouge.
+- **Ce que je ferais** : ces lectures.
+
+### Q-078 — L'accueil repensé : ce que la spec ne fournit pas ou ne dit pas (ticket 205)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé avec la lecture prudente de chaque point, faciles à défaire.
+- **Ce qu'on a trouvé** :
+  1. **« Le tirage · Le 1er déc. »**, **« 6 inscrits sur 8 »**, **« 2 n'ont pas encore répondu »** : aucune date de tirage prévue, aucune notion d'« inscrit » ni de « répondu » avant le tirage (sauf un tirage fait ailleurs).
+  2. **« Plus tard »** : la spec le garde (« Ce qui ne change pas »), les maquettes ne le montrent pas.
+  3. **« Préparer Noël 2027 »**, **« Reprendre ma liste de l'an dernier »** : ils étaient sur la carte d'événement, qui n'existe plus.
+  4. **« + Écrire ma liste de cadeaux »** hors Secret Santa : la spec le montre quand je n'ai pas de liste, mais les maquettes de panneaux sans ma liste (Tonton, le mariage) n'en ont pas.
+  5. **Plusieurs Secret Santa dans une occasion** : le nom de la carte ; ma liste (une seule par occasion) dans la première carte seulement.
+  6. **Un panneau de Noël après le 25 décembre** alors qu'une occasion de Noël est datée plus tard (31 décembre) : tout le panneau passe en « Après la date ».
+- **Lecture prise** : (1) « Le tirage · Pas encore fait » toujours ; « 8 participants » (J'organise avant tirage) ; « Lancer le tirage » sans ligne de couleur. (2) Pas de « Plus tard » (la date est sur chaque panneau). (3) Boîtes jaune (« Préparer… ») et violette (« Reprendre… ») dans le panneau, avant « Qui veut quoi ? ». (4) La boîte violette « Écrire ma liste de cadeaux » seulement quand je n'ai aucune liste dans le panneau et que le panneau n'est pas la carte d'une liste seule ; dans la carte d'un Secret Santa où je participe, la ligne violette. (5) « Famille Camille · Noël 2026 » s'il y en a plusieurs, « Famille Camille » sinon. (6) Le décompte est celui du 25 décembre.
+- **Ce que je ferais** : ces lectures, et demander à la conception si une date de tirage et un « inscrit » doivent exister.
+
 ### Q-077 — Reprendre une liste de cadeaux : un brouillon ne peut pas être dans deux occasions, et trois textes où la spec et les maquettes divergent (ticket 204)
 
 - **Pour** : la conception

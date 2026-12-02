@@ -1,0 +1,938 @@
+import {
+  expect,
+  test,
+  type APIRequestContext,
+  type Page,
+  type PlaywrightWorkerArgs,
+} from '@playwright/test';
+import { addPeople, apiLogin, hydrated, seedSql } from './helpers';
+
+// The home repensée (ticket 205; V3AccueilOccasions, V3AccueilParticipante,
+// V3AccueilGrandParent, V3AccueilDeuxListes, V3AccueilAvantTirage,
+// V3AccueilApresNoel): a tinted panel per occasion, Christmas in one, the
+// card of a Secret Santa with its tiles, the boxes, « Qui veut quoi ? » as a
+// carousel of heads. Each test is one of the six maquettes, with the world
+// it needs made by the API; none reads what another made. The home never
+// holds whom someone draws.
+
+/** A day from today, ISO (UTC, like the server). */
+const inDays = (days: number) =>
+  new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+const today = inDays(0);
+/** The Christmas the panel of the season is for. */
+const CHRISTMAS =
+  today <= `${today.slice(0, 4)}-12-25`
+    ? Number(today.slice(0, 4))
+    : Number(today.slice(0, 4)) + 1;
+const GAME_ENDS = new Date(Date.now() + 10 * 86_400_000).toISOString();
+
+type Who = { api: APIRequestContext; email: string; firstName: string };
+
+const ok = async (response: Awaited<ReturnType<APIRequestContext['get']>>) => {
+  expect(response.ok(), `${response.url()}: ${response.status()}`).toBe(true);
+  return response.json();
+};
+const addressOf = (test: string, firstName: string) =>
+  `${firstName
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()}-${test}@example.com`;
+
+/** An account, logged in, with a first name and an icon. */
+const account = async (
+  playwright: PlaywrightWorkerArgs['playwright'],
+  baseURL: string | undefined,
+  test: string,
+  firstName: string,
+  emoji = '🦌',
+): Promise<Who> => {
+  const api = await playwright.request.newContext({ baseURL });
+  const email = addressOf(test, firstName);
+  await apiLogin(api, email, firstName);
+  await ok(
+    await api.put('/api/auth/profile', {
+      data: { firstName, avatarEmoji: emoji, avatarColor: 'plum' },
+    }),
+  );
+  return { api, email, firstName };
+};
+
+/** A party of mine: its address. */
+const makeParty = async (
+  who: Who,
+  data: {
+    category: 'christmas' | 'birthday' | 'wedding';
+    name: string;
+    date: string;
+  },
+) => {
+  const { slug } = await ok(
+    await who.api.post('/api/parties', {
+      data: { ...data, recurring: false, memberIds: [] },
+    }),
+  );
+  return slug as string;
+};
+
+/** One of my people, by first name, once. */
+const person = async (who: Who, firstName: string) => {
+  const { members } = await ok(await who.api.get('/api/family'));
+  const found = (
+    members as { firstName: string; id: string; isSelf: boolean }[]
+  ).find((m) => (firstName === 'moi' ? m.isSelf : m.firstName === firstName));
+  if (found) return found.id;
+  const { id } = await ok(
+    await who.api.post('/api/family', {
+      data: { firstName, avatar: { emoji: '🚀', color: 'frost' } },
+    }),
+  );
+  return id as string;
+};
+
+/**
+ * A list made for a party, with these people ('moi' is me) and some ideas,
+ * published for its members unless a draft.
+ * @returns Its id, and its link.
+ */
+const makeList = async (
+  who: Who,
+  party: string,
+  people: string[],
+  options: { ideas?: number; draft?: boolean } = {},
+) => {
+  const { id } = await ok(
+    await who.api.post('/api/lists', {
+      data: { icon: { emoji: '🎄', color: 'pine' }, party },
+    }),
+  );
+  const added: string[] = [];
+  for (const name of people) {
+    const memberId = await person(who, name);
+    const made = await ok(
+      await who.api.post(`/api/lists/${id}/people`, { data: { memberId } }),
+    );
+    added.push(made.id as string);
+  }
+  for (const [index] of Array.from({ length: options.ideas ?? 0 }).entries()) {
+    await ok(
+      await who.api.post(`/api/lists/${id}/ideas`, {
+        data: { listPersonId: added[0], text: `Cadeau ${index + 1}` },
+      }),
+    );
+  }
+  if (!options.draft) {
+    await ok(
+      await who.api.put(`/api/lists/${id}/sharing`, {
+        data: { stage: 'members' },
+      }),
+    );
+  }
+  const doc = await ok(await who.api.get(`/api/lists/${id}`));
+  return { id: id as string, token: doc.list.shareToken as string };
+};
+
+/** Comes into the party of a list by its link. */
+const join = async (who: Who, token: string) => {
+  await ok(await who.api.post(`/api/l/${token}/join`));
+};
+
+/** Ticks some of the ideas of a list for me. */
+const offer = async (who: Who, token: string, count: number) => {
+  const view = await ok(await who.api.get(`/api/l/${token}`));
+  const ideas = (view.people as { ideas: { id: string; title: boolean }[] }[])
+    .flatMap((one) => one.ideas)
+    .filter((idea) => !idea.title)
+    .slice(0, count);
+  for (const idea of ideas) {
+    await ok(
+      await who.api.post(`/api/l/${token}/claims`, {
+        data: { ideaId: idea.id },
+      }),
+    );
+  }
+};
+
+type Santa = {
+  id: string;
+  base: string;
+  tokens: Record<string, string>;
+};
+
+/**
+ * A Secret Santa of a party I organise: its people (I am one), drawn or
+ * not, with « Devine qui » on or not.
+ */
+const makeSanta = async (
+  who: Who,
+  slug: string,
+  options: {
+    date: string;
+    people: { firstName: string; email: string }[];
+    draw?: boolean;
+    game?: boolean;
+  },
+): Promise<Santa> => {
+  const base = `/api/admin/${slug}`;
+  const created = await ok(
+    await who.api.post(`${base}/editions`, {
+      data: {
+        label: `Noël ${CHRISTMAS}`,
+        year: Number(options.date.slice(0, 4)),
+        eventDate: options.date,
+      },
+    }),
+  );
+  const id = created.edition.id as string;
+  await addPeople(who.api, base, id, options.people);
+  const { participants } = await ok(
+    await who.api.get(`${base}/editions/${id}`),
+  );
+  const { messages } = await ok(
+    await who.api.get(`${base}/editions/${id}/messages?type=invitation`),
+  );
+  const tokens = Object.fromEntries(
+    (participants as { firstName: string; participationId: string }[]).map(
+      (p) => [
+        p.firstName,
+        new URL(messages[p.participationId].link).pathname.split('/p/')[1]!,
+      ],
+    ),
+  ) as Record<string, string>;
+  if (options.draw) {
+    await ok(await who.api.post(`${base}/editions/${id}/draw`));
+    if (options.game) {
+      await ok(
+        await who.api.put(`${base}/editions/${id}/guess`, {
+          data: { mode: 'all', endsAt: GAME_ENDS, timeZone: 'Europe/Paris' },
+        }),
+      );
+    }
+  }
+  return { id, base: `${base}/editions/${id}`, tokens };
+};
+
+const open = async (page: Page, who: Who) => {
+  await apiLogin(page.request, who.email, who.firstName);
+  await page.goto('/');
+  await hydrated(page);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    `Bonjour ${who.firstName}`,
+  );
+};
+
+const panel = (page: Page, title: string | RegExp) =>
+  page.getByTestId('home-panel').filter({
+    has: page.getByRole('heading', { level: 2, name: title }),
+  });
+const panelTitles = (page: Page) =>
+  page.getByTestId('home-panel').getByRole('heading', { level: 2 });
+const heads = (scope: ReturnType<Page['locator']>) =>
+  scope.getByTestId('home-head');
+
+/** Whom Hugo draws: the only legitimate way, the reveal of his own page. */
+const drawnBy = async (api: APIRequestContext, token: string) =>
+  (await ok(await api.post(`/api/p/${token}/reveal`))).receiver.name as string;
+
+/** The home never holds the name of the one I drew. */
+const neverNames = async (page: Page, who: Who, name: string) => {
+  expect(name.length).toBeGreaterThan(0);
+  await page.reload();
+  await hydrated(page);
+  await expect(page.getByTestId('home-panel').first()).toBeVisible();
+  const raw = JSON.stringify(await ok(await who.api.get('/api/home')));
+  expect(raw).not.toContain(name);
+  await expect(page.locator('body')).not.toContainText(name);
+};
+
+test('V3AccueilOccasions: Zoé’s birthday, Christmas in one panel, the others in theirs', async ({
+  page,
+  playwright,
+  baseURL,
+}) => {
+  const id = 'pan-occ';
+  const hugo = await account(playwright, baseURL, id, 'Hugo', '🐧');
+  const names = ['Mamie', 'Inès', 'Camille', 'Lou', 'Papi', 'Léa', 'Marc'];
+  const others: Record<string, Who> = {};
+  for (const name of names) {
+    others[name] = await account(playwright, baseURL, id, name, '🐈');
+  }
+  const tonton = await account(playwright, baseURL, id, 'Tonton', '🎸');
+  const karim = await account(playwright, baseURL, id, 'Karim', '🌻');
+  // Hugo's birthday of Zoé, in twelve days: his list for her, and the box
+  // of what he organises.
+  const zoeParty = await makeParty(hugo, {
+    category: 'birthday',
+    name: 'L’anniversaire de Zoé',
+    date: inDays(12),
+  });
+  await makeList(hugo, zoeParty, ['Zoé'], { ideas: 4 });
+  // The office: its Secret Santa, drawn, three people with no list.
+  const bureau = await makeParty(hugo, {
+    category: 'christmas',
+    name: 'Bureau, 3e étage',
+    date: `${CHRISTMAS}-12-19`,
+  });
+  const bureauSanta = await makeSanta(hugo, bureau, {
+    date: `${CHRISTMAS}-12-19`,
+    draw: true,
+    people: ['Zéphyrin', 'Wilfrid', 'Ysolde', 'Inès'].map((firstName) => ({
+      firstName,
+      email: addressOf(id, firstName),
+    })),
+  });
+  // The family: drawn, with the game on, among those who hold lists.
+  const famille = await makeParty(hugo, {
+    category: 'christmas',
+    name: 'Famille Camille',
+    date: `${CHRISTMAS}-12-25`,
+  });
+  const familleSanta = await makeSanta(hugo, famille, {
+    date: `${CHRISTMAS}-12-25`,
+    draw: true,
+    game: true,
+    people: names.map((firstName) => ({
+      firstName,
+      email: addressOf(id, firstName),
+    })),
+  });
+  // Chez Mamie: organised, no Secret Santa; a list of Hugo's there.
+  const mamie = await makeParty(hugo, {
+    category: 'christmas',
+    name: 'Chez Mamie',
+    date: `${CHRISTMAS}-12-24`,
+  });
+  await makeList(hugo, mamie, ['Léo', 'moi'], { ideas: 6 });
+  // The lists of the others in the family: seven heads, one offered, one
+  // in the office too (shown once).
+  const lists: Record<string, { id: string; token: string }> = {};
+  for (const name of names) {
+    lists[name] = await makeList(others[name]!, famille, ['moi'], {
+      ideas: name === 'Lou' ? 0 : name === 'Mamie' ? 2 : 5,
+    });
+  }
+  await ok(
+    await others.Inès!.api.post(`/api/parties/${bureau}/reused-list`, {
+      data: { list: lists.Inès!.id },
+    }),
+  );
+  await offer(hugo, lists.Mamie!.token, 1);
+  // Tonton’s 40 years and a wedding: a single list each.
+  const tontonParty = await makeParty(tonton, {
+    category: 'birthday',
+    name: 'Les 40 ans de Tonton',
+    date: inDays(90),
+  });
+  const tontonList = await makeList(tonton, tontonParty, ['moi'], { ideas: 3 });
+  await join(hugo, tontonList.token);
+  const wedding = await makeParty(karim, {
+    category: 'wedding',
+    name: 'Le mariage de Karim',
+    date: inDays(200),
+  });
+  const weddingList = await makeList(karim, wedding, ['moi'], { ideas: 2 });
+  await join(hugo, weddingList.token);
+  // He passes his turn at « Devine qui »: the tile says the day it ends.
+  await ok(
+    await hugo.api.post(`/api/p/${familleSanta.tokens.Hugo}/guess/skip`, {
+      data: { skip: true },
+    }),
+  );
+
+  await open(page, hugo);
+  // In the order of the dates; Christmas in one panel.
+  await expect(panelTitles(page)).toHaveText([
+    'L’anniversaire de Zoé',
+    `Noël ${CHRISTMAS}`,
+    'Les 40 ans de Tonton',
+    'Le mariage de Karim',
+  ]);
+
+  const birthday = panel(page, 'L’anniversaire de Zoé');
+  await expect(birthday.getByTestId('panel-when')).toHaveText('dans 12 jours');
+  await expect(birthday.getByTestId('home-mine')).toContainText(
+    'Ma liste de cadeaux',
+  );
+  await expect(birthday.getByTestId('home-mine')).toContainText(
+    'Pour Zoé · 4 idées de cadeaux',
+  );
+  await expect(birthday.getByTestId('home-organised')).toContainText(
+    'Tu l’organises',
+  );
+  await expect(birthday.getByTestId('home-organised')).toContainText('membre');
+  await expect(birthday.getByTestId('home-santa')).toHaveCount(0);
+
+  const noel = panel(page, `Noël ${CHRISTMAS}`);
+  const cards = noel.getByTestId('home-santa');
+  await expect(cards).toHaveCount(2);
+  // The office, first by its date: my draw and what I organise, side by
+  // side; no launch, the draw is made.
+  const office = cards.filter({ hasText: 'Bureau, 3e étage' });
+  await expect(office).toContainText('Secret Santa');
+  await expect(office.getByTestId('home-tile-draw')).toContainText(
+    'À qui j’offre ?',
+  );
+  await expect(office.getByTestId('home-tile-organise')).toContainText(
+    'J’organise',
+  );
+  await expect(office.getByTestId('home-tile-organise')).toContainText(
+    '0 sur 5 ont vu',
+  );
+  await expect(office.getByTestId('home-launch')).toHaveCount(0);
+  // The family: three tiles, the third in a line, under the other two.
+  const family = cards.filter({ hasText: 'Famille Camille' });
+  await expect(family.getByTestId('home-tile-draw')).toBeVisible();
+  const game = family.getByTestId('home-tile-game');
+  await expect(game).toContainText('Devine qui');
+  await expect(game).toContainText(/^Devine quiLe \d+ /);
+  await expect(game).toHaveAttribute(
+    'href',
+    new RegExp(`^/p/${familleSanta.tokens.Hugo}/devine$`),
+  );
+  const draw = await family.getByTestId('home-tile-draw').boundingBox();
+  const follow = await family.getByTestId('home-tile-organise').boundingBox();
+  expect(follow!.y).toBeGreaterThan(draw!.y + draw!.height - 1);
+  expect(follow!.width).toBeGreaterThan(draw!.width * 1.8);
+  // The occasion organised without a Secret Santa: its box, by its name.
+  await expect(noel.getByTestId('home-organised')).toContainText(
+    'Tu organises Chez Mamie',
+  );
+  await expect(noel.getByTestId('home-organised')).toHaveAttribute(
+    'href',
+    `/e/${mamie}`,
+  );
+  await expect(noel.getByTestId('home-mine')).toContainText(
+    'Pour Léo et moi · 6 idées de cadeaux',
+  );
+  // « Qui veut quoi ? »: one offered first, then by first name, once each.
+  await expect(noel.getByRole('heading', { level: 3 })).toHaveText(
+    'Qui veut quoi ?',
+  );
+  await expect(heads(noel)).toHaveCount(names.length);
+  await expect(heads(noel).first()).toContainText('Mamie');
+  await expect(heads(noel).first()).toContainText('1 prévu');
+  await expect(heads(noel).nth(1)).toContainText('Camille');
+  await expect(heads(noel).filter({ hasText: 'Lou' })).toContainText(
+    'Encore vide',
+  );
+  await expect(heads(noel).filter({ hasText: 'Inès' })).toHaveCount(1);
+  await expect(heads(noel).filter({ hasText: 'Inès' })).toContainText(
+    '5 cadeaux',
+  );
+  await expect(noel.getByTestId('home-write')).toHaveCount(0);
+
+  // Their own lists, in a panel each, in a card.
+  const tontons = panel(page, 'Les 40 ans de Tonton');
+  await expect(tontons.getByTestId('panel-when')).toHaveText(/\d/);
+  await expect(tontons.getByTestId('home-single')).toContainText(
+    'La liste de cadeaux de Tonton',
+  );
+  await expect(tontons.getByTestId('home-single')).toContainText(
+    '3 idées de cadeaux',
+  );
+  await expect(tontons.getByTestId('home-heads')).toHaveCount(0);
+  const weddings = panel(page, 'Le mariage de Karim');
+  await expect(weddings.getByTestId('home-single')).toContainText(
+    'La liste de cadeaux de Karim',
+  );
+
+  expect(bureauSanta.id).toBeTruthy();
+  await Promise.all(
+    [hugo, tonton, karim, ...Object.values(others)].map((who) =>
+      who.api.dispose(),
+    ),
+  );
+});
+
+test('the home never holds whom someone draws, in the page nor in its answer', async ({
+  page,
+  playwright,
+  baseURL,
+}) => {
+  const id = 'pan-secret';
+  const hugo = await account(playwright, baseURL, id, 'Hugo');
+  const party = await makeParty(hugo, {
+    category: 'christmas',
+    name: 'Cercle secret',
+    date: `${CHRISTMAS}-12-24`,
+  });
+  const santa = await makeSanta(hugo, party, {
+    date: `${CHRISTMAS}-12-24`,
+    draw: true,
+    game: true,
+    people: ['Zéphyrin', 'Wilfrid', 'Ysolde'].map((firstName) => ({
+      firstName,
+      email: addressOf(id, firstName),
+    })),
+  });
+  await makeList(hugo, party, ['moi'], { ideas: 1 });
+  const drawn = await drawnBy(hugo.api, santa.tokens.Hugo!);
+  expect(['Zéphyrin', 'Wilfrid', 'Ysolde']).toContain(drawn);
+  await open(page, hugo);
+  await expect(page.getByTestId('home-tile-draw')).toContainText(
+    'À qui j’offre ?',
+  );
+  await neverNames(page, hugo, drawn);
+  // Nor the page of another's nor a word of the paired names in the link.
+  await expect(page.getByTestId('home-tile-draw')).not.toContainText(drawn);
+  await hugo.api.dispose();
+});
+
+test('« Qui veut quoi ? » defers to the finger and to the arrows, without a bar', async ({
+  page,
+  playwright,
+  baseURL,
+}) => {
+  const id = 'pan-car';
+  const hugo = await account(playwright, baseURL, id, 'Hugo');
+  const names = ['Anna', 'Basile', 'Chloé', 'David', 'Emma', 'Fanny', 'Gaël'];
+  const party = await makeParty(hugo, {
+    category: 'christmas',
+    name: 'Famille Carrousel',
+    date: `${CHRISTMAS}-12-25`,
+  });
+  await makeSanta(hugo, party, {
+    date: `${CHRISTMAS}-12-25`,
+    people: names.map((firstName) => ({
+      firstName,
+      email: addressOf(id, firstName),
+    })),
+  });
+  const holders: Who[] = [];
+  for (const name of names) {
+    const who = await account(playwright, baseURL, id, name);
+    holders.push(who);
+    await makeList(who, party, ['moi'], { ideas: 1 });
+  }
+
+  await open(page, hugo);
+  const row = page.getByRole('group', { name: 'Qui veut quoi ?' });
+  await expect(heads(row)).toHaveCount(names.length);
+  // It overflows, and says nothing of a bar.
+  await expect
+    .poll(() =>
+      row.evaluate((el) => ({
+        wider: el.scrollWidth > el.clientWidth,
+        scroll: getComputedStyle(el).overflowX,
+        bar: getComputedStyle(el).scrollbarWidth,
+      })),
+    )
+    .toEqual({ wider: true, scroll: 'auto', bar: 'none' });
+  // The arrows go from one head to the next.
+  await heads(row).first().focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(heads(row).nth(1)).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(heads(row).nth(2)).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(heads(row).nth(1)).toBeFocused();
+  // Going to the end brings the last head into view.
+  await heads(row).last().focus();
+  await expect
+    .poll(() => row.evaluate((el) => el.scrollLeft))
+    .toBeGreaterThan(0);
+  // A head opens the list.
+  await heads(row).first().click();
+  await expect(page).toHaveURL(/\/l\/[^/?]+\?depuis=/);
+  await Promise.all([hugo, ...holders].map((who) => who.api.dispose()));
+});
+
+test('V3AccueilParticipante: my draw and the game to play, my list to write, the heads', async ({
+  page,
+  playwright,
+  baseURL,
+}) => {
+  const id = 'pan-part';
+  const camille = await account(playwright, baseURL, id, 'Camille');
+  const sophie = await account(playwright, baseURL, id, 'Sophie', '🐈');
+  const marc = await account(playwright, baseURL, id, 'Marc');
+  const julie = await account(playwright, baseURL, id, 'Julie');
+  const karim = await account(playwright, baseURL, id, 'Karim');
+  const party = await makeParty(camille, {
+    category: 'christmas',
+    name: 'Bureau, 3e étage',
+    date: `${CHRISTMAS}-12-19`,
+  });
+  const santa = await makeSanta(camille, party, {
+    date: `${CHRISTMAS}-12-19`,
+    draw: true,
+    game: true,
+    people: [sophie, marc, julie, karim].map((who) => ({
+      firstName: who.firstName,
+      email: who.email,
+    })),
+  });
+  await makeList(marc, party, ['moi'], { ideas: 4 });
+  await makeList(julie, party, ['moi'], { ideas: 2 });
+  await makeList(karim, party, ['moi']);
+
+  await open(page, sophie);
+  await expect(panelTitles(page)).toHaveText([`Noël ${CHRISTMAS}`]);
+  const card = page.getByTestId('home-santa');
+  await expect(card).toHaveCount(1);
+  await expect(card.getByTestId('home-tile-draw')).toContainText(
+    'À qui j’offre ?',
+  );
+  await expect(card.getByTestId('home-tile-draw')).toHaveAttribute(
+    'href',
+    `/p/${santa.tokens.Sophie}`,
+  );
+  await expect(card.getByTestId('home-tile-game')).toContainText(
+    'À toi de jouer',
+  );
+  // Not its organiser: no yellow tile, no launch, no box of what I organise.
+  await expect(card.getByTestId('home-tile-organise')).toHaveCount(0);
+  await expect(card.getByTestId('home-launch')).toHaveCount(0);
+  await expect(page.getByTestId('home-organised')).toHaveCount(0);
+  // My list is still to write, in the card; never two of them.
+  await expect(card.getByTestId('home-write')).toContainText(
+    'Écrire ma liste de cadeaux',
+  );
+  await expect(card.getByTestId('home-write')).toHaveAttribute(
+    'href',
+    `/p/${santa.tokens.Sophie}/liste`,
+  );
+  await expect(page.getByTestId('home-write')).toHaveCount(1);
+  // The others: Julie, Karim (still empty), Marc, by first name.
+  await expect(heads(page)).toHaveText([
+    /Julie.*2 cadeaux/,
+    /Karim.*Encore vide/,
+    /Marc.*4 cadeaux/,
+  ]);
+
+  await card.getByTestId('home-write').click();
+  await expect(page).toHaveURL(/\/listes\/[^/?]+/);
+  await Promise.all(
+    [camille, sophie, marc, julie, karim].map((who) => who.api.dispose()),
+  );
+});
+
+test('V3AccueilGrandParent: a list in a card, my list in a box, the lists of the family', async ({
+  page,
+  playwright,
+  baseURL,
+}) => {
+  const id = 'pan-gp';
+  const mamie = await account(playwright, baseURL, id, 'Mamie', '🤶');
+  const hugo = await account(playwright, baseURL, id, 'Hugo', '🐧');
+  const ines = await account(playwright, baseURL, id, 'Inès', '🐈');
+  const papi = await account(playwright, baseURL, id, 'Papi', '🎅');
+  const lou = await account(playwright, baseURL, id, 'Lou', '🍭');
+  const parent = await account(playwright, baseURL, id, 'Parent');
+  // Zoé's birthday: her list, a card of its own; Mamie offers one gift.
+  const zoeParty = await makeParty(hugo, {
+    category: 'birthday',
+    name: 'L’anniversaire de Zoé',
+    date: inDays(12),
+  });
+  const zoe = await makeList(hugo, zoeParty, ['Zoé'], { ideas: 4 });
+  await join(mamie, zoe.token);
+  await offer(mamie, zoe.token, 1);
+  // Christmas: Hugo's list for four of them, Inès, Papi and Lou; and Mamie's.
+  const noel = await makeParty(hugo, {
+    category: 'christmas',
+    name: 'Chez Mamie',
+    date: `${CHRISTMAS}-12-24`,
+  });
+  const hugos = await makeList(hugo, noel, ['moi', 'Léo', 'Zoé', 'Anaïs'], {
+    ideas: 6,
+  });
+  await join(mamie, hugos.token);
+  await offer(mamie, hugos.token, 2);
+  await makeList(mamie, noel, ['moi'], { ideas: 2 });
+  await join(ines, hugos.token);
+  await makeList(ines, noel, ['moi'], { ideas: 5 });
+  await join(papi, hugos.token);
+  await makeList(papi, noel, ['moi'], { ideas: 8 });
+  await join(lou, hugos.token);
+  await makeList(lou, noel, ['moi']);
+  // Léo's birthday, later: his list is still empty.
+  const leo = await makeParty(parent, {
+    category: 'birthday',
+    name: 'Les 6 ans de Léo',
+    date: inDays(100),
+  });
+  const leos = await makeList(parent, leo, ['Léo']);
+  await join(mamie, leos.token);
+
+  await open(page, mamie);
+  await expect(panelTitles(page)).toHaveText([
+    'L’anniversaire de Zoé',
+    `Noël ${CHRISTMAS}`,
+    'Les 6 ans de Léo',
+  ]);
+  const birthday = panel(page, 'L’anniversaire de Zoé');
+  await expect(birthday.getByTestId('home-single')).toContainText(
+    'La liste de cadeaux de Zoé',
+  );
+  await expect(birthday.getByTestId('home-single')).toContainText(
+    '4 idées de cadeaux · Tu offres 1 cadeau',
+  );
+  const christmas = panel(page, `Noël ${CHRISTMAS}`);
+  await expect(christmas.getByTestId('home-santa')).toHaveCount(0);
+  await expect(christmas.getByTestId('home-mine')).toContainText(
+    'Pour moi · 2 idées de cadeaux',
+  );
+  // Hugo's list, for four people, comes first: she offers two.
+  await expect(heads(christmas).first()).toContainText('Hugo et 3 autres');
+  await expect(heads(christmas).first()).toContainText('2 prévus');
+  await expect(heads(christmas).nth(1)).toContainText('Inès');
+  await expect(heads(christmas).nth(1)).toContainText('5 cadeaux');
+  await expect(heads(christmas).filter({ hasText: 'Lou' })).toContainText(
+    'Encore vide',
+  );
+  const little = panel(page, 'Les 6 ans de Léo');
+  await expect(little.getByTestId('home-single')).toContainText(
+    'La liste de cadeaux de Léo',
+  );
+  await expect(little.getByTestId('home-single')).toContainText('Encore vide');
+  // Nothing leads to the page of an occasion.
+  await expect(page.locator('main a[href^="/e/"]')).toHaveCount(0);
+  await Promise.all(
+    [mamie, hugo, ines, papi, lou, parent].map((who) => who.api.dispose()),
+  );
+});
+
+test('V3AccueilDeuxListes: a list of mine in each card, the two draws, the heads', async ({
+  page,
+  playwright,
+  baseURL,
+}) => {
+  const id = 'pan-two';
+  const hugo = await account(playwright, baseURL, id, 'Hugo', '🐧');
+  const camille = await account(playwright, baseURL, id, 'Camille');
+  const mamie = await account(playwright, baseURL, id, 'Mamie', '🤶');
+  const inesA = await account(playwright, baseURL, id, 'Inès', '🐈');
+  const bureau = await makeParty(hugo, {
+    category: 'christmas',
+    name: 'Bureau, 3e étage',
+    date: `${CHRISTMAS}-12-19`,
+  });
+  await makeSanta(hugo, bureau, {
+    date: `${CHRISTMAS}-12-19`,
+    draw: true,
+    people: ['Zéphyrin', 'Wilfrid', 'Ysolde'].map((firstName) => ({
+      firstName,
+      email: addressOf(id, firstName),
+    })),
+  });
+  await makeList(hugo, bureau, ['moi'], { ideas: 2 });
+  const famille = await makeParty(camille, {
+    category: 'christmas',
+    name: 'Famille Camille',
+    date: `${CHRISTMAS}-12-25`,
+  });
+  await makeSanta(camille, famille, {
+    date: `${CHRISTMAS}-12-25`,
+    draw: true,
+    game: true,
+    people: [hugo, mamie, inesA].map((who) => ({
+      firstName: who.firstName,
+      email: who.email,
+    })),
+  });
+  await makeList(hugo, famille, ['Léo', 'Zoé', 'moi'], { ideas: 6 });
+  await makeList(mamie, famille, ['moi'], { ideas: 1 });
+  await makeList(inesA, famille, ['moi'], { ideas: 5 });
+
+  await open(page, hugo);
+  const cards = page.getByTestId('home-santa');
+  await expect(cards).toHaveCount(2);
+  const office = cards.filter({ hasText: 'Bureau, 3e étage' });
+  const family = cards.filter({ hasText: 'Famille Camille' });
+  // Each card has its own list of mine, and never two side by side.
+  await expect(office.getByTestId('home-mine')).toContainText(
+    'Pour moi · 2 idées de cadeaux',
+  );
+  await expect(family.getByTestId('home-mine')).toContainText(
+    /Pour Léo, Zoé et moi · \d+ idées de cadeaux/,
+  );
+  await expect(page.getByTestId('home-mine')).toHaveCount(2);
+  await expect(page.getByTestId('home-write')).toHaveCount(0);
+  await expect(family.getByTestId('home-tile-game')).toBeVisible();
+  // Not their organiser in the family: no yellow tile there.
+  await expect(family.getByTestId('home-tile-organise')).toHaveCount(0);
+  await expect(office.getByTestId('home-tile-organise')).toBeVisible();
+  await expect(heads(page)).toHaveText([/Inès.*5 cadeaux/, /Mamie.*1 cadeau/]);
+  await Promise.all(
+    [hugo, camille, mamie, inesA].map((who) => who.api.dispose()),
+  );
+});
+
+test('V3AccueilAvantTirage: the draw not made, « Lancer le tirage », my list to write', async ({
+  page,
+  playwright,
+  baseURL,
+}) => {
+  const id = 'pan-before';
+  const hugo = await account(playwright, baseURL, id, 'Hugo', '🐧');
+  const camille = await account(playwright, baseURL, id, 'Camille');
+  const mamie = await account(playwright, baseURL, id, 'Mamie', '🤶');
+  const famille = await makeParty(hugo, {
+    category: 'christmas',
+    name: 'Famille Camille',
+    date: `${CHRISTMAS}-12-25`,
+  });
+  const familleSanta = await makeSanta(hugo, famille, {
+    date: `${CHRISTMAS}-12-25`,
+    people: [camille, mamie].map((who) => ({
+      firstName: who.firstName,
+      email: who.email,
+    })),
+  });
+  const bureau = await makeParty(camille, {
+    category: 'christmas',
+    name: 'Bureau, 3e étage',
+    date: `${CHRISTMAS}-12-19`,
+  });
+  await makeSanta(camille, bureau, {
+    date: `${CHRISTMAS}-12-19`,
+    people: [hugo].map((who) => ({
+      firstName: who.firstName,
+      email: who.email,
+    })),
+  });
+  await makeList(mamie, famille, ['moi'], { ideas: 3 });
+  await makeList(camille, famille, ['moi']);
+
+  await open(page, hugo);
+  await expect(panelTitles(page)).toHaveText([`Noël ${CHRISTMAS}`]);
+  const family = page.getByTestId('home-santa').filter({
+    hasText: 'Famille Camille',
+  });
+  const draw = family.getByTestId('home-tile-draw');
+  await expect(draw).toContainText('Le tirage');
+  await expect(draw).toContainText('Pas encore fait');
+  await expect(family.getByTestId('home-tile-organise')).toContainText(
+    '3 participants',
+  );
+  await expect(family.getByTestId('home-tile-game')).toHaveCount(0);
+  // The one lively call, to the follow-up where the draw is run.
+  const launch = family.getByTestId('home-launch');
+  await expect(launch).toContainText('Lancer le tirage');
+  await expect(launch).toHaveAttribute(
+    'href',
+    `/admin/${famille}/editions/${familleSanta.id}`,
+  );
+  await expect(family.getByTestId('home-write')).toContainText(
+    'Écrire ma liste de cadeaux',
+  );
+  // The office: one tile only, in a line the width of the card, no launch.
+  const office = page.getByTestId('home-santa').filter({
+    hasText: 'Bureau, 3e étage',
+  });
+  await expect(office.getByTestId('home-launch')).toHaveCount(0);
+  const single = await office.getByTestId('home-tile-draw').boundingBox();
+  const card = await office.boundingBox();
+  expect(single!.width).toBeGreaterThan(card!.width - 40);
+  await expect(office.getByTestId('home-tile-draw')).toContainText(
+    'Pas encore fait',
+  );
+  await expect(office.getByTestId('home-write')).toBeVisible();
+  await expect(heads(page)).toHaveText([
+    /Camille.*Encore vide/,
+    /Mamie.*3 cadeaux/,
+  ]);
+  await launch.click();
+  await expect(page).toHaveURL(
+    new RegExp(`/admin/${famille}/editions/${familleSanta.id}$`),
+  );
+  await Promise.all([hugo, camille, mamie].map((who) => who.api.dispose()));
+});
+
+test('V3AccueilApresNoel: after the date, only the palmarès in gold and « Revoir Noël »', async ({
+  page,
+  playwright,
+  baseURL,
+}) => {
+  const id = 'pan-after';
+  const hugo = await account(playwright, baseURL, id, 'Hugo', '🐧');
+  const tonton = await account(playwright, baseURL, id, 'Tonton', '🎸');
+  const names = ['Zéphyrin', 'Wilfrid', 'Ysolde'];
+  const parties = [] as { slug: string; santa: Santa }[];
+  for (const [index, name] of ['Famille Camille', 'Bureau'].entries()) {
+    const slug = await makeParty(hugo, {
+      category: 'christmas',
+      name,
+      date: `${CHRISTMAS}-12-${index === 0 ? 25 : 19}`,
+    });
+    const santa = await makeSanta(hugo, slug, {
+      date: `${CHRISTMAS}-12-${index === 0 ? 25 : 19}`,
+      draw: true,
+      game: true,
+      people: names.map((firstName) => ({
+        firstName,
+        email: addressOf(id, `${firstName}${index}`),
+      })),
+    });
+    parties.push({ slug, santa });
+  }
+  // The palmarès is out for both: its journal line is written.
+  await seedSql(
+    parties
+      .map(
+        ({ slug, santa }, index) =>
+          `INSERT INTO audit_log (id, party_id, secret_santa_id, type, actor, created_at) VALUES ('pan-after-${index}', (SELECT id FROM parties WHERE slug = '${slug}'), '${santa.id}', 'guess_results_ready', 'system', '${new Date().toISOString()}');`,
+      )
+      .join(' '),
+  );
+  const mine = await makeList(hugo, parties[0]!.slug, ['moi'], { ideas: 2 });
+  expect(mine.id).toBeTruthy();
+  const tontonParty = await makeParty(tonton, {
+    category: 'birthday',
+    name: 'Les 40 ans de Tonton',
+    date: `${CHRISTMAS + 1}-01-25`,
+  });
+  const tontonList = await makeList(tonton, tontonParty, ['moi'], { ideas: 3 });
+  await join(hugo, tontonList.token);
+
+  // The server still keeps them: it is its own day. The screen is read the
+  // day after Christmas.
+  await page.clock.install({ time: new Date(`${CHRISTMAS}-12-26T10:00:00`) });
+  await open(page, hugo);
+  const noel = panel(page, `Noël ${CHRISTMAS}`);
+  await expect(noel.getByTestId('panel-when')).toHaveText(
+    'c’était il y a 1 jour',
+  );
+  // Gold tiles, the occasion under each; nothing else of the season.
+  await expect(noel.getByTestId('home-palmares')).toHaveCount(2);
+  await expect(noel.getByTestId('home-palmares').first()).toContainText(
+    'Le palmarès',
+  );
+  await expect(noel.getByTestId('home-palmares').first()).toContainText(
+    'Bureau',
+  );
+  await expect(noel.getByTestId('home-palmares').nth(1)).toContainText(
+    'Famille Camille',
+  );
+  await expect(noel.getByTestId('home-palmares').first()).toHaveAttribute(
+    'href',
+    /\/devine\/palmares$/,
+  );
+  for (const gone of [
+    'home-santa',
+    'home-mine',
+    'home-organised',
+    'home-heads',
+    'home-write',
+  ]) {
+    await expect(noel.getByTestId(gone)).toHaveCount(0);
+  }
+  const review = noel.getByTestId('home-review');
+  await expect(review).toContainText(`Revoir Noël ${CHRISTMAS}`);
+  await expect(review).toHaveAttribute('href', '/evenements-passes');
+  // The next occasion goes on as before.
+  const tontons = panel(page, 'Les 40 ans de Tonton');
+  await expect(tontons.getByTestId('panel-when')).toHaveText('dans 30 jours');
+  await expect(tontons.getByTestId('home-single')).toContainText(
+    '3 idées de cadeaux',
+  );
+  await neverNames(
+    page,
+    hugo,
+    await drawnBy(hugo.api, parties[0]!.santa.tokens.Hugo!),
+  );
+  await expect(noel.getByTestId('home-review')).toBeVisible();
+  await review.click();
+  await expect(page).toHaveURL(/\/evenements-passes$/);
+  await Promise.all([hugo, tonton].map((who) => who.api.dispose()));
+});

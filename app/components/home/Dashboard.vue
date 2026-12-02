@@ -1,20 +1,15 @@
 <script setup lang="ts">
-import {
-  comingBirthdays,
-  daysUntilChristmas,
-  homeBlocks,
-} from '#shared/utils/homeParties';
-import { nextOccurrence } from '#shared/utils/categories';
+import { comingBirthdays } from '#shared/utils/homeParties';
+import { homePanels } from '#shared/utils/homeSections';
 import { useHomePartiesQuery } from '~/composables/queries/useHome';
 import { useElsewhereQuery } from '~/composables/queries/useLists';
 
 // The home of a logged-in account (docs/spec/v3/accueil-et-creation.md,
-// V3Accueil, V3AccueilAvantNoel and V3AccueilVide): my parties by date; a
-// section per season of Christmas, with its countdown to 25 December, at
-// the place of its first party, what comes before above it without a
-// title; « Bientôt », the birthdays of my people, after it; « Plus tard »,
-// the parties after; then « Les événements passés » and « Ce que j'offre
-// ailleurs ». A new account sees two cards instead. Which
+// « L'accueil », ticket 205; V3AccueilOccasions and its five siblings): a
+// tinted panel per occasion by date, one for all of Christmas of a year,
+// each with what I have to do in it; « Bientôt », the birthdays of my
+// people, after the first Christmas; then « Les événements passés » and
+// « Ce que j'offre ailleurs ». A new account sees two cards instead. Which
 // parties are still on the home after their date, and at which date, the
 // server decides (ticket 108).
 const { t } = useT();
@@ -45,27 +40,20 @@ const pastLine = computed(() => {
     ? past.latest
     : t('home.pastMore', { name: past.latest, count: past.others });
 });
-const blocks = computed(() => homeBlocks(parties.value));
+const panels = computed(() => homePanels(parties.value));
 /**
- * A key for a block of the home.
- * @param block - The block.
+ * A key for a panel of the home.
+ * @param panel - The panel, or « Bientôt ».
  * @returns What tells it from the others.
  */
-const blockKey = (block: (typeof blocks.value)[number]) =>
-  block.kind === 'soon'
-    ? 'soon'
-    : block.kind === 'season'
-      ? `season-${block.year}`
-      : `cards-${block.parties[0]?.slug ?? ''}`;
+const panelKey = (panel: (typeof panels.value)[number]) =>
+  panel.kind === 'soon' ? 'soon' : panel.key;
 const birthdays = computed(() =>
   comingBirthdays(data.value?.people ?? [], parties.value, today),
 );
 const empty = computed(
   () => parties.value.length === 0 && birthdays.value.length === 0,
 );
-const countdown = daysUntilChristmas(today);
-/** The season the countdown is for. */
-const christmasYear = Number(nextOccurrence('12-25', today).slice(0, 4));
 const greeting = computed(() =>
   data.value?.firstName
     ? t('home.hello', { name: data.value.firstName })
@@ -145,56 +133,27 @@ const greeting = computed(() =>
       </template>
 
       <template v-else>
-        <template v-for="block in blocks" :key="blockKey(block)">
-          <section
-            v-if="block.kind === 'season'"
-            class="flex flex-col gap-3.5"
-            data-testid="home-season"
-          >
-            <div class="flex items-baseline justify-between gap-3 px-1 pt-1.5">
-              <h2 class="font-display text-[26px] leading-tight font-bold">
-                {{ t('home.christmas', { year: block.year }) }}
-              </h2>
-              <span
-                v-if="block.year === christmasYear && countdown > 0"
-                class="text-sm font-bold whitespace-nowrap text-primary"
-                data-testid="home-countdown"
-                >{{ t('party.inDays', { count: countdown }) }}</span
-              >
-            </div>
-            <HomePartyCard
-              v-for="party in block.parties"
-              :key="party.slug"
-              :party="party"
+        <div class="flex flex-col gap-8">
+          <template v-for="panel in panels" :key="panelKey(panel)">
+            <HomeSection
+              v-if="panel.kind === 'panel'"
+              :panel="panel"
+              :today="today"
             />
-          </section>
-          <section
-            v-else-if="block.kind === 'soon' && birthdays.length > 0"
-            class="flex flex-col gap-3.5"
-            data-testid="home-soon"
-          >
-            <UiSectionTitle class="pt-2.5">{{ t('home.soon') }}</UiSectionTitle>
-            <HomeBirthday
-              v-for="birthday in birthdays"
-              :key="birthday.memberId"
-              :birthday="birthday"
-            />
-          </section>
-          <section
-            v-else-if="block.kind === 'cards'"
-            class="flex flex-col gap-3.5"
-            :data-testid="block.later ? 'home-later' : 'home-before'"
-          >
-            <UiSectionTitle v-if="block.later" class="pt-2.5">{{
-              t('home.later')
-            }}</UiSectionTitle>
-            <HomePartyCard
-              v-for="party in block.parties"
-              :key="party.slug"
-              :party="party"
-            />
-          </section>
-        </template>
+            <section
+              v-else-if="birthdays.length > 0"
+              class="flex flex-col gap-3.5"
+              data-testid="home-soon"
+            >
+              <UiSectionTitle>{{ t('home.soon') }}</UiSectionTitle>
+              <HomeBirthday
+                v-for="birthday in birthdays"
+                :key="birthday.memberId"
+                :birthday="birthday"
+              />
+            </section>
+          </template>
+        </div>
 
         <UiList v-if="pastLine || elsewhereLine" class="mt-2.5">
           <UiListItem

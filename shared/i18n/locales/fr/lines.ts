@@ -46,6 +46,7 @@ export default {
         one: 'Pour {a}, {b} et {count} autre',
         other: 'Pour {a}, {b} et {count} autres',
       },
+      me: 'Pour moi',
       twoMe: 'Pour {a} et moi',
       threeMe: 'Pour {a}, {b} et moi',
     },

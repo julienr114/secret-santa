@@ -1,0 +1,368 @@
+import { describe, expect, it } from 'vitest';
+import {
+  COUNTDOWN_DAYS,
+  headFaces,
+  homePanels,
+  launchOf,
+  orderHeads,
+  santaTiles,
+  sectionBody,
+  sectionWhen,
+  tileRows,
+  uniqueById,
+  type PartyLike,
+  type SantaInput,
+} from './homeSections';
+
+const TODAY = '2026-12-02';
+
+describe('sectionWhen', () => {
+  it('counts down up to two months ahead, then says the day', () => {
+    expect(sectionWhen('2026-12-14', TODAY)).toEqual({ kind: 'in', days: 12 });
+    expect(sectionWhen('2026-12-25', TODAY)).toEqual({ kind: 'in', days: 23 });
+    expect(sectionWhen('2027-01-31', TODAY)).toEqual({
+      kind: 'in',
+      days: COUNTDOWN_DAYS,
+    });
+    expect(sectionWhen('2027-02-08', TODAY)).toEqual({
+      kind: 'on',
+      date: '2027-02-08',
+    });
+  });
+
+  it('says today, and how long ago after the date', () => {
+    expect(sectionWhen(TODAY, TODAY)).toEqual({ kind: 'today' });
+    expect(sectionWhen('2026-11-22', TODAY)).toEqual({ kind: 'ago', days: 10 });
+  });
+
+  it('says nothing without a date', () => {
+    expect(sectionWhen(null, TODAY)).toBeNull();
+  });
+});
+
+const santa = (over: Partial<SantaInput> = {}): SantaInput => ({
+  mine: null,
+  game: null,
+  organiser: null,
+  ...over,
+});
+const follow = (
+  over: Partial<NonNullable<SantaInput['organiser']>> = {},
+): NonNullable<SantaInput['organiser']> => ({
+  to: '/admin/x/editions/1',
+  status: 'drawn',
+  revealed: false,
+  participants: 8,
+  viewed: 6,
+  ...over,
+});
+
+describe('santaTiles', () => {
+  it('gives my draw, « Devine qui » and what I organise, in that order', () => {
+    const tiles = santaTiles(
+      santa({
+        mine: { to: '/p/a', drawn: true, dot: false },
+        game: {
+          to: '/p/a/devine',
+          state: 'waiting',
+          endsAt: '2026-12-15T17:00:00Z',
+          dot: false,
+        },
+        organiser: follow(),
+      }),
+    );
+    expect(tiles.map((tile) => [tile.kind, tile.tone])).toEqual([
+      ['draw', 'coral'],
+      ['game', 'mint'],
+      ['organise', 'honey'],
+    ]);
+  });
+
+  it('says « À qui j’offre ? » once drawn, and « Pas encore fait » before, without ever naming anyone', () => {
+    const drawn = santaTiles(
+      santa({ mine: { to: '/p/a', drawn: true, dot: false } }),
+    );
+    expect(drawn[0]?.title.key).toBe('home.tile.give');
+    expect(drawn[0]?.text).toBeNull();
+    const before = santaTiles(
+      santa({ mine: { to: '/p/a', drawn: false, dot: false } }),
+    );
+    expect(before[0]?.title.key).toBe('home.tile.draw');
+    expect(before[0]?.text?.key).toBe('home.tile.notDrawn');
+  });
+
+  it('lights the dot of my draw when something is new', () => {
+    expect(
+      santaTiles(santa({ mine: { to: '/p/a', drawn: true, dot: true } }))[0]
+        ?.dot,
+    ).toBe(true);
+  });
+
+  it('tells where « Devine qui » stands: the day it ends, my turn, the palmarès', () => {
+    const game = (state: 'waiting' | 'play' | 'played' | 'palmares') =>
+      santaTiles(
+        santa({
+          game: {
+            to: '/p/a/devine',
+            state,
+            endsAt: '2026-12-15T17:00:00Z',
+            dot: false,
+          },
+        }),
+      )[0]?.text;
+    expect(game('waiting')).toMatchObject({
+      key: 'home.tile.on',
+      day: '2026-12-15T17:00:00Z',
+    });
+    expect(game('played')).toMatchObject({ key: 'home.tile.on' });
+    expect(game('play')?.key).toBe('lines.game.play');
+    expect(game('palmares')?.key).toBe('lines.game.palmares');
+    expect(
+      santaTiles(
+        santa({
+          game: {
+            to: '/p/a/devine',
+            state: 'waiting',
+            endsAt: null,
+            dot: false,
+          },
+        }),
+      )[0]?.text,
+    ).toBeNull();
+  });
+
+  it('gives the suivi of its organiser by the state of the draw', () => {
+    const text = (over: Parameters<typeof follow>[0]) =>
+      santaTiles(santa({ organiser: follow(over) }))[0];
+    expect(text({ status: 'preparing' })?.text).toMatchObject({
+      key: 'home.tile.participants',
+      params: { count: 8 },
+    });
+    expect(text({})?.text).toMatchObject({
+      key: 'home.tile.viewed',
+      params: { viewed: 6, count: 8 },
+    });
+    expect(text({})?.textLong?.key).toBe('home.tile.viewedLong');
+    expect(text({ viewed: 8 })?.text?.key).toBe('home.tile.allViewed');
+    expect(text({ revealed: true })?.text?.key).toBe(
+      'lines.organiser.revealed',
+    );
+    expect(text({ status: 'closed' })?.text?.key).toBe('lines.organiser.over');
+  });
+
+  it('has no tile for a Secret Santa I only see', () => {
+    expect(santaTiles(santa())).toEqual([]);
+  });
+});
+
+describe('launchOf', () => {
+  it('offers « Lancer le tirage » to its organiser before the draw only', () => {
+    expect(
+      launchOf(santa({ organiser: follow({ status: 'preparing' }) })),
+    ).toBe('/admin/x/editions/1');
+    expect(launchOf(santa({ organiser: follow() }))).toBeNull();
+    expect(
+      launchOf(santa({ mine: { to: '/p/a', drawn: false, dot: false } })),
+    ).toBeNull();
+  });
+});
+
+describe('tileRows', () => {
+  it('puts two side by side, a third in a line, a single one in a line', () => {
+    expect(tileRows([1])).toEqual({ pair: [], lines: [1] });
+    expect(tileRows([1, 2])).toEqual({ pair: [1, 2], lines: [] });
+    expect(tileRows([1, 2, 3])).toEqual({ pair: [1, 2], lines: [3] });
+    expect(tileRows([])).toEqual({ pair: [], lines: [] });
+  });
+});
+
+describe('orderHeads', () => {
+  const head = (
+    name: string,
+    over: Partial<{ followed: boolean; offered: number; fresh: boolean }> = {},
+  ) => ({ name, followed: false, offered: 0, fresh: false, ...over });
+
+  it('puts those I follow first, then where I offer or something is new, then the others by first name', () => {
+    expect(
+      orderHeads([
+        head('Lou'),
+        head('Camille', { fresh: true }),
+        head('Zoé', { followed: true }),
+        head('Inès'),
+        head('Mamie', { offered: 2 }),
+        head('Anaïs', { followed: true }),
+      ]).map((one) => one.name),
+    ).toEqual(['Anaïs', 'Zoé', 'Camille', 'Mamie', 'Inès', 'Lou']);
+  });
+
+  it('leaves the list it was given alone', () => {
+    const given = [head('B'), head('A')];
+    orderHeads(given);
+    expect(given.map((one) => one.name)).toEqual(['B', 'A']);
+  });
+});
+
+describe('uniqueById', () => {
+  it('keeps the first of each id', () => {
+    expect(
+      uniqueById([
+        { id: 'a', n: 1 },
+        { id: 'b', n: 2 },
+        { id: 'a', n: 3 },
+      ]),
+    ).toEqual([
+      { id: 'a', n: 1 },
+      { id: 'b', n: 2 },
+    ]);
+  });
+});
+
+describe('headFaces', () => {
+  it('shows one alone, two for two, and « +N » beyond', () => {
+    expect(headFaces(['a'])).toEqual({ shown: ['a'], more: 0 });
+    expect(headFaces(['a', 'b'])).toEqual({ shown: ['a', 'b'], more: 0 });
+    expect(headFaces(['a', 'b', 'c'])).toEqual({ shown: ['a', 'b'], more: 1 });
+    expect(headFaces(['a', 'b', 'c', 'd'])).toEqual({
+      shown: ['a', 'b'],
+      more: 2,
+    });
+    expect(headFaces([])).toEqual({ shown: [], more: 0 });
+  });
+});
+
+type TestParty = PartyLike & {
+  slug: string;
+  category: 'christmas' | 'birthday';
+  date: string | null;
+};
+const party = (slug: string, over: Partial<TestParty> = {}): TestParty => ({
+  slug,
+  category: 'christmas',
+  date: '2026-12-25',
+  organises: false,
+  prepare: null,
+  resume: null,
+  secretSantas: [],
+  mine: null,
+  others: [],
+  ...over,
+});
+const other = (id: string, name = id) => ({
+  id,
+  name,
+  followed: false,
+  offered: 0,
+  fresh: false,
+});
+
+describe('homePanels', () => {
+  it('makes a panel per occasion, one for Christmas of a year, « Bientôt » after it', () => {
+    const panels = homePanels([
+      party('noel-a', { date: '2026-12-25' }),
+      party('zoe', { category: 'birthday', date: '2026-12-14' }),
+      party('noel-b', { date: '2026-12-19' }),
+      party('tonton', { category: 'birthday', date: '2027-02-08' }),
+    ]);
+    expect(
+      panels.map((panel) =>
+        panel.kind === 'soon'
+          ? 'soon'
+          : `${panel.key}:${panel.date}:${panel.parties.map((p) => p.slug).join('+')}`,
+      ),
+    ).toEqual([
+      'zoe:2026-12-14:zoe',
+      'season-2026:2026-12-25:noel-b+noel-a',
+      'soon',
+      'tonton:2027-02-08:tonton',
+    ]);
+  });
+});
+
+describe('sectionBody', () => {
+  const card = { mine: null };
+
+  it('puts the cards of the Secret Santa first, my list in the first card of its occasion', () => {
+    const body = sectionBody([
+      party('a', { secretSantas: [card, card], mine: { id: 'l1' } }),
+    ]);
+    expect(body.cards.map((one) => one.mine?.id ?? null)).toEqual(['l1', null]);
+    expect(body.boxes).toEqual([]);
+  });
+
+  it('shows my list once, even in two occasions of the panel', () => {
+    const body = sectionBody([
+      party('a', { secretSantas: [card], mine: { id: 'l1' } }),
+      party('b', { mine: { id: 'l1' } }),
+    ]);
+    expect(body.cards[0]?.mine?.id).toBe('l1');
+    expect(body.boxes).toEqual([]);
+    expect(body.writes).toEqual([]);
+  });
+
+  it('puts my list of an occasion without a Secret Santa in a violet box', () => {
+    const body = sectionBody([party('a', { mine: { id: 'l1' } })]);
+    expect(body.boxes.map((box) => box.mine.id)).toEqual(['l1']);
+    expect(body.cards).toEqual([]);
+  });
+
+  it('puts an occasion I organise without a Secret Santa in a yellow box, not one with a card', () => {
+    const body = sectionBody([
+      party('a', { organises: true }),
+      party('b', { organises: true, secretSantas: [card] }),
+    ]);
+    expect(body.organised.map((one) => one.slug)).toEqual(['a']);
+  });
+
+  it('asks me to write my list in the card of an occasion I take part in, while I hold none in the panel', () => {
+    const taking = { mine: { to: '/p/x' } };
+    const body = sectionBody([
+      party('a', { secretSantas: [taking, taking] }),
+      party('b', { secretSantas: [taking] }),
+    ]);
+    expect(body.cards.map((one) => one.write)).toEqual([true, false, true]);
+    expect(body.writes).toEqual([]);
+  });
+
+  it('asks in a box when there is no card I am in, and never once I hold a list in the panel', () => {
+    expect(
+      sectionBody([
+        party('a', { others: [other('x'), other('y')] }),
+      ]).writes.map((one) => one.slug),
+    ).toEqual(['a']);
+    expect(
+      sectionBody([
+        party('a', { others: [other('x'), other('y')] }),
+        party('b', { mine: { id: 'l1' } }),
+      ]).writes,
+    ).toEqual([]);
+  });
+
+  it('shows the heads once each, in order, without the lists I hold', () => {
+    const body = sectionBody([
+      party('a', { others: [other('x', 'Zoé'), other('y', 'Inès')] }),
+      party('b', { others: [other('y', 'Inès'), other('z', 'Camille')] }),
+    ]);
+    expect(body.heads.map((one) => one.id)).toEqual(['z', 'y', 'x']);
+    expect(body.single).toBeNull();
+  });
+
+  it('shows a single list of someone else in a card, with nothing else in the panel', () => {
+    const body = sectionBody([party('a', { others: [other('x')] })]);
+    expect(body.single?.id).toBe('x');
+    expect(body.heads).toEqual([]);
+    expect(body.writes).toEqual([]);
+  });
+
+  it('keeps a carousel of one when there is something else in the panel', () => {
+    const body = sectionBody([
+      party('a', { organises: true, others: [other('x')] }),
+    ]);
+    expect(body.single).toBeNull();
+    expect(body.heads.map((one) => one.id)).toEqual(['x']);
+  });
+
+  it('gathers what is to prepare', () => {
+    const body = sectionBody([party('a', { organises: true, prepare: 2027 })]);
+    expect(body.prepares.map((one) => one.slug)).toEqual(['a']);
+  });
+});

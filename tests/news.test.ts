@@ -284,11 +284,8 @@ describe('never a result of a draw, never who asks for ideas', () => {
     await tellNewIdeas(db, { listId: 'lz', by: 'az', dataKey: key }, NOW);
     const home = await loadHome(db, await account('ah'), key, TODAY, LATER);
     const famille = home.parties.find((party) => party.slug === 'famille')!;
-    // The lines say that someone asks, and nothing of who.
-    expect(famille.secretSantas[0]?.line).toEqual({
-      parts: [{ key: 'lines.santa.asked' }],
-      dot: true,
-    });
+    // The tile of my draw has a dot, and says nothing of who asks.
+    expect(famille.secretSantas[0]?.mine?.dot).toBe(true);
     const santas = JSON.stringify(famille.secretSantas);
     expect(santas).not.toContain('Camille');
     expect(santas).not.toContain('Zoé');
@@ -297,7 +294,7 @@ describe('never a result of a draw, never who asks for ideas', () => {
     const line = (home_: typeof home) =>
       home_.parties
         .find((party) => party.slug === 'famille')!
-        .lists.find((list) => list.id === 'lz')?.line;
+        .others.find((list) => list.id === 'lz')?.line;
     expect(line(home)).toEqual(line(ines));
   });
 
@@ -313,8 +310,8 @@ describe('never a result of a draw, never who asks for ideas', () => {
     const home = await loadHome(db, await account('ah'), key, TODAY, LATER);
     expect(
       home.parties.find((party) => party.slug === 'famille')!.secretSantas[0]
-        ?.line,
-    ).toEqual({ parts: [{ key: 'lines.santa.receiverNews' }], dot: true });
+        ?.mine?.dot,
+    ).toBe(true);
   });
 });
 
@@ -331,7 +328,7 @@ describe('a red dot always has its line in « Quoi de neuf » (ticket 142)', () 
       .secretSantas[0]!;
     const page = await loadNewsPage(ctx.db, hugo, ctx.key, LATER);
     return {
-      dot: on === 'santa' ? santa.line.dot : Boolean(santa.game?.line.dot),
+      dot: on === 'santa' ? Boolean(santa.mine?.dot) : Boolean(santa.game?.dot),
       lines: page.lines.filter((line) => !line.seen).length,
       count: await countUnseen(ctx.db, 'ah'),
     };

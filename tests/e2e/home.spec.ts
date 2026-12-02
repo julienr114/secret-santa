@@ -1,10 +1,10 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import { addPeople, apiLogin, heading, hydrated } from './helpers';
 
-// The home of the V3 (ticket 103, V3Accueil and V3AccueilVide): a new
-// account sees two cards; an account with three Christmas parties and a
-// birthday sees the season of Christmas and its countdown, « Bientôt »
-// for the birthday of one of its people, « Plus tard » for the rest.
+// The home (tickets 103 and 205): a new account sees two cards; an account
+// with three Christmas parties and a birthday sees a panel for Christmas, a
+// panel for the birthday, and « Bientôt » for the birthday of one of its
+// people. The six maquettes are in home-panels.spec.ts.
 
 const NEW = 'nouveau-accueil@example.com';
 const HUGO = 'hugo-accueil@example.com';
@@ -42,12 +42,12 @@ test('a new account is asked where to start', async ({ page }) => {
   await expect(page.getByTestId('home-empty-list')).toContainText(
     'Écrire ma liste de cadeaux',
   );
-  await expect(page.getByTestId('home-season')).toHaveCount(0);
+  await expect(page.getByTestId('home-panel')).toHaveCount(0);
   await page.getByRole('link', { name: 'Créer un Secret Santa' }).click();
   await expect(heading(page)).toHaveText('Pour quelle occasion ?');
 });
 
-test('the parties of the season of Christmas, a birthday soon, the rest later', async ({
+test('a panel for Christmas, one for a birthday, « Bientôt » for the people', async ({
   page,
   playwright,
   baseURL,
@@ -146,108 +146,58 @@ test('the parties of the season of Christmas, a birthday soon, the rest later', 
   await page.goto('/');
   await hydrated(page);
   await expect(heading(page)).toHaveText('Bonjour Hugo');
-  const season = page.getByTestId('home-season');
-  await expect(season.getByRole('heading', { level: 2 })).toHaveText(
-    `Noël ${christmas}`,
-  );
-  // Three Christmas parties, the nearest first, whatever their names.
-  await expect(season.getByRole('heading', { level: 3 })).toHaveText([
+  // One panel for Christmas, then the birthday party (the 40 years of
+  // Tonton, in 80 days), in the order of the dates; « Bientôt » between.
+  await expect(
+    page.getByTestId('home-panel').getByRole('heading', { level: 2 }),
+  ).toHaveText([`Noël ${christmas}`, 'Les 40 ans de Tonton']);
+  const season = page.getByTestId('home-panel').first();
+  // The Secret Santa cards, the nearest first, by the name of their party.
+  await expect(season.getByTestId('home-santa')).toHaveCount(2);
+  await expect(season.getByTestId('home-santa').first()).toContainText(
     'Bureau, 3e étage',
-    'Chez Mamie',
+  );
+  await expect(season.getByTestId('home-santa').nth(1)).toContainText(
     'Famille Camille',
-  ]);
-  // Hugo has no list in Camille's party yet.
-  await expect(
-    season.getByTestId('home-party').nth(2).getByRole('link', {
-      name: 'Créer une liste de cadeaux',
-    }),
-  ).toBeVisible();
-  // He does not organise it: no « Créer un Secret Santa » there (ticket
-  // 151). In Chez Mamie, his, without one: the Secret Santa first, it is
-  // Christmas, then the list.
-  await expect(
-    season.getByTestId('home-party').nth(2).getByTestId('home-create-santa'),
-  ).toHaveCount(0);
-  await expect(
-    season
-      .getByTestId('home-party')
-      .nth(1)
-      .locator('[data-testid^="home-create-"]'),
-  ).toHaveText(['Créer un Secret Santa', 'Créer une liste de cadeaux']);
-
-  // What he organises: « Gérer l'événement » first, with its members;
-  // « Tu l'organises » under the Secret Santa he also takes part in,
-  // which opens its follow-up, before anything else. Neither has a dot.
-  const card = (name: string) =>
-    page.getByTestId('home-party').filter({
-      has: page.getByRole('heading', { name, level: 3 }),
-    });
-  const office = card('Bureau, 3e étage');
-  // Its header has the wheel, « Gérer l'événement », and its date under
-  // its name; no line « Gérer l'événement » any more (ticket 159).
-  await expect(
-    office.getByRole('img', { name: 'Gérer l’événement' }),
-  ).toBeVisible();
-  await expect(office.getByTestId('home-party-date')).toBeVisible();
-  await expect(office.getByRole('listitem')).not.toContainText([
-    'Gérer l’événement',
-  ]);
-  await expect(
-    office.getByTestId('home-santa').getByRole('link'),
-  ).toHaveAttribute('href', /^\/p\//);
-  const organise = office.getByTestId('home-organise');
-  await expect(organise).toContainText('Tu l’organises');
-  await expect(organise.getByRole('link')).toHaveAttribute(
+  );
+  // Chez Mamie, his, without a Secret Santa: the box of what he organises.
+  await expect(season.getByTestId('home-organised')).toContainText(
+    'Tu organises Chez Mamie',
+  );
+  // He takes part in the office and organises it: his draw, what he
+  // organises, and « Lancer le tirage » while it is not made.
+  const office = season.getByTestId('home-santa').first();
+  await expect(office.getByTestId('home-tile-draw')).toHaveAttribute(
+    'href',
+    /^\/p\//,
+  );
+  await expect(office.getByTestId('home-tile-organise')).toHaveAttribute(
     'href',
     `/admin/${bureau}/editions/${bureauSanta}`,
   );
-  await expect(office.getByTestId('new-dot')).toHaveCount(0);
-  // Organised without taking part: one line, to the follow-up.
-  const birthday = card('Les 40 ans de Tonton');
-  await expect(birthday.getByTestId('home-manage')).toBeVisible();
-  await expect(
-    birthday.getByTestId('home-santa').getByRole('link'),
-  ).toHaveAttribute('href', /^\/admin\//);
-  await expect(birthday.getByTestId('home-organise')).toHaveCount(0);
-  // A member who does not organise: neither.
-  const camilles = card('Famille Camille');
-  await expect(camilles.getByTestId('home-manage')).toHaveCount(0);
-  await expect(camilles.getByTestId('home-organise')).toHaveCount(0);
+  await expect(office.getByTestId('home-launch')).toBeVisible();
+  // A member who does not organise has neither.
+  const camilles = season.getByTestId('home-santa').nth(1);
+  await expect(camilles.getByTestId('home-tile-organise')).toHaveCount(0);
+  await expect(camilles.getByTestId('home-launch')).toHaveCount(0);
+  // Organised without taking part: its follow-up alone, in a line.
+  const birthday = page
+    .getByTestId('home-panel')
+    .filter({ hasText: 'Les 40 ans de Tonton' });
+  await expect(birthday.getByTestId('home-tile-draw')).toHaveCount(0);
+  await expect(birthday.getByTestId('home-tile-organise')).toHaveAttribute(
+    'href',
+    /^\/admin\//,
+  );
 
   const soon = page.getByTestId('home-soon');
   await expect(soon).toContainText('L’anniversaire de Zoé');
   await expect(soon).toContainText('dans 24 jours · ses 4 ans');
-  await expect(page.getByTestId('home-later')).toContainText(
-    'Les 40 ans de Tonton',
-  );
   // « Les événements passés » waits for an event over (ticket 108).
   await expect(page.getByTestId('home-past')).toHaveCount(0);
   // « Ce que j'offre ailleurs » waits for a public list where I offer
   // something (ticket 106).
   await expect(page.getByTestId('home-elsewhere')).toHaveCount(0);
-
-  // The same pair on the page of the event (ticket 173): my result, then
-  // « Tu l'organises » to the follow-up; organised without taking part,
-  // one line.
-  await page.goto(`/e/${bureau}`);
-  await hydrated(page);
-  await expect(
-    page.getByTestId('party-santa').getByRole('link'),
-  ).toHaveAttribute('href', /^\/p\//);
-  const organiseHere = page.getByTestId('party-organise');
-  await expect(organiseHere).toContainText('Tu l’organises');
-  await expect(organiseHere.getByRole('link')).toHaveAttribute(
-    'href',
-    `/admin/${bureau}/editions/${bureauSanta}`,
-  );
-  await page.goto(`/e/${tonton}`);
-  await hydrated(page);
-  await expect(
-    page.getByTestId('party-santa').getByRole('link'),
-  ).toHaveAttribute('href', /^\/admin\//);
-  await expect(page.getByTestId('party-organise')).toHaveCount(0);
-  await page.goto('/');
-  await hydrated(page);
 
   // « Préparer » opens « Pour quelle occasion ? » already filled.
   await soon.getByRole('link', { name: 'Préparer' }).click();
@@ -255,11 +205,5 @@ test('the parties of the season of Christmas, a birthday soon, the rest later', 
   await expect(page.getByTestId('party-name')).toHaveValue(
     'L’anniversaire de Zoé',
   );
-
-  // The header of a card opens its party.
-  await page.goto('/');
-  await hydrated(page);
-  await page.getByRole('link', { name: /^Famille Camille/ }).click();
-  await expect(page).toHaveURL(new RegExp(`/e/${famille}$`));
   await camille.dispose();
 });

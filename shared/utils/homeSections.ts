@@ -1,0 +1,391 @@
+import { daysBetween, homeBlocks } from './homeParties';
+import type { PartyCategory } from './categories';
+import { stackOf, type Stack } from './lists';
+import type { GameState, LinePart } from './lines';
+
+// The sections of the home (docs/spec/v3/accueil-et-creation.md, « L'accueil
+// », ticket 205): what a panel says of its date, the tiles of a Secret
+// Santa, what a panel holds and in which order, the heads of « Qui veut
+// quoi ? ». Pure: the server gives the facts, the components translate.
+
+/** How many days ahead a panel counts down; farther, it says the day. */
+export const COUNTDOWN_DAYS = 60;
+
+/** What a panel says on its right. */
+export type SectionWhen =
+  | { kind: 'in'; days: number }
+  | { kind: 'today' }
+  | { kind: 'ago'; days: number }
+  | { kind: 'on'; date: string };
+
+/**
+ * The date of a panel, in words: « dans 12 jours » up to two months
+ * ahead, « 8 févr. » beyond, « aujourd'hui », « c'était il y a 10 jours ».
+ * @param date - Its day, « 2026-12-25 »; null while nobody gave it.
+ * @param today - « 2026-12-02 ».
+ * @returns What to say, or null without a date.
+ */
+export const sectionWhen = (
+  date: string | null,
+  today: string,
+): SectionWhen | null => {
+  if (!date) return null;
+  const days = daysBetween(today, date);
+  if (days < 0) return { kind: 'ago', days: -days };
+  if (days === 0) return { kind: 'today' };
+  return days <= COUNTDOWN_DAYS ? { kind: 'in', days } : { kind: 'on', date };
+};
+
+/** What the tiles of a Secret Santa need of it. */
+export type SantaInput = {
+  /** My page, when I take part. */
+  mine: { to: string; drawn: boolean; dot: boolean } | null;
+  game: {
+    to: string;
+    state: GameState;
+    endsAt: string | null;
+    dot: boolean;
+  } | null;
+  /** Its follow-up, when I organise it. */
+  organiser: {
+    to: string;
+    status: 'preparing' | 'drawn' | 'closed';
+    revealed: boolean;
+    participants: number;
+    viewed: number;
+  } | null;
+};
+
+/** The colour of a tile or a box. */
+export type Tone = 'coral' | 'mint' | 'honey' | 'lilac' | 'gold';
+
+/** The words of a tile: a text, or the day « Devine qui » ends. */
+export type TilePart = LinePart & { day?: string };
+
+/** A tile of a Secret Santa's card, before its words are read. */
+export type SantaTile = {
+  kind: 'draw' | 'game' | 'organise';
+  to: string;
+  tone: Tone;
+  icon: string;
+  title: LinePart;
+  /** The line of colour; none when it says nothing. */
+  text: TilePart | null;
+  /** The same text when the tile lies in a line, with room to say more. */
+  textLong: TilePart | null;
+  dot: boolean;
+};
+
+const part = (key: string, params?: LinePart['params']): LinePart =>
+  params ? { key, params } : { key };
+
+/**
+ * The tiles of a Secret Santa, in their order: my draw (coral), « Devine
+ * qui » (green), « J'organise » (yellow). Never whom I drew.
+ * @param santa - What I am to it.
+ * @returns The tiles; none for a Secret Santa I only see.
+ */
+export const santaTiles = (santa: SantaInput): SantaTile[] => {
+  const { mine, game, organiser } = santa;
+  const draw: SantaTile[] = mine
+    ? [
+        {
+          kind: 'draw',
+          to: mine.to,
+          tone: 'coral',
+          icon: 'i-lucide-mail',
+          title: part(mine.drawn ? 'home.tile.give' : 'home.tile.draw'),
+          text: mine.drawn ? null : part('home.tile.notDrawn'),
+          textLong: null,
+          dot: mine.dot,
+        },
+      ]
+    : [];
+  const play: SantaTile[] = game
+    ? [
+        {
+          kind: 'game',
+          to: game.to,
+          tone: 'mint',
+          icon: 'i-lucide-search',
+          title: part('lines.game.title'),
+          text:
+            game.state === 'palmares'
+              ? part('lines.game.palmares')
+              : game.state === 'play'
+                ? part('lines.game.play')
+                : game.endsAt
+                  ? { ...part('home.tile.on'), day: game.endsAt }
+                  : null,
+          textLong: null,
+          dot: game.dot,
+        },
+      ]
+    : [];
+  const organise: SantaTile[] = organiser
+    ? [
+        {
+          kind: 'organise',
+          to: organiser.to,
+          tone: 'honey',
+          icon: 'i-lucide-settings',
+          title: part('home.tile.organise'),
+          text: organiserText(organiser),
+          textLong:
+            organiser.status === 'drawn' &&
+            !organiser.revealed &&
+            organiser.viewed < organiser.participants
+              ? part('home.tile.viewedLong', {
+                  viewed: organiser.viewed,
+                  count: organiser.participants,
+                })
+              : null,
+          dot: false,
+        },
+      ]
+    : [];
+  return [...draw, ...play, ...organise];
+};
+
+/**
+ * What the yellow tile says of a Secret Santa I organise: its number of
+ * participants before the draw, then how many saw their draw.
+ * @param organiser - Its follow-up.
+ * @returns The text.
+ */
+const organiserText = (
+  organiser: NonNullable<SantaInput['organiser']>,
+): TilePart => {
+  const { status, participants, viewed, revealed } = organiser;
+  if (status === 'closed') return part('lines.organiser.over');
+  if (status === 'preparing') {
+    return part('home.tile.participants', { count: participants });
+  }
+  if (revealed) return part('lines.organiser.revealed');
+  return viewed < participants
+    ? part('home.tile.viewed', { viewed, count: participants })
+    : part('home.tile.allViewed');
+};
+
+/**
+ * « Lancer le tirage »: the organiser's one lively call, while the draw is
+ * not made.
+ * @param santa - What I am to it.
+ * @returns Where it leads, or null when there is nothing to launch.
+ */
+export const launchOf = (santa: SantaInput): string | null =>
+  santa.organiser?.status === 'preparing' ? santa.organiser.to : null;
+
+/**
+ * How the tiles of a card lie: two a row at most; a third takes the whole
+ * row below, as a line; a card with one tile shows it as a line.
+ * @param tiles - The tiles, in their order.
+ * @returns The tiles side by side, and those in a line.
+ */
+export const tileRows = <T>(tiles: readonly T[]): { pair: T[]; lines: T[] } =>
+  tiles.length === 1
+    ? { pair: [], lines: [...tiles] }
+    : { pair: tiles.slice(0, 2), lines: tiles.slice(2) };
+
+/** What the order of the heads needs of a list. */
+export type HeadOrder = {
+  followed: boolean;
+  /** How many gifts I offer on it. */
+  offered: number;
+  /** A news not seen yet. */
+  fresh: boolean;
+  /** The first name it is under. */
+  name: string;
+};
+
+/**
+ * The order of the heads of « Qui veut quoi ? »: the lists I follow, then
+ * those where I offer or where something is new, then the others by first
+ * name. No other sign.
+ * @param heads - The lists, in any order.
+ * @returns The same, ordered.
+ */
+export const orderHeads = <T extends HeadOrder>(heads: readonly T[]): T[] => {
+  const rank = (head: T) =>
+    head.followed ? 0 : head.offered > 0 || head.fresh ? 1 : 2;
+  return heads.toSorted(
+    (a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name),
+  );
+};
+
+/**
+ * Keeps the first of each id: a list in two occasions of a panel is one head.
+ * @param items - The items, in their order.
+ * @returns Each id once.
+ */
+export const uniqueById = <T extends { id: string }>(
+  items: readonly T[],
+): T[] =>
+  items.filter(
+    (item, index) => items.findIndex((other) => other.id === item.id) === index,
+  );
+
+/** What the body of a panel needs of an occasion. */
+export type PartyLike = {
+  organises: boolean;
+  /** « Préparer Noël 2027 »: the year to prepare, for its organiser. */
+  prepare: number | null;
+  /** « Reprendre ma liste de l'an dernier »: the list to take again. */
+  resume: string | null;
+  secretSantas: readonly { mine: unknown | null }[];
+  mine: { id: string } | null;
+  others: readonly (HeadOrder & { id: string })[];
+};
+
+/** What a panel holds, in its order. */
+export type SectionBody<P extends PartyLike> = {
+  /** A card per Secret Santa; my list goes in the first of its occasion. */
+  cards: {
+    party: P;
+    santa: P['secretSantas'][number];
+    mine: NonNullable<P['mine']> | null;
+    /** « Écrire ma liste de cadeaux », in the card. */
+    write: boolean;
+  }[];
+  /** An occasion I organise without a Secret Santa: a yellow box. */
+  organised: P[];
+  /** My list of an occasion without a card for it: a violet box. */
+  boxes: { party: P; mine: NonNullable<P['mine']> }[];
+  /** « Écrire ma liste de cadeaux » or « Reprendre … », in a violet box. */
+  writes: P[];
+  /** « Préparer Noël 2027 », for the organiser of the occasion. */
+  prepares: P[];
+  /** The lists of the others, ordered, once each. */
+  heads: P['others'][number][];
+  /** The only list of the panel, shown in a card instead of the heads. */
+  single: P['others'][number] | null;
+};
+
+/**
+ * What a panel of the home holds: the cards of its Secret Santa, the
+ * boxes, the heads. My list is shown once whatever the occasions it is
+ * in, in the card of the first occasion that has one, else in a box; a
+ * panel with a single list of someone else and nothing else shows it in a
+ * card. « Écrire ma liste de cadeaux » is offered only while I hold none
+ * in the panel, in the card of an occasion I take part in, else in a box.
+ * @param parties - The occasions of the panel, by date.
+ * @returns The body.
+ */
+export const sectionBody = <P extends PartyLike>(
+  parties: readonly P[],
+): SectionBody<P> => {
+  const placed = new Set<string>();
+  const place = (party: P) => {
+    const mine = party.mine;
+    if (!mine || placed.has(mine.id)) return null;
+    placed.add(mine.id);
+    return mine as NonNullable<P['mine']>;
+  };
+  const withCard = parties.filter((party) => party.secretSantas.length > 0);
+  const cards = withCard.flatMap((party) =>
+    party.secretSantas.map((santa, index) => ({
+      party,
+      santa,
+      mine: index === 0 ? place(party) : null,
+    })),
+  );
+  const boxes = parties.flatMap((party) => {
+    const mine = party.secretSantas.length === 0 ? place(party) : null;
+    return mine ? [{ party, mine }] : [];
+  });
+  const organised = parties.filter(
+    (party) => party.organises && party.secretSantas.length === 0,
+  );
+  const heads = orderHeads(
+    uniqueById(parties.flatMap((party) => party.others)),
+  ) as P['others'][number][];
+  const prepares = parties.filter((party) => party.prepare !== null);
+  const [only] = heads;
+  const single =
+    heads.length === 1 &&
+    only &&
+    cards.length === 0 &&
+    organised.length === 0 &&
+    boxes.length === 0 &&
+    prepares.length === 0 &&
+    parties.every((party) => party.resume === null)
+      ? only
+      : null;
+  const holding = placed.size > 0 || parties.some((party) => party.mine);
+  const asking = (party: P) => !holding && party.mine === null;
+  const cardFor = (party: P) =>
+    cards.find((card) => card.party === party && card.santa.mine !== null);
+  const writes = single
+    ? []
+    : parties.filter((party) => asking(party) && !cardFor(party));
+  const cardsAsking = cards.map((card) => ({
+    ...card,
+    write: asking(card.party) && cardFor(card.party) === card,
+  }));
+  return {
+    cards: cardsAsking,
+    organised,
+    boxes,
+    writes,
+    prepares,
+    heads: single ? [] : heads,
+    single,
+  };
+};
+
+/** A panel of the home, or « Bientôt », in their order. */
+export type HomePanel<T> =
+  | {
+      kind: 'panel';
+      /** « season-2026 », or the address of the occasion. */
+      key: string;
+      /** Noël of a year: one panel for all its occasions. */
+      season: number | null;
+      /** The day the panel counts to: 25 December for a season. */
+      date: string | null;
+      parties: T[];
+    }
+  | { kind: 'soon' };
+
+/**
+ * The panels of the home in their order: one per occasion by date, one
+ * for all the occasions of Christmas of a year, « Bientôt » after the first
+ * of them (`homeBlocks`).
+ * @param parties - My occasions, each with the day it is shown at.
+ * @returns The panels.
+ */
+export const homePanels = <
+  T extends { slug: string; category: PartyCategory; date: string | null },
+>(
+  parties: readonly T[],
+): HomePanel<T>[] =>
+  homeBlocks(parties).flatMap((block): HomePanel<T>[] => {
+    if (block.kind === 'soon') return [{ kind: 'soon' }];
+    if (block.kind === 'season') {
+      return [
+        {
+          kind: 'panel',
+          key: `season-${block.year}`,
+          season: block.year,
+          date: `${block.year}-12-25`,
+          parties: block.parties,
+        },
+      ];
+    }
+    return block.parties.map((party) => ({
+      kind: 'panel',
+      key: party.slug,
+      season: null,
+      date: party.date,
+      parties: [party],
+    }));
+  });
+
+/**
+ * The icons of a head: one alone, or two overlapping and « +N » for the
+ * others (accueil-et-creation.md, « Qui veut quoi ? »).
+ * @param faces - The icons of all the people of the list.
+ * @returns The icons shown, and how many are left out.
+ */
+export const headFaces = <T>(faces: readonly T[]): Stack<T> =>
+  stackOf(faces, faces.length <= 1 ? 1 : 2);

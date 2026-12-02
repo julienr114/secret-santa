@@ -3,7 +3,7 @@ import { nextOccurrence } from './categories';
 
 // The home of the V3 (docs/spec/v3/accueil-et-creation.md, « L'accueil »):
 // the parties by date, the sections of Christmas, the birthdays proposed
-// in « Bientôt », « Plus tard », the countdown. The date each party is shown at is in
+// in « Bientôt ». The date each party is shown at is in
 // ./years.ts.
 
 /** How long before a birthday « Bientôt » proposes it (Julien, 20 November 2026). */
@@ -21,15 +21,6 @@ export const daysBetween = (from: string, to: string): number =>
       86_400_000,
   );
 
-/**
- * The days left until Christmas, 25 December at midnight, whatever the
- * parties: the countdown in the title of its section.
- * @param today - « 2026-11-20 ».
- * @returns 35; 0 on the day itself.
- */
-export const daysUntilChristmas = (today: string): number =>
-  daysBetween(today, nextOccurrence('12-25', today));
-
 /** What the sections need of a party. */
 type Dated = { category: PartyCategory; date: string | null };
 
@@ -39,7 +30,7 @@ const byDate = <T extends Dated>(a: T, b: T) =>
 
 /** A block of the home, in its order. */
 export type HomeBlock<T> =
-  | { kind: 'cards'; later: boolean; parties: T[] }
+  | { kind: 'cards'; parties: T[] }
   | { kind: 'season'; year: number; parties: T[] }
   | { kind: 'soon' };
 
@@ -47,11 +38,11 @@ export type HomeBlock<T> =
  * The parties of the home in their order (2026-11-21-l-accueil-suit-les-
  * dates.md, V3AccueilAvantNoel): by date; the Christmas parties of a year
  * (no other category is grouped) form a section, set at the place of the
- * first of them; what comes before is above it, without a title;
- * « Bientôt » comes after the first section of Christmas, then « Plus
- * tard ». Without a season of Christmas, cards without a title, then
- * « Bientôt ». A season of another year keeps its own section, at its
- * date (Q-014). Which parties are still on the home after their day is
+ * first of them; what comes before is above it; « Bientôt » comes after
+ * the first section of Christmas. Without a season of Christmas, the
+ * panels, then « Bientôt ». A season of another year keeps its own
+ * section, at its date (Q-014). No « Plus tard » title since ticket 205:
+ * every panel says its date (Q-078). Which parties are still on the home after their day is
  * decided before (shared/utils/years.ts, ticket 108): one a few days
  * past keeps its place, at the top.
  * @param parties - My parties on the home, each with the date it is shown at.
@@ -86,10 +77,7 @@ export const homeBlocks = <T extends Dated>(
         { ...last, parties: [...last.parties, party] },
       ];
     }
-    const later =
-      seasons.length > 0 &&
-      !done.some((block) => block.kind === 'cards' && block.later);
-    return [...done, { kind: 'cards', later, parties: [party] }];
+    return [...done, { kind: 'cards', parties: [party] }];
   }, []);
   return blocks.some((block) => block.kind === 'soon')
     ? blocks

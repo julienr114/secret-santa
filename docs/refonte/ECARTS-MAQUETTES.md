@@ -624,3 +624,18 @@ Les anciennes sections de ce fichier sur « Qui voit ta liste ? » à deux choix
 | `V3ListeRepriseFaite` | La ligne de la liste reprise dit « Ma liste de cadeaux » ou « La liste de … » selon la règle des lignes (`lignes.md`), pas « Ma liste de cadeaux » pour toute liste que je tiens. « aussi : … » n'apparaît qu'avec des idées dessus (`heldLine`). | Seul |
 | `V3PartageLienCopie` | Le message « Lien copié. Qui l'ouvre rejoint {occasion}. » ne s'affiche que pour une liste partagée avec les membres ; pour une liste que quiconque a le lien ouvre, le bouton dit « Copié » comme avant (ce lien ne fait rejoindre personne). Voir Q-077. | Seul |
 
+
+## L'accueil repensé (ticket 205)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `V3AccueilOccasions` et les cinq autres | Un point rouge sur une tuile, une boîte ou une carte quand quelque chose est nouveau (ton enveloppe, le jeu, le palmarès, un cadeau coché) : la règle « un point rouge a toujours sa ligne dans Quoi de neuf » (ticket 142) tient. Les maquettes n'en montrent que sur les têtes. | Seul |
+| `V3AccueilOccasions`, `V3AccueilGrandParent` | « 6 idées », « 8 idées » sous une tête devient « 6 cadeaux » (règle 206 : jamais « idée » seule). Dans la boîte et la carte, « 6 idées de cadeaux ». Voir Q-079. | Seul (règle 206) |
+| `V3AccueilAvantTirage` | « 6 inscrits sur 8 » devient « 8 participants » et « Lancer le tirage » n'a pas de ligne de couleur (« 2 n'ont pas encore répondu ») : rien ne fournit « inscrit » ni « répondu ». « Le tirage · Le 1er déc. » dit « Pas encore fait » : aucune date de tirage n'existe. Voir Q-078. | Seul |
+| `V3AccueilOccasions`, `V3AccueilGrandParent` | Les décomptes au-delà de 60 jours disent la date (« 8 févr. »), en deçà « dans 12 jours » : la maquette ne dit pas où elle bascule (52 jours se compte, 68 se date). Voir Q-079. | Seul |
+| `V3AccueilOccasions` (Zoé) | L'ordre des boîtes d'un panneau est toujours : cartes de Secret Santa, « Tu l'organises », ma liste de cadeaux, « Qui veut quoi ? ». La maquette de Zoé met ma liste avant « Tu l'organises ». | Seul (l'ordre de la maquette de Noël) |
+| `V3AccueilOccasions` | « Plus tard » et « Bientôt » : « Plus tard » n'existe plus (chaque panneau dit sa date, les maquettes n'en ont pas) ; « Bientôt » (l'anniversaire d'un proche) reste après le premier Noël. Voir Q-078. | Seul |
+| (aucune) | « Préparer Noël 2027 » (organisateur) est une boîte jaune et « Reprendre ma liste de cadeaux de l'an dernier » une boîte violette, dans le panneau. Voir Q-078. | Seul |
+| (aucune) | L'icône (la tuile) d'un événement n'est plus sur l'accueil : les panneaux n'en ont pas. | Seul (les maquettes) |
+| `V3AccueilApresNoel` | La tuile dorée dit « Le palmarès » et, dessous, le nom de l'occasion en entier (« Bureau, 3e étage », coupé s'il est long). Après la date, un Secret Santa sans palmarès ne laisse rien ; sans palmarès du tout, le panneau ne garde que « Revoir … ». | Seul |
+| Nuxt UI | Deux jaunes entrent dans les jetons (`--color-tone-honey-*`, `--color-tone-gold-*` de `main.css`) : le design system n'en avait pas (« pas de jaune »). | Seul (les maquettes) |

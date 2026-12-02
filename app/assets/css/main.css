@@ -236,6 +236,34 @@
     0 0 0 1px var(--color-peach-100), 0 12px 26px rgb(184 72 58 / 0.2);
   --shadow-tile: 0 0 0 2px #ffffff, 0 3px 8px rgb(90 40 60 / 0.22);
   --shadow-tile-sm: 0 0 0 1.5px #ffffff, 0 1px 3px rgb(90 40 60 / 0.2);
+
+  /* The home (ticket 205, docs/spec/v3/accueil-et-creation.md): the tinted
+     panel of an occasion, and the soft gradients of its tiles and boxes,
+     150°, from light to strong, with the ink of their icon and text. Coral
+     is my draw, mint « Devine qui », honey what I organise, lilac my gift
+     list, gold the palmarès. Honey and gold are the only yellows of the
+     interface: they say « organiser » and « palmarès ». */
+  --color-panel: #ffeee6;
+  --color-tone-coral-from: #fff1ec;
+  --color-tone-coral-to: #ffc8b8;
+  --color-tone-coral-ink: var(--color-coral-600);
+  --color-tone-mint-from: #ecfbf4;
+  --color-tone-mint-to: #9fe3c4;
+  --color-tone-mint-ink: var(--color-mint-500);
+  --color-tone-honey-from: #fff8e0;
+  --color-tone-honey-to: #f6d77a;
+  --color-tone-honey-ink: #8a6100;
+  --color-tone-honey-edge: #f0d58a;
+  --color-tone-lilac-from: #f6efff;
+  --color-tone-lilac-to: #cdb6f2;
+  --color-tone-lilac-ink: var(--color-lilac-800);
+  --color-tone-lilac-edge: #dccbf3;
+  --color-tone-gold-from: #fff6d8;
+  --color-tone-gold-to: #f7c948;
+  --color-tone-gold-ink: #8a6100;
+  /* « Lancer le tirage »: the one lively call of the home. */
+  --color-launch-from: #ff9a7e;
+  --color-launch-to: #e5432f;
 }
 
 /* The room the bottom bar takes at the bottom of a screen:

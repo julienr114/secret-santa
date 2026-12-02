@@ -4,13 +4,11 @@ import { emojiImagePath } from '../../shared/utils/emojiImage';
 
 const SPARKLES = `img[src="${emojiImagePath('✨')}"]`;
 
-// An event « Autre » has its emoji everywhere (ticket 176): ✨, as its
-// tile at the creation, on the home and on its own page.
+// An event « Autre » has its emoji (ticket 176): ✨, as its tile at
+// the creation and on its own page (not on the home, ticket 205).
 const ME = 'autre-emoji@example.com';
 
-test('an event « Autre » shows ✨ on the home and on its page', async ({
-  page,
-}) => {
+test('an event « Autre » shows ✨ on its page', async ({ page }) => {
   await apiLogin(page.request, ME);
   await page.goto('/e/nouvelle');
   await hydrated(page);
@@ -23,10 +21,10 @@ test('an event « Autre » shows ✨ on the home and on its page', async ({
   await expect(
     page.getByTestId('party-category').locator(SPARKLES),
   ).toBeVisible();
+  // The home no longer draws the tile of an event (ticket 205).
   await page.goto('/');
   await hydrated(page);
-  const card = page
-    .getByTestId('home-party')
-    .filter({ hasText: 'Pot de départ' });
-  await expect(card.locator(SPARKLES)).toBeVisible();
+  await expect(
+    page.getByTestId('home-panel').filter({ hasText: 'Pot de départ' }),
+  ).toBeVisible();
 });

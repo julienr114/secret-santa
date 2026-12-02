@@ -192,10 +192,10 @@ test('a participant logs in with their address and finds their draw', async ({
   await page.goto('/');
   await hydrated(page);
   await expect(heading(page)).toHaveText(/^Bonjour/);
-  const card = page.getByTestId('home-party');
+  const card = page.getByTestId('home-panel');
   await expect(card).toContainText('Famille Courrier');
-  // Her Secret Santa is a line of the party's card.
-  const santa = card.getByRole('link', { name: 'Le Secret Santa' });
+  // Her draw is a tile of the card of her Secret Santa.
+  const santa = card.getByTestId('home-tile-draw');
   await expect(santa).toBeVisible();
 
   // A member has no admin: neither the API nor the screens.

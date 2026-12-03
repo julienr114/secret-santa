@@ -9,6 +9,7 @@ const props = defineProps<{
 }>();
 const { t } = useT();
 const { previous, members, pending } = useTakenOver(() => props.slug);
+const occasion = useOccasionName(() => props.slug);
 const body = computed(() =>
   [
     previous.value
@@ -16,7 +17,10 @@ const body = computed(() =>
           count: members.value.length,
           label: previous.value.label,
         })
-      : t('adminGroup.dashboard.takenAll', { count: members.value.length }),
+      : t('adminGroup.dashboard.takenAll', {
+          count: members.value.length,
+          name: occasion.value,
+        }),
     previous.value && props.excludePreviousYears > 0
       ? t('adminGroup.dashboard.noRepeat', {
           count: props.excludePreviousYears,

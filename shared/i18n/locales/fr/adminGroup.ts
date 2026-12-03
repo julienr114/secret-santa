@@ -72,8 +72,8 @@ export default {
     open: 'Ouvrir le Secret Santa',
     prepareTitle: 'Prépare le Secret Santa de cette année',
     takenAll: {
-      one: 'Le seul membre de l’événement est repris.',
-      other: 'Les {count} membres de l’événement sont repris.',
+      one: 'La seule personne de « {name} » est reprise.',
+      other: 'Les {count} personnes de « {name} » sont reprises.',
     },
     takenFrom: {
       one: '{count} participant de {label} est repris.',

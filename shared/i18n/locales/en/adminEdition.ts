@@ -38,8 +38,8 @@ export default {
       other: '{count} members taken from the Secret Santa {year}.',
     },
     partyMembers: {
-      one: '{count} member of the event.',
-      other: '{count} members of the event.',
+      one: '{count} person in “{name}”.',
+      other: '{count} people in “{name}”.',
     },
     /** Ticket 154: alone in the event, then what comes after. */
     alone: 'It’s just you for now.',
@@ -114,8 +114,8 @@ export default {
     title: 'Choose the participants',
     subtitle: 'Tick those taking part.',
     members: {
-      one: '{count} member of the event',
-      other: '{count} members of the event',
+      one: '{count} person in “{name}”',
+      other: '{count} people in “{name}”',
     },
     allChosen: 'Tick all',
     noneChosen: 'Untick all',
@@ -222,7 +222,7 @@ export default {
   },
   invite: {
     description:
-      'Those who sign up take part in the Secret Santa and become members of the event.',
+      'Those who sign up take part in the Secret Santa and join “{name}”.',
     closed: 'The link is off: nobody can sign up.',
     afterDraw: 'The draw has already taken place: nobody can sign up any more.',
     create: 'Create the link',
@@ -272,7 +272,7 @@ export default {
     },
     empty: {
       title: 'Add the participants',
-      body: 'A Secret Santa needs at least three. Pick them among the members of the event, or send a link so they sign up.',
+      body: 'A Secret Santa needs at least three. Pick them among the people in “{name}”, or send a link so they sign up.',
       invite: 'Invite by link',
       list: 'No participant',
       none: 'Nobody yet.',
@@ -666,6 +666,8 @@ export default {
       all: 'Who gives to whom?',
     },
     needsFour: 'From four participants.',
+    needsFourLater:
+      'The game opens from four participants. You can choose it in the settings.',
     needsFourWhy:
       'With three, everyone already knows who gives to them: there is nothing to guess.',
     autoReminder: 'Automatic reminder',
@@ -698,7 +700,7 @@ export default {
       other:
         'The personal links of its {count} participants will stop working.',
     },
-    members: 'Its participants stay members of the event.',
+    members: 'Its participants stay in “{name}”.',
     keep: 'Keep the Secret Santa',
     confirm: 'Delete the Secret Santa',
     done: 'Secret Santa deleted',

@@ -76,8 +76,8 @@ export default {
     open: 'Wichteln öffnen',
     prepareTitle: 'Bereite das Wichteln dieses Jahres vor',
     takenAll: {
-      one: 'Das einzige Mitglied des Events wird übernommen.',
-      other: 'Die {count} Mitglieder des Events werden übernommen.',
+      one: 'Die einzige Person in „{name}“ wird übernommen.',
+      other: 'Die {count} Personen in „{name}“ werden übernommen.',
     },
     takenFrom: {
       one: '{count} Teilnehmer von {label} wird übernommen.',

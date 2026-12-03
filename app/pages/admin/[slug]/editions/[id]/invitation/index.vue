@@ -19,6 +19,7 @@ import {
 definePageMeta({ middleware: 'admin', layout: 'admin' });
 const route = useRoute();
 const slug = computed(() => String(route.params.slug));
+const occasion = useOccasionName(slug);
 const id = computed(() => String(route.params.id));
 const party = usePartyQuery(slug);
 const edition = useEditionQuery(slug, id);
@@ -192,7 +193,7 @@ const messageValue = computed(() =>
       <UiPageContext :parts="parts" :label="t('common.context')" />
       <UiPageTitle>{{ t('adminEdition.screen.empty.invite') }}</UiPageTitle>
       <p class="text-[15px] text-toned">
-        {{ t('adminEdition.invite.description') }}
+        {{ t('adminEdition.invite.description', { name: occasion }) }}
       </p>
     </div>
     <AdminQueryState

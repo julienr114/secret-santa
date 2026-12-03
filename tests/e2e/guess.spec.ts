@@ -337,7 +337,7 @@ const game = (endsAt: string) => ({
 });
 const DAY = 86_400_000;
 
-test('a draw of three turns the game off, and it stays off', async ({
+test('with three participants the game cannot be chosen, before the draw or after', async ({
   page,
 }) => {
   const { base, editionId } = await smallGroup('famille-trois', [
@@ -345,19 +345,14 @@ test('a draw of three turns the game off, and it stays off', async ({
     'Hana',
     'Ivo',
   ]);
-  // Before the draw, the setting is free.
-  await ok(
-    await admin().put(`${base}/guess`, {
-      data: game(new Date(Date.now() + DAY).toISOString()),
-    }),
-  );
+  // Before the draw too (ticket 226): the server refuses it.
+  const early = await admin().put(`${base}/guess`, {
+    data: game(new Date(Date.now() + DAY).toISOString()),
+  });
+  expect(early.status()).toBe(409);
   await apiLogin(page.request, SUPER);
   await open(page, `/admin/famille-trois/editions/${editionId}`);
   await page.getByRole('button', { name: 'Lancer le tirage' }).click();
-  // The confirmation says it in one sentence.
-  await expect(page.getByTestId('draw-game-off')).toContainText(
-    'à trois, chacun sait déjà qui lui offre',
-  );
   await page.getByRole('button', { name: 'Tirer au sort' }).click();
   await expect(page.getByTestId('draw-sheet')).toHaveCount(0);
   const { guess } = await ok(await admin().get(base));
@@ -471,4 +466,28 @@ test('one player: the small palmarès, four screens', async ({ page }) => {
   await expect(stories).toContainText('Merci d’avoir joué,');
   await expect(stories).not.toContainText('Joyeux');
   await expect(stories).not.toContainText('cette année');
+});
+
+test('taking someone out under four participants turns the game off', async () => {
+  const { base } = await smallGroup('famille-quatre', [
+    'Jo',
+    'Kim',
+    'Lou',
+    'Max',
+  ]);
+  await ok(
+    await admin().put(`${base}/guess`, {
+      data: game(new Date(Date.now() + DAY).toISOString()),
+    }),
+  );
+  expect((await ok(await admin().get(base))).guess.mode).toBe('santa');
+  const { participants } = await ok(await admin().get(base));
+  const max = participants.find(
+    (p: { firstName: string }) => p.firstName === 'Max',
+  );
+  await ok(await admin().delete(`${base}/participants/${max.participationId}`));
+  expect((await ok(await admin().get(base))).guess).toMatchObject({
+    mode: 'none',
+    possible: false,
+  });
 });

@@ -60,21 +60,23 @@ test('guardian adds people, an exclusion, and runs an edition to the end', async
   await expect(
     page.getByTestId('new-secret-santa-nom').getByRole('textbox'),
   ).not.toHaveValue('');
-  // The game on its card, every pair for a first Secret Santa
-  // (ticket 150); with the organiser alone, it says when it opens.
+  // The game on its card (ticket 150); with the organiser alone it does
+  // not open: « Sans » stands, the two others are locked (ticket 226).
   const game = page.getByTestId('guess-card');
+  await expect(game.getByRole('radio', { name: 'Sans' })).toBeChecked();
   await expect(
     game.getByRole('radio', { name: 'Qui offre à qui ?' }),
-  ).toBeChecked();
+  ).toBeDisabled();
+  await expect(
+    game.getByRole('radio', { name: 'Qui m’offre ?' }),
+  ).toBeDisabled();
   await expect(page.getByTestId('guess-pitch')).toHaveText(
-    'À partir de quatre participants.',
+    'Le jeu s’ouvre à partir de quatre participants. Tu pourras le choisir dans les réglages.',
   );
   // Alone in the event: the participants come right after (ticket 154).
   await expect(page.getByTestId('taken-over')).toHaveText(
     'Il n’y a que toi pour l’instant.Tu ajoutes les participants juste après.',
   );
-  // Chosen in place, without opening a page: this one goes without.
-  await game.getByText('Sans', { exact: true }).click();
   await expect(game.getByRole('radio', { name: 'Sans' })).toBeChecked();
   await expect(page.getByTestId('new-secret-santa-date')).toContainText(
     '25 décembre',

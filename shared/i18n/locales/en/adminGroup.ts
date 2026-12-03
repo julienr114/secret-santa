@@ -74,8 +74,8 @@ export default {
     open: 'Open the Secret Santa',
     prepareTitle: 'Prepare this year’s Secret Santa',
     takenAll: {
-      one: 'The only member of the event is taken over.',
-      other: 'The {count} members of the event are taken over.',
+      one: 'The only person in “{name}” is taken over.',
+      other: 'The {count} people in “{name}” are taken over.',
     },
     takenFrom: {
       one: '{count} participant of {label} is taken over.',

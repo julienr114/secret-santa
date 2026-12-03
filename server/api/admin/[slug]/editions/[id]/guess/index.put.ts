@@ -23,8 +23,8 @@ import {
 // organiser's time zone. Going back to « Qui m'offre ? » keeps only the
 // guesses on one's own Santa; turning the game off deletes them all (the
 // screen asks first). Not once the draw is revealed or the edition closed,
-// nor turned on after a draw of three (Correction 12): before the draw the
-// setting stays free, the draw turns the game off.
+// nor turned on with fewer than four participants (Correction 12, ticket
+// 226): the draw, or taking someone out, turns the game off.
 const bodySchema = z.object({
   mode: z.enum(GUESS_MODES),
   endsAt: z.iso.datetime().optional(),
@@ -49,7 +49,6 @@ export default defineEventHandler(async (event) => {
   }
   if (
     mode !== 'none' &&
-    edition.status !== 'preparing' &&
     !gamePossible((await listParticipants(db, edition.id)).length)
   ) {
     throw createError({ statusCode: 409, statusMessage: 'game_needs_four' });

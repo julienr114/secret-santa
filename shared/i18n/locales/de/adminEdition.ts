@@ -38,8 +38,8 @@ export default {
       other: '{count} Mitglieder aus dem Wichteln {year} übernommen.',
     },
     partyMembers: {
-      one: '{count} Mitglied des Events.',
-      other: '{count} Mitglieder des Events.',
+      one: '{count} Person in „{name}“.',
+      other: '{count} Personen in „{name}“.',
     },
     /** Ticket 154: alone in the event, then what comes after. */
     alone: 'Bisher bist nur du dabei.',
@@ -115,8 +115,8 @@ export default {
     title: 'Teilnehmer auswählen',
     subtitle: 'Hake an, wer mitmacht.',
     members: {
-      one: '{count} Mitglied des Events',
-      other: '{count} Mitglieder des Events',
+      one: '{count} Person in „{name}“',
+      other: '{count} Personen in „{name}“',
     },
     allChosen: 'Alle anhaken',
     noneChosen: 'Alle abwählen',
@@ -226,7 +226,7 @@ export default {
   },
   invite: {
     description:
-      'Wer sich anmeldet, macht beim Wichteln mit und wird Mitglied des Events.',
+      'Wer sich anmeldet, macht beim Wichteln mit und tritt „{name}“ bei.',
     closed: 'Der Link ist deaktiviert: Niemand kann sich anmelden.',
     afterDraw:
       'Die Auslosung hat schon stattgefunden: Niemand kann sich mehr anmelden.',
@@ -282,7 +282,7 @@ export default {
     },
     empty: {
       title: 'Füge die Teilnehmer hinzu',
-      body: 'Für ein Wichteln braucht es mindestens drei. Wähle sie unter den Mitgliedern des Events aus oder schicke einen Link, damit sie sich eintragen.',
+      body: 'Für ein Wichteln braucht es mindestens drei. Wähle sie unter den Personen in „{name}“ aus oder schicke einen Link, damit sie sich eintragen.',
       invite: 'Per Link einladen',
       list: 'Kein Teilnehmer',
       none: 'Noch niemand.',
@@ -676,6 +676,8 @@ export default {
       all: 'Wer wichtelt für wen?',
     },
     needsFour: 'Ab vier Teilnehmenden.',
+    needsFourLater:
+      'Das Spiel öffnet ab vier Teilnehmenden. Du kannst es in den Einstellungen wählen.',
     needsFourWhy:
       'Zu dritt weiß jeder schon, wer ihn beschenkt: Es gibt nichts zu erraten.',
     autoReminder: 'Automatische Erinnerung',
@@ -708,7 +710,7 @@ export default {
       other:
         'Die persönlichen Links der {count} Teilnehmenden funktionieren nicht mehr.',
     },
-    members: 'Die Teilnehmenden bleiben Mitglieder des Events.',
+    members: 'Die Teilnehmenden bleiben in „{name}“.',
     keep: 'Secret Santa behalten',
     confirm: 'Secret Santa löschen',
     done: 'Secret Santa gelöscht',

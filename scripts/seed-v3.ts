@@ -205,10 +205,13 @@ const makeSecretSanta = async (
   input: Record<string, unknown> & { year: number },
   people: readonly { firstName: string; email?: string }[] = [],
 ): Promise<SecretSanta> => {
+  // The game needs four participants (ticket 226): it is set once they are
+  // there, not at creation.
+  const { guess, ...form } = input;
   const { edition } = await as<{ edition: { id: string } }>(
     'POST',
     `/api/admin/${slug}/editions`,
-    input,
+    form,
   );
   const path = `/api/admin/${slug}/editions/${edition.id}`;
   const ids = new Map<string, string>();
@@ -220,6 +223,7 @@ const makeSecretSanta = async (
     );
     ids.set(person.firstName, made.id);
   }
+  if (guess) await as('PUT', `${path}/guess`, guess);
   const { participants } = await as<{
     participants: { firstName: string; participationId: string }[];
   }>('GET', path);

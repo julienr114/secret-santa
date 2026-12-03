@@ -306,7 +306,7 @@ const santaFields = {
     .enum(['none', 'who_gives_me', 'all_pairs'])
     .optional()
     .describe(
-      'The guessing game, named after its action (formerly "Devine qui"): "none", "who_gives_me" ("Who’s my Santa?": each guesses who gives to them) or "all_pairs" ("Who gives to whom?": everyone guesses every pair).',
+      'The guessing game, named after its action (formerly "Devine qui"): "none", "who_gives_me" ("Who’s my Santa?": each guesses who gives to them) or "all_pairs" ("Who gives to whom?": everyone guesses every pair). Needs at least four participants.',
     ),
   avoidSame: z
     .boolean()

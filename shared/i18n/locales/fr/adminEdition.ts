@@ -37,8 +37,8 @@ export default {
       other: '{count} membres repris du Secret Santa {year}.',
     },
     partyMembers: {
-      one: '{count} membre de l’événement.',
-      other: '{count} membres de l’événement.',
+      one: '{count} personne de « {name} ».',
+      other: '{count} personnes de « {name} ».',
     },
     /** Ticket 154: alone in the event, then what comes after. */
     alone: 'Il n’y a que toi pour l’instant.',
@@ -113,8 +113,8 @@ export default {
     title: 'Choisir les participants',
     subtitle: 'Coche ceux qui participent.',
     members: {
-      one: '{count} membre de l’événement',
-      other: '{count} membres de l’événement',
+      one: '{count} personne de « {name} »',
+      other: '{count} personnes de « {name} »',
     },
     allChosen: 'Tout cocher',
     noneChosen: 'Tout décocher',
@@ -221,7 +221,7 @@ export default {
   },
   invite: {
     description:
-      'Ceux qui s’inscrivent participent au Secret Santa et deviennent membres de l’événement.',
+      'Ceux qui s’inscrivent participent au Secret Santa et rejoignent « {name} ».',
     closed: 'Le lien est désactivé : personne ne peut s’inscrire.',
     afterDraw: 'Le tirage a déjà eu lieu : plus personne ne peut s’inscrire.',
     create: 'Créer le lien',
@@ -271,7 +271,7 @@ export default {
     },
     empty: {
       title: 'Ajoute les participants',
-      body: 'Il en faut au moins trois pour un Secret Santa. Choisis-les parmi les membres de l’événement, ou envoie un lien pour qu’ils s’inscrivent.',
+      body: 'Il en faut au moins trois pour un Secret Santa. Choisis-les parmi les personnes de « {name} », ou envoie un lien pour qu’ils s’inscrivent.',
       invite: 'Inviter par lien',
       list: 'Aucun participant',
       none: 'Personne pour l’instant.',
@@ -667,6 +667,8 @@ export default {
       all: 'Qui offre à qui ?',
     },
     needsFour: 'À partir de quatre participants.',
+    needsFourLater:
+      'Le jeu s’ouvre à partir de quatre participants. Tu pourras le choisir dans les réglages.',
     needsFourWhy:
       'À trois, chacun sait déjà qui lui offre : il n’y a rien à deviner.',
     autoReminder: 'Rappel automatique',
@@ -699,7 +701,7 @@ export default {
       other:
         'Les liens personnels de ses {count} participants ne marcheront plus.',
     },
-    members: 'Ses participants restent membres de l’événement.',
+    members: 'Ses participants restent dans « {name} ».',
     keep: 'Garder le Secret Santa',
     confirm: 'Supprimer le Secret Santa',
     done: 'Secret Santa supprimé',

@@ -613,7 +613,6 @@ describe('« Organiser »: the AI prepares, the account launches (ticket 184)', 
     const santa = await world.call('create_secret_santa', {
       eventId: event.data.eventId,
       budget: '30 €',
-      guessWho: 'who_gives_me',
     });
     return { ...world, event: event.data, santa: santa.data };
   };
@@ -667,7 +666,8 @@ describe('« Organiser »: the AI prepares, the account launches (ticket 184)', 
     };
     expect(row.status).toBe('preparing');
     expect(row.drawnAt).toBeNull();
-    expect(row.guessMode).toBe('santa');
+    // The game needs four participants (ticket 226): off for one.
+    expect(row.guessMode).toBe('none');
     expect(JSON.parse(row.rules)).toMatchObject({ budget: '30 €' });
   });
 
@@ -714,6 +714,15 @@ describe('« Organiser »: the AI prepares, the account launches (ticket 184)', 
 
   it('changes the settings of a Secret Santa not drawn yet', async () => {
     const { call, santa, sqlite } = await prepared();
+    // Four participants: the game may be chosen (ticket 226).
+    await call('add_participants', {
+      secretSantaId: santa.secretSantaId,
+      people: [
+        { firstName: 'Léa' },
+        { firstName: 'Hugo' },
+        { firstName: 'Zoé' },
+      ],
+    });
     expect(
       (
         await call('update_secret_santa', {

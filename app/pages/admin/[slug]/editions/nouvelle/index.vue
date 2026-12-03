@@ -25,6 +25,7 @@ const { t, tk, locale } = useT();
 const errorMessage = useErrorMessage();
 const slug = computed(() => String(route.params.slug));
 const party = usePartyQuery(slug);
+const occasion = useOccasionName(slug);
 const create = useCreateEditionMutation(slug);
 const limit = useNewSecretSantaQuery(true);
 // Today here, as « Pour quelle occasion ? » reads it.
@@ -147,6 +148,7 @@ const takenOver = computed(() =>
             })
           : t('adminEdition.newEdition.partyMembers', {
               count: members.value.length,
+              name: occasion.value,
             }),
         next: t('adminEdition.newEdition.othersNext'),
       },
@@ -175,7 +177,7 @@ const onCreate = async () => {
       guardianMessage: d.guardianMessage,
       messageNote: d.messageNote,
       guess:
-        d.guessMode === 'none'
+        d.guessMode === 'none' || members.value.length < 4
           ? { mode: 'none' }
           : {
               mode: d.guessMode,

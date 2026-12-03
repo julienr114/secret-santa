@@ -24,6 +24,7 @@ const emit = defineEmits<{ draw: []; elsewhere: [] }>();
 const { t, tk, locale } = useT();
 const errorMessage = useErrorMessage();
 
+const occasion = useOccasionName(() => props.slug);
 const base = computed(() => `/admin/${props.slug}/editions/${props.editionId}`);
 const sorted = computed(() =>
   sortParticipants(props.participants, 'preparing'),
@@ -106,7 +107,7 @@ const missingText = computed(() =>
   >
     <template #illustration><UiIllusSeats /></template>
     <p class="text-sm leading-[1.45] text-toned">
-      {{ t('adminEdition.screen.empty.body') }}
+      {{ t('adminEdition.screen.empty.body', { name: occasion }) }}
     </p>
     <template #action>
       <UButton

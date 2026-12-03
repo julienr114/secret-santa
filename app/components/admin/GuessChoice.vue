@@ -7,11 +7,15 @@ import type { GuessMode } from '#server/utils/guesses';
 // game, the loupe, three choices on the card itself, and a sentence that
 // changes with the choice. Under four participants, the game does not
 // open: the card says so instead.
-defineProps<{
-  /** At least four participants: the game may open. */
-  possible: boolean;
-}>();
-const mode = defineModel<GuessMode>({ required: true });
+const props = defineProps<{ possible: boolean }>();
+const stored = defineModel<GuessMode>({ required: true });
+/** Under four participants only « Sans » stands (ticket 226). */
+const mode = computed({
+  get: () => (props.possible ? stored.value : 'none'),
+  set: (value: GuessMode) => {
+    if (props.possible) stored.value = value;
+  },
+});
 const { t } = useT();
 const items = computed(() =>
   (['none', 'santa', 'all'] as const).map((value) => ({
@@ -46,6 +50,7 @@ const items = computed(() =>
       v-model="mode"
       tone="game"
       :items="items"
+      :locked="possible ? [] : ['santa', 'all']"
       :label="t('adminEdition.guess.title')"
       class="grid-cols-[0.7fr_1fr_1.25fr]"
       data-testid="guess-choice"
@@ -57,7 +62,7 @@ const items = computed(() =>
       {{
         possible
           ? t(`adminEdition.guess.pitch.${mode}`)
-          : t('adminEdition.guess.needsFour')
+          : t('adminEdition.guess.needsFourLater')
       }}
     </p>
   </section>

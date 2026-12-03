@@ -12,6 +12,7 @@ import { recordEvent } from '#server/database/audit';
 import {
   createSecretSanta,
   listEditions,
+  listParticipants,
   type Edition,
   newParticipation,
   yearIdFor,
@@ -32,7 +33,12 @@ import {
   type editionInputSchema,
 } from '#server/utils/editions';
 import { canOrganiseSecretSanta } from '#server/utils/quota';
-import { carriedGame, moveGuessEnd } from '#server/utils/guesses';
+import {
+  carriedGame,
+  GAME_OFF,
+  gamePossible,
+  moveGuessEnd,
+} from '#server/utils/guesses';
 import { mergeRules, type RulesPatch } from '#server/utils/rules';
 import { nowIso } from './context';
 import { unwrap } from './errors';
@@ -96,6 +102,15 @@ export const createSantaFor = async (
     (p) => p.active && (previousIds === null || previousIds.includes(p.id)),
   );
   unwrap(checkParticipantCount(people.length));
+  // The game needs four participants (ticket 226): refused when asked for
+  // with fewer, left off when it only comes from the previous Secret Santa.
+  if (
+    body.guess &&
+    body.guess.mode !== 'none' &&
+    !gamePossible(people.length)
+  ) {
+    throw createError({ statusCode: 409, statusMessage: 'game_needs_four' });
+  }
   // « Devine qui » as chosen on the form, or the previous one's.
   const game = body.guess
     ? body.guess.mode === 'none'
@@ -105,7 +120,9 @@ export const createSantaFor = async (
           guessEndsAt: body.guess.endsAt,
           guessTimeZone: body.guess.timeZone,
         }
-    : carriedGame(previous, body.eventDate);
+    : gamePossible(people.length)
+      ? carriedGame(previous, body.eventDate)
+      : GAME_OFF;
   const createdAt = nowIso();
   const { edition, count: taking } = await createSecretSanta(db, {
     partyId: group.id,
@@ -319,6 +336,16 @@ export const dropParticipationFor = async (
     personId: participation.personId,
     actor,
   });
+  // Under four participants the game is off again (ticket 226).
+  if (
+    edition.guessMode !== 'none' &&
+    !gamePossible((await listParticipants(db, edition.id)).length)
+  ) {
+    await db
+      .update(secretSantas)
+      .set({ ...GAME_OFF, guessEnabledAt: null })
+      .where(eq(secretSantas.id, edition.id));
+  }
 };
 
 /**
@@ -347,6 +374,13 @@ export const setGuessFor = async (
   },
 ): Promise<void> => {
   const { group, edition, mode, actor } = input;
+  // Not with fewer than four participants (ticket 226).
+  if (
+    mode !== 'none' &&
+    !gamePossible((await listParticipants(db, edition.id)).length)
+  ) {
+    throw createError({ statusCode: 409, statusMessage: 'game_needs_four' });
+  }
   const now = nowIso();
   await db
     .update(secretSantas)

@@ -99,7 +99,7 @@ test('the organiser opens the link of a Secret Santa from its participants', asy
   ).toBeVisible();
   await expect(
     page.getByText(
-      'Ceux qui s’inscrivent participent au Secret Santa et deviennent membres de l’événement.',
+      'Ceux qui s’inscrivent participent au Secret Santa et rejoignent « Famille Invite ».',
     ),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Créer le lien' }).click();

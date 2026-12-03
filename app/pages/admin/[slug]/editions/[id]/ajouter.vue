@@ -20,6 +20,7 @@ import {
 definePageMeta({ middleware: 'admin', layout: 'admin' });
 const route = useRoute();
 const slug = computed(() => String(route.params.slug));
+const occasion = useOccasionName(slug);
 const id = computed(() => String(route.params.id));
 const editionPath = computed(() => `/admin/${slug.value}/editions/${id.value}`);
 const toast = useMessages();
@@ -163,6 +164,7 @@ const onSave = async () => {
           <UiSectionTitle>{{
             t('adminEdition.addParticipants.members', {
               count: members.length,
+              name: occasion,
             })
           }}</UiSectionTitle>
           <button

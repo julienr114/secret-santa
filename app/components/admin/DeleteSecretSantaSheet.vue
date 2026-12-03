@@ -11,6 +11,7 @@ const props = defineProps<{
   participants: number;
 }>();
 const open = defineModel<boolean>('open', { required: true });
+const occasion = useOccasionName(() => props.slug);
 const { t } = useT();
 const toast = useMessages();
 const errorMessage = useErrorMessage();
@@ -20,7 +21,7 @@ const remove = useDeleteSecretSantaMutation(
 );
 const points = computed(() => [
   { text: t('adminEdition.delete.links', { count: props.participants }) },
-  { text: t('adminEdition.delete.members') },
+  { text: t('adminEdition.delete.members', { name: occasion.value }) },
 ]);
 /**
  * Deletes the Secret Santa, then opens its event.

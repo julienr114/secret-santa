@@ -148,10 +148,9 @@ export default defineEventHandler(async (event) => {
     news: membership?.guessNews ?? null,
     // Five days before the end, someone left: the card asks to remind.
     nudge: open && nudgeTime(edition.guessEndsAt, now, left),
-    // The setting is free before the draw; after a draw of three, the
-    // game cannot be turned on (Correction 12).
-    possible:
-      edition.status === 'preparing' || gamePossible(participants.length),
+    // The game needs four participants, before the draw as after it
+    // (Correction 12, ticket 226).
+    possible: gamePossible(participants.length),
     // « Père Noël » is only said in a Christmas party (vocabulaire.md).
     christmas: group.category === 'christmas',
   };

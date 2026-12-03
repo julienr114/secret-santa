@@ -763,6 +763,8 @@ export default {
     ideasMine: 'Meine Geschenkideen',
     ideas: 'Geschenkideen',
     remind: 'Hak ab, was du schenkst. Niemand erfährt, dass du es bist.',
+    remindOwn:
+      '{name} sieht, dass eine Idee vergeben ist, aber nicht von wem. Um die Überraschung zu bewahren, kannst du nichts abhaken.',
     noIdea: 'Noch keine konkrete Geschenkidee.',
     noTastes: 'Noch nicht geschrieben.',
     askTitle: 'Nach Ideen fragen',

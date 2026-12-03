@@ -609,7 +609,11 @@ const writes = (person: PersonLine) =>
             class="pb-2.5 pl-[50px] text-sm leading-[1.4] text-toned"
             data-testid="draw-remind"
           >
-            {{ t('lists.thread.remind') }}
+            {{
+              person.holdsOwn
+                ? t('lists.thread.remindOwn', { name: person.member.firstName })
+                : t('lists.thread.remind')
+            }}
           </p>
           <div
             v-if="isHead(person) && !hasIdeas(person)"

@@ -3,6 +3,7 @@ import { findAccountById } from '#server/database/accounts';
 import {
   findMode,
   givesToSomeoneOn,
+  isOnlyMyDrawn,
   saveMode,
 } from '#server/database/anonymous';
 import type { Db } from '#server/database/client';
@@ -21,6 +22,39 @@ import {
 
 // « Mode anonyme » on a list opened by its link (lot 27 ter), as the
 // routes use it.
+
+/**
+ * Whether the list holds no one but the person I give to, in a draw still a
+ * secret (ticket 228): the mode is then always on, by any path.
+ * @param event - The request, with `p` in its query.
+ * @param db - The database.
+ * @param listId - The list.
+ * @param accountId - The account looking.
+ * @returns True when the mode is fixed for that reason.
+ */
+export const onlyMyDrawn = async (
+  event: H3Event,
+  db: Db,
+  listId: string,
+  accountId: string,
+): Promise<boolean> => {
+  const account = await findAccountById(db, accountId);
+  if (!account) return false;
+  const query = getQuery(event);
+  return isOnlyMyDrawn(
+    db,
+    listId,
+    {
+      email: account.email,
+      participationId: await verifyParticipation(
+        typeof query.p === 'string' ? query.p : null,
+        secretsOf(event).dataKey,
+      ),
+    },
+    await dataKeyOf(event),
+    todayIso(),
+  );
+};
 
 /**
  * My mode on a list as I open it by its link, settled and kept: under my
@@ -45,7 +79,10 @@ export const openMode = async (
   fixed = false,
 ): Promise<ModeView> => {
   const row = await findMode(db, list.id, accountId);
-  if (fixed) {
+  // A list with the one I gave to alone, a classic Secret Santa (ticket
+  // 228): fixed by whichever path it is opened.
+  const alone = !fixed && (await onlyMyDrawn(event, db, list.id, accountId));
+  if (fixed || alone) {
     // On for good, so that the ticks that follow are anonymous too.
     const kept = fixedRow(row);
     if (kept.anonymous !== row.anonymous || kept.notice !== row.notice) {
@@ -55,19 +92,22 @@ export const openMode = async (
   }
   const query = getQuery(event);
   const account = await findAccountById(db, accountId);
+  const mine = account
+    ? {
+        email: account.email,
+        participationId: await verifyParticipation(
+          typeof query.p === 'string' ? query.p : null,
+          secretsOf(event).dataKey,
+        ),
+      }
+    : null;
   // The draw is read only while it may still turn the mode on.
   const detected =
-    row.notice === null && account
+    row.notice === null && mine
       ? await givesToSomeoneOn(
           db,
           list.id,
-          {
-            email: account.email,
-            participationId: await verifyParticipation(
-              typeof query.p === 'string' ? query.p : null,
-              secretsOf(event).dataKey,
-            ),
-          },
+          mine,
           await dataKeyOf(event),
           todayIso(),
         )

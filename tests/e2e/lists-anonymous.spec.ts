@@ -480,3 +480,43 @@ test('the line says the ideas new since my last visit, and opens on their part',
   );
   await page.close();
 });
+
+test('a list with the one I drew alone: the mode is always on, by any path (ticket 228)', async () => {
+  const api = as(state.receiver).request;
+  // A list of one: the one who receives, alone on it, shared with the members.
+  const { members } = await ok(await api.get('/api/family'));
+  const self = members.find((m: { isSelf: boolean }) => m.isSelf);
+  const { id } = await ok(
+    await api.post('/api/lists', {
+      data: {
+        icon: { emoji: '🎄', color: 'pine' },
+        title: 'Moi seul',
+        party: SLUG,
+      },
+    }),
+  );
+  const alone = await api.post(`/api/lists/${id}/people`, {
+    data: { memberId: self.id },
+  });
+  // The first list already has them on it for this occasion? Then nothing to prove here.
+  test.skip(!alone.ok(), 'one list per person and per occasion');
+  await ok(
+    await api.put(`/api/lists/${id}/sharing`, { data: { stage: 'members' } }),
+  );
+  const { token } = await ok(
+    await api.post(`/api/lists/${id}/share`, { data: {} }),
+  );
+  // Opened by the plain link, from nowhere near the draw.
+  const page = await open(state.giver, `/l/${token}`);
+  await expect(page.getByTestId('mode-bar')).toContainText(
+    'Mode anonyme · toujours actif',
+  );
+  await expect(page.getByTestId('mode-switch')).toHaveCount(0);
+  await expect(page.getByTestId('mode-notice')).toHaveCount(0);
+  // The switch is refused by the server too.
+  const refused = await as(state.giver).request.put(`/api/l/${token}/mode`, {
+    data: { anonymous: false },
+  });
+  expect(refused.status()).toBe(409);
+  await page.close();
+});

@@ -271,8 +271,9 @@ test('the one who drew me reads my part first, and the rest by « Toute la liste
   await expect(page.getByTestId('ideas-title')).toHaveText(
     'Ses idées de cadeaux',
   );
+  // Inès holds her own list: the reminder keeps the surprise (ticket 228).
   await expect(page.getByTestId('draw-remind')).toHaveText(
-    'Coche ce que tu offres. Personne ne saura que c’est toi.',
+    'Inès verra qu’une idée est prise, pas par qui. Pour lui garder la surprise, tu peux ne rien cocher.',
   );
   const people = page.getByTestId('visitor-person');
   await expect(people).toHaveCount(1);

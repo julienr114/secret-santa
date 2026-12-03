@@ -173,6 +173,45 @@ const receiverIdsOf = async (
   );
 
 /**
+ * The addresses of those I give to, in the draws still a secret.
+ * @param db - The database.
+ * @param mine - My address, and a participation my link vouched for.
+ * @param mine.email - The address of the account looking.
+ * @param mine.participationId - A participation its link vouched for.
+ * @param dataKey - The key of the draws.
+ * @param today - Today (YYYY-MM-DD).
+ * @returns Their addresses, lower case; those without one are left out.
+ */
+const secretReceiverAddresses = async (
+  db: Db,
+  mine: { email: string; participationId: string | null },
+  dataKey: CryptoKey,
+  today: string,
+): Promise<string[]> => {
+  const secret = (await myParticipations(db, mine)).filter((row) => {
+    const rules = mergeRules(row.edition.rules);
+    return drawStillSecret(
+      {
+        status: row.edition.status,
+        revealedAt: row.edition.revealedAt,
+        eventDate: rules.ok ? rules.value.eventDate : '',
+      },
+      today,
+    );
+  });
+  if (secret.length === 0) return [];
+  const receiverIds = await receiverIdsOf(db, secret, dataKey);
+  if (receiverIds.length === 0) return [];
+  const receivers = await db
+    .select({ email: persons.email })
+    .from(persons)
+    .where(inArray(persons.id, receiverIds));
+  return receivers.flatMap((receiver) =>
+    receiver.email === null ? [] : [receiver.email.toLowerCase()],
+  );
+};
+
+/**
  * Whether, in a draw still secret, one of these participations gives to
  * someone a gift list is about (who holds it, or figures on it with an
  * account). The draw is decrypted here, for the one who gives only, and
@@ -193,30 +232,56 @@ export const givesToSomeoneOn = async (
   dataKey: CryptoKey,
   today: string,
 ): Promise<boolean> => {
-  const secret = (await myParticipations(db, mine)).filter((row) => {
-    const rules = mergeRules(row.edition.rules);
-    return drawStillSecret(
-      {
-        status: row.edition.status,
-        revealedAt: row.edition.revealedAt,
-        eventDate: rules.ok ? rules.value.eventDate : '',
-      },
-      today,
-    );
-  });
-  if (secret.length === 0) return false;
   const addresses = new Set(await addressesOnList(db, listId));
   if (addresses.size === 0) return false;
-  const receiverIds = await receiverIdsOf(db, secret, dataKey);
-  if (receiverIds.length === 0) return false;
-  const receivers = await db
-    .select({ email: persons.email })
-    .from(persons)
-    .where(inArray(persons.id, receiverIds));
-  return receivers.some(
-    (receiver) =>
-      receiver.email !== null && addresses.has(receiver.email.toLowerCase()),
-  );
+  const receivers = await secretReceiverAddresses(db, mine, dataKey, today);
+  return receivers.some((receiver) => addresses.has(receiver));
+};
+
+/**
+ * Whether a list holds no one but the person I give to (ticket 228, « Garder
+ * la surprise »): a classic Secret Santa, where each has a list with them
+ * alone and one person gives them a gift. Then the mode anonymous is always
+ * on, by whatever path the list is opened, as long as the draw is a secret.
+ * @param db - The database.
+ * @param listId - The list.
+ * @param mine - My address, and a participation my link vouched for.
+ * @param mine.email - The address of the account looking.
+ * @param mine.participationId - A participation its link vouched for.
+ * @param dataKey - The key of the draws.
+ * @param today - Today (YYYY-MM-DD).
+ * @returns True when the list is only about the one I gave to.
+ */
+export const isOnlyMyDrawn = async (
+  db: Db,
+  listId: string,
+  mine: { email: string; participationId: string | null },
+  dataKey: CryptoKey,
+  today: string,
+): Promise<boolean> => {
+  const people = await db
+    .select({
+      accountId: familyMembers.accountId,
+      isSelf: familyMembers.isSelf,
+      linkedAccountId: familyMembers.linkedAccountId,
+    })
+    .from(giftListPeople)
+    .innerJoin(familyMembers, eq(familyMembers.id, giftListPeople.memberId))
+    .where(eq(giftListPeople.listId, listId))
+    .limit(2);
+  const [only] = people;
+  if (people.length !== 1 || !only) return false;
+  // The account of that one person: their own, or the one they are linked to.
+  const accountId = only.isSelf ? only.accountId : only.linkedAccountId;
+  if (!accountId) return false;
+  const [account] = await db
+    .select({ email: accounts.email })
+    .from(accounts)
+    .where(eq(accounts.id, accountId))
+    .limit(1);
+  if (!account) return false;
+  const receivers = await secretReceiverAddresses(db, mine, dataKey, today);
+  return receivers.includes(account.email.toLowerCase());
 };
 
 /**

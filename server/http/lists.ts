@@ -305,6 +305,11 @@ export type PersonLine = {
   lines: string[];
   /** Whether the one looking may write, correct and delete these ideas. */
   mine: boolean;
+  /**
+   * Whether this person holds the list themself (ticket 228): a parent
+   * who holds the list of a child is not them.
+   */
+  holdsOwn?: boolean;
 };
 
 /**
@@ -842,6 +847,16 @@ export const visitorDocument = async (
     { accountId, role },
   );
   const first = holders[0];
+  /** Those who hold the list themselves (a parent holds a child's: not). */
+  const ownLists = new Set(
+    read.people
+      .filter(
+        (person) =>
+          person.member.accountId !== null &&
+          holders.some((one) => one.accountId === person.member.accountId),
+      )
+      .map((person) => person.id),
+  );
   /** My own section first, for whoever figures on the list. */
   const rank = (line: PersonLine) => (role === 'linked' && line.mine ? 0 : 1);
   return {
@@ -863,7 +878,12 @@ export const visitorDocument = async (
           ...line,
           member: { ...line.member, birthDate: null },
         }))
-    ).toSorted((a, b) => rank(a) - rank(b)),
+    )
+      .map((line) => ({
+        ...line,
+        holdsOwn: ownLists.has(line.id),
+      }))
+      .toSorted((a, b) => rank(a) - rank(b)),
     single: isSingleList(read.people),
     holds: role === 'holder',
     figures: role === 'linked',

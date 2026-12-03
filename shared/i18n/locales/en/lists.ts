@@ -748,6 +748,8 @@ export default {
     ideasMine: 'My gift ideas',
     ideas: 'Gift ideas',
     remind: 'Tick what you’re giving. No one will know it’s you.',
+    remindOwn:
+      '{name} will see that an idea is taken, not by whom. To keep the surprise, you can tick nothing.',
     noIdea: 'No specific gift idea yet.',
     noTastes: 'Not written yet.',
     askTitle: 'Ask for ideas',

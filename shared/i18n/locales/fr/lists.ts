@@ -764,6 +764,8 @@ export default {
     ideasMine: 'Mes idées de cadeaux',
     ideas: 'Idées de cadeaux',
     remind: 'Coche ce que tu offres. Personne ne saura que c’est toi.',
+    remindOwn:
+      '{name} verra qu’une idée est prise, pas par qui. Pour lui garder la surprise, tu peux ne rien cocher.',
     noIdea: 'Pas encore d’idée de cadeau précise.',
     noTastes: 'Pas encore écrits.',
     askTitle: 'Lui demander des idées',

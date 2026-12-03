@@ -1,4 +1,4 @@
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull } from 'drizzle-orm';
 import type { Db } from './client';
 import {
   accounts,
@@ -340,9 +340,14 @@ export const drawnOnList = async (
     )
   ).filter((draw) => draw.receiverId !== null);
   if (drawn.length === 0) return [];
-  // The person drawn, by address: one who left has none any more.
+  // The person drawn, by address; one who left has none any more, and the
+  // draw kept the account they were instead (ticket 219).
   const receivers = await db
-    .select({ id: persons.id, email: persons.email })
+    .select({
+      id: persons.id,
+      email: persons.email,
+      drawAccountId: persons.drawAccountId,
+    })
     .from(persons)
     .where(
       inArray(
@@ -364,13 +369,13 @@ export const drawnOnList = async (
     known.map((account) => [account.email, account.id]),
   );
   const draws: DrawOfReader[] = drawn.map((draw) => {
-    const email = receivers.find((row) => row.id === draw.receiverId)?.email;
+    const receiver = receivers.find((row) => row.id === draw.receiverId);
     return {
       status: draw.status,
       over: draw.over,
-      receiverAccountId: email
-        ? (accountOf.get(email.toLowerCase()) ?? null)
-        : null,
+      receiverAccountId: receiver?.email
+        ? (accountOf.get(receiver.email.toLowerCase()) ?? null)
+        : (receiver?.drawAccountId ?? null),
     };
   });
   return drawnPeopleOf(
@@ -380,6 +385,64 @@ export const drawnOnList = async (
     },
     draws,
   );
+};
+
+/**
+ * Wipes the link a person who left kept to their account (ticket 219): it
+ * only serves the right of the draw, so it goes with the Secret Santa it
+ * served: once every one of their years is over, or nothing was drawn.
+ * Run by the morning task.
+ * @param db - The database.
+ * @param today - Today (YYYY-MM-DD).
+ * @returns How many links were wiped.
+ */
+export const forgetDrawLinks = async (
+  db: Db,
+  today: string,
+): Promise<number> => {
+  const linked = await db
+    .select({ id: persons.id })
+    .from(persons)
+    .where(isNotNull(persons.drawAccountId));
+  if (linked.length === 0) return 0;
+  const ids = linked.map((row) => row.id);
+  const draws = (
+    await Promise.all(
+      Array.from({ length: Math.ceil(ids.length / 50) }, (_, at) =>
+        db
+          .select({
+            personId: participations.personId,
+            partyId: secretSantas.partyId,
+            yearId: secretSantas.yearId,
+            status: secretSantas.status,
+          })
+          .from(participations)
+          .innerJoin(
+            secretSantas,
+            eq(secretSantas.id, participations.secretSantaId),
+          )
+          .where(
+            inArray(participations.personId, ids.slice(at * 50, at * 50 + 50)),
+          ),
+      ),
+    )
+  ).flat();
+  const over = await yearsOver(db, draws, today);
+  const serving = new Set(
+    draws
+      .filter((draw) => draw.status !== 'preparing' && !over.has(draw.yearId))
+      .map((draw) => draw.personId),
+  );
+  const stale = ids.filter((id) => !serving.has(id));
+  await Promise.all(
+    Array.from({ length: Math.ceil(stale.length / 50) }, (_, at) =>
+      db
+        .update(persons)
+        .set({ drawAccountId: null })
+        .where(inArray(persons.id, stale.slice(at * 50, at * 50 + 50))),
+    ),
+  );
+  return stale.length;
 };
 
 /**

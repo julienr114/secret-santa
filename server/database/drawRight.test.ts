@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { testDb } from '../../tests/d1';
-import { drawnOnList, participationOver } from './anonymous';
+import { drawnOnList, forgetDrawLinks, participationOver } from './anonymous';
+import { leaveParty } from './parties';
+import { accounts, parties, persons } from './schema';
+import { eq } from 'drizzle-orm';
 import { findListByToken } from './lists';
 import { visitorDocument } from '#server/http/lists';
 import { encrypt, generateDataKey, importDataKey } from '#server/utils/crypto';
@@ -236,5 +239,81 @@ describe('the document of a list read by the draw', () => {
     const whole = await visitorDocument(db, found, null);
     expect(whole.viaDraw).toBe(false);
     expect(whole.people).toHaveLength(2);
+  });
+});
+
+describe('the one drawn who left the occasion (ticket 219, Q-096)', () => {
+  /** Inès leaves: no address, not active, the draw keeps her account. */
+  const left = (sqlite: ReturnType<typeof testDb>['sqlite']) =>
+    sqlite.exec(
+      "UPDATE persons SET email = NULL, active = 0, draw_account_id = 'ai' WHERE id = 'ines'",
+    );
+
+  it('keeps the right of the one who drew her, by the link the draw kept', async () => {
+    const { db, sqlite, key } = await setup();
+    // Without the link she could not be found any more.
+    sqlite.exec(
+      "UPDATE persons SET email = NULL, active = 0 WHERE id = 'ines'",
+    );
+    expect(await drawnOnList(db, list, link('pa'), key, TODAY)).toEqual([]);
+    sqlite.exec("UPDATE persons SET draw_account_id = 'ai' WHERE id = 'ines'");
+    expect(await drawnOnList(db, list, link('pa'), key, TODAY)).toEqual(['ai']);
+    expect(
+      await drawnOnList(db, list, address('zoe@x.fr'), key, TODAY),
+    ).toEqual(['al']);
+  });
+
+  it('is written by leaving the occasion itself, and the right holds for a list published elsewhere', async () => {
+    const { db, key } = await setup();
+    const [party] = await db.select().from(parties).where(eq(parties.id, 'p1'));
+    const [account] = await db
+      .select()
+      .from(accounts)
+      .where(eq(accounts.id, 'ai'));
+    const [me] = await db.select().from(persons).where(eq(persons.id, 'ines'));
+    await leaveParty(db, { party: party!, account: account!, me: me! }, NOW);
+    const [after] = await db
+      .select()
+      .from(persons)
+      .where(eq(persons.id, 'ines'));
+    expect(after).toMatchObject({
+      email: null,
+      active: false,
+      drawAccountId: 'ai',
+    });
+    // Her list left the occasion; published by its link, the draw reads it.
+    expect(
+      await drawnOnList(
+        db,
+        { id: 'l1', sharedAt: NOW },
+        link('pa'),
+        key,
+        TODAY,
+      ),
+    ).toEqual(['ai']);
+  });
+
+  it('ends with the Secret Santa, with or without the morning task', async () => {
+    const { db, sqlite, key } = await setup();
+    left(sqlite);
+    expect(await drawnOnList(db, list, link('pa'), key, '2027-01-09')).toEqual(
+      [],
+    );
+  });
+
+  it('is wiped by the morning task once every Secret Santa of the person is over, not before', async () => {
+    const { db, sqlite } = await setup();
+    left(sqlite);
+    // A participation of hers in the Secret Santa drawn: still serving.
+    expect(await forgetDrawLinks(db, '2027-01-08')).toBe(0);
+    const kept = () =>
+      sqlite
+        .prepare("SELECT draw_account_id AS a FROM persons WHERE id = 'ines'")
+        .get() as { a: string | null };
+    expect(kept().a).toBe('ai');
+    expect(await forgetDrawLinks(db, '2027-01-09')).toBe(1);
+    expect(kept().a).toBeNull();
+    // Nothing left to wipe.
+    expect(await forgetDrawLinks(db, '2027-01-09')).toBe(0);
   });
 });

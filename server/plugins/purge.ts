@@ -4,6 +4,7 @@ import {
   inactiveAccounts,
   markInactiveWarned,
 } from '#server/database/personalData';
+import { forgetDrawLinks } from '#server/database/anonymous';
 import { forgetModeration } from '#server/database/reports';
 import { appUrl, nowIso, secretsOf } from '#server/http/context';
 import { sendEmails } from '#server/http/email';
@@ -33,6 +34,9 @@ export default defineNitroPlugin((nitroApp) => {
       await forgetModeration(db, moderationKeptSince(now)).catch(
         () => undefined,
       );
+      // The link a person who left kept to their account, for the right of
+      // the draw, goes with the end of the Secret Santa (ticket 219).
+      await forgetDrawLinks(db, now.slice(0, 10)).catch(() => undefined);
       if (!secretsOf().resendApiKey) return;
       const due = await inactiveAccounts(
         db,

@@ -324,6 +324,11 @@ export const deleteAccount = async (
         avatarColor: null,
       })
       .where(personsOf(account.email)),
+    // The link of the draw goes with the account (ticket 219).
+    db
+      .update(persons)
+      .set({ drawAccountId: null })
+      .where(eq(persons.drawAccountId, me)),
     db.delete(partyOrganisers).where(eq(partyOrganisers.accountId, me)),
     db.delete(giftListHolders).where(eq(giftListHolders.accountId, me)),
     db.delete(giftClaims).where(eq(giftClaims.accountId, me)),

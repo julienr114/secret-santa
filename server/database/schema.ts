@@ -73,6 +73,10 @@ export const persons = sqliteTable(
     avatarEmoji: text('avatar_emoji'),
     avatarColor: text('avatar_color'),
     active: integer('active', { mode: 'boolean' }).notNull().default(true),
+    // Who left the event: the account they were, kept without their address
+    // for the one right of the draw (ticket 219), and wiped when the Secret
+    // Santa is over. Not a reference: it must outlive nothing.
+    drawAccountId: text('draw_account_id'),
     createdAt: text('created_at').notNull(),
   },
   (t) => [index('persons_party_idx').on(t.partyId)],

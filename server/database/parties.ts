@@ -476,7 +476,7 @@ export const leaveParty = async (
   await db.batch([
     db
       .update(persons)
-      .set({ email: null, active: false })
+      .set({ email: null, active: false, drawAccountId: account.id })
       .where(eq(persons.id, me.id)),
     db
       .delete(giftListParties)

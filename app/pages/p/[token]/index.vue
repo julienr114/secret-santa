@@ -69,6 +69,11 @@ const onReveal = () =>
     },
     onError: (error) => toast.failed(errorMessage(error)),
   });
+/** A touch on the envelope: the opening is played, even if the card came out at once before. */
+const onTouch = () => {
+  instant.value = false;
+  onReveal();
+};
 const onPutBack = () => {
   shown.value = false;
 };
@@ -467,7 +472,7 @@ const onClaim = () =>
           :open="out"
           :instant="instant || Boolean(drawn)"
           :busy="revealMutation.isPending.value"
-          @touch="onReveal"
+          @touch="onTouch"
           @opened="onOpened"
           @closed="onClosed"
         >

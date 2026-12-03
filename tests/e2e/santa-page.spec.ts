@@ -434,6 +434,12 @@ test('V3SantaOuverture and V3SantaRecto: touching the envelope opens it, the car
     'closed',
   );
   await expect(page.getByTestId('receiver')).toHaveCount(0);
+  // Opened again by a touch: the opening is played (the flap turns).
+  await page.getByRole('button', { name: 'Ouvrir mon enveloppe' }).click();
+  await expect(page.getByTestId('envelope')).toHaveAttribute(
+    'data-phase',
+    'opening',
+  );
   await context.close();
 });
 

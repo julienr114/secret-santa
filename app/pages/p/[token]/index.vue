@@ -110,6 +110,8 @@ const after = computed(() => {
 // when the page shows, nothing is secret from me any more. Someone who did
 // not look yet still has the envelope to touch.
 const mounted = ref(false);
+/** Back from a list with the card open: once; « Remettre » then closes it. */
+const fromList = ref(route.query.carte === '1');
 onMounted(() => {
   mounted.value = true;
 });
@@ -117,13 +119,14 @@ watch(
   () =>
     mounted.value &&
     // Back from the list of the one I give to (ticket 224): the card is open.
-    (after.value || route.query.carte === '1') &&
+    (after.value || fromList.value) &&
     Boolean(me.value?.revealed) &&
     me.value?.phase !== 'waiting' &&
     !opened.value &&
     !reveal.value,
   (go) => {
     if (!go) return;
+    fromList.value = false;
     instant.value = true;
     onReveal();
   },

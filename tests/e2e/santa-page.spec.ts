@@ -417,6 +417,23 @@ test('V3SantaOuverture and V3SantaRecto: touching the envelope opens it, the car
   );
   await expect(page.getByTestId('receiver')).toHaveCount(0);
   if (receiver !== 'Hugo') expect(await page.content()).not.toContain(receiver);
+
+  // Back from a list with the card open (?carte=1): it opens once, and
+  // « Remettre » closes it for good.
+  await open(page, state.tokens['Léa']!, '?carte=1');
+  await expect(page.getByTestId('receiver')).toHaveText(receiver);
+  await page.getByTestId('put-back').click();
+  await expect(page.getByTestId('envelope')).toHaveAttribute(
+    'data-phase',
+    'closed',
+    { timeout: 3000 },
+  );
+  await page.waitForTimeout(1500);
+  await expect(page.getByTestId('envelope')).toHaveAttribute(
+    'data-phase',
+    'closed',
+  );
+  await expect(page.getByTestId('receiver')).toHaveCount(0);
   await context.close();
 });
 

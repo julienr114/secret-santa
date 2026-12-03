@@ -118,7 +118,8 @@ onMounted(() => {
 watch(
   () =>
     mounted.value &&
-    after.value &&
+    // Back from the list of the one I give to (ticket 224): the card is open.
+    (after.value || route.query.carte === '1') &&
     Boolean(me.value?.revealed) &&
     me.value?.phase !== 'waiting' &&
     !opened.value &&

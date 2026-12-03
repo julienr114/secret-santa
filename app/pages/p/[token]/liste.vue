@@ -38,9 +38,10 @@ const openMine = async () => {
       { method: 'POST', body: {} },
     );
     // Made here: its visit opens on it (ticket 149).
-    await navigateTo(`/listes/${id}${created ? '?visite=secret' : ''}`, {
-      replace: true,
-    });
+    await navigateTo(
+      `/listes/${id}?retour=${back.value}${created ? '&visite=secret' : ''}`,
+      { replace: true },
+    );
   } catch (error) {
     failure.value = error;
     opening.value = false;
@@ -58,7 +59,9 @@ const findMine = async () => {
       reusable: { id: string }[];
     }>(`/api/p/${token.value}/list`);
     if (found.list) {
-      await navigateTo(`/listes/${found.list}`, { replace: true });
+      await navigateTo(`/listes/${found.list}?retour=${back.value}`, {
+        replace: true,
+      });
       return;
     }
     // A list held in another occasion could be taken up: the panel
@@ -113,7 +116,9 @@ const onFirstIdea = async () => {
       },
     );
     await refreshSession();
-    await navigateTo(`/listes/${id}?compte=1`, { replace: true });
+    await navigateTo(`/listes/${id}?compte=1&retour=${back.value}`, {
+      replace: true,
+    });
   } catch (error) {
     failure.value = error;
     writing.value = false;

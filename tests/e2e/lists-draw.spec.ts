@@ -160,7 +160,7 @@ test('a list made from my Secret Santa has me on it, first, and starts from last
   );
   // No list of this year where she figures: no question, a new list.
   const page = await open('Inès', `/p/${state.tokens['Inès']}/liste`);
-  await expect(page).toHaveURL(/\/listes\/[^/?]+(\?visite=\w+)?$/);
+  await expect(page).toHaveURL(/\/listes\/[^/?]+(\?[\w=&/-]+)?$/);
   await hydrated(page);
   state.inesList = page.url().split('?')[0]!.split('/listes/')[1] ?? '';
   // A new list is a draft, like any other: nobody sees it before « Publier ».
@@ -223,7 +223,7 @@ test('« Ma liste de cadeaux » opens the list I hold where I figure, in the eve
     await ok(await api.get(`/api/p/${state.tokens['Jules']}/list`)),
   ).toEqual({ list: id, reusable: [] });
   const page = await open('Jules', `/p/${state.tokens['Jules']}/liste`);
-  await expect(page).toHaveURL(new RegExp(`/listes/${id}$`));
+  await expect(page).toHaveURL(new RegExp(`/listes/${id}(\\?retour=[^&]+)?$`));
   await page.close();
   // The same one comes back from the Secret Santa, no second list.
   const again = await ok(

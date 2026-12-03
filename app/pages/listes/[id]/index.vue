@@ -56,7 +56,12 @@ const route = useRoute();
 const id = computed(() => String(route.params.id));
 // « Retour »: where the list was opened from, or the home
 // (docs/spec/v3/navigation.md).
-const back = useParent('/');
+// Opened from my Secret Santa (« Ce qui me ferait plaisir », ticket 224):
+// « Retour » leads to my page of it, even with nothing before in the history.
+const back = useParent(() => {
+  const from = route.query.retour;
+  return typeof from === 'string' && /^\/p\/[\w-]+$/.test(from) ? from : '/';
+});
 const { t, tk, locale } = useT();
 const query = useListQuery(id);
 const update = useUpdateListMutation(id);

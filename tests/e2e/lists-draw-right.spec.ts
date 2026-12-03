@@ -300,6 +300,17 @@ test('the screens without an account: « Se connecter » on top, no bar at the b
     await expect(page.locator('body')).not.toContainText(`Idée de ${other}`);
   }
   await expect(page.locator('body')).not.toContainText(/tu as tiré/i);
+  // « Retour » leads to my page of the Secret Santa, the card open, even with
+  // nothing before in the history (ticket 224): a new tab on the list.
+  const fresh = await context.newPage();
+  await fresh.goto(page.url());
+  await hydrated(fresh);
+  await fresh.getByRole('button', { name: 'Retour' }).click();
+  await expect(fresh).toHaveURL(
+    new RegExp(`/p/${state.tokens['Alice']}(\\?carte=1)?$`),
+  );
+  await expect(fresh.getByTestId('draw-card')).toBeVisible();
+  await fresh.close();
   // Touching a box asks for an account, and the list is still there.
   await page.getByTestId('idea-box').first().click();
   await expect(page).toHaveURL(/\/connexion\?cocher=.+&anonyme=1&p=/);

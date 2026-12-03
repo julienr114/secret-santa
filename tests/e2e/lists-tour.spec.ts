@@ -87,7 +87,7 @@ test('from a Secret Santa: five steps, once, and no note of the first line', asy
   const context = await login(browser, 'visite-secret@example.com');
   const page = await context.newPage();
   await page.goto(`/p/${state.token}/liste`);
-  await expect(page).toHaveURL(/\/listes\/[^/?]+\?visite=secret$/);
+  await expect(page).toHaveURL(/\/listes\/[^/?]+\?retour=[^&]+&visite=secret$/);
   await hydrated(page);
   const listUrl = page.url().split('?')[0];
   // No list before: no « Repartir d'une liste », five steps.

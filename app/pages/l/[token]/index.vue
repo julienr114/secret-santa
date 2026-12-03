@@ -152,7 +152,8 @@ const backTo = computed(() => {
   const path = doc.value?.draw?.path;
   if (!path)
     return loggedIn.value ? back.value : byLink.value ? '/' : undefined;
-  if (!whole.value) return path;
+  // My page again, the card open (ticket 224).
+  if (!whole.value) return `${path}?carte=1`;
   const { tout: _whole, ...rest } = route.query;
   const search = new URLSearchParams(
     Object.entries(rest).flatMap(([key, value]) =>

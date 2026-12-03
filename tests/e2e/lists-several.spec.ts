@@ -196,12 +196,12 @@ test('linked to his account, Hugo writes his own ideas, and only his', async () 
   // His section first, « Hugo (moi) », where he writes in place.
   const first = hugo.getByTestId('visitor-person').first();
   await expect(first.getByTestId('me-tag')).toHaveText('(moi)');
-  await first.getByPlaceholder('Une idée pour toi…').click();
+  await first.getByPlaceholder('Un cadeau pour toi…').click();
   await hugo.keyboard.type('Un bon couteau');
   await hugo.keyboard.press('Enter');
   await expect(first.getByTestId('idea-text')).toHaveText('Un bon couteau');
   await expect(
-    first.getByPlaceholder('Une autre idée pour toi…'),
+    first.getByPlaceholder('Un autre cadeau pour toi…'),
   ).toBeVisible();
   // Not for anyone else, and he does not see who gives what.
   const forLeo = await hugo.request.post(`/api/l/${state.token}/ideas`, {

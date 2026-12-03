@@ -165,7 +165,7 @@ test('published for the members, the list lets someone in by an address', async 
   await expect(
     page
       .getByTestId('news-line')
-      .filter({ hasText: 'Camille a partagé sa liste de cadeaux avec toi' }),
+      .filter({ hasText: 'Camille a publié sa liste de cadeaux pour toi' }),
   ).toHaveCount(1);
   await page.goto(`/l/${state.token}`);
   await hydrated(page);

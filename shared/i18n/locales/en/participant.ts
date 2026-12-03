@@ -41,7 +41,7 @@ export default {
     all: 'See the whole draw',
     allHint: 'Who gives to whom, for all the participants',
     allHintPast: 'Who gave to whom, for all the participants',
-    pageTitle: 'Who gives to whom',
+    pageTitle: 'The whole draw',
     pageBody:
       'The draw was revealed on {date}. All participants see this gift list.',
     listTitle: {

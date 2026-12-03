@@ -88,7 +88,7 @@ test('a list is written in its document, and published', async ({ page }) => {
 
   // Ideas: the return key goes on to the next line; an address pasted
   // becomes « lien ».
-  await leo.getByPlaceholder('Une idée pour Léo…').click();
+  await leo.getByPlaceholder('Un cadeau pour Léo…').click();
   await page.keyboard.type('Circuit de billes : https://exemple.fr/billes');
   await page.keyboard.press('Enter');
   await expect(leo.getByTestId('idea-text')).toHaveCount(1);
@@ -147,7 +147,7 @@ test('a list is written in its document, and published', async ({ page }) => {
   await elsewhere.click();
   // The erase key in a line with nothing in it: the empty line at the end
   // only goes up; an idea emptied goes, the caret on the line above.
-  await leo.getByPlaceholder('Une autre idée…').click();
+  await leo.getByPlaceholder('Un autre cadeau…').click();
   await page.keyboard.press('Backspace');
   await expect(leo.getByTestId('idea-field').first()).toHaveValue(
     'Vélo 16 pouces',
@@ -282,7 +282,7 @@ test('a list is written in its document, and published', async ({ page }) => {
   // Nobody is kept from their own ideas: one of « Moi » ticks and unticks
   // like the others (then goes, for what follows).
   const me = page.getByTestId('list-person').filter({ hasText: 'Camille' });
-  await me.getByPlaceholder('Une idée pour toi…').click();
+  await me.getByPlaceholder('Un cadeau pour toi…').click();
   await page.keyboard.type('Un bon couteau');
   await page.keyboard.press('Enter');
   await elsewhere.click();

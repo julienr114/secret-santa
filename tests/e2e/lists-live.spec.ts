@@ -107,7 +107,7 @@ test('what one writes or ticks arrives at the others by itself', async () => {
 
   // Hugo writes an idea: Camille sees it grow as he types, tinted, with
   // his name; the visitor sees nothing until it is saved.
-  await leo(hugo).getByPlaceholder('Une autre idée…').click();
+  await leo(hugo).getByPlaceholder('Un autre cadeau…').click();
   await hugo.keyboard.type('Un tél');
   const ghost = camille.getByTestId('line-ghost');
   await expect(ghost).toContainText('Un tél');
@@ -248,7 +248,7 @@ test('what one writes or ticks arrives at the others by itself', async () => {
   // Camille loses the network: what Hugo does meanwhile is not lost.
   // Back, her page reads the list again by itself, and is live again.
   await state.camille.setOffline(true);
-  await leo(hugo).getByPlaceholder('Une autre idée…').click();
+  await leo(hugo).getByPlaceholder('Un autre cadeau…').click();
   await hugo.keyboard.type('Pendant la coupure');
   await hugo.keyboard.press('Enter');
   await expect(leo(hugo).getByTestId('idea-text')).toHaveCount(3);
@@ -318,7 +318,7 @@ test('who figures on the list and writes by its link is live too', async ({
   await expect(papi.locator('body')).not.toContainText('en ce moment');
 
   // He writes an idea: Camille sees it grow, under his name, then saved.
-  await mine.getByPlaceholder('Une idée pour toi…').click();
+  await mine.getByPlaceholder('Un cadeau pour toi…').click();
   await papi.keyboard.type('Des bottes');
   const ghost = his.getByTestId('line-ghost');
   await expect(ghost).toContainText('Des bottes');

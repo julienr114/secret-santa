@@ -65,9 +65,9 @@ export default {
     offListNoticeAnonymous:
       'This gift is not a gift idea of your gift list: someone added it on their side, and only they can remove it.',
     offList: 'Not on the gift list: {text}',
-    anotherIdea: 'Another idea…',
-    ideaFor: 'An idea for {name}…',
-    ideaLabel: 'Idea for {name}',
+    anotherIdea: 'Another gift…',
+    ideaFor: 'A gift for {name}…',
+    ideaLabel: 'Gift for {name}',
     addSomeone: 'Add someone',
     severalTitle: 'A list for several?',
     severalHelp: 'The children, a couple: add them, each will have their part.',
@@ -269,7 +269,7 @@ export default {
     onePerson: 'A person',
     sorted:
       'The gift list will then be sorted by person. The gift ideas already written will go to the first one.',
-    firstIdea: 'An idea…',
+    firstIdea: 'A gift…',
     offListAction: 'I’m giving something else',
     forGiving: 'You give it',
     forGivingAnonymous: 'You give it anonymously',
@@ -357,10 +357,10 @@ export default {
   // « Inviter quelqu'un » to see a list (ticket 117, V3ListeInviter):
   // into its event, by it.
   sharedEmail: {
-    subject: '{by} shared their gift list “{title}” with you',
+    subject: '{by} published their gift list “{title}” for you',
     hello: 'Hello,',
     intro:
-      '{by} shared their gift list “{title}” with you. Tick what you give, and nobody will have the same gift idea.',
+      '{by} published their gift list “{title}” for you. Tick what you give, and nobody will have the same gift idea.',
     action: 'See the gift list:',
   },
   inviteEmail: {
@@ -551,8 +551,8 @@ export default {
     remove: 'Delete the line',
   },
   visitor: {
-    ideaForMe: 'An idea for you…',
-    anotherForMe: 'Another idea for you…',
+    ideaForMe: 'A gift for you…',
+    anotherForMe: 'Another gift for you…',
     holder: '{name}’s gift list',
     holderOn: '{date} · {name}’s gift list',
     occasionOn: '{occasion} · on {date}',

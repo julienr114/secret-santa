@@ -74,7 +74,7 @@ test('a pill of the empty document makes a list without people', async () => {
   await expect(part).toHaveCount(1);
   await expect(part.getByRole('heading')).toHaveCount(0);
   await expect(page.getByTestId('person-menu')).toHaveCount(0);
-  await part.getByPlaceholder('Une idée…').click();
+  await part.getByPlaceholder('Un cadeau…').click();
   await page.keyboard.type('Un week-end à la mer');
   await page.keyboard.press('Enter');
   await page.keyboard.type('Le robot pâtissier');
@@ -83,7 +83,7 @@ test('a pill of the empty document makes a list without people', async () => {
     'Un week-end à la mer',
     'Le robot pâtissier',
   ]);
-  await expect(part.getByPlaceholder('Une autre idée…')).toBeVisible();
+  await expect(part.getByPlaceholder('Un autre cadeau…')).toBeVisible();
 
   // Under it, one pill and what it would do; the pill to make the list
   // one is gone.

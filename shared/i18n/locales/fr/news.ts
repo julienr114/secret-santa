@@ -66,7 +66,7 @@ export default {
     all_viewed: 'Tout le monde a découvert son tirage',
     santa_added: '{name} t’ajoute au Secret Santa',
     game_open: 'Le jeu : à toi de jouer',
-    list_shared: '{name} a partagé sa liste de cadeaux avec toi',
+    list_shared: '{name} a publié sa liste de cadeaux pour toi',
     followed_ideas: {
       one: '{count} nouvelle idée de cadeau pour {name}',
       other: '{count} nouvelles idées de cadeaux pour {name}',

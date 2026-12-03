@@ -141,7 +141,7 @@ test('the page of the draw, open at once', async ({ page }) => {
   );
   // « Voir tout le tirage »: every pair, my line marked.
   await page.getByRole('link', { name: /Voir tout le tirage/ }).click();
-  await expect(heading(page)).toHaveText('Qui offre à qui');
+  await expect(heading(page)).toHaveText('Tout le tirage');
   const rows = page.getByTestId('all-pairs').locator('li');
   await expect(rows).toHaveCount(4);
   await expect(rows.filter({ hasText: '· toi' })).toHaveCount(1);

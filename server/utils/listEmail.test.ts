@@ -68,10 +68,10 @@ describe('the email of a list shared by an address', () => {
   it('says who shares which list, and what to do there, with the link alone', () => {
     const email = buildListSharedEmail(share, link, 'fr');
     expect(email.subject).toBe(
-      'Camille a partagé sa liste de cadeaux « Noël 2026 » avec toi',
+      'Camille a publié sa liste de cadeaux « Noël 2026 » pour toi',
     );
     expect(email.text).toContain(
-      'Camille a partagé avec toi sa liste de cadeaux « Noël 2026 ». Coche ce que tu offres, et personne n’aura la même idée de cadeau.',
+      'Camille a publié pour toi sa liste de cadeaux « Noël 2026 ». Coche ce que tu offres, et personne n’aura la même idée de cadeau.',
     );
     expect(email.text.split('\n')).toContain(link);
     expect(email.text).toContain('gratuite et sans publicité');

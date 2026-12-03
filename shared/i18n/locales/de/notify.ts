@@ -57,7 +57,7 @@ export default {
       joined: '{name} hat sich über den Link angemeldet',
       all_viewed: 'Alle haben ihre Auslosung gesehen',
       santa_added: '{name} hat dich zum Wichteln hinzugefügt',
-      list_shared: '{name} hat die eigene Wunschliste mit dir geteilt',
+      list_shared: '{name} hat die eigene Wunschliste für dich veröffentlicht',
       game_open: 'Du bist dran beim Spiel',
       followed_ideas: {
         one: '{count} neue Geschenkidee für {name}',

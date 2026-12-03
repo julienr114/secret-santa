@@ -60,7 +60,7 @@ export default {
         other: 'Die Wunschliste von {a}, {b} und {count} weiteren',
       },
     },
-    draft: 'Noch nicht geteilt',
+    draft: 'Noch nicht veröffentlicht',
     empty: 'Noch keine Geschenkideen',
     ideas: { one: '{count} Geschenkidee', other: '{count} Geschenkideen' },
     ticked: {

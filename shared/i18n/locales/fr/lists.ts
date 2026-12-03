@@ -70,9 +70,9 @@ export default {
     offListNoticeAnonymous:
       'Ce cadeau n’est pas une idée de cadeau de ta liste de cadeaux : quelqu’un l’a ajouté de son côté, et lui seul peut le retirer.',
     offList: 'Hors liste de cadeaux : {text}',
-    anotherIdea: 'Une autre idée…',
-    ideaFor: 'Une idée pour {name}…',
-    ideaLabel: 'Idée pour {name}',
+    anotherIdea: 'Un autre cadeau…',
+    ideaFor: 'Un cadeau pour {name}…',
+    ideaLabel: 'Cadeau pour {name}',
     addSomeone: 'Ajouter quelqu’un',
     severalTitle: 'Une liste pour plusieurs ?',
     severalHelp: 'Les enfants, un couple : ajoute-les, chacun aura sa partie.',
@@ -277,7 +277,7 @@ export default {
     onePerson: 'Une personne',
     sorted:
       'La liste de cadeaux sera alors rangée par personne. Les idées de cadeaux déjà écrites iront à la première.',
-    firstIdea: 'Une idée…',
+    firstIdea: 'Un cadeau…',
     offListAction: 'J’offre autre chose',
     forGiving: 'Tu l’offres',
     forGivingAnonymous: 'Tu l’offres en anonyme',
@@ -365,10 +365,10 @@ export default {
   // « Inviter quelqu'un » to see a list (ticket 117, V3ListeInviter):
   // into its event, by it.
   sharedEmail: {
-    subject: '{by} a partagé sa liste de cadeaux « {title} » avec toi',
+    subject: '{by} a publié sa liste de cadeaux « {title} » pour toi',
     hello: 'Bonjour,',
     intro:
-      '{by} a partagé avec toi sa liste de cadeaux « {title} ». Coche ce que tu offres, et personne n’aura la même idée de cadeau.',
+      '{by} a publié pour toi sa liste de cadeaux « {title} ». Coche ce que tu offres, et personne n’aura la même idée de cadeau.',
     action: 'Voir la liste de cadeaux :',
   },
   inviteEmail: {
@@ -563,8 +563,8 @@ export default {
     remove: 'Supprimer la ligne',
   },
   visitor: {
-    ideaForMe: 'Une idée pour toi…',
-    anotherForMe: 'Une autre idée pour toi…',
+    ideaForMe: 'Un cadeau pour toi…',
+    anotherForMe: 'Un autre cadeau pour toi…',
     holder: 'La liste de cadeaux de {name}',
     holderOn: '{date} · la liste de cadeaux de {name}',
     occasionOn: '{occasion} · le {date}',

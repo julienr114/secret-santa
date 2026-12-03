@@ -66,9 +66,9 @@ export default {
     offListNoticeAnonymous:
       'Dieses Geschenk ist keine Geschenkidee deiner Wunschliste: Jemand hat es selbst hinzugefügt, und nur diese Person kann es entfernen.',
     offList: 'Nicht auf der Wunschliste: {text}',
-    anotherIdea: 'Noch eine Idee…',
-    ideaFor: 'Eine Idee für {name}…',
-    ideaLabel: 'Idee für {name}',
+    anotherIdea: 'Noch ein Geschenk…',
+    ideaFor: 'Ein Geschenk für {name}…',
+    ideaLabel: 'Geschenk für {name}',
     addSomeone: 'Jemanden hinzufügen',
     severalTitle: 'Eine Liste für mehrere?',
     joined: '{name} steht auf der Liste. Sie heißt jetzt „{title}“.',
@@ -273,7 +273,7 @@ export default {
     onePerson: 'Eine Person',
     sorted:
       'Die Wunschliste wird dann nach Personen geordnet. Die schon geschriebenen Geschenkideen gehen an die erste.',
-    firstIdea: 'Eine Idee…',
+    firstIdea: 'Ein Geschenk…',
     offListAction: 'Ich schenke etwas anderes',
     forGiving: 'Du schenkst es',
     forGivingAnonymous: 'Du schenkst es anonym',
@@ -364,10 +364,10 @@ export default {
   // « Inviter quelqu'un » to see a list (ticket 117, V3ListeInviter):
   // into its event, by it.
   sharedEmail: {
-    subject: '{by} hat die Wunschliste „{title}“ mit dir geteilt',
+    subject: '{by} hat die Wunschliste „{title}“ für dich veröffentlicht',
     hello: 'Hallo,',
     intro:
-      '{by} hat die Wunschliste „{title}“ mit dir geteilt. Hake an, was du schenkst, dann hat niemand dieselbe Geschenkidee.',
+      '{by} hat die Wunschliste „{title}“ für dich veröffentlicht. Hake an, was du schenkst, dann hat niemand dieselbe Geschenkidee.',
     action: 'Zur Wunschliste:',
   },
   inviteEmail: {
@@ -563,8 +563,8 @@ export default {
     remove: 'Zeile löschen',
   },
   visitor: {
-    ideaForMe: 'Eine Idee für dich…',
-    anotherForMe: 'Noch eine Idee für dich…',
+    ideaForMe: 'Ein Geschenk für dich…',
+    anotherForMe: 'Noch ein Geschenk für dich…',
     holder: 'Die Wunschliste von {name}',
     holderOn: '{date} · die Wunschliste von {name}',
     occasionOn: '{occasion} · am {date}',

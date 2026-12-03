@@ -78,7 +78,7 @@ test('a line written shows at its place before the server answers', async ({
   await page.goto(`/listes/${state.listId}`);
   await hydrated(page);
   const held = await hold(page, 'POST');
-  await page.getByPlaceholder('Une autre idée…').click();
+  await page.getByPlaceholder('Un autre cadeau…').click();
   await page.keyboard.type('Un livre');
   await page.keyboard.press('Enter');
   await expect.poll(held.count).toBe(1);
@@ -95,7 +95,7 @@ test('a line just written moves before the server named it', async ({
   await page.goto(`/listes/${state.listId}`);
   await hydrated(page);
   const held = await hold(page, 'POST');
-  await page.getByPlaceholder('Une autre idée…').click();
+  await page.getByPlaceholder('Un autre cadeau…').click();
   await page.keyboard.type('Des crayons');
   await page.keyboard.press('Enter');
   await expect.poll(held.count).toBe(1);

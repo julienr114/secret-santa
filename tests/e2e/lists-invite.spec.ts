@@ -177,7 +177,7 @@ test('invited by his pill, Hugo accepts with his account and helps write', async
   await hydrated(hugo);
   // He writes everywhere.
   const leo = hugo.getByTestId('list-person').filter({ hasText: 'Léo' });
-  await leo.getByPlaceholder('Une idée pour Léo…').click();
+  await leo.getByPlaceholder('Un cadeau pour Léo…').click();
   await hugo.keyboard.type('Un cerf-volant');
   await hugo.keyboard.press('Enter');
   await expect(leo.getByTestId('idea-text')).toHaveText('Un cerf-volant');

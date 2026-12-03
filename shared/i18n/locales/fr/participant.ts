@@ -40,7 +40,7 @@ export default {
     all: 'Voir tout le tirage',
     allHint: 'Qui offre à qui, pour tous les participants',
     allHintPast: 'Qui a offert à qui, pour tous les participants',
-    pageTitle: 'Qui offre à qui',
+    pageTitle: 'Tout le tirage',
     pageBody:
       'Le tirage a été dévoilé le {date}. Tous les participants voient cette liste de cadeaux.',
     listTitle: {

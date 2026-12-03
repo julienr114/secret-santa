@@ -25,6 +25,6 @@ export default {
   coffeeButton: 'M’offrir un café',
   coffeeNote:
     'Le paiement se fait sur un autre site. Rien n’est demandé dans l’application.',
-  write: 'Une idée, un souci ? {link}',
+  write: 'Une suggestion, un souci ? {link}',
   writeLink: 'Écris-moi',
 };

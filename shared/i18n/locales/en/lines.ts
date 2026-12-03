@@ -60,7 +60,7 @@ export default {
         other: 'The gift list of {a}, {b} and {count} others',
       },
     },
-    draft: 'Not shared yet',
+    draft: 'Not published yet',
     empty: 'No gift ideas yet',
     ideas: { one: '{count} gift idea', other: '{count} gift ideas' },
     ticked: { one: '{count} gift ticked', other: '{count} gifts ticked' },

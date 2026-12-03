@@ -62,7 +62,7 @@ export default {
     all_viewed: 'Everyone has found out who they drew',
     santa_added: '{name} added you to the Secret Santa',
     game_open: 'The game: your turn',
-    list_shared: '{name} shared their gift list with you',
+    list_shared: '{name} published their gift list for you',
     followed_ideas: {
       one: '{count} new gift idea for {name}',
       other: '{count} new gift ideas for {name}',

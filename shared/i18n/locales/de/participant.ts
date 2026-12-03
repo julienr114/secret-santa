@@ -42,7 +42,7 @@ export default {
     all: 'Die ganze Auslosung ansehen',
     allHint: 'Wer wen beschenkt, für alle Teilnehmenden',
     allHintPast: 'Wer wen beschenkt hat, für alle Teilnehmenden',
-    pageTitle: 'Wer beschenkt wen',
+    pageTitle: 'Die ganze Auslosung',
     pageBody:
       'Die Auslosung wurde am {date} aufgedeckt. Alle Teilnehmenden sehen diese Wunschliste.',
     listTitle: {

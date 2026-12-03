@@ -55,7 +55,7 @@ export default {
       joined: '{name} signed up with the link',
       all_viewed: 'everyone has seen their draw',
       santa_added: '{name} added you to the Secret Santa',
-      list_shared: '{name} shared their gift list with you',
+      list_shared: '{name} published their gift list for you',
       game_open: 'your turn to play',
       followed_ideas: {
         one: '{count} new gift idea for {name}',

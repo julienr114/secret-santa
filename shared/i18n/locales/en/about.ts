@@ -22,6 +22,6 @@ export default {
     'The app shows no ads. A coffee pays for the domain name and, if it grows, the hosting.',
   coffeeButton: 'Buy me a coffee',
   coffeeNote: 'You pay on another site. Nothing is asked of you in the app.',
-  write: 'An idea, a problem? {link}',
+  write: 'A suggestion, a problem? {link}',
   writeLink: 'Write to me',
 } satisfies Dict<typeof fr>;

@@ -24,6 +24,6 @@ export default {
   coffeeButton: 'Spendier mir einen Kaffee',
   coffeeNote:
     'Bezahlt wird auf einer anderen Seite. In der App wird nichts verlangt.',
-  write: 'Eine Idee, ein Problem? {link}',
+  write: 'Ein Vorschlag, ein Problem? {link}',
   writeLink: 'Schreib mir',
 } satisfies Dict<typeof fr>;

@@ -12,9 +12,11 @@ import { formatShortDay } from '~/utils/labels';
 // tickets 205 and 213): an occasion, or Christmas of a year for all its
 // occasions, with what I have to do in it. No tinted panel: a small label in
 // capitals by type, the title on the left and the countdown on the right,
-// then its elements on the ground of the page, 14 px apart. « Qui veut quoi ? »
-// comes first, just under the title (ticket 209), then the cards of its
-// Secret Santa, what I organise, my gift list. After the date, only the
+// then its elements on the ground of the page, 14 px apart. The cards of its
+// Secret Santa, each with its « Qui veut quoi ? » (ticket 217: my gift list
+// first, then those of its members); without a Secret Santa, « Qui veut quoi ? »
+// comes first, just under the title, on the ground; then what I organise, my
+// gift list where it has no carousel. After the date, only the
 // palmarès in white tiles with confetti and « Revoir Noël 2026 » (Q-009).
 const props = defineProps<{
   panel: Extract<HomePanel<HomeParty>, { kind: 'panel' }>;
@@ -127,23 +129,13 @@ const members = (party: HomeParty) =>
       </NuxtLink>
     </template>
     <template v-else>
-      <div v-if="body.heads.length > 0" class="mb-1" data-testid="home-heads">
-        <h3
-          class="mx-1 mb-3 text-xs font-bold tracking-[0.04em] text-toned uppercase"
-        >
-          {{ t('home.heads.title') }}
-        </h3>
-        <UiCarousel :label="t('home.heads.title')">
-          <HomeHead v-for="head in body.heads" :key="head.id" :head="head" />
-        </UiCarousel>
-      </div>
+      <HomeWho v-if="body.ground" :who="body.ground" :in-card="false" />
       <HomeSantaCard
         v-for="card in body.cards"
         :key="card.santa.id"
         :party="card.party"
         :santa="card.santa"
-        :mine="card.mine"
-        :write="card.write"
+        :who="card.who"
       />
       <UiToneTile
         v-for="party in body.organised"

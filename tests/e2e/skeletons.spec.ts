@@ -49,7 +49,7 @@ test('the home and an event show their skeleton, then their content in its place
   await page.getByRole('link', { name: 'Accueil' }).click();
   const skeleton = page.locator('main > [aria-busy="true"]');
   await expect(skeleton).toBeVisible();
-  await expect(skeleton.locator('section')).toHaveCount(3);
+  await expect(skeleton.locator('section')).toHaveCount(2);
   const skeletonTop = await topOf(page, 'main > [aria-busy="true"]');
   const bannerTop = await topOf(page, 'header');
   home();

@@ -53,6 +53,10 @@ export type HomeMine = {
   icon: { emoji: string; color: string };
   /** « Modifier », « Publier » (a draft) or « Écrire » (no gift yet). */
   verb: MineVerb;
+  /** Nobody sees it yet (ticket 217: its element is dashed and grey). */
+  draft: boolean;
+  /** How many gifts it holds. */
+  ideas: number;
   line: LineText;
 };
 
@@ -403,6 +407,8 @@ export const loadHome = async (
                     : `/listes/${mineHere.id}`,
                 icon: { emoji: mineHere.iconEmoji, color: mineHere.iconColor },
                 verb,
+                draft: mineLine?.facts.draft ?? false,
+                ideas: mineLine?.facts.ideas ?? 0,
                 line: mineLine
                   ? mineHomeLine(mineLine.facts)
                   : { parts: [], dot: false },

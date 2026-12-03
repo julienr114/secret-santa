@@ -9,10 +9,12 @@ import {
 import { addPeople, apiLogin, hydrated } from './helpers';
 
 // « Publier ma liste de cadeaux » on the home, in a Secret Santa before the
-// draw: with a draft of mine for the occasion and a published list held in
-// another occasion (so one I could take up), the verb leads to the list and
-// opens its « Publier » panel; it never opens the panel for taking up a
-// list (that one is for « Écrire ma liste de cadeaux »).
+// draw (ticket 217): with a draft of mine for the occasion, with a gift, and a
+// published list held in another occasion (so one I could take up), the tile
+// under « Qui veut quoi ? » (« Personne ne voit ta liste ») leads to the list
+// and opens its « Publier » panel; it never opens the panel for taking up a
+// list (that one is for « Écrire ma liste de cadeaux »). The draft element of
+// the carousel opens the list alone, without the panel.
 test.describe.configure({ mode: 'serial' });
 
 const YEAR = new Date().getFullYear() + 1;
@@ -192,6 +194,7 @@ test.beforeAll(async ({ playwright, baseURL, browser }) => {
     'Mon brouillon',
     ['moi'],
     true,
+    'Un livre',
   );
 });
 
@@ -202,14 +205,29 @@ test.afterAll(async () => {
   );
 });
 
-test('the verb « Publier » of a draft leads to the list and opens its panel, not the panel for taking up a list', async () => {
+test('my draft in the carousel opens the list alone, nothing opens by itself', async () => {
   const page = await open('Hugo', '/');
   const card = page
     .getByTestId('home-santa')
     .filter({ hasText: 'Famille Publication' });
   const mine = card.getByTestId('home-mine');
-  await expect(mine).toContainText('Publier ma liste de cadeaux');
+  await expect(mine).toContainText('Brouillon');
   await mine.click();
+  await expect(page).toHaveURL(new RegExp(`/listes/${state.lists.draft}$`));
+  await hydrated(page);
+  await expect(page.getByRole('dialog', { name: /^Publier/ })).toHaveCount(0);
+  await page.close();
+});
+
+test('the tile « Publier ma liste de cadeaux » of a draft leads to the list and opens its panel, not the panel for taking up a list', async () => {
+  const page = await open('Hugo', '/');
+  const card = page
+    .getByTestId('home-santa')
+    .filter({ hasText: 'Famille Publication' });
+  const tile = card.getByTestId('home-publish');
+  await expect(tile).toContainText('Personne ne voit ta liste');
+  await expect(tile).toContainText('Publier ma liste de cadeaux');
+  await tile.click();
   await expect(page).toHaveURL(new RegExp(`/listes/${state.lists.draft}`));
   await hydrated(page);
   // The address forgets the request: back or reload does not reopen it.

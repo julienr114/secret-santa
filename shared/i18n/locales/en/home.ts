@@ -53,8 +53,15 @@ export default {
     publish: 'Publish my gift list',
     write: 'Write my gift list',
   },
+  /** Ticket 217: the tile under « Who wants what? » while my list is a draft. */
+  hidden: 'Nobody can see your list',
   heads: {
     title: 'Who wants what?',
+    mine: 'My list',
+    mineLabel: 'My gift list',
+    mineDraftLabel: 'My gift list, as a draft: nobody can see it',
+    toWrite: 'To write',
+    draft: 'Draft',
     empty: 'Still empty',
     offered: { one: '{count} planned', other: '{count} planned' },
     gifts: { one: '{count} gift', other: '{count} gifts' },

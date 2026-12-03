@@ -56,8 +56,15 @@ export default {
     publish: 'Publier ma liste de cadeaux',
     write: 'Écrire ma liste de cadeaux',
   },
+  /** Ticket 217: the tile under « Qui veut quoi ? » while my list is a draft. */
+  hidden: 'Personne ne voit ta liste',
   heads: {
     title: 'Qui veut quoi ?',
+    mine: 'Ma liste',
+    mineLabel: 'Ma liste de cadeaux',
+    mineDraftLabel: 'Ma liste de cadeaux, en brouillon : personne ne la voit',
+    toWrite: 'À écrire',
+    draft: 'Brouillon',
     empty: 'Encore vide',
     offered: { one: '{count} prévu', other: '{count} prévus' },
     gifts: { one: '{count} cadeau', other: '{count} cadeaux' },

@@ -288,38 +288,58 @@ export type PartyLike = {
   others: readonly (HeadOrder & { id: string })[];
 };
 
+/**
+ * My list at the head of « Qui veut quoi ? » (ticket 217): the list I hold in
+ * the occasion, or the offer to write it (a list is born in one occasion).
+ */
+export type MeEntry<P extends PartyLike> =
+  | { kind: 'mine'; party: P; mine: NonNullable<P['mine']> }
+  | { kind: 'write'; party: P };
+
+/** « Qui veut quoi ? »: my list first, then the lists of the others. */
+export type WhoWants<P extends PartyLike> = {
+  me: MeEntry<P> | null;
+  heads: P['others'][number][];
+};
+
 /** What a panel holds, in its order. */
 export type SectionBody<P extends PartyLike> = {
-  /** A card per Secret Santa; my list goes in the first of its occasion. */
+  /**
+   * A card per Secret Santa; its occasion's « Qui veut quoi ? » is in the
+   * first one (my list, then the lists of the occasion), once.
+   */
   cards: {
     party: P;
     santa: P['secretSantas'][number];
-    mine: NonNullable<P['mine']> | null;
-    /** « Écrire ma liste de cadeaux » of its occasion, in the card. */
-    write: boolean;
+    who: WhoWants<P> | null;
   }[];
+  /**
+   * « Qui veut quoi ? » of the occasions without a Secret Santa, at the top
+   * of the panel on the ground; null when there is nothing to carry.
+   */
+  ground: WhoWants<P> | null;
   /** An occasion I organise without a Secret Santa: a yellow box. */
   organised: P[];
-  /** My list of an occasion without a card for it: a violet box. */
+  /** My list of an occasion without a carousel for it: a violet box. */
   boxes: { party: P; mine: NonNullable<P['mine']> }[];
   /** « Écrire ma liste de cadeaux » or « Reprendre … », in a violet box. */
   writes: P[];
   /** « Préparer Noël 2027 », for the organiser of the occasion. */
   prepares: P[];
-  /** The lists of the others, ordered, once each. */
-  heads: P['others'][number][];
   /** The only list of the panel, shown in a card instead of the heads. */
   single: P['others'][number] | null;
 };
 
 /**
- * What a panel of the home holds: the cards of its Secret Santa, the
- * boxes, the heads. My list is shown once whatever the occasions it is
- * in, in the card of the first occasion that has one, else in a box; a
- * panel with a single list of someone else and nothing else shows it in a
- * card. « Écrire ma liste de cadeaux » is offered once in each occasion
- * where I hold none, in the card of its first Secret Santa I take part in,
- * else in a box.
+ * What a panel of the home holds: the cards of its Secret Santa, each with
+ * its « Qui veut quoi ? », the boxes, the carousel of the occasions without
+ * a Secret Santa. My list is shown once whatever the occasions it is in,
+ * first in the carousel of its occasion; each occasion where I hold none
+ * offers once to write it (ticket 201), in the same place. The lists of the
+ * others are shown once in the whole panel, in the carousel of the first
+ * occasion that has them. An occasion without a Secret Santa where there is
+ * only my list keeps its box, where there is only the list of one other, its
+ * card.
  * @param parties - The occasions of the panel, by date.
  * @returns The body.
  */
@@ -327,62 +347,86 @@ export const sectionBody = <P extends PartyLike>(
   parties: readonly P[],
 ): SectionBody<P> => {
   const placed = new Set<string>();
-  const place = (party: P) => {
+  const shown = new Set<string>();
+  /** My list of an occasion, once; else the offer to write it. */
+  const meOf = (party: P): MeEntry<P> | null => {
     const mine = party.mine;
-    if (!mine || placed.has(mine.id)) return null;
+    if (!mine) return { kind: 'write', party };
+    if (placed.has(mine.id)) return null;
     placed.add(mine.id);
-    return mine as NonNullable<P['mine']>;
+    return { kind: 'mine', party, mine: mine as NonNullable<P['mine']> };
   };
-  const withCard = parties.filter((party) => party.secretSantas.length > 0);
-  const cards = withCard.flatMap((party) =>
-    party.secretSantas.map((santa, index) => ({
-      party,
-      santa,
-      mine: index === 0 ? place(party) : null,
-    })),
-  );
-  const boxes = parties.flatMap((party) => {
-    const mine = party.secretSantas.length === 0 ? place(party) : null;
-    return mine ? [{ party, mine }] : [];
+  /** The lists of others of some occasions, ordered, not yet shown. */
+  const headsOf = (ofParties: readonly P[]) =>
+    (
+      orderHeads(
+        uniqueById(ofParties.flatMap((party) => party.others)),
+      ) as P['others'][number][]
+    ).filter((head) => {
+      if (shown.has(head.id)) return false;
+      shown.add(head.id);
+      return true;
+    });
+  const cards = parties
+    .filter((party) => party.secretSantas.length > 0)
+    .flatMap((party) =>
+      party.secretSantas.map((santa, index) => {
+        if (index > 0) return { party, santa, who: null };
+        const me = meOf(party);
+        const heads = headsOf([party]);
+        return {
+          party,
+          santa,
+          who: me || heads.length > 0 ? { me, heads } : null,
+        };
+      }),
+    );
+  const bare = parties.filter((party) => party.secretSantas.length === 0);
+  const bareHeads = headsOf(bare);
+  const entries = bare.flatMap((party) => {
+    const entry = meOf(party);
+    return entry ? [entry] : [];
   });
-  const organised = parties.filter(
-    (party) => party.organises && party.secretSantas.length === 0,
-  );
-  const heads = orderHeads(
-    uniqueById(parties.flatMap((party) => party.others)),
-  ) as P['others'][number][];
+  const organised = bare.filter((party) => party.organises);
   const prepares = parties.filter((party) => party.prepare !== null);
-  const [only] = heads;
+  const [only] = bareHeads;
   const single =
-    heads.length === 1 &&
+    bareHeads.length === 1 &&
     only &&
     cards.length === 0 &&
     organised.length === 0 &&
-    boxes.length === 0 &&
+    !entries.some((entry) => entry.kind === 'mine') &&
     prepares.length === 0 &&
     parties.every((party) => party.resume === null)
       ? only
       : null;
-  // A list lives in one occasion: each occasion where I hold none asks me
-  // to write it, whatever I hold in the others (ticket 201).
-  const asking = (party: P) => party.mine === null;
-  const cardFor = (party: P) =>
-    cards.find((card) => card.party === party && card.santa.mine !== null);
-  const writes = single
-    ? []
-    : parties.filter((party) => asking(party) && !cardFor(party));
-  const cardsAsking = cards.map((card) => ({
-    ...card,
-    write: asking(card.party) && cardFor(card.party) === card,
-  }));
+  if (single) {
+    return {
+      cards,
+      ground: null,
+      organised,
+      boxes: [],
+      writes: [],
+      prepares,
+      single,
+    };
+  }
+  // With the lists of others, my entry of the first occasion heads them;
+  // alone, it keeps its box.
+  const carried = bareHeads.length > 0 ? (entries[0] ?? null) : null;
+  const rest = carried ? entries.slice(1) : entries;
   return {
-    cards: cardsAsking,
+    cards,
+    ground: bareHeads.length > 0 ? { me: carried, heads: bareHeads } : null,
     organised,
-    boxes,
-    writes,
+    boxes: rest.flatMap((entry) =>
+      entry.kind === 'mine' ? [{ party: entry.party, mine: entry.mine }] : [],
+    ),
+    writes: rest.flatMap((entry) =>
+      entry.kind === 'write' ? [entry.party] : [],
+    ),
     prepares,
-    heads: single ? [] : heads,
-    single,
+    single: null,
   };
 };
 

@@ -50,8 +50,8 @@ withDefaults(
 );
 /** Tailwind class of each room between the pieces. */
 const GAPS = { sm: 'gap-3.5', md: 'gap-4.5', lg: 'gap-6' };
-/** The event cards of the home, by their number of lines. */
-const PARTIES = [1, 2, 3].map((count) => skeletonLines(count));
+/** The occasions of the home skeleton: two boxes, then a Secret Santa. */
+const HOME_OCCASIONS = [0, 1];
 /** The sections of an event: the width of their title, their lines. */
 const SECTIONS = [
   { title: '34%', lines: skeletonLines(1) },
@@ -138,22 +138,84 @@ const shown = useBusy(() => true);
         </span>
         <USkeleton class="h-4 w-[36%] rounded-full bg-skeleton-soft" />
       </div>
-      <div v-else-if="part === 'parties'" class="contents">
+      <!-- The home (V3ChargementAccueil, tickets 213 and 217): per occasion its
+           label, its title and its countdown; the first with two boxes, the
+           second with the card of a Secret Santa (two half tiles, then
+           « Qui veut quoi ? »: my list a square, the others round) and a box.
+           48 px between two occasions. -->
+      <div
+        v-else-if="part === 'parties'"
+        class="mt-6 flex flex-col gap-12"
+        aria-hidden="true"
+      >
         <section
-          v-for="(lines, card) in PARTIES"
-          :key="card"
-          class="overflow-hidden rounded-[28px] bg-default"
-          :class="EDGE"
+          v-for="occasion in HOME_OCCASIONS"
+          :key="occasion"
+          class="flex flex-col gap-3.5"
         >
-          <div class="flex min-h-14 items-center gap-2.5 px-4 py-2.5">
-            <USkeleton class="size-8 shrink-0 rounded-[9px] bg-skeleton-soft" />
-            <USkeleton class="h-4.5 w-[48%] rounded-full bg-skeleton-soft" />
-            <span class="grow" />
-            <USkeleton class="h-3 w-12 rounded-full bg-skeleton-soft" />
+          <div class="flex flex-col gap-1.5 px-1">
+            <USkeleton class="h-[11px] w-[26%] rounded-full bg-skeleton" />
+            <div class="flex items-center justify-between">
+              <USkeleton class="h-[22px] w-[48%] rounded-full bg-skeleton" />
+              <USkeleton class="h-[13px] w-[22%] rounded-full bg-skeleton" />
+            </div>
           </div>
-          <ul class="divide-y divide-default border-t border-default">
-            <UiSkeletonLines :lines="lines" />
-          </ul>
+          <div
+            v-if="occasion === 1"
+            class="flex flex-col gap-2.5 rounded-[28px] bg-default px-3.5 pt-4.5 pb-3.5"
+            :class="EDGE"
+          >
+            <div class="flex flex-col gap-1.5 px-1 pb-1.5">
+              <USkeleton class="h-2.5 w-[28%] rounded-lg bg-skeleton-soft" />
+              <USkeleton class="h-4 w-[52%] rounded-full bg-skeleton-soft" />
+            </div>
+            <div class="flex gap-2.5">
+              <div
+                v-for="tile in 2"
+                :key="tile"
+                class="flex flex-1 flex-col gap-3.5 rounded-[28px] bg-tile p-3"
+              >
+                <USkeleton class="size-9 rounded-3xl bg-skeleton-soft" />
+                <span class="flex flex-col gap-1.5">
+                  <USkeleton
+                    class="h-3.5 w-[70%] rounded-full bg-skeleton-soft"
+                  />
+                  <USkeleton
+                    class="h-[11px] w-1/2 rounded-full bg-skeleton-soft"
+                  />
+                </span>
+              </div>
+            </div>
+            <div
+              class="mt-1.5 flex flex-col gap-2.5 border-t border-home-rule pt-3.5"
+            >
+              <USkeleton class="h-2.5 w-[30%] rounded-lg bg-skeleton-soft" />
+              <div class="flex gap-[18px]">
+                <USkeleton class="size-13 rounded-[15px] bg-skeleton-soft" />
+                <USkeleton
+                  v-for="head in 3"
+                  :key="head"
+                  class="size-13 rounded-full bg-skeleton-soft"
+                />
+              </div>
+            </div>
+          </div>
+          <div
+            v-for="box in occasion === 0 ? 2 : 1"
+            :key="box"
+            class="flex items-center gap-3 rounded-[28px] bg-default p-3.5"
+            :class="EDGE"
+          >
+            <USkeleton class="size-10 shrink-0 rounded-full bg-skeleton-soft" />
+            <span class="flex grow flex-col gap-1.5">
+              <USkeleton
+                class="h-[15px] w-[62%] rounded-full bg-skeleton-soft"
+              />
+              <USkeleton
+                class="h-[11px] w-[40%] rounded-full bg-skeleton-soft"
+              />
+            </span>
+          </div>
         </section>
       </div>
       <div v-else-if="part === 'sections'" class="contents">

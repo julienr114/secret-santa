@@ -261,6 +261,14 @@
   --color-ink-honey: #8a6100;
   --color-ink-lilac: var(--color-lilac-800);
   --color-ink-palmares: #14936d;
+  /* « Qui veut quoi ? » (ticket 217): the thin rule above it in a card; the
+     dashes of my list not written yet (peach) and in draft (grey); the ring
+     of the eye crossed out, on a tile and on an element. */
+  --color-home-rule: #f1e4da;
+  --color-dash-write: #d8b6a8;
+  --color-dash-draft: #8c8681;
+  --color-ring-hidden: #f5b8a5;
+  --color-ring-eye: #d6d3d1;
 }
 
 /* The room the bottom bar takes at the bottom of a screen:

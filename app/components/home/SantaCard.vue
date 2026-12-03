@@ -1,41 +1,32 @@
 <script setup lang="ts">
-import type {
-  HomeMine,
-  HomeParty,
-  HomeSanta,
-} from '#server/database/homeParties';
+import type { HomeParty, HomeSanta } from '#server/database/homeParties';
 import {
   gameClosing,
   launchOf,
   santaTiles,
   tileRows,
   type SantaTile,
+  type WhoWants,
 } from '#shared/utils/homeSections';
 import { shortDay } from '#shared/utils/dates';
 import { daysBetween } from '#shared/utils/homeParties';
 import { formatShortDay } from '~/utils/labels';
-import {
-  useDrawListMutation,
-  useDrawListQuery,
-} from '~/composables/queries/useReuse';
 
 // A Secret Santa on the home (docs/spec/v3/accueil-et-creation.md, « Un
 // Secret Santa », ticket 205): a white card, « SECRET SANTA », the name of
 // its occasion and its date; under it pale pink tiles with an emoji on a
 // round (my draw ✉️, the game 🕵️, what I organise 📣), two a row at most;
 // for its organiser, before the draw, « Lancer le tirage » 🎲 on the yellow
-// round of « Organiser » (the same rights); then my gift list for this
-// occasion, headed by its verb (« Modifier », « Publier », « Écrire »).
-// Never whom I draw: only whether I did.
+// round of « Organiser » (the same rights); then, after a thin rule, « Qui
+// veut quoi ? » (ticket 217): my gift list of this occasion first, then the
+// lists of its members, as a carousel. Never whom I draw: only whether I did.
 const props = defineProps<{
   party: HomeParty;
   santa: HomeSanta;
-  mine: HomeMine | null;
-  /** « Écrire ma liste de cadeaux », the one of its occasion, where I hold none. */
-  write: boolean;
+  /** « Qui veut quoi ? » of its occasion, in its first card only. */
+  who: WhoWants<HomeParty> | null;
 }>();
 const { t, tk, locale } = useT();
-const words = useLineText();
 // The day the game ends is read in the zone of the browser.
 const mounted = ref(false);
 onMounted(() => {
@@ -72,44 +63,6 @@ const textOf = (tile: SantaTile, long: boolean): string | null => {
     : tk(piece.key, { date: shortDay(piece.day, locale.value) });
 };
 const dotOf = (tile: SantaTile) => (tile.dot ? t('lines.dot') : undefined);
-/** My personal link, when I take part. */
-const token = computed(() => props.santa.mine?.to.split('/p/')[1] ?? '');
-/** « Écrire ma liste de cadeaux » asks first what could be taken up. */
-const asking = computed(
-  () => props.write && !props.party.resume && token.value !== '',
-);
-const drawList = useDrawListQuery(token, asking);
-const reusable = computed(() => drawList.data.value?.reusable ?? []);
-const choosing = ref(false);
-const makeList = useDrawListMutation(token);
-const toast = useMessages();
-const errorMessage = useErrorMessage();
-const openList = (made: { id: string; created: boolean }) =>
-  navigateTo(`/listes/${made.id}${made.created ? '?visite=secret' : ''}`);
-const run = (body: { from?: string }) =>
-  makeList.mutate(body, {
-    onSuccess: openList,
-    onError: (error) => toast.failed(errorMessage(error)),
-  });
-/**
- * « Écrire ma liste de cadeaux »: what I hold elsewhere opens in place, in
- * the panel « Quelle liste de cadeaux ? » over the home; with nothing to
- * take up, the draw's own page makes the list.
- */
-const writeTo = computed(() =>
-  props.party.resume
-    ? `/listes/nouvelle?pour=${props.party.slug}&reprendre=${props.party.resume}`
-    : reusable.value.length > 0 || !token.value
-      ? undefined
-      : `${props.santa.mine?.to}/liste`,
-);
-const onWrite = computed(() =>
-  reusable.value.length > 0 && !props.party.resume
-    ? () => {
-        choosing.value = true;
-      }
-    : undefined,
-);
 </script>
 
 <template>
@@ -168,34 +121,6 @@ const onWrite = computed(() =>
       :title="t('home.tile.launch')"
       data-testid="home-launch"
     />
-    <UiToneTile
-      v-if="mine"
-      variant="line"
-      tone="lilac"
-      :to="mine.to"
-      :title="t(`home.mine.${mine.verb}`)"
-      :text="words.line(mine.line)"
-      :dot="mine.line.dot ? t('lines.dot') : undefined"
-      data-testid="home-mine"
-    >
-      <template #icon><HomeListIcon :icon="mine.icon" :size="36" /></template>
-    </UiToneTile>
-    <UiToneTile
-      v-else-if="write && (writeTo || onWrite)"
-      variant="line"
-      tone="lilac"
-      emoji="✏️"
-      :to="writeTo"
-      :on-press="onWrite"
-      :title="party.resume ? t('party.lists.resume') : t('home.mine.write')"
-      :data-testid="party.resume ? 'home-resume' : 'home-write'"
-    />
-    <ListsReuseSheet
-      v-if="write && reusable.length > 0 && !party.resume"
-      v-model:open="choosing"
-      :lists="reusable"
-      @take="(list) => run({ from: list })"
-      @create="run({})"
-    />
+    <HomeWho v-if="who" :who="who" in-card />
   </section>
 </template>

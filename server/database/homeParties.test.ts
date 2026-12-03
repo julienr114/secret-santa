@@ -138,6 +138,9 @@ describe('loadHome', () => {
       // No gift yet: « Écrire ma liste de cadeaux » (ticket 213), and the
       // verb says it, not the line under it.
       verb: 'write',
+      // Published, with no gift: not a draft, so no « Brouillon » (ticket 217).
+      draft: false,
+      ideas: 0,
       line: { parts: [], dot: false },
     });
     expect(famille.others.map((head) => head.id)).toEqual(['lc', 'lz']);

@@ -53,8 +53,15 @@ export default {
     publish: 'Meine Wunschliste veröffentlichen',
     write: 'Meine Wunschliste schreiben',
   },
+  /** Ticket 217: the tile under « Wer wünscht sich was? » while my list is a draft. */
+  hidden: 'Niemand sieht deine Liste',
   heads: {
     title: 'Wer wünscht sich was?',
+    mine: 'Meine Liste',
+    mineLabel: 'Meine Wunschliste',
+    mineDraftLabel: 'Meine Wunschliste, als Entwurf: niemand sieht sie',
+    toWrite: 'Zu schreiben',
+    draft: 'Entwurf',
     empty: 'Noch leer',
     offered: { one: '{count} geplant', other: '{count} geplant' },
     gifts: { one: '{count} Geschenk', other: '{count} Geschenke' },

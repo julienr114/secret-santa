@@ -630,7 +630,6 @@ Les anciennes sections de ce fichier sur « Qui voit ta liste ? » à deux choix
 | Maquette | Ce que fait le code | Décidé par |
 |---|---|---|
 | `V3AccueilOccasions` et les cinq autres | Un point rouge sur une tuile, une boîte ou une carte quand quelque chose est nouveau (ton enveloppe, le jeu, le palmarès, un cadeau coché) : la règle « un point rouge a toujours sa ligne dans Quoi de neuf » (ticket 142) tient. Les maquettes n'en montrent que sur les têtes. | Seul |
-| `V3AccueilOccasions`, `V3AccueilGrandParent` | « 6 idées », « 8 idées » sous une tête devient « 6 cadeaux » (règle 206 : jamais « idée » seule). Dans la boîte et la carte, « 6 idées de cadeaux ». Voir Q-079. | Seul (règle 206) |
 | `V3AccueilAvantTirage` | « Le tirage · Le 1er déc. » dit « Pas encore fait » : aucune date de tirage n'existe. Voir Q-078 (la maquette est corrigée sur « 8 participants » et « Lancer le tirage » sans sous-titre). | Seul |
 | `V3AccueilOccasions`, `V3AccueilGrandParent` | Les décomptes au-delà de 60 jours disent la date (« 8 févr. »), en deçà « dans 12 jours » : la maquette ne dit pas où elle bascule (52 jours se compte, 68 se date). Voir Q-079. | Seul |
 | `V3AccueilOccasions` | « Plus tard » et « Bientôt » : « Plus tard » n'existe plus (chaque panneau dit sa date, les maquettes n'en ont pas) ; « Bientôt » (l'anniversaire d'un proche) reste après le premier Noël. Voir Q-078. | Seul |
@@ -643,7 +642,7 @@ Les anciennes sections de ce fichier sur « Qui voit ta liste ? » à deux choix
 
 | Maquette | Ce que fait le code | Décidé par |
 |---|---|---|
-| Les six maquettes de l'accueil | Le carrousel « Qui veut quoi ? » ne rogne plus le liseré blanc, l'ombre ni le point rouge des têtes : la rangée a de l'air en haut et en bas, compensé par des marges négatives. | Julien (2 décembre 2026) |
+| Les maquettes de l'accueil | Le carrousel « Qui veut quoi ? » ne rogne plus le liseré blanc, l'ombre ni le point rouge des têtes : la rangée a de l'air en haut et en bas, compensé par des marges négatives. | Julien (2 décembre 2026) |
 | Toutes | L'effet cliqué d'une boîte : fond `#f5eeeb` (la maquette dit « légèrement grisé »). Les boîtes et la carte d'une liste seule le prennent aussi. | Seul |
 | `V3OrganiserSansSecret` | La boîte « Organiser un Secret Santa » de la page « Organiser » prend le style de l'accueil (blanche, ✉️ sur rond corail), sans le dégradé corail de la maquette. Les tuiles de « Organiser » prennent aussi la règle de fond. | Seul |
 | Toutes | Le point rouge d'une boîte ou d'une tuile en ligne est avant la flèche, au milieu de la hauteur ; dans une demi-tuile, en haut à droite sur la ligne de l'icône (spec). | Seul (la spec) |
@@ -692,11 +691,20 @@ Les anciennes sections de ce fichier sur « Qui voit ta liste ? » à deux choix
 
 | Maquette | Ce que fait le code | Décidé par |
 |---|---|---|
-| `V3AccueilParticipante` | « Écrire ma liste de cadeaux » est une ligne rose pâle **dans la carte** du Secret Santa où je participe (spec, « Un Secret Santa » ; Q-078 point 4), pas une boîte blanche sous la carte comme la maquette. | Seul (la spec). Voir Q-092 |
-| `V3AccueilAvantTirage` | « Écrire ma liste de cadeaux » est proposé une fois par occasion où je n'ai pas de liste, dans la carte de son premier Secret Santa que je joue (une liste vit dans une seule occasion, ticket 201), même si j'en tiens une dans une autre occasion du panneau : comme la maquette. Voir Q-094. | Seul |
-| `V3AccueilOccasions` | Le Bureau et la Famille Camille (Secret Santa que je joue, sans liste à moi) portent chacun « Écrire ma liste de cadeaux », alors que la maquette n'en montre pas dans ces cartes (j'ai une liste ailleurs, Chez Mamie). Voir Q-094. | Seul (Julien, 2 décembre 2026) |
 | (aucune) | Le dernier jour du jeu (le jour de sa fin, avant 18 h), la tuile dit « Dernier jour pour jouer » : la spec dit « Plus que 3 jours » les trois derniers jours, pas ce que dit le dernier. Les jours se comptent là où est la personne (son navigateur). Voir Q-092. | Seul |
 | `V3AccueilOccasions`, `V3AccueilParticipante` | Le texte du jeu est le même quand j'ai déjà joué (« Joue avant le 25 déc. ») : la spec ne dit rien de plus. Sans fin connue, « À toi de jouer » reste. Voir Q-092. | Seul |
 | (aucune) | Le label d'une crémaillère est « 🎉 OCCASION », comme « Autre » (la spec : « sinon »). | Seul (la spec) |
-| (aucune) | Ma liste de cadeaux en brouillon ou vide dit son état par le verbe (« Publier », « Écrire »), plus par le sous-titre ; le sous-titre reste « Pour … », ou « N idées de cadeaux » pour moi seul (rien si elle est vide), et les cadeaux cochés. | Seul (la spec) |
 | (aucune) | « Organiser {nom} » en allemand : « {nom} organisieren ». « Joue avant le … » : « Mitspielen bis … » ; « Plus que 3 jours pour jouer » : « Nur noch 3 Tage zum Mitspielen ». Textes à relire par quelqu'un qui parle allemand. | Seul |
+
+## L'accueil : les listes dans la carte du Secret Santa (ticket 217)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `V3AccueilOccasions`, `V3AccueilGrandParent`, `V3AccueilDeuxListes` | Sous une tête, « 6 idées » devient « 6 cadeaux » (règle 206 : jamais « idée » seule, la tête est trop étroite pour « idées de cadeaux »). Sous « Ma liste », « 6 idées de cadeaux » (la place le permet : l'élément s'élargit). Voir Q-095. | Seul (règle 206) |
+| Les cinq maquettes | Le libellé « Ma liste » est écrit comme dans les maquettes et le ticket, bien qu'il dise « liste » seul (vocabulaire) ; le nom pour les lecteurs d'écran est « Ma liste de cadeaux ». Voir Q-095. | Seul (le ticket) |
+| `V3AccueilOccasions` | Le Bureau et la Famille Camille portent « Ma liste · À écrire » en tête de leur carrousel, la maquette montre une liste publiée dans chacun : le code suit la donnée (aucune liste à moi dans ces occasions). | Seul |
+| `V3AccueilOccasions` (Noël à deux Secret Santa d'une même occasion) | Les listes d'une occasion vont dans la carte de **son premier** Secret Santa ; le second n'a pas de carrousel : une liste est liée à l'occasion, pas à un Secret Santa. Voir Q-095. | Seul |
+| `V3AccueilDeuxListes`, `V3AccueilAvantTirage` | Un carrousel en largeur naturelle : quand le dernier élément visible ne tombe pas à moitié au bord, la largeur minimale de tous les éléments est élargie de 24 px au plus (`fitCut`, `shared/utils/carousel.ts`) pour qu'il le soit. 64 px au moins, 12 px d'écart restent vrais. Le dégradé de 16 % disparaît au bout du défilement. | Seul (le ticket : « toujours coupé ») |
+| (aucune) | Le brouillon ouvre la liste seule ; la tuile « Personne ne voit ta liste » (rose pâle dans une carte, boîte blanche sur le fond sans Secret Santa) ouvre la liste avec le panneau « Publier » (`?publier=1`, Q-093). | Seul (le ticket) |
+| (aucune) | « Ma liste à écrire » passe par `useListOccasion().start(slug)` partout (le panneau « Quelle liste de cadeaux ? » en place, sinon la liste se crée avec le nom de l'occasion) ; le flux par le jeton de la carte (« Idées pour le Secret Santa ») n'est plus pris depuis l'accueil. Voir Q-095. | Seul (le ticket) |
+| `V3ChargementAccueil` | Le squelette suit la maquette (deux occasions : deux boîtes ; carte avec deux demi-tuiles et « Qui veut quoi ? » en carré puis ronds). | Seul |

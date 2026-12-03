@@ -18,6 +18,9 @@ import { addPeople, apiLogin, hydrated, seedSql } from './helpers';
 // (a pale pink tile in a card, a white box on the page), emojis on a round
 // in a gradient, the press that darkens and shrinks. Ticket 213: no tinted
 // panel, a verb at the head (« Organiser », « Modifier ma liste de cadeaux »).
+// Ticket 217: « Qui veut quoi ? » is in the card of each Secret Santa, after a
+// thin rule, my gift list first (a square; dashed when to write or in draft);
+// on the ground only for an occasion without a Secret Santa.
 
 /** A day from today, ISO (UTC, like the server). */
 const inDays = (days: number) =>
@@ -319,6 +322,20 @@ const expectPressed = async (
   await expect.poll(async () => (await styleOf(tile)).scale).not.toBe('0.95');
 };
 
+/** A head of « Qui veut quoi ? » has no ground: pressed, it only shrinks. */
+const expectHeadShrinks = async (page: Page, head: Box, shrinks: boolean) => {
+  await head.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  const box = (await head.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await expect
+    .poll(async () => (await styleOf(head)).scale)
+    .toBe(shrinks ? '0.95' : '1');
+  await page.mouse.move(2, 2);
+  await page.mouse.up();
+  await expect.poll(async () => (await styleOf(head)).scale).not.toBe('0.95');
+};
+
 /** Whom Hugo draws: the only legitimate way, the reveal of his own page. */
 const drawnBy = async (api: APIRequestContext, token: string) =>
   (await ok(await api.post(`/api/p/${token}/reveal`))).receiver.name as string;
@@ -483,6 +500,13 @@ test('V3AccueilOccasions: Zoé’s birthday, Christmas in one panel, the others 
   await expectStyle(listIcon, 'radius', '18px');
   await expectStyle(listIcon, 'image', 'linear-gradient', true);
   await expectStyle(birthday.getByTestId('home-mine'), 'bg', WHITE);
+  // In a white box on the page, the press greys it and shrinks it.
+  await expectPressed(
+    page,
+    birthday.getByTestId('home-mine'),
+    'rgb(245, 238, 235)',
+    { shrinks: true },
+  );
   await expect(birthday.getByTestId('home-organised')).toContainText(
     'Organiser',
   );
@@ -542,13 +566,20 @@ test('V3AccueilOccasions: Zoé’s birthday, Christmas in one panel, the others 
   await expectStyle(organised, 'bg', WHITE);
   await expectStyle(organised, 'image', 'none');
   await expectRound(organised, '1f4e3', 'honey');
-  // « Qui veut quoi ? » comes first, right under the title, before the cards.
-  const title = (await noel.getByRole('heading', { level: 2 }).boundingBox())!;
-  const carousel = (await noel.getByTestId('home-heads').boundingBox())!;
-  const firstCard = (await cards.first().boundingBox())!;
-  expect(carousel.y).toBeGreaterThan(title.y);
-  expect(carousel.y + carousel.height).toBeLessThan(firstCard.y);
-  expect(carousel.y - (title.y + title.height)).toBeLessThan(40);
+  // « Qui veut quoi ? » is in the card of each Secret Santa, under its tiles
+  // after a thin rule (ticket 217), not on the ground of the panel.
+  await expect(noel.getByTestId('home-heads')).toHaveCount(2);
+  for (const each of [office, family]) {
+    const carousel = each.getByTestId('home-heads');
+    await expect(carousel).toHaveCount(1);
+    const inCard = (await each.boundingBox())!;
+    const box = (await carousel.boundingBox())!;
+    const tiles = (await each.getByTestId('home-tile-organise').boundingBox())!;
+    expect(box.y).toBeGreaterThan(tiles.y + tiles.height);
+    expect(box.y + box.height).toBeLessThan(inCard.y + inCard.height);
+    await expect(carousel).toHaveCSS('border-top-width', '1px');
+    await expect(carousel).toHaveCSS('border-top-color', 'rgb(241, 228, 218)');
+  }
   // In a card, a tile is pale pink with no gradient: ✉️ on a coral round, 🕵️
   // on a green one; a third, in a line, is the same pink.
   const drawTile = family.getByTestId('home-tile-draw');
@@ -558,31 +589,33 @@ test('V3AccueilOccasions: Zoé’s birthday, Christmas in one panel, the others 
   await expectRound(game, '1f575-fe0f', 'mint');
   await expectRound(family.getByTestId('home-tile-organise'), '1f4e3', 'honey');
   await expectStyle(family.getByTestId('home-tile-organise'), 'bg', PINK);
-  // « Qui veut quoi ? »: one offered first, then by first name, once each.
-  await expect(noel.getByRole('heading', { level: 3 })).toHaveText(
+  // « Qui veut quoi ? »: one offered first, then by first name, once each; a
+  // list shown in two occasions (Inès, also in the office) is under the first.
+  await expect(noel.getByRole('heading', { level: 3 })).toHaveText([
     'Qui veut quoi ?',
-  );
+    'Qui veut quoi ?',
+  ]);
   await expect(heads(noel)).toHaveCount(names.length);
-  await expect(heads(noel).first()).toContainText('Mamie');
-  await expect(heads(noel).first()).toContainText('1 prévu');
-  await expect(heads(noel).nth(1)).toContainText('Camille');
-  await expect(heads(noel).filter({ hasText: 'Lou' })).toContainText(
+  await expect(heads(office)).toHaveText([/Inès.*5 cadeaux/]);
+  await expect(heads(family)).toHaveCount(names.length - 1);
+  await expect(heads(family).first()).toContainText('Mamie');
+  await expect(heads(family).first()).toContainText('1 prévu');
+  await expect(heads(family).nth(1)).toContainText('Camille');
+  await expect(heads(family).filter({ hasText: 'Lou' })).toContainText(
     'Encore vide',
   );
   await expect(heads(noel).filter({ hasText: 'Inès' })).toHaveCount(1);
-  await expect(heads(noel).filter({ hasText: 'Inès' })).toContainText(
-    '5 cadeaux',
-  );
-  // A list lives in one occasion: « Écrire ma liste de cadeaux » is in the
-  // card of the office and in that of the family (none held there), not in
-  // Chez Mamie, where I hold one (ticket 216; Q-094).
+  // My list heads each carousel: to write in both cards (none held there),
+  // not in Chez Mamie, where I hold one (tickets 216 and 217; Q-094).
   await expect(noel.getByTestId('home-write')).toHaveCount(2);
-  await expect(
-    noel
-      .getByTestId('home-santa')
-      .filter({ hasText: 'Chez Mamie' })
-      .getByTestId('home-write'),
-  ).toHaveCount(0);
+  for (const each of [office, family]) {
+    await expect(each.getByTestId('home-write')).toContainText('Ma liste');
+    await expect(each.getByTestId('home-write')).toContainText('À écrire');
+    const mineAt = (await each.getByTestId('home-write').boundingBox())!;
+    const firstAt = (await heads(each).first().boundingBox())!;
+    expect(mineAt.x).toBeLessThan(firstAt.x);
+  }
+  await expect(noel.getByTestId('home-mine')).toHaveCount(1);
 
   // Their own lists, in a panel each, in a card.
   const tontons = panel(page, 'Les 40 ans de Tonton');
@@ -705,6 +738,140 @@ test('« Qui veut quoi ? » defers to the finger and to the arrows, without a ba
   await Promise.all([hugo, ...holders].map((who) => who.api.dispose()));
 });
 
+/**
+ * « Qu'on voie que ça défile » (ticket 217): what the carousel shows of its
+ * elements, measured. 64 px wide at least, 12 px apart, the row goes to the
+ * edge of its card or of the screen, the last element shown is cut there, a
+ * gradient wipes the last 16 %, each element catches (scroll-snap), no bar.
+ */
+const expectScrolls = async (
+  row: Box,
+  edge: () => Promise<number>,
+  label: string,
+) => {
+  const items = row.locator('> a, > button');
+  await expect(items.first()).toBeVisible();
+  const boxes = await items.evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const { x, width } = node.getBoundingClientRect();
+      return { x, width };
+    }),
+  );
+  const rowBox = (await row.boundingBox())!;
+  const right = await edge();
+  // The row goes up to the edge of the card or of the screen.
+  expect(Math.abs(rowBox.x + rowBox.width - right), label).toBeLessThanOrEqual(
+    1,
+  );
+  for (const [at, one] of boxes.entries()) {
+    expect(one.width, `${label} #${at} wide`).toBeGreaterThanOrEqual(63.9);
+    const previous = boxes[at - 1];
+    if (previous) {
+      expect(
+        one.x - (previous.x + previous.width),
+        `${label} #${at} gap`,
+      ).toBeGreaterThan(11.5);
+      expect(one.x - (previous.x + previous.width)).toBeLessThan(12.5);
+    }
+  }
+  // One element is cut at the edge: it starts inside, ends beyond.
+  const cut = boxes.filter(
+    (one) => one.x < right - 1 && one.x + one.width > right + 1,
+  );
+  expect(cut, `${label}: one is cut at the edge`).toHaveLength(1);
+  // About half of it is shown (a fifth to four fifths).
+  const share = (right - cut[0]!.x) / cut[0]!.width;
+  expect(share, label).toBeGreaterThanOrEqual(0.2);
+  expect(share, label).toBeLessThanOrEqual(0.8);
+  const style = await row.evaluate((el) => {
+    const computed = getComputedStyle(el);
+    return {
+      mask: computed.maskImage,
+      snap: computed.scrollSnapType,
+      bar: computed.scrollbarWidth,
+      overflow: computed.overflowX,
+    };
+  });
+  expect(style.mask).toContain('linear-gradient');
+  expect(style.mask).toContain('84%');
+  expect(style.snap).toContain('x');
+  expect(style.bar).toBe('none');
+  expect(style.overflow).toBe('auto');
+  // Scrolled to the end, nothing is faded any more: the last one is whole.
+  await row.evaluate((el) => el.scrollTo({ left: el.scrollWidth }));
+  await expect
+    .poll(() => row.evaluate((el) => getComputedStyle(el).maskImage), label)
+    .toBe('none');
+  await row.evaluate((el) => el.scrollTo({ left: 0 }));
+};
+
+for (const width of [360, 430]) {
+  test(`« Qui veut quoi ? » shows that it scrolls, in a card and on the ground, at ${width} px`, async ({
+    page,
+    playwright,
+    baseURL,
+  }) => {
+    const id = `pan-edge-${width}`;
+    const hugo = await account(playwright, baseURL, id, 'Hugo');
+    const names = ['Anna', 'Basile', 'Chloé', 'David', 'Emma', 'Fanny', 'Gaël'];
+    // A card: a Secret Santa with seven lists of others.
+    const party = await makeParty(hugo, {
+      category: 'christmas',
+      name: 'Famille Bord',
+      date: `${CHRISTMAS}-12-25`,
+    });
+    await makeSanta(hugo, party, {
+      date: `${CHRISTMAS}-12-25`,
+      people: names.map((firstName) => ({
+        firstName,
+        email: addressOf(id, firstName),
+      })),
+    });
+    const holders: Who[] = [];
+    for (const name of names) {
+      const who = await account(playwright, baseURL, id, name);
+      holders.push(who);
+      await makeList(who, party, ['moi'], { ideas: 1 });
+    }
+    // The ground: an occasion without a Secret Santa, my list and six others.
+    const bare = await makeParty(hugo, {
+      category: 'birthday',
+      name: 'Anniversaire sans carte',
+      date: inDays(30),
+    });
+    const mine = await makeList(hugo, bare, ['moi'], { ideas: 3 });
+    for (const name of names.slice(0, 6)) {
+      const who = await account(playwright, baseURL, id, `${name}2`);
+      holders.push(who);
+      await join(who, mine.token);
+      await makeList(who, bare, ['moi'], { ideas: 1 });
+    }
+
+    await page.setViewportSize({ width, height: 800 });
+    await open(page, hugo);
+    const inCard = panel(page, `Noël ${CHRISTMAS}`)
+      .getByTestId('home-santa')
+      .first();
+    await expectScrolls(
+      inCard.getByRole('group', { name: 'Qui veut quoi ?' }),
+      async () => {
+        const box = (await inCard.boundingBox())!;
+        return box.x + box.width;
+      },
+      `card ${width}`,
+    );
+    // Up to the edge of the screen, on the ground.
+    await expectScrolls(
+      panel(page, 'Anniversaire sans carte').getByRole('group', {
+        name: 'Qui veut quoi ?',
+      }),
+      async () => page.evaluate(() => document.documentElement.clientWidth),
+      `ground ${width}`,
+    );
+    await Promise.all([hugo, ...holders].map((who) => who.api.dispose()));
+  });
+}
+
 test('V3AccueilParticipante: my draw and the game to play, my list to write, the heads', async ({
   page,
   playwright,
@@ -755,22 +922,42 @@ test('V3AccueilParticipante: my draw and the game to play, my list to write, the
   await expect(card.getByTestId('home-tile-organise')).toHaveCount(0);
   await expect(card.getByTestId('home-launch')).toHaveCount(0);
   await expect(page.getByTestId('home-organised')).toHaveCount(0);
-  // My list is still to write, in the card; never two of them.
-  await expect(card.getByTestId('home-write')).toContainText(
-    'Écrire ma liste de cadeaux',
-  );
-  await expect(card.getByTestId('home-write')).toHaveAttribute(
-    'href',
-    `/p/${santa.tokens.Sophie}/liste`,
-  );
+  // My list is still to write: the first element of « Qui veut quoi ? » in
+  // the card (ticket 217), a square in dashes with a red « + », « Ma liste »
+  // and « À écrire » in red; never two of them. Nothing to take up: a touch
+  // makes the list at once.
+  const write = card.getByTestId('home-write');
+  await expect(write).toContainText('Ma liste');
+  await expect(write).toContainText('À écrire');
+  await expect(write).toHaveAttribute('aria-label', 'Ma liste de cadeaux');
+  await expect(write).toHaveJSProperty('tagName', 'BUTTON');
   await expect(page.getByTestId('home-write')).toHaveCount(1);
-  // ✏️ on a violet round, in the pink of the other lines of the card; the
-  // carousel is above the card.
-  await expectRound(card.getByTestId('home-write'), '270f-fe0f', 'lilac');
-  await expectStyle(card.getByTestId('home-write'), 'bg', PINK);
+  await expect(write.getByText('Ma liste', { exact: true })).toHaveCSS(
+    'font-weight',
+    '800',
+  );
+  await expect(write.getByText('À écrire')).toHaveCSS(
+    'color',
+    'rgb(201, 52, 37)',
+  );
+  const dashed = write.getByTestId('home-mine-empty');
+  await expect(dashed).toHaveCSS('border-top-style', 'dashed');
+  await expect(dashed).toHaveCSS('border-top-width', '2px');
+  await expect(dashed).toHaveCSS('border-top-color', 'rgb(216, 182, 168)');
+  await expect(dashed).toHaveCSS('border-top-left-radius', '15px');
+  await expect.poll(async () => (await dashed.boundingBox())!.width).toBe(52);
+  await expect(dashed.locator('.iconify, svg').first()).toHaveCSS(
+    'color',
+    'rgb(217, 58, 43)',
+  );
+  // The carousel is inside the card, under its tiles, after a thin rule.
+  const above = (await card.getByTestId('home-heads').boundingBox())!;
+  const tile = (await card.getByTestId('home-tile-game').boundingBox())!;
+  expect(above.y).toBeGreaterThan(tile.y + tile.height);
+  await expect(
+    page.locator('main > section > [data-testid="home-heads"]'),
+  ).toHaveCount(0);
   await expectRound(card.getByTestId('home-tile-game'), '1f575-fe0f', 'mint');
-  const above = (await page.getByTestId('home-heads').boundingBox())!;
-  expect(above.y + above.height).toBeLessThan((await card.boundingBox())!.y);
   // The game's line is green; pressed, a tile darkens and shrinks, and with
   // reduced motion it darkens alone.
   await expectPressed(page, card.getByTestId('home-tile-game'), PINK_PRESSED, {
@@ -788,7 +975,7 @@ test('V3AccueilParticipante: my draw and the game to play, my list to write, the
     /Marc.*4 cadeaux/,
   ]);
 
-  await card.getByTestId('home-write').click();
+  await write.click();
   await expect(page).toHaveURL(/\/listes\/[^/?]+/);
   await Promise.all(
     [camille, sophie, marc, julie, karim].map((who) => who.api.dispose()),
@@ -858,24 +1045,53 @@ test('V3AccueilGrandParent: a list in a card, my list in a box, the lists of the
   );
   const christmas = panel(page, `Noël ${CHRISTMAS}`);
   await expect(christmas.getByTestId('home-santa')).toHaveCount(0);
-  // For me alone, it says its gifts; in a white box on the panel, the press
-  // greys it and shrinks it.
-  await expect(christmas.getByTestId('home-mine')).toContainText(
-    '2 idées de cadeaux',
-  );
-  await expect(christmas.getByTestId('home-mine')).not.toContainText('Pour');
-  await expectStyle(christmas.getByTestId('home-mine'), 'bg', WHITE);
-  await expectPressed(
+  // Without a Secret Santa the carousel stays at the top of the section, on
+  // the ground, my list first (ticket 217): the icon of the list in a square
+  // (the people are round), « Ma liste » and its gifts under it.
+  const ground = christmas.getByTestId('home-heads');
+  await expect(ground).toHaveCount(1);
+  await expect(ground).toHaveCSS('border-top-width', '0px');
+  const title = (await christmas
+    .getByRole('heading', { level: 2 })
+    .boundingBox())!;
+  const carousel = (await ground.boundingBox())!;
+  expect(carousel.y - (title.y + title.height)).toBeLessThan(40);
+  const mineHead = christmas.getByTestId('home-mine');
+  await expect(mineHead).toHaveCount(1);
+  await expect(mineHead).toContainText('Ma liste');
+  await expect(mineHead).toContainText('2 cadeaux');
+  await expect(mineHead).toHaveAttribute('aria-label', 'Ma liste de cadeaux');
+  await expect(mineHead).toHaveAttribute('data-state', 'published');
+  // Pressed, my list and the heads of the others shrink; without motion, not.
+  await expectHeadShrinks(page, mineHead, true);
+  await expectHeadShrinks(
     page,
-    christmas.getByTestId('home-mine'),
-    'rgb(245, 238, 235)',
-    { shrinks: true },
+    christmas.getByTestId('home-head').first(),
+    true,
   );
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expectHeadShrinks(page, mineHead, false);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const square = mineHead.getByTestId('home-list-icon');
+  await expect(square.locator('img')).toHaveAttribute(
+    'src',
+    '/emoji/1f384.png',
+  );
+  await expect.poll(async () => (await square.boundingBox())!.width).toBe(52);
+  await expectStyle(square, 'radius', '15px');
+  await expectStyle(square, 'image', 'linear-gradient', true);
+  const mineAt = (await mineHead.boundingBox())!;
+  expect(mineAt.x).toBeLessThan(
+    (await heads(christmas).first().boundingBox())!.x,
+  );
+  // No box for my list any more: it is in the carousel.
+  await expect(christmas.getByTestId('home-write')).toHaveCount(0);
+  await expect(christmas.getByTestId('home-organised')).toHaveCount(0);
   // The list of a panel's single list stays in a card, with the round faces.
   await expect(
     birthday.getByTestId('home-single').getByTestId('home-list-icon'),
   ).toHaveCount(0);
-  // Hugo's list, for four people, comes first: she offers two.
+  // Hugo's list, for four people, comes first of the others: she offers two.
   await expect(heads(christmas).first()).toContainText('Hugo et 3 autres');
   await expect(heads(christmas).first()).toContainText('2 prévus');
   await expect(heads(christmas).nth(1)).toContainText('Inès');
@@ -982,7 +1198,11 @@ test('V3AccueilDeuxListes: a list of mine in each card, the two draws, the heads
       email: addressOf(id, firstName),
     })),
   });
-  await makeList(hugo, bureau, ['moi'], { ideas: 2 });
+  // The office list is a draft with two gifts: nobody sees it.
+  const draft = await makeList(hugo, bureau, ['moi'], {
+    ideas: 2,
+    draft: true,
+  });
   const famille = await makeParty(camille, {
     category: 'christmas',
     name: 'Famille Camille',
@@ -1006,20 +1226,56 @@ test('V3AccueilDeuxListes: a list of mine in each card, the two draws, the heads
   await expect(cards).toHaveCount(2);
   const office = cards.filter({ hasText: 'Bureau, 3e étage' });
   const family = cards.filter({ hasText: 'Famille Camille' });
-  // Each card has its own list of mine, and never two side by side.
-  await expect(office.getByTestId('home-mine')).toContainText(
-    '2 idées de cadeaux',
-  );
-  await expect(family.getByTestId('home-mine')).toContainText(
-    'Pour Léo, Zoé et moi',
-  );
-  // In a card it is a pink line with its list icon, 36 px, square.
-  await expectStyle(family.getByTestId('home-mine'), 'bg', PINK);
-  const icon = family.getByTestId('home-mine').getByTestId('home-list-icon');
-  await expect.poll(async () => (await icon.boundingBox())!.width).toBe(36);
-  await expectStyle(icon, 'radius', '16px');
+  // Each card has its own list of mine at the head of its carousel, and
+  // never two side by side (ticket 217).
   await expect(page.getByTestId('home-mine')).toHaveCount(2);
   await expect(page.getByTestId('home-write')).toHaveCount(0);
+  // The family one is published: the square of its icon, its gifts.
+  const mineFamily = family.getByTestId('home-mine');
+  await expect(mineFamily).toContainText('Ma liste');
+  await expect(mineFamily).toContainText('cadeaux');
+  await expect(mineFamily).toHaveAttribute('aria-label', 'Ma liste de cadeaux');
+  const icon = mineFamily.getByTestId('home-list-icon');
+  await expect.poll(async () => (await icon.boundingBox())!.width).toBe(52);
+  await expectStyle(icon, 'radius', '15px');
+  await expect(family.getByTestId('home-publish')).toHaveCount(0);
+  // The office one is a draft: the icon paled in a square of grey dashes, the
+  // eye crossed out in a small round, « Brouillon », and what a screen reader
+  // hears says that nobody sees it.
+  const mineOffice = office.getByTestId('home-mine');
+  await expect(mineOffice).toHaveAttribute('data-state', 'draft');
+  await expect(mineOffice).toContainText('Ma liste');
+  await expect(mineOffice).toContainText('Brouillon');
+  await expect(mineOffice).toHaveAttribute(
+    'aria-label',
+    'Ma liste de cadeaux, en brouillon : personne ne la voit',
+  );
+  await expect(mineOffice).toHaveAttribute('href', `/listes/${draft.id}`);
+  const dashes = mineOffice.getByTestId('home-mine-draft');
+  await expect(dashes).toHaveCSS('border-top-style', 'dashed');
+  await expect(dashes).toHaveCSS('border-top-color', 'rgb(140, 134, 129)');
+  await expect(dashes).toHaveCSS('border-top-left-radius', '15px');
+  await expect.poll(async () => (await dashes.boundingBox())!.width).toBe(52);
+  await expect(dashes.locator('.opacity-55')).toHaveCSS('opacity', '0.55');
+  await expect(dashes.locator('.iconify, svg').first()).toBeVisible();
+  // Under the carousel of the card, the tile that says it, with « Publier »
+  // opening the list with its panel; the family has none (published).
+  const publish = office.getByTestId('home-publish');
+  await expect(publish).toContainText('Personne ne voit ta liste');
+  await expect(publish).toContainText('Publier ma liste de cadeaux');
+  await expect(publish).toHaveAttribute(
+    'href',
+    `/listes/${draft.id}?publier=1`,
+  );
+  await expectStyle(publish, 'bg', PINK);
+  await expect(publish.getByText('Publier ma liste de cadeaux')).toHaveCSS(
+    'color',
+    'rgb(201, 52, 37)',
+  );
+  const carouselAt = (await office.getByTestId('home-heads').boundingBox())!;
+  const publishAt = (await publish.boundingBox())!;
+  expect(publishAt.y).toBeGreaterThan(carouselAt.y + carouselAt.height);
+  await expect(page.getByTestId('home-publish')).toHaveCount(1);
   await expect(family.getByTestId('home-tile-game')).toBeVisible();
   // Not their organiser in the family: no yellow tile there.
   await expect(family.getByTestId('home-tile-organise')).toHaveCount(0);
@@ -1073,20 +1329,17 @@ test('a list lives in one occasion: the occasion where I hold none asks me to wr
   await expect(cards).toHaveCount(2);
   const friends = cards.filter({ hasText: 'Amis de Camille' });
   const family = cards.filter({ hasText: 'Famille Camille' });
-  // The friends hold none of mine: « Écrire » is in their card, once.
+  // The friends hold none of mine: « À écrire » heads their carousel, once.
   await expect(friends.getByTestId('home-mine')).toHaveCount(0);
-  await expect(friends.getByTestId('home-write')).toContainText(
-    'Écrire ma liste de cadeaux',
-  );
+  await expect(friends.getByTestId('home-write')).toContainText('À écrire');
   // Something to take up: a button, not a link to the page of the draw.
   await expect(friends.getByTestId('home-write')).toHaveJSProperty(
     'tagName',
     'BUTTON',
   );
-  // The family holds it: « Modifier », and nothing to write.
-  await expect(family.getByTestId('home-mine')).toContainText(
-    'Modifier ma liste de cadeaux',
-  );
+  // The family holds it: « Ma liste » and its gifts, and nothing to write.
+  await expect(family.getByTestId('home-mine')).toContainText('Ma liste');
+  await expect(family.getByTestId('home-mine')).toContainText('cadeaux');
   await expect(family.getByTestId('home-write')).toHaveCount(0);
   await expect(page.getByTestId('home-write')).toHaveCount(1);
 
@@ -1163,9 +1416,8 @@ test('V3AccueilAvantTirage: the draw not made, « Lancer le tirage », my list t
     'href',
     `/admin/${famille}/editions/${familleSanta.id}`,
   );
-  await expect(family.getByTestId('home-write')).toContainText(
-    'Écrire ma liste de cadeaux',
-  );
+  await expect(family.getByTestId('home-write')).toContainText('Ma liste');
+  await expect(family.getByTestId('home-write')).toContainText('À écrire');
   // The office: one tile only, in a line the width of the card, no launch.
   const office = page.getByTestId('home-santa').filter({
     hasText: 'Bureau, 3e étage',
@@ -1178,6 +1430,7 @@ test('V3AccueilAvantTirage: the draw not made, « Lancer le tirage », my list t
     'Pas encore fait',
   );
   await expect(office.getByTestId('home-write')).toBeVisible();
+  await expect(page.getByTestId('home-write')).toHaveCount(2);
   await expect(heads(page)).toHaveText([
     /Camille.*Encore vide/,
     /Mamie.*3 cadeaux/,

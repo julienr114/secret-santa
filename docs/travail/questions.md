@@ -9,6 +9,19 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 **Note de conception pour 201 (en cours), 2 décembre 2026, après le passage du ticket en `en-cours`** — pas une question. Julien : jamais « liste » ni « idée » seules (`vocabulaire.md`, ticket 206). Les maquettes `V3Partage*`, `V3ListeReglages` ont changé en conséquence : le panneau rouvert s'appelle **« Qui la voit ? »** (plus « Qui voit la liste ? ») ; la page s'appelle **« Réglages de la liste de cadeaux »**, fil « Listes de cadeaux · Noël 2026 », dernière ligne **« Supprimer la liste de cadeaux »** ; l'`aria-label` de la roue suit. `listes.md` est à jour.
 
 
+### Q-095 — L'accueil : les listes dans la carte du Secret Santa, ce que le ticket 217 ne dit pas
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé avec les lectures ci-dessous, faciles à défaire.
+- **Ce qu'on a trouvé** :
+  1. **Les textes** : « Ma liste » (maquettes, ticket) dit « liste » seul, contre `vocabulaire.md` (« jamais liste seul ») ; « 6 idées » sous une tête dit « idée » seule, alors que les têtes disent « 6 cadeaux » (Q-079).
+  2. **Deux Secret Santa dans une même occasion** : une liste est liée à l'occasion, pas à un Secret Santa ; « les listes de ses participants » n'a donc pas de sens par Secret Santa. Les maquettes ne montrent que deux occasions, chacune avec son Secret Santa.
+  3. **La reprise** : le ticket demande `useListOccasion().start(slug)` ; l'ancien flux de la carte (jeton `/api/p/<jeton>/list`) nommait la liste « Idées pour le Secret Santa » et ajoutait la personne du tirage dessus.
+  4. **Le carrousel sans Secret Santa et la tuile « Publier »** : la tuile est dite « sous le carrousel » ; sur le fond (pas de carte) on ne sait pas si elle est rose pâle ou blanche.
+  5. **Les anglais et allemands** : « Nobody can see your list », « Niemand sieht deine Liste » sont littéraux.
+- **Lecture prise** : (1) « Ma liste » visible comme dans les maquettes, `aria-label` « Ma liste de cadeaux » ; « 6 idées de cadeaux » sous « Ma liste » (l'élément s'élargit), « 6 cadeaux » sous les têtes. (2) Les listes de l'occasion dans le carrousel de la carte de son premier Secret Santa ; les suivants n'ont pas de carrousel. (3) `start(slug)` partout. (4) Rose pâle dans une carte, boîte blanche sur le fond. (5) Littéral, à relire.
+- **Ce que je ferais** : ces lectures ; à la conception de dire si « Ma liste » et « 6 idées » restent ainsi.
+
 ### Q-094 — « Écrire ma liste de cadeaux » : une ligne par occasion sans liste, même si j'en tiens une ailleurs (correctif après tickets 213 et 216)
 
 - **Pour** : la conception

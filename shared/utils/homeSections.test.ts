@@ -14,6 +14,7 @@ import {
   tileRows,
   uniqueById,
   type PartyLike,
+  type SectionBody,
   type SantaInput,
 } from './homeSections';
 
@@ -419,13 +420,22 @@ describe('homePanels', () => {
 
 describe('sectionBody', () => {
   const card = { mine: null };
+  const taking = { mine: { to: '/p/x' } };
+  const meOf = (body: SectionBody<TestParty>, at: number) => {
+    const me = body.cards[at]?.who?.me;
+    return me
+      ? `${me.kind}:${me.kind === 'mine' ? me.mine.id : me.party.slug}`
+      : null;
+  };
 
-  it('puts the cards of the Secret Santa first, my list in the first card of its occasion', () => {
+  it('puts my list first in the carousel of the first card of its occasion, once', () => {
     const body = sectionBody([
       party('a', { secretSantas: [card, card], mine: { id: 'l1' } }),
     ]);
-    expect(body.cards.map((one) => one.mine?.id ?? null)).toEqual(['l1', null]);
+    expect(meOf(body, 0)).toBe('mine:l1');
+    expect(body.cards[1]?.who).toBeNull();
     expect(body.boxes).toEqual([]);
+    expect(body.ground).toBeNull();
   });
 
   it('shows my list once, even in two occasions of the panel', () => {
@@ -433,14 +443,16 @@ describe('sectionBody', () => {
       party('a', { secretSantas: [card], mine: { id: 'l1' } }),
       party('b', { mine: { id: 'l1' } }),
     ]);
-    expect(body.cards[0]?.mine?.id).toBe('l1');
+    expect(meOf(body, 0)).toBe('mine:l1');
     expect(body.boxes).toEqual([]);
     expect(body.writes).toEqual([]);
+    expect(body.ground).toBeNull();
   });
 
-  it('puts my list of an occasion without a Secret Santa in a violet box', () => {
+  it('puts my list alone in an occasion without a Secret Santa in its violet box', () => {
     const body = sectionBody([party('a', { mine: { id: 'l1' } })]);
     expect(body.boxes.map((box) => box.mine.id)).toEqual(['l1']);
+    expect(body.ground).toBeNull();
     expect(body.cards).toEqual([]);
   });
 
@@ -452,42 +464,98 @@ describe('sectionBody', () => {
     expect(body.organised.map((one) => one.slug)).toEqual(['a']);
   });
 
-  it('asks me to write my list once in each occasion where I hold none, in the card of its first Secret Santa I take part in', () => {
-    const taking = { mine: { to: '/p/x' } };
+  it('offers to write my list once in each occasion where I hold none, at the head of the carousel of its first card', () => {
     const body = sectionBody([
       party('a', { secretSantas: [taking, taking] }),
       party('b', { secretSantas: [taking] }),
     ]);
-    expect(body.cards.map((one) => one.write)).toEqual([true, false, true]);
+    expect(body.cards.map((_, at) => meOf(body, at))).toEqual([
+      'write:a',
+      null,
+      'write:b',
+    ]);
     expect(body.writes).toEqual([]);
   });
 
-  it('asks in the occasion without a list even when I hold one in another occasion of the panel', () => {
-    const taking = { mine: { to: '/p/x' } };
+  it('offers it in the occasion without a list even when I hold one in another occasion of the panel', () => {
     const body = sectionBody([
       party('a', { secretSantas: [taking], mine: { id: 'l1' } }),
       party('b', { secretSantas: [taking] }),
       party('c', { organises: true }),
     ]);
-    expect(body.cards.map((one) => one.write)).toEqual([false, true]);
+    expect(body.cards.map((_, at) => meOf(body, at))).toEqual([
+      'mine:l1',
+      'write:b',
+    ]);
     expect(body.writes.map((one) => one.slug)).toEqual(['c']);
   });
 
-  it('asks in a box when there is no card I am in, unless I hold a list in that occasion', () => {
-    expect(
-      sectionBody([
-        party('a', { others: [other('x'), other('y')] }),
-      ]).writes.map((one) => one.slug),
-    ).toEqual(['a']);
-    expect(
-      sectionBody([
-        party('a', { others: [other('x'), other('y')] }),
-        party('b', { mine: { id: 'l1' } }),
-      ]).writes.map((one) => one.slug),
-    ).toEqual(['a']);
-    expect(sectionBody([party('a', { mine: { id: 'l1' } })]).writes).toEqual(
-      [],
-    );
+  it('offers it also to one who only organises the Secret Santa', () => {
+    const body = sectionBody([party('a', { secretSantas: [card] })]);
+    expect(meOf(body, 0)).toBe('write:a');
+  });
+
+  it('keeps « Qui veut quoi ? » of an occasion with a Secret Santa in its card, the lists of others once in the whole panel', () => {
+    const body = sectionBody([
+      party('a', {
+        secretSantas: [card],
+        others: [other('x', 'Zoé'), other('y', 'Inès')],
+      }),
+      party('b', {
+        secretSantas: [card],
+        others: [other('y', 'Inès'), other('z', 'Camille')],
+      }),
+    ]);
+    expect(body.cards.map((one) => one.who?.heads.map((h) => h.id))).toEqual([
+      ['y', 'x'],
+      ['z'],
+    ]);
+    expect(body.ground).toBeNull();
+  });
+
+  it('shows no carousel in a card that has neither my list nor a list', () => {
+    const body = sectionBody([
+      party('a', { secretSantas: [card], mine: { id: 'l1' } }),
+      party('b', { secretSantas: [card], mine: { id: 'l1' } }),
+    ]);
+    expect(body.cards[1]?.who).toBeNull();
+  });
+
+  it('puts the carousel of the occasions without a Secret Santa on the ground, my list first', () => {
+    const body = sectionBody([
+      party('a', {
+        mine: { id: 'l1' },
+        others: [other('x', 'Zoé'), other('y', 'Inès')],
+      }),
+    ]);
+    expect(body.ground?.me?.kind).toBe('mine');
+    expect(body.ground?.heads.map((one) => one.id)).toEqual(['y', 'x']);
+    expect(body.boxes).toEqual([]);
+    expect(body.writes).toEqual([]);
+  });
+
+  it('puts the offer to write at the head of the carousel of the ground when there are lists to show', () => {
+    const body = sectionBody([
+      party('a', { others: [other('x'), other('y')] }),
+    ]);
+    expect(body.ground?.me).toMatchObject({ kind: 'write' });
+    expect(body.writes).toEqual([]);
+  });
+
+  it('asks in a box when the occasion has no list of others to carry it', () => {
+    expect(sectionBody([party('a')]).writes.map((one) => one.slug)).toEqual([
+      'a',
+    ]);
+    expect(sectionBody([party('a')]).ground).toBeNull();
+  });
+
+  it('keeps the box of my list and the offer of each other occasion, one entry per occasion', () => {
+    const body = sectionBody([
+      party('a', { others: [other('x'), other('y')] }),
+      party('b', { mine: { id: 'l1' } }),
+    ]);
+    expect(body.ground?.me).toMatchObject({ kind: 'write' });
+    expect(body.boxes.map((box) => box.party.slug)).toEqual(['b']);
   });
 
   it('shows the heads once each, in order, without the lists I hold', () => {
@@ -495,23 +563,24 @@ describe('sectionBody', () => {
       party('a', { others: [other('x', 'Zoé'), other('y', 'Inès')] }),
       party('b', { others: [other('y', 'Inès'), other('z', 'Camille')] }),
     ]);
-    expect(body.heads.map((one) => one.id)).toEqual(['z', 'y', 'x']);
+    expect(body.ground?.heads.map((one) => one.id)).toEqual(['z', 'y', 'x']);
     expect(body.single).toBeNull();
   });
 
   it('shows a single list of someone else in a card, with nothing else in the panel', () => {
     const body = sectionBody([party('a', { others: [other('x')] })]);
     expect(body.single?.id).toBe('x');
-    expect(body.heads).toEqual([]);
+    expect(body.ground).toBeNull();
     expect(body.writes).toEqual([]);
   });
 
-  it('keeps a carousel of one when there is something else in the panel', () => {
+  it('keeps a carousel when there is something else in the panel than the single list', () => {
     const body = sectionBody([
       party('a', { organises: true, others: [other('x')] }),
     ]);
     expect(body.single).toBeNull();
-    expect(body.heads.map((one) => one.id)).toEqual(['x']);
+    expect(body.ground?.heads.map((one) => one.id)).toEqual(['x']);
+    expect(body.ground?.me).toMatchObject({ kind: 'write' });
   });
 
   it('gathers what is to prepare', () => {

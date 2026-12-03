@@ -421,7 +421,7 @@ test('V3SantaOuverture and V3SantaRecto: touching the envelope opens it, the car
   await context.close();
 });
 
-test('V3SantaOuverture backwards: « Remettre dans l’enveloppe » is the opening played in reverse, in 0.4 s, and ends on the closed envelope', async ({
+test('V3SantaOuverture backwards: « Remettre dans l’enveloppe » is the opening played in reverse, in 1 s, and ends on the closed envelope', async ({
   browser,
 }) => {
   const context = await browser.newContext({ reducedMotion: 'no-preference' });
@@ -441,6 +441,20 @@ test('V3SantaOuverture backwards: « Remettre dans l’enveloppe » is the openi
   await page.getByRole('button', { name: 'Ouvrir mon enveloppe' }).click();
   await expect(envelope).toHaveAttribute('data-phase', 'opening');
   const forward = await names();
+  // The card comes out of the pocket: at 900 ms it rises, still behind the
+  // front of the envelope (the pocket, the outline), and in front of its back.
+  const rising = await page.evaluate(() => {
+    const pose = document.querySelector('.pose')!;
+    const animation = pose.getAnimations()[0]!;
+    animation.pause();
+    animation.currentTime = 900;
+    const z = (selector: string) =>
+      getComputedStyle(document.querySelector(selector)!).zIndex;
+    const out = [z('.utt-back'), z('.pose'), z('.utt-front')];
+    animation.play();
+    return out;
+  });
+  expect(rising).toEqual(['0', '1', '2']);
   await expect(envelope).toHaveAttribute('data-phase', 'open', {
     timeout: 5000,
   });
@@ -472,14 +486,14 @@ test('V3SantaOuverture backwards: « Remettre dans l’enveloppe » is the openi
   });
   // A touch, as on a phone: no scrolling of the page by the test itself.
   await page.getByTestId('put-back').dispatchEvent('click');
-  // The same keyframes, backwards, in 0.4 s: nothing drawn a second time.
+  // The same keyframes, backwards, in 1 s: nothing drawn a second time.
   await expect(envelope).toHaveAttribute('data-phase', 'closing');
   const backward = await names();
   expect(backward.map((one) => one.split('|')[0])).toEqual(
     forward.map((one) => one.split('|')[0]),
   );
   for (const one of backward) {
-    expect(one).toMatch(/\|0\.4s(, 0\.4s)*\|reverse(, reverse)*$/);
+    expect(one).toMatch(/\|1s(, 1s)*\|reverse(, reverse)*$/);
   }
   // In the middle of it the card is still there, and the name is not gone yet.
   await expect(page.getByTestId('receiver')).toHaveText(receiver);
@@ -516,7 +530,7 @@ test('V3SantaOuverture backwards: « Remettre dans l’enveloppe » is the openi
   expect(back?.y).toBeCloseTo(closedAt?.y ?? 0, 0);
   expect(back?.height).toBeCloseTo(closedAt?.height ?? 0, 0);
   await expect(page.getByTestId('envelope-open')).toBeFocused();
-  await expect(page.locator('.utt-e')).toHaveCSS('top', '-70px');
+  await expect(page.locator('.utt-back')).toHaveCSS('top', '-70px');
   await expect(page.locator('.cachet')).toHaveCSS('opacity', '1');
   await expect(page.locator('.rab-f')).toHaveCSS('transform', 'none');
   await context.close();
@@ -530,11 +544,11 @@ test('reduced motion: no shaking, no tipping, no turning, a fade only', async ({
   const lively = await moving.newPage();
   await apiLogin(lively.request, LEA);
   await open(lively, state.tokens['Léa']!);
-  await expect(lively.locator('.utt-e')).toHaveCSS(
+  await expect(lively.locator('.utt-back')).toHaveCSS(
     'animation-name',
     /utt-shake/,
   );
-  await expect(lively.locator('.utt-e')).toHaveCSS(
+  await expect(lively.locator('.utt-back')).toHaveCSS(
     'animation-duration',
     '4.5s',
   );
@@ -544,7 +558,7 @@ test('reduced motion: no shaking, no tipping, no turning, a fade only', async ({
   const page = await context.newPage();
   await apiLogin(page.request, LEA);
   await open(page, state.tokens['Léa']!);
-  await expect(page.locator('.utt-e')).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.utt-back')).toHaveCSS('animation-name', 'none');
   await page.getByRole('button', { name: 'Ouvrir mon enveloppe' }).click();
   const envelope = page.getByTestId('envelope');
   await expect(envelope).toHaveAttribute('data-phase', 'opening');
@@ -556,7 +570,7 @@ test('reduced motion: no shaking, no tipping, no turning, a fade only', async ({
   await expect(card).toHaveCSS('animation-name', /utt-fade/);
   await expect(card).toHaveCSS('animation-duration', '0.2s');
   await expect(page.locator('.rab-f')).toHaveCSS('transform', 'none');
-  await expect(page.locator('.utt-e')).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.utt-back')).toHaveCSS('animation-name', 'none');
   await expect(envelope).toHaveAttribute('data-phase', 'open', {
     timeout: 2000,
   });

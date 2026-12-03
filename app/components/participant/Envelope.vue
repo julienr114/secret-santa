@@ -7,7 +7,7 @@
 // envelope sinks a little, the seal swells and goes, the flap tips back, the
 // back flap shows, the card rises out of the pocket, passes in front and
 // settles on the envelope, a little askew. Going back in is the same, in
-// 0.4 s. With reduced motion: no shaking, no tipping, no turning, only a
+// 1 s. With reduced motion: no shaking, no tipping, no turning, only a
 // fade of 200 ms from one state to the other.
 const props = defineProps<{
   /** The card is out of the envelope (the parent keeps what it holds). */
@@ -29,7 +29,7 @@ const { t } = useT();
 
 type Phase = 'closed' | 'opening' | 'open' | 'closing';
 const OPEN_MS = 1500;
-const CLOSE_MS = 400;
+const CLOSE_MS = 1000;
 const FADE_MS = 200;
 /** What the box measures with the envelope alone, and around the card. */
 const CLOSED_HEIGHT = 200;
@@ -123,16 +123,104 @@ const legend = computed(
       data-testid="envelope"
       :data-phase="phase"
     >
-      <div class="utt-e">
-        <div class="dos" />
-        <div class="rab-o" />
-        <div class="poche" />
-        <div class="contour" />
-        <div class="rab-f" />
-        <div class="cachet" aria-hidden="true">✦</div>
+      <!-- Two layers of the same envelope with the same movement, and the
+           card between them: the back (the inside, the open flap) is behind
+           the card, the front (the pocket, the outline, the closed flap, the
+           seal) in front of it, so that it rises out of the pocket. -->
+      <div class="utt-e utt-back" aria-hidden="true">
+        <div class="dos">
+          <svg viewBox="0 0 362 200" preserveAspectRatio="none">
+            <rect
+              x="1.5"
+              y="1.5"
+              width="359"
+              height="197"
+              rx="20"
+              fill="#f2c9ba"
+              stroke="#efc0b0"
+              stroke-width="3"
+              stroke-linejoin="round"
+              vector-effect="non-scaling-stroke"
+            />
+          </svg>
+        </div>
+        <div class="rab-o">
+          <svg viewBox="0 0 362 86" preserveAspectRatio="none">
+            <path
+              d="M14 84.5 L181 2 L348 84.5 Z"
+              fill="#f8d7cb"
+              stroke="#efc0b0"
+              stroke-width="3"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+              vector-effect="non-scaling-stroke"
+            />
+          </svg>
+        </div>
       </div>
       <div v-if="!shut" ref="pose" class="pose">
         <slot />
+      </div>
+      <div class="utt-e utt-front" aria-hidden="true">
+        <div class="poche">
+          <svg viewBox="0 0 362 200" preserveAspectRatio="none">
+            <defs>
+              <clipPath id="utt-clip">
+                <rect x="3" y="3" width="356" height="194" rx="18.5" />
+              </clipPath>
+            </defs>
+            <g clip-path="url(#utt-clip)">
+              <path
+                d="M-3 -3 L181 112 L365 -3 L365 203 L-3 203 Z"
+                fill="#fbe3da"
+                stroke="#efc0b0"
+                stroke-width="3"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+                vector-effect="non-scaling-stroke"
+              />
+              <path
+                d="M-3 203 L181 120 L365 203"
+                fill="none"
+                stroke="#efc0b0"
+                stroke-width="3"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+                vector-effect="non-scaling-stroke"
+              />
+            </g>
+          </svg>
+        </div>
+        <!-- The sides and the bottom only: the top edge and its corners are the
+             back's (above), behind the card as it comes out; the pocket is
+             clipped inside the line so that it does not cover it. -->
+        <div class="contour">
+          <svg viewBox="0 0 362 200" preserveAspectRatio="none">
+            <path
+              d="M1.5 20 L1.5 180 Q1.5 198.5 20 198.5 L342 198.5 Q360.5 198.5 360.5 180 L360.5 20"
+              fill="none"
+              stroke="#efc0b0"
+              stroke-width="3"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+              vector-effect="non-scaling-stroke"
+            />
+          </svg>
+        </div>
+        <div class="rab-f">
+          <svg viewBox="0 0 362 108" preserveAspectRatio="none">
+            <path
+              d="M1.5 20 Q1.5 1.5 20 1.5 L342 1.5 Q360.5 1.5 360.5 20 L181 106 Z"
+              fill="#f8d7cb"
+              stroke="#efc0b0"
+              stroke-width="3"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+              vector-effect="non-scaling-stroke"
+            />
+          </svg>
+        </div>
+        <div class="cachet">✦</div>
       </div>
       <button
         v-if="shut"
@@ -153,7 +241,7 @@ const legend = computed(
       :class="[
         legend ? 'grid-rows-[1fr]' : 'grid-rows-[0fr] opacity-0',
         phase === 'closing'
-          ? 'transition-[grid-template-rows,opacity] duration-400 ease-[ease]'
+          ? 'transition-[grid-template-rows,opacity] delay-[767ms] duration-[233ms] ease-[cubic-bezier(0.75,0,0.75,0.9)]'
           : 'transition-[grid-template-rows,opacity] duration-350 ease-[ease]',
         'motion-reduce:transition-none',
       ]"
@@ -187,11 +275,14 @@ const legend = computed(
   transition: height 0.35s ease;
   animation: utt-cut 1.5s linear both;
 }
-/* Going back in is the opening played backwards, with the same keyframes:
-   the room shrinks along the whole of it, smoothly. */
+/* Going back in is the opening played backwards, with the same keyframes. The
+   room, too: it was made in the first 0.35 s of 1.5 s (23 %) and the curve
+   `ease`; it is given back in the last 23 % of 1 s (0.233 s, after 0.767 s)
+   on the reverse curve, when the card is in the pocket. Until then the page
+   under the envelope does not move. */
 .utt.is-closing {
-  transition: height 0.4s ease;
-  animation: utt-cut 0.4s linear reverse both;
+  transition: height 0.233s cubic-bezier(0.75, 0, 0.75, 0.9) 0.767s;
+  animation: utt-cut 1s linear reverse both;
 }
 .utt-e {
   position: absolute;
@@ -201,87 +292,75 @@ const legend = computed(
   height: 270px;
   transform-origin: 50% calc(100% - 100px);
 }
+.utt-back {
+  z-index: 0;
+}
+.utt-front {
+  z-index: 2;
+  pointer-events: none;
+}
 .utt.is-closed .utt-e {
   animation: utt-shake 4.5s ease-in-out infinite;
 }
 .utt.is-closed:active {
   transform: scale(0.98);
 }
-.dos {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 200px;
-  border-radius: 18px;
-  background: linear-gradient(180deg, #f3cdbf, #ebbcab);
-}
-.rab-o {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 200px;
-  height: 96px;
-  background: linear-gradient(0deg, #f3cdbf, #f8dccf);
-  clip-path: polygon(0 100%, 50% 0, 100% 100%);
-  transform-origin: 50% 100%;
-  transform: rotateX(90deg);
-}
-.poche {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 200px;
-  border-radius: 18px;
-  background: linear-gradient(175deg, #fde6dc, #f6d2c4);
-  clip-path: polygon(0 0, 50% 30%, 100% 0, 100% 100%, 0 100%);
-  z-index: 2;
-  filter: drop-shadow(0 -1px 0 #ecc3b3);
-}
-.contour {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 200px;
-  border-radius: 18px;
-  box-shadow:
-    0 0 0 1px #ecc3b3,
-    0 6px 16px rgb(120 50 40 / 0.12);
-  z-index: 3;
-  pointer-events: none;
-}
+/* Flat colours and a 3 px line (ticket 222): the drawing is the SVG of each
+   piece, stretched to its box. */
+.dos,
+.rab-o,
+.poche,
+.contour,
 .rab-f {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 104px;
-  height: 96px;
-  background: linear-gradient(180deg, #fde9e1, #f3cbbd);
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.dos svg,
+.rab-o svg,
+.poche svg,
+.contour svg,
+.rab-f svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.dos,
+.poche,
+.contour {
+  bottom: 0;
+  height: 200px;
+}
+.rab-o {
+  bottom: 200px;
+  height: 86px;
+  transform-origin: 50% 100%;
+  transform: rotateX(90deg);
+}
+.rab-f {
+  bottom: 92px;
+  height: 108px;
   transform-origin: 50% 0;
-  z-index: 4;
-  filter: drop-shadow(0 2px 2px rgb(120 80 60 / 0.18));
-  border-radius: 14px 14px 0 0;
 }
 .cachet {
   position: absolute;
   left: 50%;
-  bottom: 78px;
-  width: 52px;
-  height: 52px;
-  margin-left: -26px;
+  bottom: 69px;
+  width: 46px;
+  height: 46px;
+  margin-left: -23px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #e86a5a, #d93a2b 70%);
+  background: #e0453a;
   box-shadow:
-    0 2px 8px rgb(120 30 20 / 0.35),
-    inset 0 0 0 4px rgb(255 255 255 / 0.16);
-  color: #ffe9e3;
+    0 0 0 3px #fff6f1,
+    0 3px 8px rgb(160 40 30 / 0.3);
+  color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 21px;
+  font-size: 19px;
   z-index: 5;
 }
 .pose {
@@ -345,23 +424,23 @@ const legend = computed(
 .utt.is-opening .pose {
   animation: utt-card 1.5s linear both;
 }
-/* Going back in: the same keyframes, backwards, in 0.4 s. */
+/* Going back in: the same keyframes, backwards, in 1 s. */
 .utt.is-closing .utt-e {
   animation:
-    utt-sink 0.4s ease-out reverse both,
-    utt-drop 0.4s ease reverse both;
+    utt-sink 1s ease-out reverse both,
+    utt-drop 1s ease reverse both;
 }
 .utt.is-closing .rab-f {
-  animation: utt-flap-shut 0.4s ease-in reverse both;
+  animation: utt-flap-shut 1s ease-in reverse both;
 }
 .utt.is-closing .rab-o {
-  animation: utt-flap-open 0.4s ease-out reverse both;
+  animation: utt-flap-open 1s ease-out reverse both;
 }
 .utt.is-closing .cachet {
-  animation: utt-seal 0.4s ease-in-out reverse both;
+  animation: utt-seal 1s ease-in-out reverse both;
 }
 .utt.is-closing .pose {
-  animation: utt-card 0.4s linear reverse both;
+  animation: utt-card 1s linear reverse both;
 }
 
 @keyframes utt-shake {

@@ -141,7 +141,7 @@ export default {
     inviteText: 'Un lien à envoyer, ou une adresse email',
     occasion: 'L’occasion',
     delete: 'Supprimer {name}',
-    deleteText: 'Pour tous ses membres',
+    deleteText: 'Réservé au super-admin',
   },
   reglages: {
     category: 'Catégorie',

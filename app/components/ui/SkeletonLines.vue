@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { SkeletonLine } from '#shared/utils/skeleton';
 
-// Lines with an icon, on their way (V3ChargementAccueil, V3ChargementFete):
+// Lines with an icon, on their way (V3ChargementAccueil, V3ChargementOrganiser):
 // a rounded square at the place of the icon, the title, the subtitle. Goes
 // in a white list, separated by its dividers.
 defineProps<{ lines: SkeletonLine[] }>();

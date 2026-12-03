@@ -194,8 +194,7 @@ const onRemove = (accountId: string) =>
     <AdminQueryState
       :pending="page.isPending.value || refused"
       :error="refused ? null : page.error.value"
-      :skeleton="['head', 'sections', 'members', 'settings']"
-      skeleton-gap="md"
+      :skeleton="['organiser']"
     >
       <template v-if="data">
         <div class="flex flex-col gap-0.5 px-1">

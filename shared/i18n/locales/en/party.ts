@@ -142,7 +142,7 @@ export default {
     inviteText: 'A link to send, or an email address',
     occasion: 'The occasion',
     delete: 'Delete {name}',
-    deleteText: 'For all its members',
+    deleteText: 'For the super-admin only',
   },
   reglages: {
     category: 'Category',

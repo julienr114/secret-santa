@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { apiLogin, hydrated } from './helpers';
 
-// A screen on its way (ticket 099, V3ChargementAccueil, V3ChargementFete):
+// A screen on its way (ticket 099, V3ChargementAccueil, V3ChargementOrganiser):
 // while its answer is held back, the home and the page of an event show a
 // skeleton of their shape, then their content where the skeleton stood.
 
@@ -62,7 +62,7 @@ test('the home and an event show their skeleton, then their content in its place
   const party = await holdBack(page, `**/api/parties/${slug}`);
   await page.getByRole('link', { name: /Noël chez Rose/ }).click();
   await expect(skeleton).toBeVisible();
-  await expect(skeleton.locator('section')).toHaveCount(2);
+  await expect(skeleton.locator('section')).toHaveCount(3);
   const partyTop = await topOf(page, 'main > [aria-busy="true"]');
   party();
   await expect(page.getByTestId('party-settings')).toBeVisible();

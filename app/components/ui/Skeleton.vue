@@ -18,6 +18,7 @@ export type SkeletonPart =
   | 'stepper'
   | 'steps'
   | 'santa'
+  | 'organiser'
   | 'card'
   | 'envelope'
   | 'groups'
@@ -51,6 +52,12 @@ withDefaults(
 );
 /** Tailwind class of each room between the pieces. */
 const GAPS = { sm: 'gap-3.5', md: 'gap-4.5', lg: 'gap-6' };
+/** The sections of « Organiser »: the lines of the box, then of two lists. */
+const ORGANISER_SECTIONS = [
+  { box: true, rows: 2 },
+  { box: false, rows: 3 },
+  { box: false, rows: 2 },
+];
 /** The occasions of the home skeleton: two boxes, then a Secret Santa. */
 const HOME_OCCASIONS = [0, 1];
 /** The sections of an event: the width of their title, their lines. */
@@ -155,6 +162,79 @@ const shown = useBusy(() => true);
               />
             </span>
           </div>
+        </section>
+      </div>
+      <!-- « Organiser » (V3ChargementOrganiser): the head, the card of its
+           Secret Santa (two half tiles), then the members in a box and two
+           lists of lines with an icon. 28 px between the pieces. -->
+      <div
+        v-else-if="part === 'organiser'"
+        class="flex flex-col gap-7"
+        aria-hidden="true"
+      >
+        <div class="flex flex-col gap-1.5 px-1">
+          <USkeleton class="h-[11px] w-[22%] rounded-full bg-skeleton" />
+          <USkeleton class="h-7 w-[62%] rounded-full bg-skeleton" />
+          <USkeleton class="h-3.5 w-[44%] rounded-full bg-skeleton" />
+        </div>
+        <div
+          class="flex flex-col gap-2.5 rounded-[28px] bg-default px-3.5 pt-4 pb-3.5"
+          :class="EDGE"
+        >
+          <div class="flex justify-between px-1 pb-1.5">
+            <USkeleton class="h-4 w-[46%] rounded-full bg-skeleton-soft" />
+            <USkeleton class="h-3 w-[22%] rounded-full bg-skeleton-soft" />
+          </div>
+          <div class="flex gap-2.5">
+            <div
+              v-for="tile in 2"
+              :key="tile"
+              class="flex flex-1 flex-col gap-3.5 rounded-[28px] bg-tile p-3"
+            >
+              <USkeleton class="size-9 rounded-3xl bg-skeleton-soft" />
+              <span class="flex flex-col gap-1.5">
+                <USkeleton
+                  class="h-3.5 w-[70%] rounded-full bg-skeleton-soft"
+                />
+                <USkeleton
+                  class="h-[11px] w-1/2 rounded-full bg-skeleton-soft"
+                />
+              </span>
+            </div>
+          </div>
+        </div>
+        <section
+          v-for="(section, at) in ORGANISER_SECTIONS"
+          :key="at"
+          class="flex flex-col gap-1.5"
+        >
+          <div class="px-1">
+            <USkeleton class="h-[11px] w-[28%] rounded-full bg-skeleton" />
+          </div>
+          <ul
+            class="divide-y divide-peach-200"
+            :class="
+              section.box
+                ? ['overflow-hidden rounded-[28px] bg-default', EDGE]
+                : '-mx-4 border-y border-default bg-default'
+            "
+          >
+            <li
+              v-for="row in section.rows"
+              :key="row"
+              class="flex min-h-[58px] items-center gap-3 px-4 py-2"
+            >
+              <USkeleton class="size-9 shrink-0 rounded-2xl bg-skeleton-soft" />
+              <span class="flex grow flex-col gap-1.5">
+                <USkeleton
+                  class="h-3.5 w-[40%] rounded-full bg-skeleton-soft"
+                />
+                <USkeleton
+                  class="h-[11px] w-[56%] rounded-full bg-skeleton-soft"
+                />
+              </span>
+            </li>
+          </ul>
         </section>
       </div>
       <div v-else-if="part === 'title'" class="flex flex-col gap-2">

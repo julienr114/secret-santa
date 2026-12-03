@@ -22,6 +22,8 @@ const props = defineProps<{
    * 215, V3SantaSansCompte): the page of my Secret Santa by my link.
    */
   signIn?: boolean;
+  /** The page of my Secret Santa: 28 px between its groups (ticket 212). */
+  airy?: boolean;
 }>();
 const route = useRoute();
 const { t, setLocale } = useT();
@@ -56,7 +58,7 @@ const onLanguage = (locale: Locale) => {
         class="grid h-14 items-center"
         :class="
           signIn && !loggedIn
-            ? 'grid-cols-[2.75rem_1fr_auto]'
+            ? 'grid-cols-[0_1fr_auto]'
             : 'grid-cols-[1fr_auto_1fr]'
         "
       >
@@ -85,19 +87,22 @@ const onLanguage = (locale: Locale) => {
         />
         <div v-else class="flex items-center justify-self-end">
           <UiSignInLink v-if="signIn" :next="route.fullPath" />
-          <LanguageSwitch class="-mr-2" @change="onLanguage" />
+          <!-- Without an account the language is at the foot of the page
+               (Q-097, as the presentation page). -->
+          <LanguageSwitch v-if="!signIn" class="-mr-2" @change="onLanguage" />
         </div>
       </UContainer>
     </header>
     <UContainer
       as="main"
-      class="flex w-full max-w-md grow flex-col gap-6 pt-4 pb-5"
+      class="flex w-full max-w-md grow flex-col pb-5"
+      :class="airy ? 'gap-7 pt-2' : 'gap-6 pt-4'"
     >
       <div
         v-if="error"
         class="flex flex-col items-center gap-3 py-12 text-center"
       >
-        <UiEnvelope state="locked" />
+        <UiEnvelopeLocked />
         <h1 class="font-display text-2xl font-bold">
           {{ t('participant.invalid.title') }}
         </h1>
@@ -110,6 +115,9 @@ const onLanguage = (locale: Locale) => {
         :label="t('common.loading')"
       />
       <slot v-else />
+    </UContainer>
+    <UContainer v-if="signIn && !loggedIn" as="footer" class="max-w-md pb-2">
+      <HomeLanguages @change="onSaveLanguage" />
     </UContainer>
   </div>
 </template>

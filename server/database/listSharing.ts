@@ -782,6 +782,31 @@ export const myListStage = async (
 };
 
 /**
+ * How many gift ideas my list for the event holds (ticket 212, « ✓ 6 idées
+ * de cadeaux » under « Ce qui me ferait plaisir »): the lines, not the
+ * titles of its parts.
+ * @param db - The database.
+ * @param accountId - My account.
+ * @param partyId - The event.
+ * @returns The count, or null without a list.
+ */
+export const myListIdeaCount = async (
+  db: Db,
+  accountId: string,
+  partyId: string,
+): Promise<number | null> => {
+  const list = await findMyListFor(db, accountId, partyId);
+  if (!list) return null;
+  const [row] = await db
+    .select({ n: count() })
+    .from(giftListIdeas)
+    .where(
+      and(eq(giftListIdeas.listId, list.id), eq(giftListIdeas.isTitle, false)),
+    );
+  return row?.n ?? 0;
+};
+
+/**
  * My list for an event, from my Secret Santa (ticket 107): the one I hold
  * where I figure, else a new one, made for it (a draft, like any new
  * list, docs/spec/v3/listes.md, « Une nouvelle liste »).

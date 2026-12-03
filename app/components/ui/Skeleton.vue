@@ -17,6 +17,7 @@ export type SkeletonPart =
   | 'chips'
   | 'stepper'
   | 'steps'
+  | 'santa'
   | 'card'
   | 'envelope'
   | 'groups'
@@ -84,7 +85,79 @@ const shown = useBusy(() => true);
     :aria-label="label"
   >
     <template v-for="(part, index) in parts" :key="index">
-      <div v-if="part === 'title'" class="flex flex-col gap-2">
+      <!-- The page of my Secret Santa (V3ChargementSanta): its header, its
+           timeline, and one grey piece in the place of the envelope or the
+           card, the same whatever it will be: nothing lets one guess. -->
+      <div v-if="part === 'santa'" class="flex flex-col gap-7">
+        <div class="flex flex-col gap-1.5 px-1">
+          <USkeleton class="h-[11px] w-[24%] rounded-full bg-skeleton" />
+          <div class="flex items-center justify-between">
+            <USkeleton class="h-7 w-[58%] rounded-full bg-skeleton" />
+            <USkeleton class="h-[13px] w-[24%] rounded-full bg-skeleton" />
+          </div>
+          <USkeleton class="h-[13px] w-[42%] rounded-full bg-skeleton" />
+          <div class="h-1.5" />
+          <USkeleton class="h-3.5 w-[78%] rounded-full bg-skeleton" />
+        </div>
+        <div class="relative flex justify-between px-1">
+          <span
+            class="absolute top-3.5 right-[19px] left-[19px] h-[3px] bg-skeleton"
+          />
+          <span
+            v-for="(side, i) in ['items-start', 'items-center', 'items-end']"
+            :key="i"
+            class="relative flex flex-col gap-1.5"
+            :class="side"
+          >
+            <USkeleton class="size-[30px] rounded-full bg-skeleton" />
+            <USkeleton class="h-[11px] w-[62px] rounded-full bg-skeleton" />
+          </span>
+        </div>
+        <section class="flex flex-col gap-2.5">
+          <div class="px-1">
+            <USkeleton class="h-[11px] w-[28%] rounded-full bg-skeleton" />
+          </div>
+          <USkeleton class="h-[200px] w-full rounded-[18px] bg-skeleton" />
+        </section>
+        <section class="flex flex-col gap-2.5">
+          <div class="px-1">
+            <USkeleton class="h-[11px] w-[28%] rounded-full bg-skeleton" />
+          </div>
+          <div
+            v-for="i in 2"
+            :key="i"
+            class="flex items-center gap-3 rounded-[28px] bg-default p-3.5"
+            :class="EDGE"
+          >
+            <USkeleton class="size-10 shrink-0 rounded-full bg-skeleton-soft" />
+            <span class="flex grow flex-col gap-1.5">
+              <USkeleton
+                class="h-[15px] w-[62%] rounded-full bg-skeleton-soft"
+              />
+              <USkeleton
+                class="h-[11px] w-[40%] rounded-full bg-skeleton-soft"
+              />
+            </span>
+          </div>
+        </section>
+        <section class="flex flex-col gap-2.5">
+          <div
+            class="flex items-center gap-3 rounded-[28px] bg-default p-3.5"
+            :class="EDGE"
+          >
+            <USkeleton class="size-10 shrink-0 rounded-full bg-skeleton-soft" />
+            <span class="flex grow flex-col gap-1.5">
+              <USkeleton
+                class="h-[15px] w-[62%] rounded-full bg-skeleton-soft"
+              />
+              <USkeleton
+                class="h-[11px] w-[40%] rounded-full bg-skeleton-soft"
+              />
+            </span>
+          </div>
+        </section>
+      </div>
+      <div v-else-if="part === 'title'" class="flex flex-col gap-2">
         <USkeleton class="h-8.5 w-3/5 rounded-md bg-skeleton" />
         <USkeleton class="h-4 w-2/5 rounded bg-skeleton" />
       </div>

@@ -31,6 +31,8 @@ const props = withDefaults(
     plain?: boolean;
     /** What tells one palmarès tile's confetti from another's. */
     confetti?: number;
+    /** A box that only tells (no link, no chevron, no pressed effect). */
+    inert?: boolean;
   }>(),
   {
     to: undefined,
@@ -42,6 +44,7 @@ const props = withDefaults(
     ink: undefined,
     plain: false,
     confetti: undefined,
+    inert: false,
   },
 );
 // A string in <component :is> does not resolve global components.
@@ -62,7 +65,9 @@ const GROUND = computed(() =>
   props.plain
     ? 'bg-white shadow-[0_1px_3px_rgb(90_40_60/0.08)] active:bg-box-pressed'
     : props.variant === 'box'
-      ? 'bg-white shadow-card active:bg-box-pressed'
+      ? props.inert
+        ? 'bg-white shadow-card'
+        : 'bg-white shadow-card active:bg-box-pressed'
       : 'bg-tile active:bg-tile-pressed',
 );
 const round = computed(() =>
@@ -72,11 +77,17 @@ const round = computed(() =>
 
 <template>
   <component
-    :is="onPress ? 'button' : NuxtLink"
-    :to="onPress ? undefined : to"
+    :is="onPress ? 'button' : inert ? 'div' : NuxtLink"
+    :to="onPress || inert ? undefined : to"
     :type="onPress ? 'button' : undefined"
-    class="relative flex overflow-hidden rounded-[28px] text-left transition-[transform,background-color] duration-120 ease-out active:scale-95 motion-reduce:active:scale-100"
-    :class="[SHAPES[variant], GROUND]"
+    class="relative flex overflow-hidden rounded-[28px] text-left"
+    :class="[
+      SHAPES[variant],
+      GROUND,
+      inert
+        ? ''
+        : 'transition-[transform,background-color] duration-120 ease-out active:scale-95 motion-reduce:active:scale-100',
+    ]"
     @click="props.onPress?.()"
   >
     <span
@@ -131,7 +142,7 @@ const round = computed(() =>
       <span class="sr-only">{{ dot }}</span>
     </span>
     <UIcon
-      v-if="variant !== 'tile'"
+      v-if="variant !== 'tile' && !inert"
       name="i-lucide-chevron-right"
       class="relative size-4.5 shrink-0 text-dimmed"
       aria-hidden="true"

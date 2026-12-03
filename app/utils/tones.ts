@@ -17,6 +17,7 @@ export const TONE_INK: Record<Tone, string> = {
   mint: 'text-ink-mint',
   honey: 'text-ink-honey',
   lilac: 'text-ink-lilac',
+  slate: 'text-ink-lilac',
 };
 
 /** The ink that is not a tone's: the palmarès, a green of its own. */

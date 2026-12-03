@@ -153,13 +153,11 @@ export default {
     title: 'My gift list',
   },
   result: {
-    listOf: '{name}’s gift list',
     newIdeas: {
       one: '{count} new gift idea since your last visit',
       other: '{count} new gift ideas since your last visit',
     },
     nothing: '{name} hasn’t written anything yet.',
-    listHelp: 'Anonymous mode will be on for you there.',
     title: 'To help you choose',
     ask: 'Ask for gift ideas',
     askHint: 'Without saying it comes from you.',

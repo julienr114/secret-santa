@@ -1,4 +1,3 @@
-import type { GiverHintsState } from '#server/utils/hints';
 import type { GuessMode } from '#server/utils/guesses';
 import type { gamePayload } from '#server/http/guesses';
 import type { JournalPersonCard } from '#server/database/journal';
@@ -29,13 +28,13 @@ export type PersonalState = {
   emailHasAccount: boolean;
   firstName: string;
   language: Locale;
-  avatar: Avatar;
-  avatarEditable: boolean;
   groupName: string;
   /** The occasion of this draw, for « Quitter » (ticket 207). */
   partySlug: string;
   /** How many organisers the group has (« tes organisateurs »). */
   organizers: number;
+  /** The first organiser, by name and face (ticket 212). */
+  organizer: { name: string; avatar: Avatar } | null;
   editionLabel: string;
   status: EditionStatus;
   phase: PersonalPhase;
@@ -44,10 +43,6 @@ export type PersonalState = {
   budget: string;
   /** The organiser's words to the participants, or empty. */
   guardianMessage: string;
-  /** What the group lets participants note (README 22.11). */
-  hintsEditable: boolean;
-  /** They left hints of their own. */
-  hasHints: boolean;
   /** Has already discovered their result at least once. */
   revealed: boolean;
   /**
@@ -55,13 +50,11 @@ export type PersonalState = {
    * (README 22.18), read with `useOpenDrawQuery`.
    */
   drawRevealed: boolean;
-  /** The hints of the person they give to: none, some, or new. */
-  receiverHints: GiverHintsState;
-  /** « Lui demander des pistes » is still possible. */
-  canAskHints: boolean;
   /** Alerts of the journal since it was last opened from this page. */
   /** The stage of my list for the event (ticket 107), or null. */
   myList: 'draft' | 'members' | 'link' | null;
+  /** How many ideas it holds, or null without a list (ticket 212). */
+  myListIdeas: number | null;
   journalAlerts: number;
   /** Drawn by the app, or already elsewhere (README 22.12). */
   drawMode: 'app' | 'elsewhere';
@@ -240,12 +233,6 @@ export const useJournalQuery = (token: Token) =>
   usePersonalRead<JournalPayload>(
     () => keys.journal(toValue(token)),
     () => `${base(token)}/journal`,
-  );
-
-export const useSaveAvatarMutation = (token: Token) =>
-  useApiMutation<{ avatar: Avatar }, Avatar>(
-    (avatar) => api(`${base(token)}/avatar`, { method: 'PUT', body: avatar }),
-    () => [keys.personal(toValue(token))],
   );
 
 /** The participant's preferred language; every read follows it. */

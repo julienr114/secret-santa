@@ -132,12 +132,16 @@ test('a participant guesses, and a person named twice moves', async ({
     );
     state.receiverOf[name] = receiver.name;
   }
+  // « Qui m'offre ? » is on my page for someone with an account (ticket 212);
+  // without one the game is still played by the link, from its address.
+  await apiLogin(page.request, 'anna-guess@example.com');
   await open(page, `/p/${state.tokens.Anna}`);
-  await expect(
-    page
-      .getByTestId('tile')
-      .filter({ hasText: /Qui (m’offre|offre à qui) \?/ }),
-  ).toContainText('Fais ton pronostic');
+  await expect(page.getByTestId('game-tile')).toContainText(
+    /Qui (m’offre|offre à qui) \?/,
+  );
+  await expect(page.getByTestId('game-tile')).toContainText(
+    /Joue avant le \d+ /,
+  );
   await open(page, `/p/${state.tokens.Anna}/devine`);
   // Everyone else has a line, including the one Anna gives to.
   await expect(page.getByTestId('guess-rows')).toHaveCount(2);
@@ -228,13 +232,11 @@ test('the reveal brings the palmarès, in images then corrected', async ({
   // result is open, and the palmarès waits in the game's tile.
   await open(page, `/p/${state.tokens.Chloé}`);
   await expect(page.getByTestId('revealed-banner')).toBeVisible();
-  await expect(page.getByTestId('palmares-card')).toHaveCount(0);
-  const tile = page
-    .getByTestId('tile')
-    .filter({ hasText: /Qui (m’offre|offre à qui) \?/ });
-  await expect(tile).toContainText('Le palmarès t’attend');
+  // At the top of the page, a white tile with confetti (V3SantaApres).
+  const tile = page.getByTestId('palmares-tile');
+  await expect(tile).toContainText('Le palmarès');
+  await expect(tile).toContainText('Qui a deviné juste ?');
   await tile.click();
-  await page.getByRole('link', { name: /Découvrir le palmarès/ }).click();
   const stories = page.getByTestId('stories');
   await expect(stories).toHaveAttribute('data-screen', 'opening');
   await expect(stories).toContainText('4 joueurs');

@@ -1,13 +1,8 @@
 import type { H3Event } from 'h3';
 import type { Db } from '#server/database/client';
-import { myListStage } from '#server/database/listSharing';
-import { and, eq, gt, inArray } from 'drizzle-orm';
-import { auditLog } from '#server/database/schema';
-import {
-  findHintRequest,
-  participationHasHints,
-  receiverHintsOf,
-} from '#server/database/hints';
+import { myListIdeaCount, myListStage } from '#server/database/listSharing';
+import { and, asc, eq, gt, inArray } from 'drizzle-orm';
+import { accounts, auditLog, partyOrganisers } from '#server/database/schema';
 import { dataKeyOf } from '#server/http/context';
 import { requirePersonalLink } from '#server/http/personal';
 import { optionalAccount } from '#server/http/auth';
@@ -15,26 +10,22 @@ import { findAccountByEmail, findAccountById } from '#server/database/accounts';
 import { avatarOf } from '#server/utils/avatars';
 import { ALERT_TYPES, unseenAlerts } from '#server/utils/audit';
 import { localeOf } from '#shared/i18n';
-import {
-  canEditAvatar,
-  canReveal,
-  personalPhase,
-} from '#server/utils/personal';
-import { canEditHints, canRequestHints } from '#server/utils/hints';
+import { canReveal, personalPhase } from '#server/utils/personal';
 import { editionPersons, findAnswers } from '#server/database/answers';
 import { answersState } from '#server/utils/answers';
 import { gamePayload } from '#server/http/guesses';
 import { organizerCount } from '#server/database/groups';
 
 /**
- * The stage of my list for the event, for an account logged in with the
- * person's address; null otherwise, or without a list.
+ * My list for the event, for an account logged in with the person's
+ * address: its stage and how many ideas it holds; nothing otherwise, or
+ * without a list.
  * @param event - The request.
  * @param db - The database.
  * @param person - The person of the link.
  * @param person.email - Their address, if any.
  * @param partyId - The event.
- * @returns The stage, or null.
+ * @returns The stage and the count, each null without a list.
  */
 const myListLine = async (
   event: H3Event,
@@ -45,7 +36,37 @@ const myListLine = async (
   const viewer = await optionalAccount(event);
   const account = viewer ? await findAccountById(db, viewer.accountId) : null;
   return account && person.email === account.email
-    ? myListStage(db, account.id, partyId)
+    ? {
+        stage: await myListStage(db, account.id, partyId),
+        ideas: await myListIdeaCount(db, account.id, partyId),
+      }
+    : { stage: null, ideas: null };
+};
+
+/**
+ * The first organiser of an occasion, as the page names them: their first
+ * name and their face.
+ * @param db - The database.
+ * @param partyId - The occasion.
+ * @returns Their name and avatar, or null when it has none.
+ */
+const headOrganizer = async (db: Db, partyId: string) => {
+  const [row] = await db
+    .select({ account: accounts })
+    .from(partyOrganisers)
+    .innerJoin(accounts, eq(accounts.id, partyOrganisers.accountId))
+    .where(eq(partyOrganisers.partyId, partyId))
+    .orderBy(asc(partyOrganisers.createdAt), asc(accounts.email))
+    .limit(1);
+  return row
+    ? {
+        name: row.account.firstName,
+        avatar: avatarOf({
+          id: row.account.id,
+          avatarEmoji: row.account.avatarEmoji,
+          avatarColor: row.account.avatarColor,
+        }),
+      }
     : null;
 };
 
@@ -54,24 +75,9 @@ const myListLine = async (
 export default defineEventHandler(async (event) => {
   const { db, participation, edition, person, group, rules, ...rest } =
     await requirePersonalLink(event);
-  // Once drawn, the page says whether the person they give to left hints,
-  // and whether they are new since the result was last opened (lot 16
-  // bis); never who it is.
+  // Nothing of the person they give to is on this page before the envelope
+  // is opened (ticket 212): not their name, nor whether they left hints.
   const revealed = participation.viewCount > 0 && canReveal(edition.status).ok;
-  const receiver = canReveal(edition.status).ok
-    ? await receiverHintsOf(
-        db,
-        {
-          editionId: edition.id,
-          personId: person.id,
-          lastViewedAt: participation.lastViewedAt,
-        },
-        await dataKeyOf(event),
-      )
-    : null;
-  const request = receiver?.receiverParticipationId
-    ? await findHintRequest(db, receiver.receiverParticipationId)
-    : null;
   // A draw made elsewhere (README 22.12): whether they answered, and how
   // many did; never what anyone answered.
   const collecting =
@@ -100,6 +106,7 @@ export default defineEventHandler(async (event) => {
       : person.email
         ? 'other'
         : 'free';
+  const mine = await myListLine(event, db, person, group.id);
   // Alerts of the journal since the participant last opened it from
   // here; never opened, since the edition was created (a cancelled draw
   // stays told after a new one).
@@ -132,13 +139,14 @@ export default defineEventHandler(async (event) => {
         : false,
     firstName: person.firstName,
     language: localeOf(person.language),
-    avatar: avatarOf(person),
-    avatarEditable: canEditAvatar(edition.status).ok,
     groupName: group.name,
     // « Quitter » (ticket 207): the occasion this draw is in.
     partySlug: group.slug,
     // « ton organisateur » or « tes organisateurs ».
     organizers: await organizerCount(db, group.id),
+    // « Hugo te fera signe », « Hugo · On ouvre les cadeaux… » (ticket
+    // 212): the first organiser of the occasion, by name and face.
+    organizer: await headOrganizer(db, group.id),
     editionLabel: edition.label,
     status: edition.status,
     phase: personalPhase(edition.status),
@@ -156,24 +164,14 @@ export default defineEventHandler(async (event) => {
     // page (lot 16 bis): no secret, the messages give them to all.
     budget: rules.budget,
     guardianMessage: rules.guardianMessage,
-    // « Pistes de cadeaux » is no longer a setting (ticket 107).
-    hintsEditable: canEditHints(edition.status, 'full').ok,
-    hasHints: await participationHasHints(db, participation.id),
     revealed,
     // Revealed by the organiser: visible to the whole group (README 22.18).
     drawRevealed: Boolean(edition.revealedAt),
-    receiverHints: receiver?.state ?? 'none',
-    // « Tu pourras lui en demander », while a request is possible.
-    canAskHints: canRequestHints({
-      status: edition.status,
-      mode: 'full',
-      receiverHasHints: receiver?.state !== 'none',
-      alreadyRequested: Boolean(request),
-    }).ok,
     journalAlerts: unseenAlerts(alertRows, person.id, since),
     // « Ma liste de cadeaux » (ticket 107): the stage of my list for the
     // event, known to my account when it is the person's.
-    myList: await myListLine(event, db, person, group.id),
+    myList: mine.stage,
+    myListIdeas: mine.ideas,
     guess: game
       ? {
           mode: game.mode,

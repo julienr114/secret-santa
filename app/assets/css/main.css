@@ -256,6 +256,8 @@
   --color-disc-honey-to: #ff963a;
   --color-disc-lilac-from: #cdb6ff;
   --color-disc-lilac-to: #8a68ef;
+  --color-disc-slate-from: #cfd9e6;
+  --color-disc-slate-to: #7f93ab;
   --color-ink-coral: var(--color-coral-600);
   --color-ink-mint: var(--color-mint-500);
   --color-ink-honey: #8a6100;
@@ -269,6 +271,12 @@
   --color-dash-draft: #8c8681;
   --color-ring-hidden: #f5b8a5;
   --color-ring-eye: #d6d3d1;
+  /* The timeline of the page of my Secret Santa (ticket 212): the round of a
+     step to come (pale pink, full), the halo of the current one, the line
+     not yet crossed. */
+  --color-frise-todo: #f7dcd3;
+  --color-frise-halo: #ffe1da;
+  --color-frise-line: #f1d3c7;
 }
 
 /* The room the bottom bar takes at the bottom of a screen:

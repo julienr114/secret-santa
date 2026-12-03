@@ -248,17 +248,19 @@ test('from my Secret Santa, the panel offers the lists where I figure, and touch
   ]);
 
   const page = await open('Inès', `/p/${state.tokens['Inès']}`);
-  const tile = page
-    .getByTestId('tile')
-    .filter({ hasText: 'Ma liste de cadeaux' });
-  // With a list to take up, the tile opens the panel instead of leading on.
+  const tile = page.getByTestId('my-list');
+  // With a list to take up, the tile opens the panel in place instead of
+  // leading on (ticket 212, `useListOccasion`).
   await expect(tile).toHaveJSProperty('tagName', 'BUTTON');
   await tile.click();
   const panel = page.getByRole('dialog', { name: 'Quelle liste de cadeaux ?' });
   await expect(panel).toContainText('Reprendre une liste de cadeaux');
-  const rows = panel.getByTestId('reuse-list');
+  // The panel is the one of every door (ticket 216): all the lists I may
+  // take up in this occasion, the one where I figure among them.
+  const rows = panel
+    .getByTestId('reuse-list')
+    .filter({ hasText: 'Noël de Mamie' });
   await expect(rows).toHaveCount(1);
-  await expect(rows.first()).toContainText('Noël de Mamie');
   await expect(rows.first()).toContainText('Pour Léo et moi · Chez Mamie');
   await expect(panel.getByTestId('reuse-create')).toHaveText(
     'Créer une nouvelle liste de cadeaux',
@@ -284,20 +286,16 @@ test('from my Secret Santa, the panel offers the lists where I figure, and touch
 
 test('« Créer une nouvelle liste de cadeaux » makes a new list for the Secret Santa', async () => {
   const page = await open('Hugo', `/p/${state.tokens['Hugo']}`);
-  const tile = page
-    .getByTestId('tile')
-    .filter({ hasText: 'Ma liste de cadeaux' });
+  const tile = page.getByTestId('my-list');
   await expect(tile).toHaveJSProperty('tagName', 'BUTTON');
   await tile.click();
   const panel = page.getByRole('dialog', { name: 'Quelle liste de cadeaux ?' });
   await expect(panel.getByTestId('reuse-list')).toHaveCount(1);
   await panel.getByTestId('reuse-create').click();
-  await expect(page).toHaveURL(/\/listes\/[^/?]+\?visite=secret$/);
+  // Made for the occasion, as from everywhere (ticket 216).
+  await expect(page).toHaveURL(/\/listes\/[^/?]+\?visite=creer$/);
   await hydrated(page);
   await expect(page.getByTestId('share-stage')).toContainText('Brouillon');
-  await expect(page.getByTestId('list-title')).toHaveValue(
-    'Idées de cadeaux pour le Secret Santa',
-  );
   await page.close();
 });
 

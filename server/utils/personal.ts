@@ -89,27 +89,155 @@ export const participantSteps = (
     : { key: 'party', state: 'todo', ...partyNote(eventDate, today) },
 ];
 
-/** How the envelope of the page is drawn. */
-export type EnvelopeState = 'pending' | 'sealed' | 'opened' | 'locked';
+/**
+ * Where « À qui j'offre » stands on the page of my Secret Santa (ticket 212,
+ * docs/spec/v3/secret-santa.md, « Les états »): `before` the draw (no
+ * envelope), `answer` for a draw made elsewhere (the answer is asked
+ * first), `closed` (the envelope, nothing on it), `recto` (the card laid on
+ * the opened envelope, which goes back in) and `after` the party (the card
+ * stays open).
+ */
+export type EnvelopeStage = 'before' | 'answer' | 'closed' | 'recto' | 'after';
 
 /**
- * The envelope of the personal page: locked on a refused link, waiting
- * before the draw, then sealed until the result was seen once, opened
- * after.
- * @param phase - What the personal page shows.
- * @param revealed - The result was already seen.
- * @param hasError - The link was refused.
- * @returns The state of the envelope.
+ * The state of « À qui j'offre ».
+ * @param input - Where the page stands.
+ * @param input.phase - What the personal page shows.
+ * @param input.answering - The draw was made elsewhere and is still being
+ *   answered (README 22.12).
+ * @param input.shown - The result is on the page (opened, or revealed).
+ * @param input.after - The party has come, or the edition is closed.
+ * @returns The state.
  */
-export const envelopeState = (
-  phase: PersonalPhase,
-  revealed: boolean,
-  hasError: boolean,
-): EnvelopeState => {
-  if (hasError) return 'locked';
-  if (phase === 'waiting') return 'pending';
-  return revealed ? 'opened' : 'sealed';
+export const envelopeStage = (input: {
+  phase: PersonalPhase;
+  answering: boolean;
+  shown: boolean;
+  after: boolean;
+}): EnvelopeStage => {
+  if (input.answering) return 'answer';
+  if (input.phase === 'waiting') return 'before';
+  if (!input.shown) return 'closed';
+  return input.after ? 'after' : 'recto';
 };
+
+/** One step of the timeline of the page, as it is drawn. */
+export type FriseStep = {
+  key: ParticipantStep['key'];
+  /** Done: a green check; current: ✉️ on coral; to come: 🎄 on pale pink. */
+  state: StepState;
+  /** The words, `answer` and `drawRevealed` only on the draw step. */
+  label:
+    | 'invitation'
+    | 'drawSoon'
+    | 'answer'
+    | 'drawDone'
+    | 'drawRevealed'
+    | 'party';
+};
+
+/**
+ * The timeline of the page: Invitation · Tirage fait (or « Tirage » before)
+ * · Jour J. The countdown is no longer in it: it is in the header. Once the
+ * party has come, every step is behind.
+ * @param input - Where the page stands.
+ * @param input.phase - What the personal page shows.
+ * @param input.answering - A draw made elsewhere, answered here.
+ * @param input.after - The party has come, or the edition is closed.
+ * @param input.revealed - The organiser revealed the draw (README 22.18).
+ * @returns The three steps, and how far the line is green (0, 50 or 100 %).
+ */
+export const frise = (input: {
+  phase: PersonalPhase;
+  answering: boolean;
+  after: boolean;
+  revealed: boolean;
+}): { steps: FriseStep[]; progress: 0 | 50 | 100 } => {
+  const drawn = input.phase !== 'waiting';
+  const draw: FriseStep['label'] = input.answering
+    ? 'answer'
+    : !drawn
+      ? 'drawSoon'
+      : input.revealed
+        ? 'drawRevealed'
+        : 'drawDone';
+  const steps: FriseStep[] = [
+    { key: 'invitation', state: 'done', label: 'invitation' },
+    {
+      key: 'draw',
+      state: input.after ? 'done' : 'current',
+      label: draw,
+    },
+    {
+      key: 'party',
+      state: input.after ? 'done' : 'todo',
+      label: 'party',
+    },
+  ];
+  return { steps, progress: input.after ? 100 : 50 };
+};
+
+/** What the box « Ce qui me ferait plaisir » of « Pour moi » says. */
+export type GiftBoxState = 'account' | 'none' | 'draft' | 'mine';
+
+/**
+ * The line under « Ce qui me ferait plaisir »: without an account, what an
+ * account is for; with one, nothing written yet, a draft, or my goûts and
+ * ideas (ticket 218).
+ * @param stage - My list for the event (`myListStage`), or null.
+ * @param account - I have an account (logged in).
+ * @returns The state.
+ */
+export const giftBoxState = (
+  stage: 'draft' | 'members' | 'link' | null,
+  account: boolean,
+): GiftBoxState => {
+  if (!account) return 'account';
+  if (stage === null) return 'none';
+  return stage === 'draft' ? 'draft' : 'mine';
+};
+
+/** The countdown of the header: « dans 23 jours », « aujourd'hui », or none. */
+export type Countdown = { kind: 'inDays'; days: number } | { kind: 'today' };
+
+/**
+ * What the header says on its right, from the day of the party.
+ * @param eventDate - The date of the party, if any.
+ * @param today - ISO day.
+ * @returns The days left, today, or null (no date, or the party is over).
+ */
+export const countdown = (
+  eventDate: string | null | undefined,
+  today: string,
+): Countdown | null => {
+  const note = partyNote(eventDate, today);
+  if (note.note === 'today') return { kind: 'today' };
+  return note.note === 'inDays'
+    ? { kind: 'inDays', days: note.days ?? 0 }
+    : null;
+};
+
+/**
+ * The day of the party for the header: « ven. 25 déc. » before it, « 25 déc.
+ * » once it is behind (« c'était le 25 déc. »).
+ * @param eventDate - ISO day.
+ * @param locale - The language of the screen.
+ * @param past - The party has come.
+ * @returns The day, or empty without an ISO date.
+ */
+export const partyDay = (
+  eventDate: string | null | undefined,
+  locale: string,
+  past: boolean,
+): string =>
+  isIsoDay(eventDate)
+    ? new Intl.DateTimeFormat(locale, {
+        ...(past ? {} : { weekday: 'short' }),
+        day: 'numeric',
+        month: 'short',
+        timeZone: 'UTC',
+      }).format(new Date(`${eventDate}T12:00:00Z`))
+    : '';
 
 /** Where the tile « Devine qui » stands (README 22.17). */
 export type GameTile =

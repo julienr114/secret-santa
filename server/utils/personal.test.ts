@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   canEditAvatar,
   canReveal,
-  envelopeState,
+  countdown,
+  envelopeStage,
+  frise,
+  giftBoxState,
+  partyDay,
   gameTile,
   openDraw,
   revealerFor,
@@ -33,7 +37,7 @@ describe('canReveal', () => {
 });
 
 describe('canEditAvatar', () => {
-  it('allows until the edition is closed', () => {
+  it('is open until the edition is closed', () => {
     expect(canEditAvatar('preparing').ok).toBe(true);
     expect(canEditAvatar('drawn').ok).toBe(true);
     expect(failureOf(canEditAvatar('closed')).reason).toBe('edition_closed');
@@ -106,20 +110,130 @@ describe('participantSteps', () => {
   });
 });
 
-describe('envelopeState', () => {
-  it('is locked on a refused link, whatever the rest', () => {
-    expect(envelopeState('ready', true, true)).toBe('locked');
+describe('envelopeStage', () => {
+  const base = { phase: 'ready', answering: false, shown: false, after: false };
+  const stage = (over: Partial<Parameters<typeof envelopeStage>[0]>) =>
+    envelopeStage({ ...base, ...over } as Parameters<typeof envelopeStage>[0]);
+
+  it('has no envelope before the draw', () => {
+    expect(stage({ phase: 'waiting' })).toBe('before');
   });
 
-  it('waits before the draw', () => {
-    expect(envelopeState('waiting', false, false)).toBe('pending');
+  it('asks the answer first for a draw made elsewhere', () => {
+    expect(stage({ phase: 'waiting', answering: true })).toBe('answer');
   });
 
-  it('stays sealed until the result was seen once, then opens', () => {
-    expect(envelopeState('ready', false, false)).toBe('sealed');
-    expect(envelopeState('ready', true, false)).toBe('opened');
-    expect(envelopeState('closed', false, false)).toBe('sealed');
-    expect(envelopeState('closed', true, false)).toBe('opened');
+  it('stays closed until the result is on the page', () => {
+    expect(stage({})).toBe('closed');
+    expect(stage({ after: true })).toBe('closed');
+    expect(stage({ phase: 'closed' })).toBe('closed');
+  });
+
+  it('lays the card on the envelope, and keeps it open after the party', () => {
+    expect(stage({ shown: true })).toBe('recto');
+    expect(stage({ shown: true, after: true })).toBe('after');
+    expect(stage({ phase: 'closed', shown: true, after: true })).toBe('after');
+  });
+});
+
+describe('frise', () => {
+  const steps = (input: Parameters<typeof frise>[0]) =>
+    frise(input).steps.map((step) => `${step.state}:${step.label}`);
+  const open = {
+    phase: 'ready' as const,
+    answering: false,
+    after: false,
+    revealed: false,
+  };
+
+  it('says the draw is soon, with the party still to come', () => {
+    const result = frise({ ...open, phase: 'waiting' });
+    expect(steps({ ...open, phase: 'waiting' })).toEqual([
+      'done:invitation',
+      'current:drawSoon',
+      'todo:party',
+    ]);
+    expect(result.progress).toBe(50);
+  });
+
+  it('says the draw is done', () => {
+    expect(steps(open)).toEqual([
+      'done:invitation',
+      'current:drawDone',
+      'todo:party',
+    ]);
+  });
+
+  it('says « Ta réponse » for a draw made elsewhere', () => {
+    expect(steps({ ...open, phase: 'waiting', answering: true })[1]).toBe(
+      'current:answer',
+    );
+  });
+
+  it('says the draw is revealed', () => {
+    expect(steps({ ...open, revealed: true })[1]).toBe('current:drawRevealed');
+  });
+
+  it('has every step behind once the party has come', () => {
+    const result = frise({ ...open, after: true });
+    expect(result.steps.map((step) => step.state)).toEqual([
+      'done',
+      'done',
+      'done',
+    ]);
+    expect(result.progress).toBe(100);
+  });
+});
+
+describe('giftBoxState', () => {
+  it('tells what an account is for, without one', () => {
+    expect(giftBoxState(null, false)).toBe('account');
+    expect(giftBoxState('draft', false)).toBe('account');
+  });
+
+  it('says nothing is written, a draft, or the goûts and ideas', () => {
+    expect(giftBoxState(null, true)).toBe('none');
+    expect(giftBoxState('draft', true)).toBe('draft');
+    expect(giftBoxState('members', true)).toBe('mine');
+    expect(giftBoxState('link', true)).toBe('mine');
+  });
+});
+
+describe('countdown', () => {
+  const today = '2026-12-02';
+
+  it('counts the days before the party', () => {
+    expect(countdown('2026-12-25', today)).toEqual({
+      kind: 'inDays',
+      days: 23,
+    });
+  });
+
+  it('says today on the day', () => {
+    expect(countdown(today, today)).toEqual({ kind: 'today' });
+  });
+
+  it('says nothing without a date, or once the party is over', () => {
+    expect(countdown('', today)).toBeNull();
+    expect(countdown('Noël', today)).toBeNull();
+    expect(countdown('2026-11-30', today)).toBeNull();
+  });
+});
+
+describe('partyDay', () => {
+  it('gives the weekday before the party, not after it', () => {
+    expect(partyDay('2026-12-25', 'fr', false)).toBe('ven. 25 déc.');
+    expect(partyDay('2026-12-25', 'fr', true)).toBe('25 déc.');
+  });
+
+  it('follows the language', () => {
+    expect(partyDay('2026-12-25', 'en', false)).toBe('Fri, Dec 25');
+    expect(partyDay('2026-12-25', 'de', true)).toBe('25. Dez.');
+  });
+
+  it('is empty without an ISO date', () => {
+    expect(partyDay('', 'fr', false)).toBe('');
+    expect(partyDay('Noël', 'fr', false)).toBe('');
   });
 });
 

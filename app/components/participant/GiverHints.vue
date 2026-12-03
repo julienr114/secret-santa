@@ -6,9 +6,7 @@ import {
 import { giverPortrait, portraitTexts } from '#shared/utils/hints';
 
 // « Pour t'aider à choisir », under the result (docs/spec/v3/
-// secret-santa.md, « Le résultat », V3TirageVersListe): first « La liste
-// de cadeaux d'Inès », which opens in anonymous mode, saying how many
-// ideas came since my last visit (V3TirageNouvelles); then her tastes, in
+// secret-santa.md, « Le résultat », V3TirageVersListe): her tastes, in
 // sentences (« Inès préfère : »…) and texts, from her « Moi » card; the
 // ideas she left before the V3 when she has no account. With nothing at
 // all, « Inès n'a encore rien écrit. » and « Lui demander des idées »,
@@ -47,14 +45,9 @@ const answered = computed(
     said.value.indifferent.length > 0,
 );
 const texts = computed(() => portraitTexts(hints.value.portrait.texts));
-const list = computed(() => props.reveal.list ?? null);
 const ideas = computed(() => hints.value.ideas);
 const empty = computed(
-  () =>
-    !list.value &&
-    !answered.value &&
-    texts.value.length === 0 &&
-    ideas.value.length === 0,
+  () => !answered.value && texts.value.length === 0 && ideas.value.length === 0,
 );
 /** Asked now, or earlier in this draw. */
 const requested = computed(
@@ -83,35 +76,6 @@ const onSend = () =>
       </div>
     </div>
     <template v-if="!empty">
-      <!-- Opened as a page of its own, not inside the app: the list is
-           read again from the server, with what the address carries. -->
-      <a
-        v-if="list"
-        :href="list.path"
-        class="flex min-h-15 items-center gap-3 rounded-[18px] bg-muted px-3 py-2"
-        data-testid="giver-list"
-      >
-        <ListsTile :icon="list.icon" size="sm" />
-        <span class="flex min-w-0 grow flex-col">
-          <span class="text-[15px] font-bold break-words">{{
-            t('hints.result.listOf', { name })
-          }}</span>
-          <span
-            class="text-[13px] leading-[1.35]"
-            :class="list.newIdeas > 0 ? 'font-bold text-primary' : 'text-toned'"
-            data-testid="giver-list-news"
-            >{{
-              list.newIdeas > 0
-                ? t('hints.result.newIdeas', { count: list.newIdeas })
-                : t('hints.result.listHelp')
-            }}</span
-          >
-        </span>
-        <UIcon
-          name="i-lucide-chevron-right"
-          class="size-5 shrink-0 text-muted"
-        />
-      </a>
       <div
         v-if="answered"
         class="flex flex-col gap-1.5 text-[15px] leading-[1.45]"
@@ -191,6 +155,7 @@ const onSend = () =>
 
     <UiSheet
       v-model:open="sheetOpen"
+      nested
       :title="t('hints.request.title', { name })"
       :description="
         reveal.receiverHasEmail

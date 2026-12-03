@@ -247,9 +247,8 @@ test('the tile of my Secret Santa leads to the draft I hold, without the panel f
   expect(choice.list).toBe(state.lists.draft);
   expect(choice.reusable).toEqual([]);
   const page = await open('Hugo', `/p/${state.tokens['Hugo']}`);
-  const tile = page
-    .getByTestId('tile')
-    .filter({ hasText: 'Ma liste de cadeaux' });
+  const tile = page.getByTestId('my-list');
+  await expect(tile).toContainText('Ce qui me ferait plaisir');
   await expect(tile).not.toHaveJSProperty('tagName', 'BUTTON');
   await page.close();
 });

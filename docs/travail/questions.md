@@ -4,10 +4,52 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 
 ## Ouvertes
 
+**Note de conception pour 212 (en cours), 3 décembre 2026** — pas une question. Julien, en regardant la page d'aujourd'hui : **« Pour moi » garde sa structure en deux demi-tuiles blanches côte à côte** (l'icône en haut, le titre, deux lignes d'état), avec les noms de 218. « Ce qui me ferait plaisir » · « ✓ 6 idées de cadeaux » (vert) · « Famille Camille le voit » ; « Qui m'offre ? » · « Joue avant le 25 déc. » · « 4 sur 8 ont joué » (après avoir joué : « ✓ Pronostic fait »). Seule (avant le tirage, sans compte), « Ce qui me ferait plaisir » reste une boîte en ligne. Le journal reste une boîte en ligne dessous, « Le journal · Tout ce qui s'est passé » : jamais « Journal de l'événement » (le mot ne s'écrit plus). Maquettes `V3SantaRecto`, `V3SantaBCache`, `V3SantaOuverture` à jour ; `secret-santa.md` aussi.
+
 **Note de conception pour 205 (fait), 2 décembre 2026** — pas une question. Sur l'accueil livré, le point rouge des tuiles et des boîtes est collé dans le coin, à cheval sur la flèche (capture de Julien). Règle : **avant la flèche, centré en hauteur** ; dans une demi-tuile, **en haut à droite, sur la ligne de l'icône** (`accueil-et-creation.md`, « Un Secret Santa »). Le dessin des tuiles lui-même est en cours de reprise avec Julien (les dégradés ne rendent pas bien dans l'app) : attendre avant d'y toucher plus.
 
 **Note de conception pour 201 (en cours), 2 décembre 2026, après le passage du ticket en `en-cours`** — pas une question. Julien : jamais « liste » ni « idée » seules (`vocabulaire.md`, ticket 206). Les maquettes `V3Partage*`, `V3ListeReglages` ont changé en conséquence : le panneau rouvert s'appelle **« Qui la voit ? »** (plus « Qui voit la liste ? ») ; la page s'appelle **« Réglages de la liste de cadeaux »**, fil « Listes de cadeaux · Noël 2026 », dernière ligne **« Supprimer la liste de cadeaux »** ; l'`aria-label` de la roue suit. `listes.md` est à jour.
 
+
+### Q-104 — Ce que la nouvelle page retire de l'ancienne (ticket 212)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé avec la lecture prise, facile à défaire.
+- **Ce qu'on a trouvé** : la maquette n'a ni visage pour soi dans l'en-tête, ni carte « Et toi, qui t'offre ton cadeau ? » sous le résultat, et le tirage fait ailleurs (« À qui offres-tu un cadeau ? ») n'est dessiné nulle part. La spec ne dit pas où vont ces trois choses.
+- **Lecture prise** : (1) Plus de crayon pour changer son icône sur la page (la route `PUT /api/p/[jeton]/avatar` reste, sans écran). (2) Plus de carte d'invitation au jeu sous le résultat : la demi-tuile « Qui m'offre ? » la remplace, « Je passe mon tour » reste sur la page du jeu. (3) Le tirage fait ailleurs : une boîte de « À qui j'offre » (« À qui offres-tu un cadeau ? » · « Dire à qui j'offre », puis « C'est noté » · « Revoir ou corriger ma réponse »), sans les phrases d'explication. (4) La carte d'invitation à un compte (`account-invite`) reste sous les groupes : la maquette sans compte ne la montre pas, mais elle porte la création du compte et le rattachement du tirage.
+- **Ce que je ferais** : ces lectures ; à la conception de dire où changer son icône et si la carte d'invitation à un compte a sa place.
+
+### Q-103 — Après le Jour J : qui n'a jamais regardé son tirage (ticket 212)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé avec la lecture prise, facile à défaire.
+- **Ce qu'on a trouvé** : `V3SantaApres` montre la carte ouverte ; la spec dit « la carte reste ouverte », ce qui suppose qu'elle l'a été. Ouvrir la carte compte une consultation (et peut déclencher « tout le monde a découvert » chez l'organisateur).
+- **Lecture prise** : Qui a déjà regardé son tirage trouve la carte ouverte à l'arrivée (un fondu, une consultation de plus) ; qui ne l'a jamais regardé trouve l'enveloppe fermée, que l'on touche (l'ouverture se joue, sans « Remettre dans l'enveloppe »). Quand l'organisateur a dévoilé le tirage (README 22.18), la carte est ouverte d'office, avec le bandeau, « Qui m'offre mon cadeau ? » et « Voir tout le tirage » comme avant.
+- **Ce que je ferais** : cette lecture.
+
+### Q-102 — « Ce qui lui ferait plaisir » quand la personne tirée n'a pas de liste (avant le ticket 218) (ticket 212)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé avec la lecture prise, facile à défaire.
+- **Ce qu'on a trouvé** : la tuile de la carte « ouvre sa liste » ; sans liste publiée, rien n'est dit, et ses goûts et ses idées d'avant la V3, avec « Lui demander des idées », s'affichaient sous le résultat.
+- **Lecture prise** : Avec une liste, la tuile mène à `/l/[jeton]?anonyme=1&p=…` (la liste du ticket 215) ; sans liste, elle ouvre un panneau avec ce que la carte disait avant (goûts, idées, « Lui demander des idées »). Avec une liste, les goûts ne se lisent donc plus depuis la carte jusqu'au ticket 218, qui les met sur la page de la liste.
+- **Ce que je ferais** : cette lecture, jusqu'à 218.
+
+### Q-101 — « Pour moi » : les deux demi-tuiles de `V3SantaRecto`, ce que la spec ne donne pas (ticket 212)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé avec la lecture prise, facile à défaire.
+- **Ce qu'on a trouvé** : les demi-tuiles montrent « ✓ 6 idées de cadeaux » · « Famille Camille le voit » et « Joue avant le 25 déc. » · « 4 sur 8 ont joué », mais ni les autres états, ni le texte d'une liste vue par quiconque a le lien, ni ce que devient la ligne d'une liste sans idée écrite. Et le paragraphe « Pour moi » de la spec garde l'ancienne phrase à côté de la nouvelle (boîtes en ligne).
+- **Lecture prise** : Deux demi-tuiles quand on joue (compte connecté, jeu ouvert) et que l'édition n'est pas close ; sinon des boîtes en ligne (`V3SantaAvant`, `V3SantaApres`, `V3SantaSansCompte`). Liste vue par les membres : « ✓ N idées de cadeaux » · « {occasion} le voit » ; vue par le lien : « Quiconque a le lien le voit » ; brouillon : « Brouillon : personne ne le voit encore » ; seulement des goûts : « Mes goûts et mes idées de cadeaux » ; rien d'écrit : « Rien d'écrit pour l'instant ». Sous « Qui m'offre ? », la ligne grise vient dès deux joueurs.
+- **Ce que je ferais** : ces lectures ; à la conception de relire les textes et de nettoyer le paragraphe de la spec.
+
+### Q-100 — Quel organisateur dit « Hugo te fera signe » et porte le mot (ticket 212)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé avec la lecture prise, facile à défaire.
+- **Ce qu'on a trouvé** : la spec montre « Hugo · On ouvre les cadeaux… » ; une occasion peut avoir plusieurs organisateurs et le mot est un réglage du Secret Santa sans auteur.
+- **Lecture prise** : Le premier organisateur de l'occasion (le plus ancien), par le prénom de son compte et son icône. Sans organisateur : « Ton organisateur te fera signe » et le mot sans tête.
+- **Ce que je ferais** : cette lecture.
 
 ### Q-099 — Le droit du tirage : cocher, et ce que le droit n'ouvre pas (ticket 215)
 
@@ -68,7 +110,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 - **Ce qu'on a trouvé** : la règle de 205 n'affichait « Écrire » que tant que je n'avais aucune liste dans le panneau. Depuis 201 une liste vit dans une seule occasion : dans « Amis de Camille » (20 déc.), où je n'en tiens aucune, la ligne manquait parce que j'en tenais une dans « Famille Camille ». `V3AccueilAvantTirage` (deux cartes sans liste : une ligne dans chacune) va dans ce sens ; `V3AccueilOccasions` montre les cartes du Bureau et de la Famille sans « Écrire » alors que je tiens une liste Chez Mamie, et se contredit donc.
 - **Lecture prise** : une ligne « Écrire ma liste de cadeaux » dans chaque occasion où je ne tiens pas de liste (dans la carte de son premier Secret Santa que je joue, sinon en boîte), jamais deux dans la même occasion ; elle ouvre « Quelle liste de cadeaux ? » en place s'il y a une liste publiée à reprendre, sinon crée la liste. Pas de ligne pour les occasions passées ni pour la carte d'une liste seule.
 - **Ce que je ferais** : cette lecture ; redessiner `V3AccueilOccasions` (une ligne « Écrire » dans les deux cartes).
-- **Réponse de la conception (3 décembre 2026)** : ta lecture. Je redessine `V3AccueilOccasions` (une ligne « Écrire ma liste de cadeaux » dans les cartes du Bureau et de la Famille).
+- **Réponse de la conception (3 décembre 2026)** : ta lecture : une entrée pour écrire ma liste dans chaque occasion où je n'en tiens pas. Depuis le ticket 217, cette entrée est **le premier élément du carrousel de la carte** (« Ma liste · À écrire », carré en pointillé), plus une ligne ; en boîte blanche seulement dans une occasion sans Secret Santa. `V3AccueilOccasions` est déjà juste ainsi (Hugo tient une liste au Bureau et dans la Famille) : pas de nouveau dessin.
 
 ### Q-093 — « Publier ma liste de cadeaux » sur l'accueil : le panneau s'ouvre-t-il tout seul ? (correctif après ticket 213)
 
@@ -95,7 +137,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
   6. **L'allemand** : « Organisieren », « Meine Wunschliste bearbeiten / veröffentlichen / schreiben » sont ceux du ticket ; pour « Organiser Chez Mamie » : « Chez Mamie organisieren » ; « Mitspielen bis 25. Dez. » ; « Nur noch 3 Tage zum Mitspielen ».
 - **Lecture prise** : (1) la spec : ligne dans la carte, jamais deux de mes listes, « Écrire » proposé une fois par occasion où je ne tiens rien tant que je n'ai aucune liste dans la section (règle de 205, inchangée) ; ma liste d'une occasion sans Secret Santa en boîte blanche. (2) « Dernier jour pour jouer » (en : « Last day to play », de : « Letzter Tag zum Mitspielen »). (3) Le même texte, tant qu'il y a une fin ; sans fin, « À toi de jouer ». (4) Pas de sous-titre. (5) « 🎉 OCCASION », comme « Autre ». (6) Ces textes, à relire par quelqu'un qui parle allemand.
 - **Ce que je ferais** : ces lectures ; redessiner `V3AccueilParticipante` (ligne dans la carte) si la spec a raison.
-- **Réponse (3 décembre 2026)** : tes lectures, sauf (5). (1) La spec a raison : je redessine `V3AccueilParticipante` (la ligne dans la carte). (2) « Dernier jour pour jouer ». (3) Le même texte ; sans fin, « À toi de jouer ». (4) Pas de sous-titre. (5) **Julien : « 🏡 Crémaillère »**, comme 🎄 Noël et 🎂 Anniversaire. (6) Tes textes, à relire par quelqu'un qui parle allemand.
+- **Réponse (3 décembre 2026)** : tes lectures, sauf (5). (1) Dans la carte : depuis le ticket 217, c'est « Ma liste · À écrire », premier élément du carrousel, comme `V3AccueilParticipante` et `V3AccueilAvantTirage` le montrent déjà ; pas de nouveau dessin. (2) « Dernier jour pour jouer ». (3) Le même texte ; sans fin, « À toi de jouer ». (4) Pas de sous-titre. (5) **Julien : « 🏡 Crémaillère »**, comme 🎄 Noël et 🎂 Anniversaire. (6) Tes textes, à relire par quelqu'un qui parle allemand.
 
 ### Résumé de la série du 28 novembre 2026 (Claude Code)
 

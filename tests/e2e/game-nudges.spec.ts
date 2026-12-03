@@ -157,7 +157,7 @@ test('the game page: the surprise, and last year’s figure to beat', async ({
   }
 });
 
-test('the card under the result, then « Je passe mon tour »', async ({
+test('the half tile of the game, then « Je passe mon tour »', async ({
   page,
 }) => {
   // Two have played: the count shows.
@@ -169,15 +169,15 @@ test('the card under the result, then « Je passe mon tour »', async ({
       },
     });
   }
+  // « Qui m'offre ? » is a half tile of « Pour moi » (ticket 212): the count
+  // shows from two players; passing the turn is on the game page.
+  await apiLogin(page.request, 'dee-nudges@example.com');
   await open(page, `/p/${state.tokens.Dee}`);
-  await page.getByRole('button', { name: /Découvrir/ }).click();
-  const invite = page.getByTestId('game-invite');
-  await expect(invite).toContainText('Et toi, qui t’offre ton cadeau ?');
-  await expect(invite).toContainText(
-    '2 sur 5 ont déjà fait leur pronostic. Réponse le jour J.',
-  );
-  await invite.getByTestId('game-skip').click();
-  await expect(invite).toHaveCount(0);
+  await expect(page.getByTestId('game-tile')).toContainText('2 sur 5 ont joué');
+  await open(page, `/p/${state.tokens.Dee}/devine`);
+  await page.getByTestId('game-skip').click();
+  await page.getByTestId('game-skip-confirm').click();
+  await expect(page.getByTestId('game-skipped')).toBeVisible();
   // Out of the counts and of those to remind.
   const { guess, participants } = await ok(await admin().get(state.base));
   expect(guess).toMatchObject({ players: 2, total: 4, left: 2 });
@@ -187,11 +187,9 @@ test('the card under the result, then « Je passe mon tour »', async ({
   ).toBe(true);
   // The tile says it; the game page offers to come back.
   await open(page, `/p/${state.tokens.Dee}`);
-  await expect(
-    page
-      .getByTestId('tile')
-      .filter({ hasText: /Qui (m’offre|offre à qui) \?/ }),
-  ).toContainText('Tu passes ton tour');
+  await expect(page.getByTestId('game-tile')).toContainText(
+    'Tu passes ton tour',
+  );
   await open(page, `/p/${state.tokens.Dee}/devine`);
   await expect(page.getByTestId('game-skipped')).toContainText(
     'Tu passes ton tour',

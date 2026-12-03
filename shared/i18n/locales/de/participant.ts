@@ -35,10 +35,6 @@ export default {
     all: 'Die ganze Auslosung ansehen',
     allHint: 'Wer wen beschenkt, für alle Teilnehmenden',
     allHintPast: 'Wer wen beschenkt hat, für alle Teilnehmenden',
-    gaveTo: 'Du hast beschenkt:',
-    afterBody:
-      'Der große Tag ist vorbei. Die Auslosung ist aufgedeckt: Alle sehen, wer wen beschenkt hat.',
-    closedBody: 'Für dieses Jahr ist Schluss. Bis nächstes Jahr?',
     pageTitle: 'Wer beschenkt wen',
     pageBody:
       'Die Auslosung wurde am {date} aufgedeckt. Alle Teilnehmenden sehen diese Wunschliste.',
@@ -50,92 +46,62 @@ export default {
     givesTo: 'beschenkt {name}',
   },
   home: {
-    greeting: 'Hallo {firstName}!',
-    facts: { budget: 'Budget:', party: 'Großer Tag' },
-    note: {
-      title: {
-        one: 'Die Nachricht des Organisators',
-        other: 'Die Nachricht der Organisatoren',
-      },
-      more: 'Weiterlesen',
+    header: {
+      eyebrow: 'Secret Santa',
+      inDays: { one: 'in {count} Tag', other: 'in {count} Tagen' },
+      date: '{label} · {day}',
+      today: 'heute',
+      past: '{label} · war am {day}',
     },
-    changeAvatar: 'Mein Symbol ändern',
     steps: {
-      label: 'Schritte des Wichtelns',
+      label: 'Schritte des Secret Santa',
       invitation: 'Einladung',
       drawSoon: 'Auslosung · bald',
       answer: 'Deine Antwort',
       drawRevealed: 'Auslosung aufgedeckt',
       drawDone: 'Auslosung erfolgt',
-      party: 'Großer Tag',
-      partyIn: {
-        one: 'Großer Tag · in {count} Tag',
-        other: 'Großer Tag · in {count} Tagen',
+      party: 'Der große Tag',
+    },
+    groups: { give: 'Wen ich beschenke', me: 'Für mich' },
+    before: {
+      title: 'Die Auslosung hat noch nicht stattgefunden',
+      signName: '{name} meldet sich bei dir',
+      sign: {
+        one: 'Dein Organisator meldet sich bei dir',
+        other: 'Deine Organisatoren melden sich bei dir',
       },
-      partyToday: 'Großer Tag · heute',
-      partyOver: 'Großer Tag vorbei',
     },
-    waiting: {
-      title: 'Noch ein wenig Geduld',
-      body: {
-        one: 'Die Auslosung steht noch aus. Dein Organisator meldet sich; behalte diesen Link, hier spielt sich alles ab.',
-        other:
-          'Die Auslosung steht noch aus. Deine Organisatoren melden sich; behalte diesen Link, hier spielt sich alles ab.',
+    envelope: {
+      open: 'Meinen Umschlag öffnen',
+      hint: 'Tippen zum Öffnen. Niemand sonst sieht ihn.',
+    },
+    card: {
+      budget: 'Budget: {budget}',
+      wish: {
+        title: 'Was der Person gefallen würde',
+        text: 'Vorlieben und Geschenkideen',
       },
-      action: 'Meine Wunschliste schreiben',
-      hint: 'Greif in der Zwischenzeit der Person unter die Arme, die dich ziehen wird.',
+      putBack: 'Zurück in den Umschlag',
     },
-    ready: {
-      title: 'Dein Umschlag wartet auf dich',
-      body: 'Die Auslosung ist erfolgt. Schau kurz, ob dir niemand über die Schulter guckt, und öffne ihn dann.',
-      bodyHints:
-        'Die Auslosung ist erfolgt, und drinnen warten Geschenkideen auf dich. Schau kurz, ob dir niemand über die Schulter guckt, und öffne ihn dann.',
-      reveal: 'Erfahren, wen ich beschenke',
-      revealing: 'Umschlag wird geöffnet…',
-      hint: 'Dein Umschlag schließt sich von selbst, sobald du die Seite verlässt.',
+    gift: {
+      title: 'Was mir gefallen würde',
+      none: 'Noch nichts geschrieben',
+      draft: 'Entwurf: noch sieht ihn niemand',
+      mine: 'Meine Vorlieben und meine Geschenkideen',
+      account: 'Mit einem Konto liest es, wer dich zieht',
+      seenBy: {
+        members: '{party} sieht es',
+        link: 'Wer den Link hat, sieht es',
+      },
     },
-    shown: {
-      hide: 'Meinen Umschlag schließen',
-      hint: 'Sonst schließt sich dein Umschlag von selbst, wenn du die Seite verlässt.',
-    },
-    seen: {
-      title: 'Gedächtnislücke?',
-      body: 'Dein Umschlag ist noch da. Schau kurz, ob dir niemand über die Schulter guckt.',
-      bodyHints:
-        'Dein Umschlag ist noch da, samt Geschenkideen. Schau kurz, ob dir niemand über die Schulter guckt.',
-      newTitle: 'Neue Geschenkideen warten auf dich',
-      newBody:
-        'Die Person, die du beschenkst, hat seit deinem letzten Besuch welche hinterlassen. Schau kurz, ob dir niemand über die Schulter guckt.',
-      revealWithHints:
-        'Noch einmal sehen, wen ich beschenke, samt Geschenkideen',
-      noHintsYet:
-        'Noch keine Geschenkideen. Du kannst darum bitten, ohne dich zu verraten.',
-      revealAgain: 'Noch einmal sehen, wen ich beschenke',
-    },
-    closed: {
-      title: 'Der große Tag ist vorbei',
-      body: 'Für dieses Jahr ist Schluss. Du kannst noch sehen, wen du beschenkt hast.',
-      bodyNotSeen:
-        'Für dieses Jahr ist Schluss. Du kannst noch erfahren, wen du beschenken solltest.',
-    },
+    palmares: { title: 'Die Rangliste', text: 'Wer hat richtig geraten?' },
     tiles: {
-      list: {
-        none: 'Noch nicht geschrieben',
-        draft: 'Entwurf, nur du siehst sie',
-        members: 'Sichtbar für die Mitglieder',
-        link: 'Sichtbar für alle mit dem Link',
-      },
       game: {
         skipped: 'Du setzt aus',
         count: {
           one: '{count} von {total} hat gespielt',
           other: '{count} von {total} haben gespielt',
         },
-        days: {
-          one: 'Nur noch ein Tag',
-          other: 'Nur noch {count} Tage',
-        },
-        lastDay: 'Letzter Tag',
         play: 'Gib deinen Tipp ab',
         played: 'Tipp abgegeben',
         waiting: 'Antwort am großen Tag',
@@ -144,8 +110,8 @@ export default {
       },
     },
     journal: {
-      title: 'Protokoll des Events',
-      subtitle: 'Alles, was passiert ist, für alle sichtbar',
+      title: 'Das Journal',
+      text: 'Alles, was passiert ist',
       alerts: {
         one: '{count} Hinweis seit deinem letzten Besuch',
         other: '{count} Hinweise seit deinem letzten Besuch',
@@ -182,21 +148,9 @@ export default {
   answer: {
     card: {
       title: 'Wen beschenkst du?',
-      body: 'Die Auslosung fand außerhalb der App statt. Sag hier, wen du beschenkst, um die Geschenkideen zu sehen. Schau kurz, ob dir niemand über die Schulter guckt.',
       action: 'Sagen, wen ich beschenke',
-      hint: {
-        one: 'Deine Antwort bleibt geheim, selbst für den Organisator.',
-        other: 'Deine Antwort bleibt geheim, selbst für die Organisatoren.',
-      },
       savedTitle: 'Ist notiert',
-      savedBody: {
-        one: 'Du siehst die Geschenkideen deiner Person, sobald alle geantwortet haben. Bisher {count} Antwort von {total}.',
-        other:
-          'Du siehst die Geschenkideen deiner Person, sobald alle geantwortet haben. Bisher {count} Antworten von {total}.',
-      },
       review: 'Meine Antwort ansehen oder korrigieren',
-      savedHint:
-        'Deine Antwort bleibt verborgen: Sie erscheint nur, wenn du danach fragst.',
     },
     choose: {
       title: 'Wen beschenkst du?',
@@ -270,12 +224,6 @@ export default {
     },
     progressDone:
       'Du hast die Runde gemacht: Die Überraschung am großen Tag wird umso schöner.',
-    inviteTitle: 'Und du: Wer beschenkt dich?',
-    inviteCount: {
-      one: '{count} von {total} hat schon getippt. Antwort am großen Tag.',
-      other: '{count} von {total} haben schon getippt. Antwort am großen Tag.',
-    },
-    inviteNone: 'Antwort am großen Tag.',
     makeGuess: 'Meinen Tipp abgeben',
     changeMind: 'Meine Meinung ändern',
     secret: 'Niemand sieht deinen Tipp vor dem großen Tag.',
@@ -323,10 +271,6 @@ export default {
     theirSantaWas: 'Der von {name}: {giver}',
     right: 'Gut erkannt',
     youSaid: 'Du sagtest {name}',
-    arrived: 'Die Siegerehrung des Spiels ist da',
-    arrivedBody: 'Wer hat wen beschenkt, und wer hatte es erraten?',
-    seeMyResult: 'Noch einmal sehen, wen ich beschenkt habe',
-    discoverMyResult: 'Entdecken, wen ich beschenkt habe',
     awards: {
       crowd: '{count} Personen gleichauf',
       unmasked: {

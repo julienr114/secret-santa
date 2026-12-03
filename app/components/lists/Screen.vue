@@ -161,7 +161,7 @@ useHead({ title: () => t('common.appName') });
         class="flex flex-col items-center gap-3 py-12 text-center"
         data-testid="list-gone"
       >
-        <UiEnvelope state="locked" />
+        <UiEnvelopeLocked />
         <p class="text-muted" role="alert">
           {{ t('lists.visitor.gone') }}
         </p>

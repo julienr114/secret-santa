@@ -350,16 +350,13 @@ test('the budget and the word change on the edition, until it is closed', async 
   const link = (Object.values(messages)[0] as { link: string }).link;
   await page.goto(new URL(link).pathname);
   await hydrated(page);
-  await page
-    .getByRole('button', { name: "Découvrir à qui j'offre un cadeau" })
-    .click();
-  // Out of the result card since lot 16 bis: under the title, and in the
-  // organiser's block.
-  await expect(page.getByTestId('draw-facts')).toContainText('Budget : 30 €');
+  // The organiser's word is in the head, before the envelope is touched.
   await expect(page.getByTestId('organizer-note')).toContainText(
     'Après le dessert !',
   );
-  await expect(page.locator('.reveal-card')).not.toContainText('30 €');
+  await page.getByRole('button', { name: 'Ouvrir mon enveloppe' }).click();
+  // The budget is on the card (ticket 212), not in the head.
+  await expect(page.getByTestId('draw-budget')).toHaveText('Budget : 30 €');
 
   // Closed: read only.
   await state.api!.post(`${at}/editions/${id}/close`);
@@ -373,7 +370,7 @@ test('the budget and the word change on the edition, until it is closed', async 
   await page.goto(new URL(link).pathname);
   await hydrated(page);
   await expect(page.getByTestId('journal-row')).toBeVisible();
-  await expect(page.getByTestId('tile')).toHaveCount(0);
+  await expect(page.getByTestId('my-list')).toHaveCount(0);
 });
 
 test('a screen reached by its address says where it belongs, and leads back', async ({

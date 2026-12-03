@@ -252,19 +252,18 @@ test('the one who gives reads a link to it, and nobody else', async () => {
   expect(other.list).toBeNull();
 
   const page = await open(state.giver, `/p/${state.tokens[state.giver]}`);
-  await page
-    .getByRole('button', { name: /Découvrir|Revoir/ })
-    .first()
-    .click();
+  await page.getByRole('button', { name: 'Ouvrir mon enveloppe' }).click();
+  // The tile of the card leads to her list (ticket 212); nothing of the
+  // list is on the page.
   const link = page.getByTestId('giver-list');
-  await expect(link).toContainText(/La liste de cadeaux d/);
-  await expect(link).toContainText('Le mode anonyme y sera activé pour toi.');
-  await expect(page.getByTestId('giver-hints')).not.toContainText(
-    'Si tu sèches',
+  await expect(link).toContainText('Ce qui lui ferait plaisir');
+  await expect(link).toContainText('Ses goûts et ses idées de cadeaux');
+  await expect(link).toHaveAttribute(
+    'href',
+    new RegExp(`^/l/${state.token}\\?anonyme=1&p=`),
   );
-  await expect(page.getByTestId('giver-hints')).not.toContainText(
-    'Une lampe de lecture',
-  );
+  await expect(page.locator('body')).not.toContainText('Si tu sèches');
+  await expect(page.locator('body')).not.toContainText('Une lampe de lecture');
   await page.close();
 });
 
@@ -491,11 +490,8 @@ test('the line says the ideas new since my last visit, and opens on their part',
   );
   expect((await reveal()).newIdeas).toBe(1);
   const page = await open(state.giver, `/p/${state.tokens[state.giver]}`);
-  await page
-    .getByRole('button', { name: /Découvrir|Revoir/ })
-    .first()
-    .click();
-  await expect(page.getByTestId('giver-list-news')).toHaveText(
+  await page.getByRole('button', { name: 'Ouvrir mon enveloppe' }).click();
+  await expect(page.getByTestId('giver-list')).toContainText(
     '1 nouvelle idée de cadeau depuis ta dernière visite',
   );
   await page.close();

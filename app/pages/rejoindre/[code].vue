@@ -198,7 +198,7 @@ const closed = computed(() => {
       class="flex flex-col items-center gap-3 pt-20 text-center"
       data-testid="invite-closed"
     >
-      <UiEnvelope state="locked" />
+      <UiEnvelopeLocked />
       <h1 class="font-display text-[28px] leading-[1.15] font-bold">
         {{ closed.title }}
       </h1>

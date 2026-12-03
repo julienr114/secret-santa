@@ -125,8 +125,8 @@ const date = ref<BirthParts>({
 });
 const dateYears = partyYears(new Date().getFullYear());
 const sheet = ref(false);
-/** The four states of the envelope of a draw. */
-const ENVELOPES = ['pending', 'sealed', 'opened', 'locked'] as const;
+/** The envelope of the page of my Secret Santa, opened and closed here. */
+const envelopeOpen = ref(false);
 /** Examples of the edition components. */
 const steps = [
   { label: 'Préparer', state: 'done' as const },
@@ -730,13 +730,9 @@ const undone = ref(0);
     <section class="flex flex-col gap-3">
       <UiSectionTitle>Page d'un tirage</UiSectionTitle>
       <ul class="grid grid-cols-2 gap-3">
-        <li
-          v-for="state in ENVELOPES"
-          :key="state"
-          class="flex flex-col items-center gap-1"
-        >
-          <UiEnvelope :state="state" />
-          <code class="text-xs">UiEnvelope {{ state }}</code>
+        <li class="flex flex-col items-center gap-1">
+          <UiEnvelopeLocked />
+          <code class="text-xs">UiEnvelopeLocked</code>
         </li>
         <li class="flex flex-col items-center gap-1">
           <UiEnvelopeSent />
@@ -747,10 +743,30 @@ const undone = ref(0);
           <code class="text-xs">UiPodium (lot 19)</code>
         </li>
       </ul>
+      <ParticipantEnvelope
+        :open="envelopeOpen"
+        data-testid="guide-envelope"
+        @touch="envelopeOpen = true"
+      >
+        <div class="flex flex-col items-center gap-2 p-6">
+          <span class="text-sm text-toned">Tu offres un cadeau à</span>
+          <span
+            class="font-display text-[38px] leading-none font-bold text-primary"
+            >Inès</span
+          >
+          <button
+            type="button"
+            class="min-h-11 text-[13px] font-semibold text-toned"
+            @click="envelopeOpen = false"
+          >
+            Remettre dans l’enveloppe
+          </button>
+        </div>
+      </ParticipantEnvelope>
       <code class="text-xs"
-        >Une illustration par composant (UiEnvelopePending, UiEnvelopeSealed,
-        UiEnvelopeOpened, UiEnvelopeLocked), choisie par UiEnvelope selon
-        envelopeState</code
+        >ParticipantEnvelope : l’enveloppe de la page de mon Secret Santa, en
+        CSS seulement ; fermée, elle remue, on la touche ; ouverte, la carte (le
+        slot) se pose dessus</code
       >
       <UiSectionTitle>Illustrations (README 23.5)</UiSectionTitle>
       <ul class="grid grid-cols-2 gap-3" data-testid="illustrations">
@@ -764,11 +780,6 @@ const undone = ref(0);
           <span class="text-xs text-muted">{{ illustration.hint }}</span>
         </li>
       </ul>
-      <UiGiftTag>
-        <p class="text-center text-muted">
-          UiGiftTag : une étiquette cadeau, son contenu dans le slot.
-        </p>
-      </UiGiftTag>
       <UiTagList
         :tags="[
           'Plutôt utile',
@@ -799,46 +810,6 @@ const undone = ref(0);
         <UiStar />
         <code class="text-xs">UiStar : l’étoile devant une idée précise</code>
       </p>
-      <UiTile
-        to="#"
-        icon="i-lucide-list-checks"
-        title="Mes idées de cadeaux"
-        state="todo"
-        text="À remplir"
-      />
-      <UiTile
-        to="#"
-        icon="i-lucide-list-checks"
-        title="Mes idées de cadeaux"
-        state="done"
-        text="Remplies, modifiables jusqu’à la fête"
-      />
-      <div class="grid grid-cols-2 gap-3">
-        <UiTile
-          to="#"
-          icon="i-lucide-list-checks"
-          title="Mes idées de cadeaux"
-          state="done"
-          text="Remplies"
-          compact
-        />
-        <UiTile
-          to="#"
-          icon="i-lucide-search"
-          title="Qui m’offre ?"
-          state="award"
-          text="Le palmarès t’attend"
-          compact
-        />
-      </div>
-      <code class="text-xs"
-        >UiTile : une chose à faire sur la page d’un tirage, à faire (cerclée de
-        corail), faite (coche), seulement dite, ou le palmarès qui attend
-        (award, en vert plein) ; seule, sur toute la largeur, à deux, côte à
-        côte (compact)</code
-      >
-      <ParticipantJournalRow to="#" :alerts="0" />
-      <ParticipantJournalRow to="#" :alerts="1" />
       <ParticipantRevealedBanner
         revealed-at="2026-11-18T10:00:00.000Z"
         :revealed-by="{ kind: 'name', name: 'Camille' }"

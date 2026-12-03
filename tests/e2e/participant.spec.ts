@@ -103,8 +103,13 @@ test('before the draw: waiting screen and gift hints', async ({ page }) => {
   expect(response?.headers()['x-robots-tag']).toContain('noindex');
   // Link previews must not show a name.
   await expect(page).toHaveTitle('Under the Tree');
-  await expect(heading(page)).toHaveText('Salut Alice !');
-  await expect(page.getByText('Encore un peu de patience')).toBeVisible();
+  await expect(heading(page)).toHaveText('Famille Lutins');
+  // Before the draw there is no envelope: a box says so (V3SantaAvant), and
+  // who will let her know (the organiser, by name).
+  const wait = page.getByTestId('draw-card');
+  await expect(wait).toContainText('Le tirage n’est pas encore fait');
+  await expect(wait).toContainText(/te fera signe/);
+  await expect(page.getByTestId('envelope')).toHaveCount(0);
   // Where the draw stands: invited, the draw soon, then the party.
   const steps = page.getByRole('list', { name: 'Étapes du Secret Santa' });
   await expect(steps).toContainText('Invitation');
@@ -112,46 +117,22 @@ test('before the draw: waiting screen and gift hints', async ({ page }) => {
     'Tirage · bientôt',
   );
   await expect(steps).toContainText(/Jour J/);
-  await expect(
-    page.getByRole('link', { name: 'Écrire ma liste de cadeaux' }),
-  ).toBeVisible();
-  // The budget and the day of the party under the title, in every state
-  // but a closed edition (lot 16 bis).
-  const facts = page.getByTestId('draw-facts');
-  await expect(facts).toContainText('Jour J');
-  await expect(facts).toContainText('Budget : 20 € max');
-
-  // Alice picks her own avatar. Closing the sheet gives the choice up;
-  // only "Valider" saves it.
-  const before = (await participantNamed('Alice')).avatar;
-  await page.getByRole('button', { name: 'Changer mon icône' }).click();
-  await page.getByRole('radio', { name: '🦊' }).click();
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Valider' })).toHaveCount(0);
-  expect((await participantNamed('Alice')).avatar).toEqual(before);
-  await page.getByRole('button', { name: 'Changer mon icône' }).click();
-  // Families beyond Christmas (lot 20), and « Au hasard » draws another
-  // symbol and colour.
-  const sheet = page.getByTestId('avatar-sheet');
-  await expect(sheet.getByText('Enfants et jeux')).toBeVisible();
-  const chosen = sheet.getByRole('radio', { checked: true });
-  const shown = await chosen.first().getAttribute('aria-label');
-  await page.getByRole('button', { name: 'Au hasard' }).click();
-  await expect(chosen.first()).not.toHaveAttribute('aria-label', shown!);
-  await page.getByRole('radio', { name: '🦊' }).click();
-  await page.getByRole('radio', { name: 'Givre' }).click();
-  await page.getByRole('button', { name: 'Valider' }).click();
-  await expect
-    .poll(async () => (await participantNamed('Alice')).avatar)
-    .toEqual({ emoji: '🦊', color: 'frost' });
-
-  const afterAvatar = await page.request.get(
-    `/api/p/${tokenOf('Alice')}/journal`,
+  // « Ce qui me ferait plaisir », without an account: what an account is for.
+  await expect(page.getByTestId('my-list')).toContainText(
+    'Avec un compte, qui te tire le lira',
   );
-  expect(await afterAvatar.text()).toContain('Alice a changé son icône');
+  // The name of the Secret Santa and of its occasion; the budget is on the
+  // card, not in the head.
+  await expect(page.getByTestId('draw-date')).toContainText('Noël des lutins');
+  await expect(page.getByText('20 € max')).toHaveCount(0);
+  // No « Salut … ! », and neither the journal nor « Quitter » without an
+  // account.
+  await expect(page.getByText(/^Salut /)).toHaveCount(0);
+  await expect(page.getByTestId('journal-row')).toHaveCount(0);
 
-  // The avatar API only trusts the link: the person is never taken from
-  // the request, an unknown link gets nothing, and values are checked.
+  // The avatar API only trusts the link (no screen of the page changes it
+  // any more): the person is never taken from the request, an unknown link
+  // gets nothing, and values are checked.
   const fox = { emoji: '🦊', color: 'frost' };
   const stranger = await page.request.put(`/api/p/${'x'.repeat(43)}/avatar`, {
     data: fox,
@@ -162,14 +143,19 @@ test('before the draw: waiting screen and gift hints', async ({ page }) => {
   });
   expect(invalid.status()).toBe(400);
   expect((await participantNamed('Bruno')).avatar).not.toEqual(fox);
+  const saved = await page.request.put(`/api/p/${tokenOf('Alice')}/avatar`, {
+    data: fox,
+  });
+  expect(saved.ok()).toBe(true);
+  expect((await participantNamed('Alice')).avatar).toEqual(fox);
+  const afterAvatar = await page.request.get(
+    `/api/p/${tokenOf('Alice')}/journal`,
+  );
+  expect(await afterAvatar.text()).toContain('Alice a changé son icône');
 
-  // « Ma liste de cadeaux », a tile waiting for her (ticket 107).
-  const tile = page.getByTestId('tile');
-  await expect(tile).toHaveAttribute('data-state', 'todo');
-  await expect(tile).toContainText('Pas encore écrite');
-  // Without a session, her address first, confirmed by its link
-  // (V3ListeAdresse).
-  await page.getByRole('link', { name: /Ma liste de cadeaux/ }).click();
+  // « Ce qui me ferait plaisir », waiting for her (ticket 107). Without a
+  // session, her address first, confirmed by its link (V3ListeAdresse).
+  await page.getByTestId('my-list').click();
   await expect(heading(page)).toHaveText(
     'Ton adresse email, pour écrire ta liste de cadeaux',
   );
@@ -239,7 +225,9 @@ test('before the draw: waiting screen and gift hints', async ({ page }) => {
   expect(await response2.text()).not.toMatch(/livre de cuisine/);
   expect((await participantNamed('Alice')).hasHints).toBe(true);
   await open(page, `/p/${tokenOf('Alice')}`);
-  await expect(page.getByTestId('tile')).toContainText('Vue par les membres');
+  await expect(page.getByTestId('my-list')).toContainText(
+    'Mes goûts et mes idées de cadeaux',
+  );
 
   // No result before the draw.
   const early = await page.request.post(`/api/p/${tokenOf('Alice')}/reveal`);
@@ -259,54 +247,54 @@ test('after the draw: the reveal is explicit, counted and journaled', async ({
   }
   await post(`${ADMIN}/editions/${state.editionId}/draw`);
 
-  // Opening the page is not a consultation.
+  // The journal and « Quitter » are for an account (V3SantaSansCompte).
+  await apiLogin(page.request, 'alice-lutins@example.com');
+  // Opening the page is not a consultation, and shows no name: only the
+  // closed envelope (V3SantaBCache).
   await open(page, state.links.Alice ?? '');
-  await expect(page.getByText("Ton enveloppe t'attend")).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Ouvrir mon enveloppe' }),
+  ).toBeVisible();
+  await expect(
+    page.getByText('Touche pour ouvrir. Personne d’autre ne la voit.'),
+  ).toBeVisible();
   await expect(page.locator('[aria-current="step"]')).toHaveText('Tirage fait');
   await expect(page.getByTestId('receiver')).toHaveCount(0);
   expect((await participantNamed('Alice')).viewCount).toBe(0);
 
-  await page
-    .getByRole('button', { name: "Découvrir à qui j'offre un cadeau" })
-    .click();
+  await page.getByRole('button', { name: 'Ouvrir mon enveloppe' }).click();
   const receiver = (await page.getByTestId('receiver').innerText()).trim();
   expect(['Bruno', 'Chloé']).toContain(receiver);
   const other = receiver === 'Bruno' ? 'Chloé' : 'Bruno';
-  await expect(page.getByText('20 € max')).toBeVisible();
-  await expect(page.getByText('24 décembre')).toBeVisible();
-  // The receiver's hints, and only theirs.
+  // The budget is on the card (V3SantaRecto); the day is not a word to read.
+  await expect(page.getByTestId('draw-budget')).toHaveText('Budget : 20 € max');
+  // When the envelope has opened, the focus is on the name.
+  await expect(page.getByTestId('receiver-head')).toBeFocused();
+  // The receiver's hints, and only theirs, behind « Ce qui lui ferait
+  // plaisir » (they have no list).
+  await page.getByTestId('giver-list').click();
   await expect(page.getByText('Pour t’aider à choisir')).toBeVisible();
   await expect(page.getByText(`Idée de ${receiver}`)).toBeVisible();
   await expect(page.getByText(`Idée de ${other}`)).toHaveCount(0);
   await expect(page.getByText('Un livre de cuisine')).toHaveCount(0);
   expect((await participantNamed('Alice')).viewCount).toBe(1);
+  await page.keyboard.press('Escape');
 
-  // The result does not survive a reload: the button is back.
+  // The result does not survive a reload: the envelope is closed again,
+  // with no name anywhere on the page.
   await open(page, state.links.Alice ?? '');
   await expect(page.getByTestId('receiver')).toHaveCount(0);
-  // She has already seen it: the page offers to see it again and says
-  // hints are waiting, without any name.
-  await expect(page.getByText('Un trou de mémoire ?')).toBeVisible();
-  await expect(
-    page.getByText(
-      'Ton enveloppe est toujours là, avec ses idées de cadeaux.',
-      {
-        exact: false,
-      },
-    ),
-  ).toBeVisible();
-  await expect(page.locator('main')).not.toContainText(receiver);
-  await page
-    .getByRole('button', {
-      name: 'Revoir à qui j’offre, et ses idées de cadeaux',
-    })
-    .click();
+  await expect(page.locator('body')).not.toContainText(receiver);
+  await page.getByRole('button', { name: 'Ouvrir mon enveloppe' }).click();
   await expect(page.getByTestId('receiver')).toHaveText(receiver);
-  await page.getByRole('button', { name: 'Refermer mon enveloppe' }).click();
+  await page.getByRole('button', { name: 'Remettre dans l’enveloppe' }).click();
   await expect(page.getByTestId('receiver')).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: 'Ouvrir mon enveloppe' }),
+  ).toBeVisible();
 
   // Everyone can read it in the journal, which never says who gives to whom.
-  await page.getByRole('link', { name: /Journal de l’événement/ }).click();
+  await page.getByTestId('journal-row').click();
   await expect(heading(page)).toHaveText('Journal de l’événement');
   // Only the first of her two consultations is there: later ones would
   // let the group match them with other lines.
@@ -351,10 +339,6 @@ test('after the draw: the reveal is explicit, counted and journaled', async ({
   await expect(page.getByTestId('journal-row')).toContainText(
     '1 alerte depuis ta dernière visite',
   );
-  // In amber, above the tiles (README 22.16).
-  const row = await page.getByTestId('journal-row').boundingBox();
-  const tiles = await page.getByTestId('tiles').boundingBox();
-  expect(row!.y).toBeLessThan(tiles!.y);
   const seen = page.waitForResponse(
     (r) => r.url().endsWith('/journal-seen') && r.ok(),
   );
@@ -416,7 +400,7 @@ test('unknown and regenerated links are refused', async ({ page }) => {
     (await page.request.post(`/api/p/${old.split('/p/')[1]}/reveal`)).status(),
   ).toBe(404);
   await open(page, new URL(link).pathname);
-  await expect(heading(page)).toHaveText('Salut Bruno !');
+  await expect(heading(page)).toHaveText('Famille Lutins');
 });
 
 test('a closed edition is read only', async ({ page }) => {
@@ -435,15 +419,18 @@ test('a closed edition is read only', async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`/p/${token}/liste$`));
 
   // The page of the draw: the party is over, and Chloé, who never looked,
-  // can still find out. Her icon and her list no longer change.
+  // can still find out (the envelope is there, closed). Her list no longer
+  // changes: the box is gone.
   await open(page, `/p/${token}`);
-  await expect(page.getByText('Le jour J est passé')).toBeVisible();
-  await expect(page.getByText('Jour J passé')).toBeVisible();
-  await expect(page.getByTestId('draw-facts')).toHaveCount(0);
+  await expect(page.locator('[aria-current="step"]')).toHaveCount(0);
+  await expect(page.getByTestId('draw-date')).toHaveText(
+    'Noël des lutins · c’était le 24 déc.',
+  );
+  await expect(page.getByTestId('draw-countdown')).toHaveCount(0);
   await expect(
-    page.getByRole('button', { name: "Découvrir à qui j'offre un cadeau" }),
+    page.getByRole('button', { name: 'Ouvrir mon enveloppe' }),
   ).toBeVisible();
-  await expect(page.getByTestId('tile')).toHaveCount(0);
+  await expect(page.getByTestId('my-list')).toHaveCount(0);
   await expect(
     page.getByRole('button', { name: 'Changer mon icône' }),
   ).toHaveCount(0);

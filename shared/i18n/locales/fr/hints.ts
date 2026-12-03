@@ -155,13 +155,11 @@ export default {
     title: 'Ma liste de cadeaux',
   },
   result: {
-    listOf: 'La liste de cadeaux de {name}',
     newIdeas: {
       one: '{count} nouvelle idée de cadeau depuis ta dernière visite',
       other: '{count} nouvelles idées de cadeaux depuis ta dernière visite',
     },
     nothing: '{name} n’a encore rien écrit.',
-    listHelp: 'Le mode anonyme y sera activé pour toi.',
     title: 'Pour t’aider à choisir',
     ask: 'Lui demander des idées de cadeaux',
     askHint: 'Sans dire que ça vient de toi.',

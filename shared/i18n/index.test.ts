@@ -66,19 +66,19 @@ describe('dictionaries', () => {
 describe('translate', () => {
   it('fills the placeholders', () => {
     expect(
-      translate('fr', 'participant.home.greeting', { firstName: 'Léa' }),
-    ).toBe('Salut Léa !');
+      translate('fr', 'participant.home.before.signName', { name: 'Léa' }),
+    ).toBe('Léa te fera signe');
     expect(
-      translate('en', 'participant.home.greeting', { firstName: 'Léa' }),
-    ).toBe('Hi Léa!');
+      translate('en', 'participant.home.before.signName', { name: 'Léa' }),
+    ).toBe('Léa will let you know');
     expect(
-      translate('de', 'participant.home.greeting', { firstName: 'Léa' }),
-    ).toBe('Hallo Léa!');
+      translate('de', 'participant.home.before.signName', { name: 'Léa' }),
+    ).toBe('Léa meldet sich bei dir');
   });
 
   it('leaves an unknown placeholder visible rather than dropping it', () => {
-    expect(translate('fr', 'participant.home.greeting')).toBe(
-      'Salut {firstName} !',
+    expect(translate('fr', 'participant.home.before.signName')).toBe(
+      '{name} te fera signe',
     );
   });
 

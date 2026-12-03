@@ -82,29 +82,37 @@ test('a personal page follows the preferred language, and can change it', async 
   // The browser asks for French; Greta's preference wins.
   await page.goto(state.link);
   await hydrated(page);
-  await expect(heading(page)).toHaveText('Hallo Greta!');
+  await expect(heading(page)).toHaveText('Famille Polyglotte');
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
   // The old link has no language: it goes to the address in hers (ticket 189).
   await expect(page).toHaveURL(/\/de\/p\//);
-  await expect(page.getByText('Noch ein wenig Geduld')).toBeVisible();
-
-  await page.getByRole('link', { name: /Protokoll des Events/ }).click();
+  await expect(
+    page.getByText('Die Auslosung hat noch nicht stattgefunden'),
+  ).toBeVisible();
+  // Without an account the page has no journal to go to (V3SantaSansCompte);
+  // its address still opens, in her language.
+  await expect(page.getByTestId('journal-row')).toHaveCount(0);
+  const journal = `${new URL(page.url()).pathname}/journal`;
+  await page.goto(journal);
+  await hydrated(page);
   await expect(heading(page)).toHaveText('Protokoll des Events');
   await expect(page.getByText('Greta nimmt an der Ausgabe teil')).toHaveCount(
     0,
   );
   await page.getByRole('button', { name: 'Zurück' }).click();
 
-  // She switches to English: saved as her preference, not just on screen.
-  await page.getByRole('button', { name: 'Sprache ändern' }).click();
-  await page.getByRole('menuitemcheckbox', { name: 'English' }).click();
-  await expect(heading(page)).toHaveText('Hi Greta!');
+  // She switches to English, at the foot of the page (Q-097, as the
+  // presentation): saved as her preference, not just on screen.
+  const languages = page.getByTestId('landing-languages');
+  await languages.getByRole('button', { name: 'English' }).click();
+  await expect(page.getByText('The draw hasn’t happened yet')).toBeVisible();
   await expect(page).toHaveURL(/\/en\/p\//);
   await expect.poll(async () => (await messageOf('Greta')).language).toBe('en');
   expect((await messageOf('Greta')).text).toMatch(/^Hi Greta! 🎁/);
 
   // Like every change made with a link, it is written to the journal.
-  await page.getByRole('link', { name: /Event journal/ }).click();
+  await page.goto(`${new URL(page.url()).pathname}/journal`);
+  await hydrated(page);
   // A change of language is left out of the essentials: it is in
   // « Everything ».
   await expect(page.getByTestId('journal')).toBeVisible();
@@ -116,11 +124,11 @@ test('a personal page follows the preferred language, and can change it', async 
     page.getByText('Greta changed their language (English)'),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Back' }).click();
-  await expect(heading(page)).toHaveText('Hi Greta!');
+  await expect(heading(page)).toHaveText('Famille Polyglotte');
 
   await page.reload();
   await hydrated(page);
-  await expect(heading(page)).toHaveText('Hi Greta!');
+  await expect(page.getByText('The draw hasn’t happened yet')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 

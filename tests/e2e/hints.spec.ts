@@ -121,9 +121,8 @@ test('asking for hints is anonymous, and possible once per draw', async ({
   const receiver = state.receiverOf[giver] ?? '';
 
   await open(page, `/p/${state.tokens[giver]}`);
-  await page
-    .getByRole('button', { name: "Revoir à qui j'offre un cadeau" })
-    .click();
+  await page.getByRole('button', { name: 'Ouvrir mon enveloppe' }).click();
+  await expect(page.getByTestId('receiver')).toHaveText(receiver);
   // Every opening of the result moves its date, not only the first: it is
   // what makes hints new or not (lot 16 bis).
   const lastViewedAt = async () =>
@@ -137,16 +136,19 @@ test('asking for hints is anonymous, and possible once per draw', async ({
   // What the organiser reads once the result is on screen (seeing it again
   // is counted, as always), before the request.
   const before = await organiserView();
+  // The organiser's word is in the head, on one line; a touch reads it in
+  // full.
+  const note = page.getByTestId('organizer-note');
+  await expect(note).toContainText('Rendez-vous chez Mamie.');
+  await expect(note).toHaveAttribute('aria-expanded', 'false');
+  await note.click();
+  await expect(note).toHaveAttribute('aria-expanded', 'true');
+  // They have nothing written: « Ce qui lui ferait plaisir » opens what the
+  // card can say of them.
+  await page.getByTestId('giver-list').click();
   await expect(
     page.getByText(`${receiver} n’a encore rien écrit.`),
   ).toBeVisible();
-  // The organiser's words are out of the result card, cut at three lines.
-  const note = page.getByTestId('organizer-note');
-  await expect(note).toContainText('Rendez-vous chez Mamie.');
-  await note.getByRole('button', { name: 'Lire la suite' }).click();
-  await expect(note.getByRole('button', { name: 'Lire la suite' })).toHaveCount(
-    0,
-  );
   await page
     .getByRole('button', { name: 'Lui demander des idées de cadeaux' })
     .click();
@@ -177,9 +179,8 @@ test('asking for hints is anonymous, and possible once per draw', async ({
 
   // Once per draw: the button is gone, and the route refuses a second one.
   await open(page, `/p/${state.tokens[giver]}`);
-  await page
-    .getByRole('button', { name: "Revoir à qui j'offre un cadeau" })
-    .click();
+  await page.getByRole('button', { name: 'Ouvrir mon enveloppe' }).click();
+  await page.getByTestId('giver-list').click();
   await expect(page.getByTestId('hints-request-sent')).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Lui demander des idées de cadeaux' }),
@@ -231,7 +232,9 @@ test('no setting any more: an old « no hints » hides nothing', async ({
     await admin().patch(`${ADMIN}/rules`, { data: { giftHints: 'none' } }),
   );
   await open(page, `/p/${token}`);
-  await expect(page.getByText('Ma liste de cadeaux')).toBeVisible();
+  await expect(page.getByTestId('my-list')).toContainText(
+    'Ce qui me ferait plaisir',
+  );
   // The settings screen has no row for it.
   await page.context().addCookies((await admin().storageState()).cookies);
   await open(page, `/admin/${SLUG}/editions/${state.editionId}/reglages`);

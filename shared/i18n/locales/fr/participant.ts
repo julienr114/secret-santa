@@ -33,10 +33,6 @@ export default {
     all: 'Voir tout le tirage',
     allHint: 'Qui offre à qui, pour tous les participants',
     allHintPast: 'Qui a offert à qui, pour tous les participants',
-    gaveTo: 'Tu as offert un cadeau à',
-    afterBody:
-      'Le jour J est passé. Le tirage est dévoilé : tout le monde peut voir qui a offert à qui.',
-    closedBody: 'C’est terminé pour cette année. À l’an prochain ?',
     pageTitle: 'Qui offre à qui',
     pageBody:
       'Le tirage a été dévoilé le {date}. Tous les participants voient cette liste de cadeaux.',
@@ -48,16 +44,13 @@ export default {
     givesTo: 'offre à {name}',
   },
   home: {
-    greeting: 'Salut {firstName} !',
-    facts: { budget: 'Budget :', party: 'Jour J' },
-    note: {
-      title: {
-        one: "Le mot de l'organisateur",
-        other: 'Le mot des organisateurs',
-      },
-      more: 'Lire la suite',
+    header: {
+      eyebrow: 'Secret Santa',
+      inDays: { one: 'dans {count} jour', other: 'dans {count} jours' },
+      date: '{label} · {day}',
+      today: 'aujourd’hui',
+      past: '{label} · c’était le {day}',
     },
-    changeAvatar: 'Changer mon icône',
     steps: {
       label: 'Étapes du Secret Santa',
       invitation: 'Invitation',
@@ -66,73 +59,47 @@ export default {
       drawRevealed: 'Tirage dévoilé',
       drawDone: 'Tirage fait',
       party: 'Jour J',
-      partyIn: {
-        one: 'Jour J · dans {count} jour',
-        other: 'Jour J · dans {count} jours',
+    },
+    groups: { give: 'À qui j’offre', me: 'Pour moi' },
+    before: {
+      title: 'Le tirage n’est pas encore fait',
+      signName: '{name} te fera signe',
+      sign: {
+        one: 'Ton organisateur te fera signe',
+        other: 'Tes organisateurs te feront signe',
       },
-      partyToday: 'Jour J · aujourd’hui',
-      partyOver: 'Jour J passé',
     },
-    waiting: {
-      title: 'Encore un peu de patience',
-      body: {
-        one: 'Le tirage n’est pas encore fait. Ton organisateur te fera signe ; garde ce lien, c’est ici que tout se jouera.',
-        other:
-          'Le tirage n’est pas encore fait. Tes organisateurs te feront signe ; garde ce lien, c’est ici que tout se jouera.',
+    envelope: {
+      open: 'Ouvrir mon enveloppe',
+      hint: 'Touche pour ouvrir. Personne d’autre ne la voit.',
+    },
+    card: {
+      budget: 'Budget : {budget}',
+      wish: {
+        title: 'Ce qui lui ferait plaisir',
+        text: 'Ses goûts et ses idées de cadeaux',
       },
-      action: 'Écrire ma liste de cadeaux',
-      hint: 'En attendant, donne un coup de pouce à la personne qui te tirera au sort.',
+      putBack: 'Remettre dans l’enveloppe',
     },
-    ready: {
-      title: "Ton enveloppe t'attend",
-      body: 'Le tirage est fait. Vérifie que personne ne regarde par-dessus ton épaule, puis ouvre-la.',
-      bodyHints:
-        'Le tirage est fait, et des idées de cadeaux t’attendent à l’intérieur. Vérifie que personne ne regarde par-dessus ton épaule, puis ouvre-la.',
-      reveal: "Découvrir à qui j'offre un cadeau",
-      revealing: 'Ouverture de l’enveloppe…',
-      hint: 'Ton enveloppe se referme toute seule dès que tu quittes la page.',
+    gift: {
+      title: 'Ce qui me ferait plaisir',
+      none: 'Rien d’écrit pour l’instant',
+      draft: 'Brouillon : personne ne le voit encore',
+      mine: 'Mes goûts et mes idées de cadeaux',
+      account: 'Avec un compte, qui te tire le lira',
+      seenBy: {
+        members: '{party} le voit',
+        link: 'Quiconque a le lien le voit',
+      },
     },
-    shown: {
-      hide: 'Refermer mon enveloppe',
-      hint: 'Sinon, ton enveloppe se referme toute seule quand tu quittes la page.',
-    },
-    seen: {
-      title: 'Un trou de mémoire ?',
-      body: 'Ton enveloppe est toujours là. Vérifie que personne ne regarde par-dessus ton épaule.',
-      bodyHints:
-        'Ton enveloppe est toujours là, avec ses idées de cadeaux. Vérifie que personne ne regarde par-dessus ton épaule.',
-      newTitle: 'De nouvelles idées de cadeaux t’attendent',
-      newBody:
-        'La personne à qui tu offres en a laissé depuis ta dernière visite. Vérifie que personne ne regarde par-dessus ton épaule.',
-      revealWithHints: 'Revoir à qui j’offre, et ses idées de cadeaux',
-      noHintsYet:
-        'Aucune idée de cadeau pour l’instant. Tu pourras lui en demander, sans te trahir.',
-      revealAgain: "Revoir à qui j'offre un cadeau",
-    },
-    closed: {
-      title: 'Le jour J est passé',
-      body: 'C’est terminé pour cette année. Tu peux encore revoir à qui tu as offert un cadeau.',
-      bodyNotSeen:
-        'C’est terminé pour cette année. Tu peux encore découvrir à qui tu offrais un cadeau.',
-    },
+    palmares: { title: 'Le palmarès', text: 'Qui a deviné juste ?' },
     tiles: {
-      list: {
-        none: 'Pas encore écrite',
-        draft: 'Brouillon, toi seul la vois',
-        members: 'Vue par les membres',
-        link: 'Vue par quiconque a le lien',
-      },
       game: {
         skipped: 'Tu passes ton tour',
         count: {
           one: '{count} sur {total} a joué',
           other: '{count} sur {total} ont joué',
         },
-        days: {
-          one: 'Plus qu’un jour',
-          other: 'Plus que {count} jours',
-        },
-        lastDay: 'Dernier jour',
         play: 'Fais ton pronostic',
         played: 'Pronostic fait',
         waiting: 'Réponse le jour J',
@@ -141,8 +108,8 @@ export default {
       },
     },
     journal: {
-      title: 'Journal de l’événement',
-      subtitle: "Tout ce qui s'est passé, à la vue de tous",
+      title: 'Le journal',
+      text: 'Tout ce qui s’est passé',
       alerts: {
         one: '{count} alerte depuis ta dernière visite',
         other: '{count} alertes depuis ta dernière visite',
@@ -180,21 +147,9 @@ export default {
   answer: {
     card: {
       title: 'À qui offres-tu un cadeau ?',
-      body: 'Le tirage a été fait hors de l’application. Dis ici à qui tu offres, pour voir ses idées de cadeaux. Vérifie que personne ne regarde par-dessus ton épaule.',
       action: 'Dire à qui j’offre',
-      hint: {
-        one: 'Ta réponse reste secrète, même pour l’organisateur.',
-        other: 'Ta réponse reste secrète, même pour les organisateurs.',
-      },
       savedTitle: 'C’est noté',
-      savedBody: {
-        one: 'Tu verras les idées de cadeaux de ta personne quand tout le monde aura répondu. {count} réponse sur {total} pour l’instant.',
-        other:
-          'Tu verras les idées de cadeaux de ta personne quand tout le monde aura répondu. {count} réponses sur {total} pour l’instant.',
-      },
       review: 'Revoir ou corriger ma réponse',
-      savedHint:
-        'Ta réponse reste cachée : elle ne s’affiche que si tu le demandes.',
     },
     choose: {
       title: 'À qui offres-tu un cadeau ?',
@@ -270,13 +225,6 @@ export default {
     },
     progressDone:
       'Tu as fait le tour : la surprise du jour J n’en sera que plus belle.',
-    inviteTitle: 'Et toi, qui t’offre ton cadeau ?',
-    inviteCount: {
-      one: '{count} sur {total} a déjà fait son pronostic. Réponse le jour J.',
-      other:
-        '{count} sur {total} ont déjà fait leur pronostic. Réponse le jour J.',
-    },
-    inviteNone: 'Réponse le jour J.',
     makeGuess: 'Faire mon pronostic',
     changeMind: 'Changer d’avis',
     secret: 'Personne ne voit ton pronostic avant le jour J.',
@@ -322,10 +270,6 @@ export default {
     theirSantaWas: 'Celui de {name} : {giver}',
     right: 'Bien vu',
     youSaid: 'Tu disais {name}',
-    arrived: 'Le palmarès du jeu est arrivé',
-    arrivedBody: 'Qui offrait à qui, et qui avait deviné ?',
-    seeMyResult: 'Revoir à qui j’ai offert un cadeau',
-    discoverMyResult: 'Découvrir à qui j’offrais un cadeau',
     awards: {
       crowd: '{count} personnes à égalité',
       unmasked: {

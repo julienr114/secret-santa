@@ -34,10 +34,6 @@ export default {
     all: 'See the whole draw',
     allHint: 'Who gives to whom, for all the participants',
     allHintPast: 'Who gave to whom, for all the participants',
-    gaveTo: 'You gave a present to',
-    afterBody:
-      'The big day is over. The draw is revealed: everyone can see who gave to whom.',
-    closedBody: 'That’s a wrap for this year. Same time next year?',
     pageTitle: 'Who gives to whom',
     pageBody:
       'The draw was revealed on {date}. All participants see this gift list.',
@@ -49,13 +45,13 @@ export default {
     givesTo: 'gives to {name}',
   },
   home: {
-    greeting: 'Hi {firstName}!',
-    facts: { budget: 'Budget:', party: 'Big day' },
-    note: {
-      title: { one: "The organizer's note", other: 'The organizers’ note' },
-      more: 'Read more',
+    header: {
+      eyebrow: 'Secret Santa',
+      inDays: { one: 'in {count} day', other: 'in {count} days' },
+      date: '{label} · {day}',
+      today: 'today',
+      past: '{label} · it was on {day}',
     },
-    changeAvatar: 'Change my icon',
     steps: {
       label: 'Steps of the Secret Santa',
       invitation: 'Invitation',
@@ -64,73 +60,47 @@ export default {
       drawRevealed: 'Draw revealed',
       drawDone: 'Draw done',
       party: 'Big day',
-      partyIn: {
-        one: 'Big day · in {count} day',
-        other: 'Big day · in {count} days',
+    },
+    groups: { give: 'Who I’m giving to', me: 'For me' },
+    before: {
+      title: 'The draw hasn’t happened yet',
+      signName: '{name} will let you know',
+      sign: {
+        one: 'Your organizer will let you know',
+        other: 'Your organizers will let you know',
       },
-      partyToday: 'Big day · today',
-      partyOver: 'Big day over',
     },
-    waiting: {
-      title: 'Just a little longer',
-      body: {
-        one: 'The draw hasn’t happened yet. Your organizer will give you a shout; keep this link, this is where it all happens.',
-        other:
-          'The draw hasn’t happened yet. Your organizers will give you a shout; keep this link, this is where it all happens.',
+    envelope: {
+      open: 'Open my envelope',
+      hint: 'Tap to open. Nobody else can see it.',
+    },
+    card: {
+      budget: 'Budget: {budget}',
+      wish: {
+        title: 'What would please them',
+        text: 'Their tastes and gift ideas',
       },
-      action: 'Write my gift list',
-      hint: 'In the meantime, give a hand to whoever draws your name.',
+      putBack: 'Put it back in the envelope',
     },
-    ready: {
-      title: 'Your envelope is waiting',
-      body: 'The draw is done. Check nobody’s reading over your shoulder, then open it.',
-      bodyHints:
-        'The draw is done, and gift ideas are waiting inside. Check nobody’s reading over your shoulder, then open it.',
-      reveal: 'Find out who I am giving a gift to',
-      revealing: 'Opening the envelope…',
-      hint: 'Your envelope closes by itself as soon as you leave the page.',
+    gift: {
+      title: 'What would please me',
+      none: 'Nothing written yet',
+      draft: 'Draft: nobody can see it yet',
+      mine: 'My tastes and my gift ideas',
+      account: 'With an account, whoever draws you can read it',
+      seenBy: {
+        members: '{party} can see it',
+        link: 'Anyone with the link can see it',
+      },
     },
-    shown: {
-      hide: 'Close my envelope',
-      hint: 'Otherwise, your envelope closes by itself when you leave the page.',
-    },
-    seen: {
-      title: 'Slipped your mind?',
-      body: 'Your envelope is still here. Check nobody’s reading over your shoulder.',
-      bodyHints:
-        'Your envelope is still here, with their gift ideas. Check nobody’s reading over your shoulder.',
-      newTitle: 'New gift ideas are waiting for you',
-      newBody:
-        'The person you’re giving to has left some since your last visit. Check nobody’s reading over your shoulder.',
-      revealWithHints: 'See who I’m giving to, and their gift ideas',
-      noHintsYet:
-        'No gift ideas yet. You can ask for some, without giving yourself away.',
-      revealAgain: 'See who I am giving to again',
-    },
-    closed: {
-      title: 'The big day is over',
-      body: 'That’s a wrap for this year. You can still see who you gave a gift to.',
-      bodyNotSeen:
-        'That’s a wrap for this year. You can still find out who you were giving a gift to.',
-    },
+    palmares: { title: 'The leaderboard', text: 'Who guessed right?' },
     tiles: {
-      list: {
-        none: 'Not written yet',
-        draft: 'Draft, only you see it',
-        members: 'Seen by the members',
-        link: 'Seen by anyone with the link',
-      },
       game: {
         skipped: 'Sitting this one out',
         count: {
           one: '{count} out of {total} played',
           other: '{count} out of {total} played',
         },
-        days: {
-          one: 'One day left',
-          other: 'Only {count} days left',
-        },
-        lastDay: 'Last day',
         play: 'Make your guess',
         played: 'Guess made',
         waiting: 'Answer on the big day',
@@ -139,8 +109,8 @@ export default {
       },
     },
     journal: {
-      title: 'Event journal',
-      subtitle: 'Everything that happened, for all to see',
+      title: 'The journal',
+      text: 'Everything that happened',
       alerts: {
         one: '{count} alert since your last visit',
         other: '{count} alerts since your last visit',
@@ -176,20 +146,9 @@ export default {
   answer: {
     card: {
       title: 'Who are you giving a gift to?',
-      body: 'The draw was made outside the app. Say here who you’re giving to, to see their gift ideas. Check nobody’s reading over your shoulder.',
       action: "Say who I'm giving to",
-      hint: {
-        one: 'Your answer stays secret, even from the organizer.',
-        other: 'Your answer stays secret, even from the organizers.',
-      },
       savedTitle: 'Got it',
-      savedBody: {
-        one: 'You’ll see your person’s gift ideas once everyone has answered. {count} answer out of {total} so far.',
-        other:
-          'You’ll see your person’s gift ideas once everyone has answered. {count} answers out of {total} so far.',
-      },
       review: 'See or correct my answer',
-      savedHint: 'Your answer stays hidden: it only shows if you ask for it.',
     },
     choose: {
       title: 'Who are you giving a gift to?',
@@ -261,13 +220,6 @@ export default {
     },
     progressDone:
       'You’ve done the round: the surprise on the big day will be all the better.',
-    inviteTitle: 'And you, who gives you your present?',
-    inviteCount: {
-      one: '{count} out of {total} has already made a guess. Answer on the big day.',
-      other:
-        '{count} out of {total} have already made a guess. Answer on the big day.',
-    },
-    inviteNone: 'Answer on the big day.',
     makeGuess: 'Make my guess',
     changeMind: 'Change my mind',
     secret: 'Nobody sees your guess before the big day.',
@@ -313,10 +265,6 @@ export default {
     theirSantaWas: "{name}'s: {giver}",
     right: 'Well spotted',
     youSaid: 'You said {name}',
-    arrived: 'The awards of the game are here',
-    arrivedBody: 'Who gave to whom, and who had guessed?',
-    seeMyResult: 'See again who I gave a gift to',
-    discoverMyResult: 'Discover who I was giving a gift to',
     awards: {
       crowd: '{count} people tied',
       unmasked: {

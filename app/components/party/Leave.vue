@@ -11,7 +11,11 @@ import {
 // An occasion has no page for a member any more: it is in the page of their
 // Secret Santa and in the settings of their gift list. The row shows only
 // for a member of the occasion, never for its organiser.
-const props = defineProps<{ slug: string }>();
+const props = defineProps<{
+  slug: string;
+  /** A quiet line, not a row of a list (the page of my Secret Santa). */
+  plain?: boolean;
+}>();
 const { t, tk } = useT();
 const toast = useMessages();
 const errorMessage = useErrorMessage();
@@ -45,7 +49,21 @@ const onLeave = () =>
 
 <template>
   <div v-if="facts">
-    <UiList>
+    <button
+      v-if="plain"
+      type="button"
+      class="flex min-h-11 items-center gap-2.5 px-1.5 pt-3 text-sm font-bold text-toned"
+      data-testid="party-leave"
+      @click="open = true"
+    >
+      <UIcon
+        name="i-lucide-log-out"
+        class="size-4.5 shrink-0"
+        aria-hidden="true"
+      />
+      {{ t('party.leave.row', { name: facts.name }) }}
+    </button>
+    <UiList v-else>
       <UiListItem
         icon="i-lucide-log-out"
         icon-tone="neutral"

@@ -153,13 +153,11 @@ export default {
     title: 'Meine Wunschliste',
   },
   result: {
-    listOf: 'Die Wunschliste von {name}',
     newIdeas: {
       one: '{count} neue Geschenkidee seit deinem letzten Besuch',
       other: '{count} neue Geschenkideen seit deinem letzten Besuch',
     },
     nothing: '{name} hat noch nichts geschrieben.',
-    listHelp: 'Der anonyme Modus ist dort für dich aktiviert.',
     title: 'Damit du besser wählst',
     ask: 'Um Geschenkideen bitten',
     askHint: 'Ohne zu verraten, dass es von dir kommt.',

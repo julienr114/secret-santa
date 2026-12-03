@@ -1,9 +1,19 @@
 <script setup lang="ts">
-import { LOCALES } from '#shared/i18n';
+import { LOCALES, type Locale } from '#shared/i18n';
 
 // The three languages, as words at the foot of the presentation page
 // (ticket 125, Landing): the current one in bold, the others to touch.
+const emit = defineEmits<{ change: [locale: Locale] }>();
 const { t, tk, locale, setLocale } = useT();
+/**
+ * Changes the language of the page.
+ * @param code - The language.
+ * @returns Nothing.
+ */
+const choose = (code: Locale) => {
+  setLocale(code);
+  emit('change', code);
+};
 </script>
 
 <template>
@@ -25,7 +35,7 @@ const { t, tk, locale, setLocale } = useT();
         type="button"
         class="flex min-h-11 items-center"
         :lang="code"
-        @click="setLocale(code)"
+        @click="choose(code)"
       >
         {{ tk(`common.language.${code}`) }}
       </button>

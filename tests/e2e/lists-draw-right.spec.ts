@@ -267,12 +267,9 @@ test('the screens without an account: « Se connecter » on top, no bar at the b
   await hydrated(page);
   await expect(page.getByTestId('sign-in-top')).toHaveText('Se connecter');
   await expect(page.getByTestId('tab-bar')).toHaveCount(0);
-  await page
-    .getByRole('button', { name: /Découvrir|Revoir/ })
-    .first()
-    .click();
+  await page.getByRole('button', { name: 'Ouvrir mon enveloppe' }).click();
   const link = page.getByTestId('giver-list');
-  await expect(link).toContainText(`La liste de cadeaux d`);
+  await expect(link).toContainText('Ce qui lui ferait plaisir');
   await link.click();
   await expect(page).toHaveURL(/\/l\/[^?]+\?anonyme=1&p=/);
   await hydrated(page);

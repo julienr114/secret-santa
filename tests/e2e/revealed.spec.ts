@@ -114,11 +114,15 @@ test('the page of the draw, open at once', async ({ page }) => {
     'Le tirage n’est plus secret. Camille l’a dévoilé le',
   );
   await expect(page.getByTestId('receiver')).toHaveText(draw.receiver.name);
+  // Open at once: no envelope to touch, nothing to put back.
   await expect(
-    page.getByRole('button', { name: /Découvrir|Cacher/ }),
+    page.getByRole('button', {
+      name: /Ouvrir mon enveloppe|Remettre dans l’enveloppe/,
+    }),
   ).toHaveCount(0);
   // The request for ideas stays anonymous, even revealed (ticket 110).
-  if (draw.hints && !draw.hints.requested) {
+  if (draw.hints && !draw.hints.requested && !draw.list) {
+    await page.getByTestId('giver-list').click();
     await expect(
       page.getByText('Sans dire que ça vient de toi.'),
     ).toBeVisible();
@@ -127,6 +131,13 @@ test('the page of the draw, open at once', async ({ page }) => {
       .click();
     await expect(page.getByText('Ton nom n’apparaît nulle part')).toBeVisible();
     await page.getByRole('button', { name: 'Pas maintenant' }).click();
+    // The panel of her goûts is still open under it: closed as well.
+    const panel = page.getByRole('dialog');
+    await expect(panel).toHaveCount(1);
+    await expect(async () => {
+      await page.keyboard.press('Escape');
+      await expect(panel).toHaveCount(0, { timeout: 1000 });
+    }).toPass();
   }
   // « Qui m'offre mon cadeau ? », folded, then shown.
   const line = page.getByTestId('santa-line');
@@ -164,12 +175,10 @@ test('closed and revealed: the past, no secret', async ({ page }) => {
     await page.request.get(`/api/p/${state.tokens.Louis}/draw`),
   );
   await open(page, `/p/${state.tokens.Louis}`);
-  const card = page.getByTestId('gave-card');
-  await expect(card).toContainText('Tu as offert un cadeau à');
+  // The card stays open, still « Tu offres un cadeau à » (V3SantaApres).
+  const card = page.getByTestId('draw-card');
+  await expect(card).toContainText('Tu offres un cadeau à');
   await expect(card).toContainText(draw.receiver.name);
-  await expect(card).toContainText(
-    'C’est terminé pour cette année. À l’an prochain ?',
-  );
   await expect(page.getByTestId('santa-line')).toContainText(
     'Qui m’a offert mon cadeau ?',
   );

@@ -15,6 +15,8 @@ const props = defineProps<{
   forName: string;
   /** Who holds the list, and reads these words. */
   holderName: string;
+  /** What the address carried from a draw (ticket 215). */
+  from?: string;
 }>();
 const { t } = useT();
 /** « J'offre autre chose à Léo », or without a name. */
@@ -26,7 +28,10 @@ const label = computed(() =>
 const toast = useMessages();
 const errorMessage = useErrorMessage();
 const { loggedIn } = useUserSession();
-const add = useAddOffListMutation(() => props.token);
+const add = useAddOffListMutation(
+  () => props.token,
+  () => props.from ?? '',
+);
 const row = ref<HTMLElement | null>(null);
 const field = ref<HTMLInputElement | null>(null);
 const writing = ref(false);
@@ -37,7 +42,11 @@ const text = ref('');
  * @returns Once the field has the focus.
  */
 const start = async () => {
-  if (!loggedIn.value) return navigateTo(`/l/${props.token}/connexion`);
+  if (!loggedIn.value) {
+    return navigateTo(
+      withListFrom(`/l/${props.token}/connexion`, props.from ?? ''),
+    );
+  }
   writing.value = true;
   await nextTick();
   field.value?.focus();

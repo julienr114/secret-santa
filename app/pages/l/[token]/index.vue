@@ -46,15 +46,13 @@ const back = useParent('/');
 // signed. Sent along as they are: the server alone decides. Kept on
 // this phone while one logs in, since the login comes back without them.
 const FROM_KEY = computed(() => `list-from:${token.value}`);
-const fromAddress = () => {
-  const { anonyme, p } = route.query;
-  const params = new URLSearchParams({
-    ...(anonyme === undefined ? {} : { anonyme: '1' }),
-    ...(typeof p === 'string' ? { p } : {}),
-  }).toString();
-  return params ? `?${params}` : '';
-};
-const from = ref(fromAddress());
+const from = ref(listFromOf(route.query));
+/**
+ * Opened by the personal link of one who gives (ticket 215): without an
+ * account, the screens are those of « Se connecter » (V3ListeTireeSansCompte).
+ */
+const byLink = computed(() => new URLSearchParams(from.value).has('p'));
+const signIn = computed(() => byLink.value && !loggedIn.value);
 const query = useLinkQuery(token, from);
 onMounted(() => {
   try {
@@ -87,7 +85,7 @@ watch(
   },
   { immediate: true },
 );
-const via = computed(() => ({ token: token.value }));
+const via = computed(() => ({ token: token.value, from: from.value }));
 const tick = useTickMutation(via);
 const untick = useUntickMutation(via);
 const removeOffList = useRemoveOffListMutation(token);
@@ -122,6 +120,8 @@ const isFresh = (idea: IdeaLine) =>
 const filterOn = computed(() => {
   const who = route.query.personne;
   if (typeof who !== 'string' || !doc.value || doc.value.single) return null;
+  // The right of the draw reads one part: nothing to choose between.
+  if (doc.value.viaDraw) return null;
   return doc.value.people.find((person) => person.member.id === who) ?? null;
 });
 const filter = computed<'one' | 'all'>({
@@ -147,6 +147,20 @@ const shownPeople = computed(() => {
     : [focus, ...people.filter((person) => person.id !== focus.id)];
 });
 const holder = computed(() => doc.value?.holder.name ?? '');
+/** « Tu vois la partie d'Inès, à qui tu offres un cadeau. » */
+const drawnPart = computed(() => {
+  const names = (doc.value?.people ?? []).map(
+    (person) => person.member.firstName,
+  );
+  return doc.value?.viaDraw && names.length > 0
+    ? t('lists.visitor.drawnPart', {
+        name: new Intl.ListFormat(locale.value, {
+          style: 'long',
+          type: 'conjunction',
+        }).format(names),
+      })
+    : '';
+});
 /** « Tenue par Inès et Hugo »: shown to those who do not hold the list. */
 const heldBy = computed(() => {
   const part = heldByPart((doc.value?.holders ?? []).map((one) => one.name));
@@ -223,7 +237,10 @@ const onTicked = (ideaId: string) => {
 const onTick = (idea: IdeaLine) => {
   if (!loggedIn.value) {
     return navigateTo(
-      `/l/${token.value}/connexion?cocher=${encodeURIComponent(idea.id)}`,
+      withListFrom(
+        `/l/${token.value}/connexion?cocher=${encodeURIComponent(idea.id)}`,
+        from.value,
+      ),
     );
   }
   tick.mutate(
@@ -264,6 +281,7 @@ const canFollow = computed(
   () =>
     Boolean(doc.value) &&
     !doc.value?.holds &&
+    !doc.value?.viaDraw &&
     (!loggedIn.value || doc.value?.follow !== null),
 );
 const followState = computed<FollowState>(
@@ -421,7 +439,8 @@ const writes = (person: PersonLine) =>
 
 <template>
   <ListsScreen
-    :back="loggedIn ? back : undefined"
+    :back="loggedIn ? back : byLink ? '/' : undefined"
+    :sign-in="signIn"
     :pending="query.isPending.value"
     :error="query.error.value"
     :skeleton="['doc', 'list']"
@@ -430,7 +449,13 @@ const writes = (person: PersonLine) =>
       <ListsPastBand v-if="doc.past" :band="doc.past" />
       <!-- Logged in, and not one of those who hold the list: the mode,
            said before ticking. -->
-      <ListsAnonymousBar v-if="doc.mode" :token="token" :mode="doc.mode" />
+      <ListsAnonymousBar
+        v-if="doc.mode"
+        :token="token"
+        :mode="doc.mode"
+        :locked="!loggedIn"
+        :from="from"
+      />
       <div class="flex flex-col gap-2">
         <div class="flex items-center gap-3">
           <ListsTile :icon="doc.list.icon" size="head" />
@@ -460,7 +485,9 @@ const writes = (person: PersonLine) =>
           {{ dateLine }}
         </p>
         <p
-          v-if="!doc.holds && !doc.single && doc.holders.length > 0"
+          v-if="
+            !doc.holds && !doc.single && !doc.viaDraw && doc.holders.length > 0
+          "
           class="flex items-center gap-2 text-sm text-toned"
           data-testid="visitor-holders"
         >
@@ -476,6 +503,13 @@ const writes = (person: PersonLine) =>
           data-testid="visitor-note"
         >
           {{ noteText }}
+        </p>
+        <p
+          v-if="drawnPart"
+          class="text-sm leading-[1.45] text-toned"
+          data-testid="visitor-drawn"
+        >
+          {{ drawnPart }}
         </p>
         <p
           v-if="doc.holds"
@@ -627,6 +661,7 @@ const writes = (person: PersonLine) =>
             :list-person-id="person.id"
             :for-name="nameOf(person)"
             :holder-name="holder"
+            :from="from"
           />
         </TransitionGroup>
       </section>

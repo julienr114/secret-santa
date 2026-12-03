@@ -522,6 +522,7 @@ const card = computed(() => {
     :pending="personal.isPending.value"
     :error="personal.error.value"
     :skeleton="['header', 'steps', 'envelope', 'list']"
+    sign-in
   >
     <template v-if="me">
       <div class="flex items-center gap-3">

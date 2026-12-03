@@ -19,11 +19,24 @@ import {
 // the halo of the mockup stopped at the column of the list); only the
 // bar and its note stay in the light. It lets every touch through: the
 // list stays usable.
-const props = defineProps<{ token: string; mode: NonNullable<ListMode> }>();
+const props = defineProps<{
+  token: string;
+  mode: NonNullable<ListMode>;
+  /**
+   * Without an account, the mode is shown on and cannot be changed: it is
+   * kept once one logs in (ticket 215, V3ListeTireeSansCompte).
+   */
+  locked?: boolean;
+  /** What the address carried from a draw, sent along (ticket 215). */
+  from?: string;
+}>();
 const { t } = useT();
 const toast = useMessages();
 const errorMessage = useErrorMessage();
-const change = useListModeMutation(() => props.token);
+const change = useListModeMutation(
+  () => props.token,
+  () => props.from ?? '',
+);
 /** What the switch was just asked, until the list says so itself. */
 const asked = ref<boolean | null>(null);
 const on = computed(() => asked.value ?? props.mode.anonymous);
@@ -88,7 +101,7 @@ const onUnderstood = () => {
       <USwitch
         :model-value="on"
         size="lg"
-        :disabled="change.isPending.value"
+        :disabled="locked || change.isPending.value"
         :aria-label="t('lists.mode.title')"
         :ui="
           on

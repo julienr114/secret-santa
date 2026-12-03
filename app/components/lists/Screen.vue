@@ -17,6 +17,11 @@ defineProps<{
   pending: boolean;
   error: unknown;
   skeleton?: SkeletonPart[];
+  /**
+   * « Se connecter » in place of the language, for a list opened by the
+   * right of the draw without an account (ticket 215).
+   */
+  signIn?: boolean;
 }>();
 const { t, setLocale } = useT();
 const { loggedIn } = useUserSession();
@@ -25,7 +30,11 @@ const NuxtLink = resolveComponent('NuxtLink');
 const route = useRoute();
 /** Which refusal: log in first, not shared, or anything else. */
 const refusal = (error: unknown) => {
-  const code = (error as { statusCode?: number }).statusCode;
+  const { statusCode: code, statusMessage } = error as {
+    statusCode?: number;
+    statusMessage?: string;
+  };
+  if (statusMessage === 'secret_santa_over') return 'over';
   return code === 401 ? 'login' : code === 403 ? 'closed' : 'gone';
 };
 /**
@@ -48,7 +57,14 @@ useHead({ title: () => t('common.appName') });
     <header
       class="sticky top-0 z-20 border-b border-default bg-page/90 pt-[env(safe-area-inset-top)] backdrop-blur"
     >
-      <UContainer class="grid h-14 grid-cols-[1fr_auto_1fr] items-center">
+      <UContainer
+        class="grid h-14 items-center"
+        :class="
+          signIn && !loggedIn
+            ? 'grid-cols-[2.75rem_1fr_auto]'
+            : 'grid-cols-[1fr_auto_1fr]'
+        "
+      >
         <div>
           <UButton
             v-if="back"
@@ -64,9 +80,11 @@ useHead({ title: () => t('common.appName') });
           :is="loggedIn ? NuxtLink : 'span'"
           :to="loggedIn ? HOME : undefined"
           class="truncate font-display text-lg font-bold text-primary"
+          :class="signIn && !loggedIn ? 'justify-self-start' : ''"
           >✦ {{ t('common.appName') }}</component
         >
         <AppMenu v-if="loggedIn" class="-mr-2 justify-self-end" />
+        <UiSignInLink v-else-if="signIn" :next="route.fullPath" />
         <LanguageSwitch
           v-else
           class="-mr-2 justify-self-end"
@@ -84,6 +102,34 @@ useHead({ title: () => t('common.appName') });
         :rows="2"
         :label="t('common.loading')"
       />
+      <!-- The personal link of a Secret Santa that is over (ticket 215,
+           V3TirageFiniSansCompte): nothing of the list. -->
+      <div
+        v-else-if="error && refusal(error) === 'over'"
+        class="flex flex-col items-center gap-7 pt-2 text-center"
+        data-testid="list-over"
+      >
+        <div class="flex flex-col items-center gap-2.5 px-3 pt-12">
+          <span
+            aria-hidden="true"
+            class="flex size-16 items-center justify-center rounded-full bg-line-strong text-[32px]"
+            >🎄</span
+          >
+          <h1 class="mt-2.5 font-display text-[26px] leading-[1.15] font-bold">
+            {{ t('lists.sharing.closed.over.title') }}
+          </h1>
+          <p class="max-w-[300px] text-[15px] leading-[1.45] text-toned">
+            {{ t('lists.sharing.closed.over.body') }}
+          </p>
+        </div>
+        <UButton
+          v-if="!loggedIn"
+          size="xl"
+          class="h-12 justify-center rounded-full px-6 text-base font-bold"
+          :to="`/login?next=${encodeURIComponent(route.fullPath)}`"
+          :label="t('lists.sharing.closed.login')"
+        />
+      </div>
       <div
         v-else-if="error && refusal(error) !== 'gone'"
         class="flex flex-col gap-4 pt-2"

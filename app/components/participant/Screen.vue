@@ -17,7 +17,13 @@ const props = defineProps<{
   error: unknown;
   /** The shape of the screen while it loads. */
   skeleton?: SkeletonPart[];
+  /**
+   * « Se connecter » in place of the language, without an account (ticket
+   * 215, V3SantaSansCompte): the page of my Secret Santa by my link.
+   */
+  signIn?: boolean;
 }>();
+const route = useRoute();
 const { t, setLocale } = useT();
 const { loggedIn } = useUserSession();
 const goBack = useGoBack();
@@ -46,7 +52,14 @@ const onLanguage = (locale: Locale) => {
     class="flex min-h-[100dvh] flex-col pb-[calc(2rem+var(--tab-bar)+env(safe-area-inset-bottom))]"
   >
     <header class="pt-[env(safe-area-inset-top)]">
-      <UContainer class="grid h-14 grid-cols-[1fr_auto_1fr] items-center">
+      <UContainer
+        class="grid h-14 items-center"
+        :class="
+          signIn && !loggedIn
+            ? 'grid-cols-[2.75rem_1fr_auto]'
+            : 'grid-cols-[1fr_auto_1fr]'
+        "
+      >
         <div>
           <UButton
             v-if="back && !error"
@@ -62,6 +75,7 @@ const onLanguage = (locale: Locale) => {
           :is="loggedIn ? NuxtLink : 'span'"
           :to="loggedIn ? HOME : undefined"
           class="truncate font-display text-lg font-bold text-primary"
+          :class="signIn && !loggedIn ? 'justify-self-start' : ''"
           >✦ {{ t('common.appName') }}</component
         >
         <AppMenu
@@ -69,11 +83,10 @@ const onLanguage = (locale: Locale) => {
           class="-mr-2 justify-self-end"
           @language="onSaveLanguage"
         />
-        <LanguageSwitch
-          v-else
-          class="-mr-2 justify-self-end"
-          @change="onLanguage"
-        />
+        <div v-else class="flex items-center justify-self-end">
+          <UiSignInLink v-if="signIn" :next="route.fullPath" />
+          <LanguageSwitch class="-mr-2" @change="onLanguage" />
+        </div>
       </UContainer>
     </header>
     <UContainer

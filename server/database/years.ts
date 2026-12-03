@@ -169,3 +169,43 @@ export const requireOpenYearNumber = async (
     throw createError({ statusCode: 409, statusMessage: 'year_over' });
   }
 };
+
+/**
+ * The years over among some of events' (« Après la date », Q-009): the end
+ * of a Secret Santa is the end of its year, the same rule as the home and
+ * as the writes refused in `requireOpenYear`, not a second one.
+ * @param db - The database.
+ * @param refs - The events and years to look at.
+ * @param today - « 2027-01-10 ».
+ * @returns The ids of those years that are over.
+ */
+export const yearsOver = async (
+  db: Db,
+  refs: readonly { partyId: string; yearId: string }[],
+  today = todayOnServer(),
+): Promise<Set<string>> => {
+  const partyIds = [...new Set(refs.map((ref) => ref.partyId))];
+  if (partyIds.length === 0) return new Set();
+  const [rows, years] = await Promise.all([
+    db
+      .select({
+        id: parties.id,
+        recurring: parties.recurring,
+        usualDate: parties.usualDate,
+      })
+      .from(parties)
+      .where(inArray(parties.id, partyIds)),
+    loadYears(db, partyIds),
+  ]);
+  return new Set(
+    refs.flatMap((ref) => {
+      const party = rows.find((row) => row.id === ref.partyId);
+      const year = years.find((row) => row.id === ref.yearId);
+      return party &&
+        year &&
+        yearIsOver(timelineOf(party, years, today), year.year)
+        ? [ref.yearId]
+        : [];
+    }),
+  );
+};

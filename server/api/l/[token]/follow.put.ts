@@ -16,7 +16,11 @@ const bodySchema = z.object({
 
 export default defineEventHandler(async (event) => {
   const user = await requireAccount(event);
-  const { db, list } = await listOfLink(event);
+  const { db, list, only } = await listOfLink(event);
+  // The right of the draw reads one part, it follows nothing (ticket 215).
+  if (only !== null) {
+    throw createError({ statusCode: 403, statusMessage: 'list_not_shared' });
+  }
   const choice = await validatedBody(event, bodySchema);
   const { role } = await roleOnList(db, list, user.accountId);
   if (role === 'holder') {

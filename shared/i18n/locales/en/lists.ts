@@ -208,6 +208,12 @@ export default {
       login: 'Log in',
       title: 'This gift list is not shared with you',
       body: 'Ask the person who sent you the link to open it to you.',
+      // Ticket 215 (V3TirageFiniSansCompte): a personal link whose Secret
+      // Santa is over; it says nothing of the list.
+      over: {
+        title: 'This Secret Santa is over',
+        body: 'The link no longer opens the gift list. With an account, you find your Secret Santas and your gift lists.',
+      },
     },
   },
   settings: {
@@ -578,6 +584,8 @@ export default {
       },
     },
     youHold: 'You hold this gift list: you see who gives what.',
+    // Ticket 215: the part of the one I drew, opened by the right of the draw.
+    drawnPart: 'You see {name}’s part, the person you are giving a gift to.',
     follow: {
       bell: 'Follow this gift list',
       bellOn: 'What you follow on this gift list',

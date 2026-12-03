@@ -21,7 +21,7 @@ export default defineEventHandler(async (event) => {
   // voient »): read only, without becoming a member of its event, without a
   // visit written.
   const watching = user?.role === 'super_admin';
-  const { db, list, admin } = await listOfLink(event)
+  const { db, list, admin, only } = await listOfLink(event)
     .then((opened) => ({ ...opened, admin: false }))
     .catch(async (error) => {
       const found = watching
@@ -31,7 +31,7 @@ export default defineEventHandler(async (event) => {
           )
         : null;
       if (!found) throw error;
-      return { db: useDb(event), list: found, admin: true };
+      return { db: useDb(event), list: found, admin: true, only: null };
     });
   /**
    * « Mode anonyme » (lot 27 ter): the setting of whoever is logged in
@@ -44,18 +44,24 @@ export default defineEventHandler(async (event) => {
     if (role === 'holder') return { mode: null, since: null, follow: null };
     const since = await recordVisit(db, list.id, accountId);
     return {
-      mode: await openMode(event, db, list, accountId),
+      mode: await openMode(event, db, list, accountId, only !== null),
       since,
       // What I follow on it (ticket 122).
       follow: await myFollowState(db, accountId, list.id),
     };
   };
+  // Without an account, reading the part of the one I drew: the mode is
+  // on, and the bar says it; it counts once I log in (ticket 215).
   const { mode, since, follow } =
     user && !admin
       ? await modeOf(user.accountId)
-      : { mode: null, since: null, follow: null };
+      : {
+          mode: only !== null ? { anonymous: true, notice: false } : null,
+          since: null,
+          follow: null,
+        };
   return {
-    ...(await visitorDocument(db, list, user?.accountId ?? null)),
+    ...(await visitorDocument(db, list, user?.accountId ?? null, only)),
     mode,
     // The visit before this one: what came since has a dot (ticket 120).
     since,

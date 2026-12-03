@@ -1,10 +1,18 @@
 import type { H3Event } from 'h3';
 import { useDb } from '#server/database/client';
 import { findAccountById } from '#server/database/accounts';
-import { findHolding, findListByToken } from '#server/database/lists';
+import {
+  findHolding,
+  findIdea,
+  findListByToken,
+  peopleOfLists,
+} from '#server/database/lists';
 import { memberWhereShared } from '#server/database/listSharing';
+import { drawnOnList, participationOver } from '#server/database/anonymous';
+import { dataKeyOf, secretsOf } from '#server/http/context';
+import { verifyParticipation } from '#server/utils/anonymous';
 import { optionalAccount, requireAccount } from '#server/http/auth';
-import { roleOnList, settleArrivals } from '#server/http/lists';
+import { roleOnList, settleArrivals, todayIso } from '#server/http/lists';
 import { canWriteIdeas, listArrival } from '#server/utils/listAccess';
 import { ownEventOf } from '#server/database/listMembers';
 import { countActiveMembers } from '#server/database/people';
@@ -34,17 +42,38 @@ export const eventItLetsIn = async (db: Db, list: GiftListRow) => {
 };
 
 /**
+ * The participation a personal link vouched for, in the address of a list
+ * (`?p=`, signed): the credential of its own person, never anyone else's.
+ * @param event - The request.
+ * @returns The participation, or null.
+ */
+export const vouchedParticipation = async (event: H3Event) => {
+  const { p } = getQuery(event);
+  return verifyParticipation(
+    typeof p === 'string' ? p : null,
+    secretsOf(event).dataKey,
+  );
+};
+
+/**
  * A list by the token of its link, for whoever may get in (docs/spec/v3/
  * listes.md, « Arriver par le lien »): those who hold it, the members of
  * an event it is shared in (the one who drew a holder is one), everyone
- * once it is public. An account its link makes a member of its event
- * gets 403 `list_join` (ticket 117). Anyone else gets the same refusal
- * whether the list exists or not, so that a link says nothing: 401
- * `list_login` without a session (a list shared with the members shows
- * nothing to someone without an account, ticket 201), 403
- * `list_not_shared` with one.
+ * once it is public, and whoever the draw gives its part of it (ticket
+ * 215, « Le droit du tirage »: by their account or by their personal link
+ * `?p=`, with or without an account, member or not). The last reads only
+ * the part of those they drew: `only` names their accounts, and what
+ * answers must keep to them (null for the others, who read it all). An
+ * account its link makes a member of its event gets 403 `list_join`
+ * (ticket 117). Anyone else gets the same refusal whether the list exists
+ * or not, so that a link says nothing: 401 `list_login` without a session
+ * (a list shared with the members shows nothing to someone without an
+ * account, ticket 201), 403 `list_not_shared` with one; but a personal
+ * link of a Secret Santa that is over, 403 `secret_santa_over`: it says
+ * nothing of the list, only of the Secret Santa of its own person.
  * @param event - The request, with the token in its path.
- * @returns The database and the list.
+ * @returns The database, the list, and the accounts it is read for (null:
+ * all of it).
  */
 export const listOfLink = async (event: H3Event) => {
   const db = useDb(event);
@@ -61,11 +90,24 @@ export const listOfLink = async (event: H3Event) => {
     !holder &&
     (await memberWhereShared(db, list.id, account)),
   );
+  const participationId = await vouchedParticipation(event);
+  // Only when nothing else opens it: the draws are read for that alone.
+  const drawn =
+    list && !holder && !member && !list.sharedAt
+      ? await drawnOnList(
+          db,
+          list,
+          { email: account?.email ?? null, participationId },
+          await dataKeyOf(event),
+          todayIso(),
+        )
+      : [];
   const enters = Boolean(
     list &&
     account &&
     !holder &&
     !member &&
+    drawn.length === 0 &&
     !list.sharedAt &&
     (await eventItLetsIn(db, list)),
   );
@@ -74,17 +116,58 @@ export const listOfLink = async (event: H3Event) => {
     holder,
     isPublic: Boolean(list?.sharedAt),
     member,
+    drawn: drawn.length > 0,
     enters,
   });
-  if (list && arrival === 'open') return { db, list };
+  if (list && arrival === 'open') {
+    const whole = Boolean(list.sharedAt) || holder || member;
+    return { db, list, only: whole ? null : drawn };
+  }
   // Its link lets them into its event: the page asks for it by a POST
   // (`/join`), reading never writes (README 8.3).
   if (arrival === 'join') {
     throw createError({ statusCode: 403, statusMessage: 'list_join' });
   }
+  if (
+    participationId &&
+    (await participationOver(db, participationId, todayIso()))
+  ) {
+    throw createError({ statusCode: 403, statusMessage: 'secret_santa_over' });
+  }
   throw account
     ? createError({ statusCode: 403, statusMessage: 'list_not_shared' })
     : createError({ statusCode: 401, statusMessage: 'list_login' });
+};
+
+/**
+ * Refuses, as if there were nothing, what a reader of only the part of
+ * those they drew asks of another's: a tick, a gift not on the list.
+ * @param db - The database.
+ * @param list - The list.
+ * @param list.id - Its id.
+ * @param only - The accounts the list is read for (null: all of it).
+ * @param target - A person of the list, or an idea of it.
+ * @param target.listPersonId - The person.
+ * @param target.ideaId - The idea.
+ * @returns Once checked.
+ */
+export const requireReach = async (
+  db: Db,
+  list: { id: string },
+  only: readonly string[] | null,
+  target: { listPersonId?: string; ideaId?: string },
+): Promise<void> => {
+  if (only === null) return;
+  const personId =
+    target.listPersonId ??
+    (target.ideaId
+      ? (await findIdea(db, list.id, target.ideaId))?.listPersonId
+      : undefined);
+  const people = (await peopleOfLists(db, [list.id])).get(list.id) ?? [];
+  const person = people.find((one) => one.id === personId);
+  if (!person?.member.accountId || !only.includes(person.member.accountId)) {
+    throw createError({ statusCode: 404, statusMessage: 'not_found' });
+  }
 };
 
 /**

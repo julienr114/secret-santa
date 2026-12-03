@@ -211,6 +211,12 @@ export default {
       login: 'Anmelden',
       title: 'Diese Wunschliste ist nicht mit dir geteilt',
       body: 'Bitte die Person, die dir den Link geschickt hat, sie für dich zu öffnen.',
+      // Ticket 215 (V3TirageFiniSansCompte): a personal link whose Secret
+      // Santa is over; it says nothing of the list.
+      over: {
+        title: 'Dieses Wichteln ist vorbei',
+        body: 'Der Link öffnet die Wunschliste nicht mehr. Mit einem Konto findest du deine Wichteln und deine Wunschlisten wieder.',
+      },
     },
   },
   settings: {
@@ -589,6 +595,9 @@ export default {
       },
     },
     youHold: 'Du führst diese Wunschliste: Du siehst, wer was schenkt.',
+    // Ticket 215: the part of the one I drew, opened by the right of the draw.
+    drawnPart:
+      'Du siehst den Teil von {name}, der Person, der du etwas schenkst.',
     follow: {
       bell: 'Dieser Wunschliste folgen',
       bellOn: 'Was du auf dieser Wunschliste verfolgst',

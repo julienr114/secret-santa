@@ -13,7 +13,10 @@ const ideaId = computed(() => String(route.query.cocher ?? ''));
 const follow = computed(() => String(route.query.suivre ?? ''));
 const { t } = useT();
 const errorMessage = useErrorMessage();
-const query = useLinkQuery(token);
+// What the address carries from a draw: the list may open by it alone
+// (ticket 215), and it comes back with the link of the login.
+const from = listFromOf(route.query);
+const query = useLinkQuery(token, from);
 const ask = useRequestLinkMutation();
 const parent = computed(() => `/l/${token.value}`);
 const idea = computed(() =>
@@ -29,11 +32,14 @@ const onSend = () =>
     {
       email: email.value.trim(),
       firstName: firstName.value.trim() || undefined,
-      next: ideaId.value
-        ? `${parent.value}?cocher=${ideaId.value}`
-        : follow.value
-          ? `${parent.value}?suivre=${encodeURIComponent(follow.value)}`
-          : parent.value,
+      next: withListFrom(
+        ideaId.value
+          ? `${parent.value}?cocher=${ideaId.value}`
+          : follow.value
+            ? `${parent.value}?suivre=${encodeURIComponent(follow.value)}`
+            : parent.value,
+        from,
+      ),
     },
     {
       onSuccess: () => {
@@ -45,7 +51,7 @@ const onSend = () =>
 
 <template>
   <ListsScreen
-    :back="parent"
+    :back="withListFrom(parent, from)"
     :pending="query.isPending.value"
     :error="query.error.value"
   >

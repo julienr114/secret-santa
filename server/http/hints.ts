@@ -1,5 +1,5 @@
 import type { H3Event } from 'h3';
-import { and, count, desc, eq, gt, inArray, isNotNull, or } from 'drizzle-orm';
+import { and, count, desc, eq, gt, isNotNull, or } from 'drizzle-orm';
 import type { Db } from '#server/database/client';
 import {
   accounts,
@@ -14,6 +14,7 @@ import {
   persons,
 } from '#server/database/schema';
 import { giverHelp } from '#server/database/hints';
+import { sharedEventsOf } from '#server/database/listSharing';
 
 import { personalLink } from '#server/database/participations';
 
@@ -115,6 +116,7 @@ export const receiverListOf = async (
       iconEmoji: giftLists.iconEmoji,
       iconColor: giftLists.iconColor,
       shareToken: giftLists.shareToken,
+      sharedAt: giftLists.sharedAt,
     })
     .from(giftListHolders)
     .innerJoin(giftLists, eq(giftLists.id, giftListHolders.listId))
@@ -135,37 +137,44 @@ export const receiverListOf = async (
   // Where the receiver figures (ticket 136): their « Moi », or a person
   // of another family linked to their account. Such a list comes first,
   // and opens filtered on them.
-  const figures =
-    lists.length === 0
-      ? []
-      : await db
-          .select({
-            listId: giftListPeople.listId,
-            memberId: giftListPeople.memberId,
-          })
-          .from(giftListPeople)
-          .innerJoin(
-            familyMembers,
-            eq(familyMembers.id, giftListPeople.memberId),
-          )
-          .where(
-            and(
-              inArray(
-                giftListPeople.listId,
-                lists.map((one) => one.id),
-              ),
-              or(
-                input.selfMemberId
-                  ? eq(familyMembers.id, input.selfMemberId)
-                  : undefined,
-                eq(familyMembers.linkedAccountId, input.accountId),
-              ),
-            ),
-          );
-  const list =
-    lists.find((one) => figures.some((row) => row.listId === one.id)) ??
-    lists[0];
-  const part = figures.find((row) => row.listId === list?.id)?.memberId;
+  const where = or(
+    input.selfMemberId ? eq(familyMembers.id, input.selfMemberId) : undefined,
+    eq(familyMembers.linkedAccountId, input.accountId),
+  );
+  // The right of the draw (ticket 215): the giver reads a published list
+  // where the receiver figures, whatever occasion it is in, held by them or
+  // not; so the line shows it too, with or without an account for the giver.
+  const figured = await db
+    .select({
+      id: giftLists.id,
+      title: giftLists.title,
+      iconEmoji: giftLists.iconEmoji,
+      iconColor: giftLists.iconColor,
+      shareToken: giftLists.shareToken,
+      sharedAt: giftLists.sharedAt,
+      memberId: giftListPeople.memberId,
+    })
+    .from(giftListPeople)
+    .innerJoin(familyMembers, eq(familyMembers.id, giftListPeople.memberId))
+    .innerJoin(giftLists, eq(giftLists.id, giftListPeople.listId))
+    .where(where)
+    .orderBy(desc(giftLists.updatedAt));
+  const published = (
+    await Promise.all(
+      figured.map(async (one) =>
+        one.sharedAt !== null || (await sharedEventsOf(db, one.id)).length > 0
+          ? [one]
+          : [],
+      ),
+    )
+  ).flat();
+  // Held and shared in the event, not figured on: only for a giver who is
+  // a member of it, or when anyone with the link may read.
+  const readable = lists.filter(
+    (one) => input.giverAccountId !== null || one.sharedAt !== null,
+  );
+  const list = published[0] ?? readable[0];
+  const part = published.find((row) => row.id === list?.id)?.memberId;
   if (!list?.shareToken) return null;
   const [visit] = input.giverAccountId
     ? await db

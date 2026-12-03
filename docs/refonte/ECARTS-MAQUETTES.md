@@ -708,3 +708,16 @@ Les anciennes sections de ce fichier sur « Qui voit ta liste ? » à deux choix
 | (aucune) | Le brouillon ouvre la liste seule ; la tuile « Personne ne voit ta liste » (rose pâle dans une carte, boîte blanche sur le fond sans Secret Santa) ouvre la liste avec le panneau « Publier » (`?publier=1`, Q-093). | Seul (le ticket) |
 | (aucune) | « Ma liste à écrire » passe par `useListOccasion().start(slug)` partout (le panneau « Quelle liste de cadeaux ? » en place, sinon la liste se crée avec le nom de l'occasion) ; le flux par le jeton de la carte (« Idées pour le Secret Santa ») n'est plus pris depuis l'accueil. Voir Q-095. | Seul (le ticket) |
 | `V3ChargementAccueil` | Le squelette suit la maquette (deux occasions : deux boîtes ; carte avec deux demi-tuiles et « Qui veut quoi ? » en carré puis ronds). | Seul |
+
+## Le droit du tirage : les écrans sans compte (ticket 215)
+
+| Maquette | Ce que fait le code | Décidé par |
+|---|---|---|
+| `V3SantaSansCompte` | **Seule la barre du haut est reprise** : le nom à gauche, « Se connecter » à droite (bouton à bordure, 32 px dans une cible de 44 px), pas de barre du bas. Le reste de la page est celui d'aujourd'hui : la maquette est dessinée sur « la page du tirage : l'enveloppe » (ticket 212, pas encore codée) et sur « Ce qui me ferait plaisir » (ticket 218). Voir Q-096. | Seul (212 et 218 non faits) |
+| `V3SantaSansCompte` | La sélection de la langue reste à côté de « Se connecter » sur ma page par le lien : la maquette n'en montre pas, mais l'enlever retirerait la langue de celui qui n'a pas de compte (`language.spec.ts`). Voir Q-096. | Seul |
+| `V3SantaSansCompte` | La page garde « Devine qui », le journal et « Quitter » sans compte : la maquette les écarte (« Ni « Qui m'offre ? », ni le journal, ni « Quitter » »). Voir Q-096. | Seul (212 non fait) |
+| `V3SantaSansCompte` | « Écrire ma liste de cadeaux » (tuile existante) mène toujours à `/p/[jeton]/liste` : l'adresse à confirmer, qui est la connexion de ce lien (ou, avec l'adresse connue sans compte, la première idée qui crée le compte). Voir Q-096. | Seul |
+| `V3ListeTireeSansCompte` | « Retour » ramène à l'écran d'avant ; sans écran d'avant (page rechargée, lien ouvert), à `/` : le code de la liste ne connaît pas le jeton de ma page (le `p` signé est une participation, pas le jeton). Voir Q-096. | Seul |
+| `V3ListeTireeSansCompte` | Le mode anonyme est montré activé et **verrouillé** sans compte (l'interrupteur est grisé) : le réglage est celui d'un compte, il prend une fois connecté. Pas de note « On a activé le mode anonyme pour toi » pour celui qui lit par le droit du tirage (comme la maquette). | Seul |
+| `V3ListeTireeSansCompte` | La ligne « Tenue par … » et la cloche « Suivre » sont retirées pour celui qui lit par le droit du tirage (la maquette ne les montre pas) ; la phrase sous le mot d'accueil est « Tu vois la partie d'Inès, à qui tu offres un cadeau. », avec l'apostrophe droite que fait l'élision de l'application (la maquette a une apostrophe courbe). | Seul |
+| `V3TirageFiniSansCompte` | Comme la maquette (🎄 dans un rond, titre, phrase, « Se connecter » deux fois). Le rond a la couleur du fond des lignes de l'application et non un dégradé ; le titre en 26 px. Pour un compte connecté, la même page sans le bouton. | Seul |

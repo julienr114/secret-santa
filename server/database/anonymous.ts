@@ -13,7 +13,11 @@ import {
   persons,
 } from './schema';
 import { listParticipationsByEmail } from './home';
+import { peopleOfLists } from './lists';
+import { sharedEventsOf } from './listSharing';
+import { yearsOver } from './years';
 import type { ModeRow } from '#server/utils/anonymous';
+import { drawnPeopleOf, type DrawOfReader } from '#server/utils/listAccess';
 import { drawStillSecret } from '#server/utils/anonymous';
 import { decrypt } from '#server/utils/crypto';
 import { mergeRules } from '#server/utils/rules';
@@ -97,9 +101,11 @@ const addressesOnList = async (db: Db, listId: string): Promise<string[]> => {
  */
 const myParticipations = async (
   db: Db,
-  mine: { email: string; participationId: string | null },
+  mine: { email: string | null; participationId: string | null },
 ) => {
-  const byAddress = await listParticipationsByEmail(db, mine.email);
+  const byAddress = mine.email
+    ? await listParticipationsByEmail(db, mine.email)
+    : [];
   const byLink = mine.participationId
     ? await db
         .select({
@@ -121,6 +127,36 @@ const myParticipations = async (
 };
 
 /**
+ * The person a participation draws, decrypted here and never sent.
+ * @param db - The database.
+ * @param row - The participation.
+ * @param dataKey - The key of the draws.
+ * @returns The id of the person drawn, or null.
+ */
+const receiverIdOf = async (
+  db: Db,
+  row: { edition: { id: string }; person: { id: string } },
+  dataKey: CryptoKey,
+): Promise<string | null> => {
+  const assignment = await db
+    .select()
+    .from(assignments)
+    .where(
+      and(
+        eq(assignments.secretSantaId, row.edition.id),
+        eq(assignments.giverPersonId, row.person.id),
+      ),
+    )
+    .get();
+  if (!assignment) return null;
+  const receiver = await decrypt(
+    { enc: assignment.receiverEnc, iv: assignment.receiverIv },
+    dataKey,
+  );
+  return receiver.ok ? receiver.value : null;
+};
+
+/**
  * The people these participations draw, decrypted here and never sent.
  * @param db - The database.
  * @param rows - The participations.
@@ -132,28 +168,9 @@ const receiverIdsOf = async (
   rows: readonly { edition: { id: string }; person: { id: string } }[],
   dataKey: CryptoKey,
 ): Promise<string[]> =>
-  (
-    await Promise.all(
-      rows.map(async (row) => {
-        const assignment = await db
-          .select()
-          .from(assignments)
-          .where(
-            and(
-              eq(assignments.secretSantaId, row.edition.id),
-              eq(assignments.giverPersonId, row.person.id),
-            ),
-          )
-          .get();
-        if (!assignment) return null;
-        const receiver = await decrypt(
-          { enc: assignment.receiverEnc, iv: assignment.receiverIv },
-          dataKey,
-        );
-        return receiver.ok ? receiver.value : null;
-      }),
-    )
-  ).filter((id): id is string => id !== null);
+  (await Promise.all(rows.map((row) => receiverIdOf(db, row, dataKey)))).filter(
+    (id): id is string => id !== null,
+  );
 
 /**
  * Whether, in a draw still secret, one of these participations gives to
@@ -200,4 +217,130 @@ export const givesToSomeoneOn = async (
     (receiver) =>
       receiver.email !== null && addresses.has(receiver.email.toLowerCase()),
   );
+};
+
+/**
+ * Whose part of a list the draw lets me read (ticket 215, « Le droit du
+ * tirage »): the accounts of the people I give to, in a Secret Santa drawn
+ * and not over, who figure on the list, when it is published. By my
+ * address or by the participation my personal link vouched for, member of
+ * the occasion or not. The draws are decrypted here, for the one who gives
+ * only; only the accounts of people of this list leave, never who gives to
+ * whom, nor in which Secret Santa.
+ * @param db - The database.
+ * @param list - The list.
+ * @param list.id - Its id.
+ * @param list.sharedAt - When anyone with the link got in, or null.
+ * @param mine - My address, and a participation my link vouched for.
+ * @param mine.email - The address of the account looking, if any.
+ * @param mine.participationId - A participation its link vouched for.
+ * @param dataKey - The key of the draws.
+ * @param today - Today (YYYY-MM-DD).
+ * @returns The accounts whose part of the list I read, once each.
+ */
+export const drawnOnList = async (
+  db: Db,
+  list: { id: string; sharedAt: string | null },
+  mine: { email: string | null; participationId: string | null },
+  dataKey: CryptoKey,
+  today: string,
+): Promise<string[]> => {
+  if (!mine.email && !mine.participationId) return [];
+  const rows = (await myParticipations(db, mine)).filter(
+    (row) => row.edition.status !== 'preparing',
+  );
+  if (rows.length === 0) return [];
+  const people = (await peopleOfLists(db, [list.id])).get(list.id) ?? [];
+  if (people.length === 0) return [];
+  const published =
+    list.sharedAt !== null || (await sharedEventsOf(db, list.id)).length > 0;
+  if (!published) return [];
+  const over = await yearsOver(
+    db,
+    rows.map((row) => ({
+      partyId: row.edition.partyId,
+      yearId: row.edition.yearId,
+    })),
+    today,
+  );
+  const drawn = (
+    await Promise.all(
+      rows.map(async (row) => ({
+        status: row.edition.status,
+        over: over.has(row.edition.yearId),
+        receiverId: over.has(row.edition.yearId)
+          ? null
+          : await receiverIdOf(db, row, dataKey),
+      })),
+    )
+  ).filter((draw) => draw.receiverId !== null);
+  if (drawn.length === 0) return [];
+  // The person drawn, by address: one who left has none any more.
+  const receivers = await db
+    .select({ id: persons.id, email: persons.email })
+    .from(persons)
+    .where(
+      inArray(
+        persons.id,
+        drawn.map((draw) => draw.receiverId ?? ''),
+      ),
+    );
+  const addresses = receivers.flatMap((row) =>
+    row.email ? [row.email.toLowerCase()] : [],
+  );
+  const known =
+    addresses.length === 0
+      ? []
+      : await db
+          .select({ id: accounts.id, email: accounts.email })
+          .from(accounts)
+          .where(inArray(accounts.email, addresses));
+  const accountOf = new Map(
+    known.map((account) => [account.email, account.id]),
+  );
+  const draws: DrawOfReader[] = drawn.map((draw) => {
+    const email = receivers.find((row) => row.id === draw.receiverId)?.email;
+    return {
+      status: draw.status,
+      over: draw.over,
+      receiverAccountId: email
+        ? (accountOf.get(email.toLowerCase()) ?? null)
+        : null,
+    };
+  });
+  return drawnPeopleOf(
+    {
+      published,
+      accountIds: people.map((person) => person.member.accountId),
+    },
+    draws,
+  );
+};
+
+/**
+ * Whether the Secret Santa of a participation is over (« Après la date »,
+ * Q-009): what the page of a link that no longer opens says, « Ce Secret
+ * Santa est fini ».
+ * @param db - The database.
+ * @param participationId - The participation its link vouched for.
+ * @param today - Today (YYYY-MM-DD).
+ * @returns True once over.
+ */
+export const participationOver = async (
+  db: Db,
+  participationId: string,
+  today: string,
+): Promise<boolean> => {
+  const [row] = await db
+    .select({
+      partyId: secretSantas.partyId,
+      yearId: secretSantas.yearId,
+      status: secretSantas.status,
+    })
+    .from(participations)
+    .innerJoin(secretSantas, eq(secretSantas.id, participations.secretSantaId))
+    .where(eq(participations.id, participationId))
+    .limit(1);
+  if (!row || row.status === 'preparing') return false;
+  return (await yearsOver(db, [row], today)).has(row.yearId);
 };

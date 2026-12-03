@@ -6,7 +6,7 @@ import { ticksAnonymous } from '#server/http/anonymous';
 import { requireAccount } from '#server/http/auth';
 import { requireRoom } from '#server/http/caps';
 import { notFound } from '#server/http/errors';
-import { listOfLink } from '#server/http/listLink';
+import { listOfLink, requireReach } from '#server/http/listLink';
 import { roleOnList } from '#server/http/lists';
 import { validatedBody } from '#server/http/validate';
 import { IDEA_TEXT_MAX } from '#server/utils/lists';
@@ -22,8 +22,10 @@ const bodySchema = z.object({
 
 export default defineEventHandler(async (event) => {
   const user = await requireAccount(event);
-  const { db, list } = await listOfLink(event);
+  const { db, list, only } = await listOfLink(event);
   const body = await validatedBody(event, bodySchema);
+  // By the right of the draw: the one I drew only (ticket 215).
+  await requireReach(db, list, only, { listPersonId: body.listPersonId });
   if (!(await findListPerson(db, list.id, body.listPersonId))) throw notFound();
   await requireRoom('off_list', countOffList(db, list.id, user.accountId));
   await addOffList(db, {

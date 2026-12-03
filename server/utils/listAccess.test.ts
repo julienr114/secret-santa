@@ -15,6 +15,7 @@ import {
   invitesAccepted,
   levelChangeRefusal,
   listRole,
+  drawnPeopleOf,
   seesGivers,
 } from './listAccess';
 
@@ -225,5 +226,80 @@ describe('listArrival', () => {
       'login',
     );
     expect(listArrival({ ...nobody, member: true, enters: true })).toBe('open');
+  });
+});
+
+describe('listArrival, with the right of the draw (ticket 215)', () => {
+  const nobody = {
+    loggedIn: false,
+    holder: false,
+    isPublic: false,
+    member: false,
+  };
+
+  it('opens to whoever the draw gives a part, with or without an account', () => {
+    expect(listArrival({ ...nobody, drawn: true })).toBe('open');
+    expect(listArrival({ ...nobody, loggedIn: true, drawn: true })).toBe(
+      'open',
+    );
+    // It does not let in its event: it opens, nothing else.
+    expect(
+      listArrival({ ...nobody, loggedIn: true, drawn: true, enters: true }),
+    ).toBe('open');
+  });
+
+  it('stays closed without it', () => {
+    expect(listArrival({ ...nobody, drawn: false })).toBe('login');
+    expect(listArrival({ ...nobody, loggedIn: true, drawn: false })).toBe(
+      'closed',
+    );
+  });
+});
+
+describe('drawnPeopleOf', () => {
+  const list = { published: true, accountIds: ['ines', 'leo', null] };
+  const drawn = { status: 'drawn', over: false, receiverAccountId: 'ines' };
+
+  it('reads the part of the person drawn, once the draw is made', () => {
+    expect(drawnPeopleOf(list, [drawn])).toEqual(['ines']);
+    expect(drawnPeopleOf(list, [{ ...drawn, status: 'closed' }])).toEqual([
+      'ines',
+    ]);
+  });
+
+  it('reads nothing of a draft', () => {
+    expect(drawnPeopleOf({ ...list, published: false }, [drawn])).toEqual([]);
+  });
+
+  it('reads nothing before the draw, nor once the Secret Santa is over', () => {
+    expect(drawnPeopleOf(list, [{ ...drawn, status: 'preparing' }])).toEqual(
+      [],
+    );
+    expect(drawnPeopleOf(list, [{ ...drawn, over: true }])).toEqual([]);
+  });
+
+  it('reads nothing of someone who is not on the list, nor of a person without an account', () => {
+    expect(
+      drawnPeopleOf(list, [{ ...drawn, receiverAccountId: 'hugo' }]),
+    ).toEqual([]);
+    expect(
+      drawnPeopleOf(list, [{ ...drawn, receiverAccountId: null }]),
+    ).toEqual([]);
+  });
+
+  it('never gives the part of a person the reader did not draw', () => {
+    // Léo is on the list, but the reader drew Inès only.
+    expect(drawnPeopleOf(list, [drawn])).not.toContain('leo');
+    expect(drawnPeopleOf(list, [])).toEqual([]);
+  });
+
+  it('keeps the draws that count when a Secret Santa is over and another is not', () => {
+    expect(
+      drawnPeopleOf(list, [
+        { ...drawn, over: true },
+        { status: 'drawn', over: false, receiverAccountId: 'leo' },
+        { status: 'drawn', over: false, receiverAccountId: 'leo' },
+      ]),
+    ).toEqual(['leo']);
   });
 });

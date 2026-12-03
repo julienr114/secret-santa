@@ -30,6 +30,8 @@ import {
  * @param db - The database.
  * @param list - The list.
  * @param accountId - The account looking; not one of those who hold it.
+ * @param viaDraw - Whether the list opens by the right of the draw (ticket
+ * 215): the mode is on as if asked, with no note.
  * @returns What the bar shows.
  */
 export const openMode = async (
@@ -37,6 +39,7 @@ export const openMode = async (
   db: Db,
   list: GiftListRow,
   accountId: string,
+  viaDraw = false,
 ): Promise<ModeView> => {
   const row = await findMode(db, list.id, accountId);
   const query = getQuery(event);
@@ -60,7 +63,8 @@ export const openMode = async (
       : false;
   const next = settleMode(row, {
     detected,
-    asked: query.anonyme !== undefined,
+    // By the right of the draw, as asked from the result: on, no note.
+    asked: query.anonyme !== undefined || viaDraw,
     named: Boolean(account?.firstName),
   });
   if (next.anonymous !== row.anonymous || next.notice !== row.notice) {

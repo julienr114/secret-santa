@@ -769,6 +769,11 @@ export type VisitorDocument = {
   loggedIn: boolean;
   /** The band of a list of a year over (ticket 119), or null. */
   past: PastListBand | null;
+  /**
+   * Whether I read only the part of those I draw (ticket 215, « Le droit du
+   * tirage »): then `people` holds them alone. It never says who.
+   */
+  viaDraw: boolean;
 };
 
 /**
@@ -802,14 +807,27 @@ export const roleOnList = async (
  * @param db - The database.
  * @param list - The list.
  * @param accountId - The account looking, or null.
+ * @param only - The accounts whose part they read (the draw's right,
+ * ticket 215): the others are left out of the document altogether, never
+ * hidden by the page. Null: the whole list.
  * @returns What the page shows.
  */
 export const visitorDocument = async (
   db: Db,
   list: GiftListRow,
   accountId: string | null,
+  only: readonly string[] | null = null,
 ): Promise<VisitorDocument> => {
-  const { role, holders, people } = await roleOnList(db, list, accountId);
+  const read = await roleOnList(db, list, accountId);
+  const { role, holders } = read;
+  const people =
+    only === null
+      ? read.people
+      : read.people.filter(
+          (person) =>
+            person.member.accountId !== null &&
+            only.includes(person.member.accountId),
+        );
   const { lines } = linesOf(
     people,
     await claimsOfLists(db, [list.id]),
@@ -839,11 +857,13 @@ export const visitorDocument = async (
           member: { ...line.member, birthDate: null },
         }))
     ).toSorted((a, b) => rank(a) - rank(b)),
-    single: isSingleList(people),
+    single: isSingleList(read.people),
     holds: role === 'holder',
     figures: role === 'linked',
     loggedIn: accountId !== null,
-    past: await pastBandOf(db, list, accountId),
+    // A reader by the draw is sent nowhere else.
+    past: only === null ? await pastBandOf(db, list, accountId) : null,
+    viaDraw: only !== null,
   };
 };
 

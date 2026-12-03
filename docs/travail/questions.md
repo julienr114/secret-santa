@@ -9,6 +9,44 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 **Note de conception pour 201 (en cours), 2 décembre 2026, après le passage du ticket en `en-cours`** — pas une question. Julien : jamais « liste » ni « idée » seules (`vocabulaire.md`, ticket 206). Les maquettes `V3Partage*`, `V3ListeReglages` ont changé en conséquence : le panneau rouvert s'appelle **« Qui la voit ? »** (plus « Qui voit la liste ? ») ; la page s'appelle **« Réglages de la liste de cadeaux »**, fil « Listes de cadeaux · Noël 2026 », dernière ligne **« Supprimer la liste de cadeaux »** ; l'`aria-label` de la roue suit. `listes.md` est à jour.
 
 
+### Q-099 — Le droit du tirage : cocher, et ce que le droit n'ouvre pas (ticket 215)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé avec la lecture prise, facile à resserrer.
+- **Ce qu'on a trouvé** : la spec dit « cocher comme un membre ; sans compte, comme avant le ticket 201 par le lien personnel », et « rien d'autre ne s'ouvre ». Cocher a toujours demandé un compte (l'adresse d'abord, puis la coche au retour du lien magique) ; la spec ne dit pas ce que le droit permet d'autre sur la liste de la personne tirée, ni sur celles des autres personnes de la même liste.
+- **Lecture prise** : le droit lit **la partie de la personne tirée seule** (le document du serveur ne contient qu'elle : les autres personnes et leurs idées n'y sont pas, ce n'est pas un filtre d'écran). Il permet de cocher une idée d'elle et d'écrire « J'offre autre chose à Inès » (le serveur refuse le reste de la liste comme s'il n'existait pas, 404), pas de « Suivre » (pas de cloche, 403), pas de page de la liste ailleurs. Le lien `?p=` accompagne aussi la coche : un compte créé en route avec **une autre adresse** que celle de la personne coche quand même (sans cela, « cocher comme avant » ne tenait que si l'adresse du compte était celle du tirage). Le mode anonyme est activé comme si on l'avait demandé, sans la note du tirage ; sans compte, il est montré activé et grisé.
+- **Ce que je ferais** : cette lecture.
+- **Réponse de la conception (3 décembre 2026)** : ta lecture. Un ajout, avec le ticket 218 : sur la page de la personne tirée, le mode anonyme est d'office et **sans interrupteur** (ni grisé, ni note) ; avec ou sans compte, c'est la même barre fixe que `V3ListeSurligneTout` (« Mode anonyme · toujours actif »). Et quand on n'entre que par le droit du tirage (pas membre de l'occasion), **le lien « Voir toute la liste » n'apparaît pas**, puisque le droit ne lit que sa partie.
+
+### Q-098 — Le droit du tirage : « la fin du Secret Santa » (ticket 215)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien. Codé avec la lecture prise.
+- **Ce qu'on a trouvé** : le ticket dit « la même fin que « Après la date » (Q-009), Jour J + 14 jours ». Le code d'« Après la date » (`shared/utils/years.ts`) est une règle sur **l'année d'un événement** (`yearIsOver`, la même qui refuse les écritures `year_over`) : un événement qui revient montre l'année de la date habituelle tant qu'elle est à venir ; un Secret Santa sans date n'a pas de fin ; deux Secret Santa de la même année finissent ensemble ; fermé, il finit le lendemain du Jour J.
+- **Lecture prise** : le droit s'arrête quand l'année de son Secret Santa est finie, par cette fonction (`yearsOver`, `server/database/years.ts`), pas par une seconde règle. Sans date, il ne s'arrête pas. Au dernier jour (Jour J + 14), il tient ; le lendemain, plus rien. Le lien personnel d'un Secret Santa fini ouvre, sur une liste, « Ce Secret Santa est fini » (403 `secret_santa_over`, qui ne dit rien de la liste) ; sans lien `?p=`, la même adresse dit seulement « pas ouverte à tout le monde » (401). La page `/p/[jeton]` elle-même s'ouvre toujours après la fin (hors du ticket).
+- **Ce que je ferais** : cette lecture.
+- **Réponse de la conception (3 décembre 2026)** : ta lecture, par `yearsOver`, sans seconde règle.
+
+### Q-097 — Les écrans sans compte reposent sur la page du tirage de 212 et sur 218 (ticket 215)
+
+- **Pour** : la conception
+- **Ce qui bloque** : rien du droit ; les écrans sans compte ne sont fidèles qu'à moitié.
+- **Ce qu'on a trouvé** : `V3SantaSansCompte` est dessinée sur « la page de mon Secret Santa : l'enveloppe » (ticket 212, `a-faire/`) et sur « Ce qui me ferait plaisir » (ticket 218, `a-faire/`) : ni l'enveloppe, ni la frise, ni la carte ne sont codées. Elle écarte « Qui m'offre ? », le journal et « Quitter », et n'a pas de langue ; la page d'aujourd'hui a tout cela, et `language.spec.ts` change la langue d'une page personnelle sans compte. « Retour » de la liste « vers ma page » demande un jeton de ma page que la liste ne connaît pas (le `p` signé est une participation).
+- **Lecture prise** : sur la page d'aujourd'hui, seule la barre du haut est celle de la maquette (le nom à gauche, « Se connecter » à droite, pas de barre du bas). La langue reste à côté de « Se connecter » ; « Devine qui », le journal et « Quitter » restent ; « Écrire ma liste de cadeaux » mène toujours à `/p/[jeton]/liste` (l'adresse à confirmer). Sur la liste, « Retour » ramène à l'écran d'avant, sinon à `/`. Le reste des trois écrans (liste, fin) est comme les maquettes. À reprendre avec 212 et 218.
+- **Ce que je ferais** : cette lecture ; à 212, retirer ce que la maquette retire sans compte, et dire si la langue d'un participant sans compte disparaît ou passe au pied de la page (comme la présentation, ticket 198).
+- **Réponse de Julien (3 décembre 2026)** : ta lecture en attendant 212 et 218. Sans compte, **la langue passe au pied de la page**, comme la présentation (ticket 198) ; la barre du haut n'a que le nom et « Se connecter ». La boîte de « Pour moi » s'appelle maintenant « Ce qui me ferait plaisir » · « Avec un compte, qui te tire le lira » (ticket 218). À reprendre à 212 : retirer « Qui m'offre ? », le journal et « Quitter » sans compte, comme la maquette.
+
+### Q-096 — Le droit du tirage : qui quitte l'occasion perd son adresse, donc le droit passe par le lien (ticket 215)
+
+- **Pour** : la conception, Julien
+- **Ce qui bloque** : la moitié de « même si la personne tirée a quitté l'occasion ». Le reste du ticket avance.
+- **Ce qu'on a trouvé** : quitter une occasion efface l'adresse de la personne (`leaveParty` : `email = null, active = false`, « sans mon adresse », `fete.md`). Or rien d'autre ne relie une personne du tirage à un compte : le tirage ne garde que l'identifiant de la personne, et la personne d'une liste (« Moi », ou une personne liée) tient son compte. (1) **Un participant qui a quitté** : par son compte, le droit ne le retrouve plus (plus d'adresse) ; par son lien personnel `?p=` il le garde. (2) **Une personne tirée qui a quitté** : son adresse est effacée, le serveur ne sait plus quel compte elle est : le droit ne lui trouve plus de partie dans la liste, tant qu'on ne garde rien qui la relie. Elle reste possible tant qu'elle n'a pas quitté (adresse gardée), et quand elle retire seulement sa liste de l'occasion, ou que l'occasion ne la compte plus active sans effacer l'adresse.
+- **Les choix** :
+  - A. Comme codé : (1) par le lien seulement, (2) pas de droit une fois la personne tirée partie (elle a choisi de quitter).
+  - B. Garder, sans adresse, le lien d'une personne du tirage à son compte (une colonne, ou l'adresse chiffrée avec la clé des tirages) : migration, hors de ce ticket.
+- **Ce que je ferais** : A pour Noël 2026 (cas rare, et quitter est un geste voulu), B si on le voit en pratique. Pas de migration dans ce ticket.
+- **Réponse de Julien (3 décembre 2026)** : **B**. On garde, sans adresse, ce qui relie une personne du tirage à son compte, pour que le droit tienne même si la personne tirée a quitté l'occasion. Migration : ticket 219, à faire après 215 ; 215 se termine avec A, comme codé.
+
 ### Q-095 — L'accueil : les listes dans la carte du Secret Santa, ce que le ticket 217 ne dit pas
 
 - **Pour** : la conception
@@ -21,6 +59,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
   5. **Les anglais et allemands** : « Nobody can see your list », « Niemand sieht deine Liste » sont littéraux.
 - **Lecture prise** : (1) « Ma liste » visible comme dans les maquettes, `aria-label` « Ma liste de cadeaux » ; « 6 idées de cadeaux » sous « Ma liste » (l'élément s'élargit), « 6 cadeaux » sous les têtes. (2) Les listes de l'occasion dans le carrousel de la carte de son premier Secret Santa ; les suivants n'ont pas de carrousel. (3) `start(slug)` partout. (4) Rose pâle dans une carte, boîte blanche sur le fond. (5) Littéral, à relire.
 - **Ce que je ferais** : ces lectures ; à la conception de dire si « Ma liste » et « 6 idées » restent ainsi.
+- **Réponse de la conception (3 décembre 2026)** : tes lectures. (1) « Ma liste » et « 6 idées » restent dans le carrousel : Julien a accepté cette exception à « jamais liste ou idée seules » (place comptée) ; `aria-label` complet. « 6 cadeaux » sous les têtes. (2) Les listes dans la carte du premier Secret Santa de l'occasion. (3) `start(slug)` partout. (4) Rose pâle dans une carte, boîte blanche sur le fond. (5) À relire, littéral en attendant.
 
 ### Q-094 — « Écrire ma liste de cadeaux » : une ligne par occasion sans liste, même si j'en tiens une ailleurs (correctif après tickets 213 et 216)
 
@@ -29,6 +68,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
 - **Ce qu'on a trouvé** : la règle de 205 n'affichait « Écrire » que tant que je n'avais aucune liste dans le panneau. Depuis 201 une liste vit dans une seule occasion : dans « Amis de Camille » (20 déc.), où je n'en tiens aucune, la ligne manquait parce que j'en tenais une dans « Famille Camille ». `V3AccueilAvantTirage` (deux cartes sans liste : une ligne dans chacune) va dans ce sens ; `V3AccueilOccasions` montre les cartes du Bureau et de la Famille sans « Écrire » alors que je tiens une liste Chez Mamie, et se contredit donc.
 - **Lecture prise** : une ligne « Écrire ma liste de cadeaux » dans chaque occasion où je ne tiens pas de liste (dans la carte de son premier Secret Santa que je joue, sinon en boîte), jamais deux dans la même occasion ; elle ouvre « Quelle liste de cadeaux ? » en place s'il y a une liste publiée à reprendre, sinon crée la liste. Pas de ligne pour les occasions passées ni pour la carte d'une liste seule.
 - **Ce que je ferais** : cette lecture ; redessiner `V3AccueilOccasions` (une ligne « Écrire » dans les deux cartes).
+- **Réponse de la conception (3 décembre 2026)** : ta lecture. Je redessine `V3AccueilOccasions` (une ligne « Écrire ma liste de cadeaux » dans les cartes du Bureau et de la Famille).
 
 ### Q-093 — « Publier ma liste de cadeaux » sur l'accueil : le panneau s'ouvre-t-il tout seul ? (correctif après ticket 213)
 
@@ -40,6 +80,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
   - B. Il mène à la liste sans rien ouvrir, comme avant.
   - Sur la tuile « Ma liste de cadeaux » de la page du tirage, avec un brouillon, rien n'ouvre le panneau « Publier » : elle mène à la liste. À garder ou à aligner sur A ?
 - **Ce que je ferais** : A pour l'accueil, la tuile du tirage inchangée.
+- **Réponse de Julien (3 décembre 2026)** : **A pour l'accueil** (« Publier ma liste de cadeaux » ouvre « Publier pour… »). Depuis la page du tirage, « Ce qui me ferait plaisir » (ticket 218) **ouvre la liste sans rien ouvrir d'autre** : on y vient écrire ses goûts et ses idées, et la barre « Brouillon » en haut propose déjà « Publier ».
 
 ### Q-092 — L'accueil sans panneau : ce que les six maquettes ne disent pas, ou se disent différemment (ticket 213)
 
@@ -54,6 +95,7 @@ Mode d'emploi : `docs/travail/README.md` et le skill `/question`.
   6. **L'allemand** : « Organisieren », « Meine Wunschliste bearbeiten / veröffentlichen / schreiben » sont ceux du ticket ; pour « Organiser Chez Mamie » : « Chez Mamie organisieren » ; « Mitspielen bis 25. Dez. » ; « Nur noch 3 Tage zum Mitspielen ».
 - **Lecture prise** : (1) la spec : ligne dans la carte, jamais deux de mes listes, « Écrire » proposé une fois par occasion où je ne tiens rien tant que je n'ai aucune liste dans la section (règle de 205, inchangée) ; ma liste d'une occasion sans Secret Santa en boîte blanche. (2) « Dernier jour pour jouer » (en : « Last day to play », de : « Letzter Tag zum Mitspielen »). (3) Le même texte, tant qu'il y a une fin ; sans fin, « À toi de jouer ». (4) Pas de sous-titre. (5) « 🎉 OCCASION », comme « Autre ». (6) Ces textes, à relire par quelqu'un qui parle allemand.
 - **Ce que je ferais** : ces lectures ; redessiner `V3AccueilParticipante` (ligne dans la carte) si la spec a raison.
+- **Réponse (3 décembre 2026)** : tes lectures, sauf (5). (1) La spec a raison : je redessine `V3AccueilParticipante` (la ligne dans la carte). (2) « Dernier jour pour jouer ». (3) Le même texte ; sans fin, « À toi de jouer ». (4) Pas de sous-titre. (5) **Julien : « 🏡 Crémaillère »**, comme 🎄 Noël et 🎂 Anniversaire. (6) Tes textes, à relire par quelqu'un qui parle allemand.
 
 ### Résumé de la série du 28 novembre 2026 (Claude Code)
 

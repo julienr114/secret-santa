@@ -261,20 +261,68 @@ export const invitesAccepted = <
       !account.heldListIds.includes(invite.listId),
   );
 
+// --- The right of the draw (ticket 215) ---------------------------------
+
+/** A Secret Santa the reader gives in, as far as the right needs it. */
+export type DrawOfReader = {
+  /** Where the Secret Santa stands: `preparing`, `drawn`, `closed`. */
+  status: string;
+  /** Whether its Secret Santa is over (« Après la date », Q-009). */
+  over: boolean;
+  /** The account of the person drawn, when they have one. */
+  receiverAccountId: string | null;
+};
+
+/**
+ * Whose part of a list someone reads by the draw (docs/spec/v3/listes.md,
+ * « Le droit du tirage »): in a Secret Santa drawn and not over, those
+ * they give to, when they figure on the list and the list is published
+ * (a draft stays invisible). Whether they are a member of the occasion,
+ * active or not, with an account or by their personal link, whether the
+ * person drawn left the occasion: none of it counts here. The only rule of
+ * the right; the reader never gets more than these people, so that a draw
+ * says nothing of anyone else's.
+ * @param list - The list.
+ * @param list.published - Whether it is no longer a draft.
+ * @param list.accountIds - The accounts of the people on it.
+ * @param draws - The Secret Santa the reader gives in.
+ * @returns The accounts of the people they may read there, once each.
+ */
+export const drawnPeopleOf = (
+  list: { published: boolean; accountIds: readonly (string | null)[] },
+  draws: readonly DrawOfReader[],
+): string[] =>
+  list.published
+    ? [
+        ...new Set(
+          draws.flatMap((draw) =>
+            draw.status !== 'preparing' &&
+            !draw.over &&
+            draw.receiverAccountId !== null &&
+            list.accountIds.includes(draw.receiverAccountId)
+              ? [draw.receiverAccountId]
+              : [],
+          ),
+        ),
+      ]
+    : [];
+
 /**
  * What someone arriving on the address of a list gets (docs/spec/v3/
  * listes.md, « Arriver par le lien »): in, when they hold it, when it is
- * public, or when they are a member of an event it is shared in (the one
- * who drew a holder is one); logged in, they come into its event when
- * its link lets them in (ticket 117, `entersByListLink`); else a page
- * that says nothing of the list, asking to log in first when they are
- * not.
+ * public, when they are a member of an event it is shared in (the one who
+ * drew a holder is one), or when the draw gives them its part (ticket
+ * 215, `drawnPeopleOf`: with or without an account); logged in, they
+ * come into its event when its link lets them in (ticket 117,
+ * `entersByListLink`); else a page that says nothing of the list, asking
+ * to log in first when they are not.
  * @param arrival - Who arrives, and the stage of the list's sharing.
  * @param arrival.loggedIn - Whether they have a session.
  * @param arrival.holder - Whether they hold the list.
  * @param arrival.isPublic - Whether the list is public.
  * @param arrival.member - Whether they are a member of an event it is
  * shared in.
+ * @param arrival.drawn - Whether the draw gives them a part of it.
  * @param arrival.enters - Whether its link makes them a member of its
  * event.
  * @returns `open`, `join` (come into its event, then open), `login` (log
@@ -285,9 +333,10 @@ export const listArrival = (arrival: {
   holder: boolean;
   isPublic: boolean;
   member: boolean;
+  drawn?: boolean;
   enters?: boolean;
 }): 'open' | 'join' | 'login' | 'closed' => {
-  if (arrival.isPublic || arrival.holder || arrival.member) {
+  if (arrival.isPublic || arrival.holder || arrival.member || arrival.drawn) {
     return 'open';
   }
   if (!arrival.loggedIn) return 'login';

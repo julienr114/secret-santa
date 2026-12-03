@@ -52,12 +52,21 @@ const linkKeys = (token: string) => [keys.link(token), keys.lists()];
  * Where a list is ticked and written: by its link, or in the document of
  * those who hold it.
  */
-export type ClaimRoute = { token: string } | { listId: string };
+export type ClaimRoute = { token: string; from?: string } | { listId: string };
 type Via = MaybeRefOrGetter<ClaimRoute>;
 const claimsUrl = (via: ClaimRoute) =>
   'token' in via
     ? `/api/l/${via.token}/claims`
     : `/api/lists/${via.listId}/claims`;
+/**
+ * What the address of the list carried from a draw (`?anonyme=1&p=…`),
+ * sent along with what is ticked: the right of the draw reads by it
+ * (ticket 215), also for an account the Secret Santa does not know by its
+ * address.
+ * @param via - Where the list is ticked.
+ * @returns The query, or nothing.
+ */
+const fromOf = (via: ClaimRoute) => ('token' in via ? (via.from ?? '') : '');
 const claimKeys = (via: ClaimRoute) =>
   'token' in via ? linkKeys(via.token) : listKeys(via.listId);
 
@@ -604,12 +613,19 @@ export const useLinkQuery = (
   );
 
 /** The switch of « Mode anonyme », and « Compris » under its note. */
-export const useListModeMutation = (token: Token) =>
+export const useListModeMutation = (
+  token: Token,
+  from: MaybeRefOrGetter<string> = '',
+) =>
   useApiMutation<
     NonNullable<ListMode>,
     { anonymous: boolean } | { noticeSeen: true }
   >(
-    (body) => api(`/api/l/${toValue(token)}/mode`, { method: 'PUT', body }),
+    (body) =>
+      api(`/api/l/${toValue(token)}/mode${toValue(from)}`, {
+        method: 'PUT',
+        body,
+      }),
     () => [keys.link(toValue(token))],
   );
 
@@ -865,7 +881,7 @@ export const useTickMutation = (via: Via) =>
     via,
     // A line just written is ticked once the server has named it.
     async (body) =>
-      api(claimsUrl(toValue(via)), {
+      api(`${claimsUrl(toValue(via))}${fromOf(toValue(via))}`, {
         method: 'POST',
         body: { ...body, ideaId: await serverIdOf(body.ideaId) },
       }),
@@ -889,7 +905,10 @@ export const useChangeClaimMutation = (via: Via) =>
     }
   >(
     ({ ideaId, ...body }) =>
-      api(`${claimsUrl(toValue(via))}/${ideaId}`, { method: 'PATCH', body }),
+      api(`${claimsUrl(toValue(via))}/${ideaId}${fromOf(toValue(via))}`, {
+        method: 'PATCH',
+        body,
+      }),
     () => claimKeys(toValue(via)),
   );
 
@@ -897,9 +916,10 @@ export const useUntickMutation = (via: Via) =>
   useOptimisticClaim<{ ok: true }, string>(
     via,
     async (ideaId) =>
-      api(`${claimsUrl(toValue(via))}/${await serverIdOf(ideaId)}`, {
-        method: 'DELETE',
-      }),
+      api(
+        `${claimsUrl(toValue(via))}/${await serverIdOf(ideaId)}${fromOf(toValue(via))}`,
+        { method: 'DELETE' },
+      ),
     (ideaId) => ideaId,
     () => untickedLine,
   );
@@ -936,13 +956,19 @@ export const useSetGiversMutation = (id: Id) =>
     () => listKeys(toValue(id)),
   );
 
-export const useAddOffListMutation = (token: Token) =>
+export const useAddOffListMutation = (
+  token: Token,
+  from: MaybeRefOrGetter<string> = '',
+) =>
   useApiMutation<
     { ok: true },
     { listPersonId: string; text: string; anonymous?: boolean }
   >(
     (body) =>
-      api(`/api/l/${toValue(token)}/off-list`, { method: 'POST', body }),
+      api(`/api/l/${toValue(token)}/off-list${toValue(from)}`, {
+        method: 'POST',
+        body,
+      }),
     () => linkKeys(toValue(token)),
   );
 

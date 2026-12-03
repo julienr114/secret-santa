@@ -216,6 +216,12 @@ export default {
       login: 'Se connecter',
       title: 'Cette liste de cadeaux n’est pas partagée avec toi',
       body: 'Demande à la personne qui t’a envoyé le lien de te l’ouvrir.',
+      // Ticket 215 (V3TirageFiniSansCompte): a personal link whose Secret
+      // Santa is over; it says nothing of the list.
+      over: {
+        title: 'Ce Secret Santa est fini',
+        body: 'Le lien n’ouvre plus la liste de cadeaux. Avec un compte, tu retrouves tes Secret Santa et tes listes de cadeaux.',
+      },
     },
   },
   settings: {
@@ -590,6 +596,8 @@ export default {
       },
     },
     youHold: 'Tu tiens cette liste de cadeaux : tu vois qui offre quoi.',
+    // Ticket 215: the part of the one I drew, opened by the right of the draw.
+    drawnPart: 'Tu vois la partie de {name}, à qui tu offres un cadeau.',
     // Ticket 177 (V3ListeSuivre): the bell of the title and its panel.
     follow: {
       bell: 'Suivre cette liste de cadeaux',

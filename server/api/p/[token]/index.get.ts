@@ -62,15 +62,18 @@ const myListLine = async (
  * @returns Their name and avatar, or null when it has none.
  */
 const headOrganizer = async (db: Db, partyId: string) => {
-  const [row] = await db
+  const rows = await db
     .select({ account: accounts })
     .from(partyOrganisers)
     .innerJoin(accounts, eq(accounts.id, partyOrganisers.accountId))
     .where(eq(partyOrganisers.partyId, partyId))
-    .orderBy(asc(partyOrganisers.createdAt), asc(accounts.email))
-    .limit(1);
+    .orderBy(asc(partyOrganisers.createdAt), asc(accounts.email));
+  const row = rows[0];
   return row
     ? {
+        // The oldest one is the face; all of them are named while waiting
+        // (Q-100).
+        names: rows.map((r) => r.account.firstName),
         name: row.account.firstName,
         avatar: avatarOf({
           id: row.account.id,

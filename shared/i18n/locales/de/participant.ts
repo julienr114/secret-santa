@@ -69,6 +69,8 @@ export default {
     before: {
       title: 'Die Auslosung hat noch nicht stattgefunden',
       signName: '{name} meldet sich bei dir',
+      signTwo: '{a} und {b} melden sich bei dir',
+      signMore: '{a} und {count} weitere melden sich bei dir',
       sign: {
         one: 'Dein Organisator meldet sich bei dir',
         other: 'Deine Organisatoren melden sich bei dir',
@@ -143,7 +145,7 @@ export default {
     inviteNoDay: '{who} lädt dich ein, beim Secret Santa {group} mitzuspielen.',
     whoStart: 'Dein Organisator',
     whoMid: 'dein Organisator',
-    before: 'Die Auslosung ist noch nicht gemacht: {who} meldet sich bei dir.',
+    before: 'Die Auslosung ist noch nicht gemacht: {sign}.',
     closed:
       'Die Auslosung ist gemacht: Öffne den Umschlag, um zu erfahren, wen du beschenkst.',
     elsewhere:

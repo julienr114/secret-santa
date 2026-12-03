@@ -67,6 +67,8 @@ export default {
     before: {
       title: 'Le tirage n’est pas encore fait',
       signName: '{name} te fera signe',
+      signTwo: '{a} et {b} te feront signe',
+      signMore: '{a} et {count} autres te feront signe',
       sign: {
         one: 'Ton organisateur te fera signe',
         other: 'Tes organisateurs te feront signe',
@@ -140,7 +142,7 @@ export default {
     inviteNoDay: '{who} t’invite à jouer au Secret Santa {group}.',
     whoStart: 'Ton organisateur',
     whoMid: 'ton organisateur',
-    before: 'Le tirage n’est pas encore fait : {who} te fera signe.',
+    before: 'Le tirage n’est pas encore fait : {sign}.',
     closed:
       'Le tirage est fait : ouvre l’enveloppe pour découvrir à qui tu offres un cadeau.',
     elsewhere:

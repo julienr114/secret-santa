@@ -6,6 +6,7 @@ import {
   envelopeStage,
   frise,
   giftBoxState,
+  organizerSign,
   partyDay,
   gameTile,
   openDraw,
@@ -308,5 +309,25 @@ describe('revealerFor', () => {
     });
     expect(revealerFor('x', 'a', names)).toBeNull();
     expect(revealerFor(null, 'a', names)).toBeNull();
+  });
+});
+
+describe('organizerSign', () => {
+  it('says nothing without an organiser', () => {
+    expect(organizerSign([])).toBeNull();
+  });
+  it('names one, two, then the first and a count', () => {
+    expect(organizerSign(['Hugo'])).toEqual({
+      key: 'signName',
+      params: { name: 'Hugo' },
+    });
+    expect(organizerSign(['Hugo', 'Léa'])).toEqual({
+      key: 'signTwo',
+      params: { a: 'Hugo', b: 'Léa' },
+    });
+    expect(organizerSign(['Hugo', 'Léa', 'Max', 'Eve'])).toEqual({
+      key: 'signMore',
+      params: { a: 'Hugo', count: 3 },
+    });
   });
 });

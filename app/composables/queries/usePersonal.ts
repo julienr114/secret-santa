@@ -36,7 +36,7 @@ export type PersonalState = {
   /** How many organisers the group has (« tes organisateurs »). */
   organizers: number;
   /** The first organiser, by name and face (ticket 212). */
-  organizer: { name: string; avatar: Avatar } | null;
+  organizer: { name: string; names: string[]; avatar: Avatar } | null;
   editionLabel: string;
   status: EditionStatus;
   phase: PersonalPhase;

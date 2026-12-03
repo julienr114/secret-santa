@@ -653,3 +653,54 @@ test('V3SantaApres: after the party, the card stays open without « Remettre dan
   );
   await context.close();
 });
+
+test('before the draw, the waiting text names the organisers: two, then the first and a count (Q-100)', async ({
+  browser,
+}) => {
+  const slug = 'famille-signes';
+  const base = `/api/admin/${slug}`;
+  await ok(
+    await admin().post('/api/admin/groups', {
+      data: { slug, name: 'Famille Signes' },
+    }),
+  );
+  const created = await ok(
+    await admin().post(`${base}/editions`, {
+      data: {
+        label: 'Noël 2026',
+        year: 2026,
+        eventDate: isoIn(23),
+        budget: '30 €',
+        guardianMessage: WORD,
+      },
+    }),
+  );
+  await addPeople(admin(), base, created.edition.id, [{ firstName: 'Tom' }]);
+  const tom = (
+    await tokensOf(`${base}/editions/${created.edition.id}`, ['Tom'])
+  )['Tom'];
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const state = page.getByTestId('welcome-state');
+
+  // Hugo organises alone.
+  await open(page, tom!);
+  await expect(state).toContainText('Hugo te fera signe');
+  // A second organiser: both are named.
+  await ok(
+    await admin().post(`${base}/organizers`, {
+      data: { firstName: 'Max', email: 'max-signes@example.com' },
+    }),
+  );
+  await open(page, tom!);
+  await expect(state).toContainText('Hugo et Max te feront signe');
+  // From three: the first and a count.
+  await ok(
+    await admin().post(`${base}/organizers`, {
+      data: { firstName: 'Eve', email: 'eve-signes@example.com' },
+    }),
+  );
+  await open(page, tom!);
+  await expect(state).toContainText('Hugo et 2 autres te feront signe');
+  await context.close();
+});

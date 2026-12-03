@@ -68,6 +68,8 @@ export default {
     before: {
       title: 'The draw hasn’t happened yet',
       signName: '{name} will let you know',
+      signTwo: '{a} and {b} will let you know',
+      signMore: '{a} and {count} others will let you know',
       sign: {
         one: 'Your organizer will let you know',
         other: 'Your organizers will let you know',
@@ -140,7 +142,7 @@ export default {
     inviteNoDay: '{who} invites you to play the Secret Santa {group}.',
     whoStart: 'Your organizer',
     whoMid: 'your organizer',
-    before: 'The draw has not been made yet: {who} will let you know.',
+    before: 'The draw has not been made yet: {sign}.',
     closed:
       'The draw is done: open the envelope to find out who you are giving a gift to.',
     elsewhere:

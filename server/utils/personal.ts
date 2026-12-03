@@ -327,3 +327,26 @@ export const revealerFor = (
   if (by === me) return { kind: 'me' };
   return names[by] ? { kind: 'name', name: names[by] } : null;
 };
+
+/** How the waiting text names the organisers (Q-100). */
+export type OrganizerSign =
+  | { key: 'signName'; params: { name: string } }
+  | { key: 'signTwo'; params: { a: string; b: string } }
+  | { key: 'signMore'; params: { a: string; count: number } };
+
+/**
+ * « Hugo te fera signe », « Hugo et Léa te feront signe », from three
+ * « Hugo et 2 autres te feront signe »: who the waiting text names.
+ * @param names - The first names of the organisers, the oldest first.
+ * @returns The text to say, or null without a name.
+ */
+export const organizerSign = (
+  names: readonly string[],
+): OrganizerSign | null => {
+  const [a, b] = names;
+  if (a === undefined) return null;
+  if (b === undefined) return { key: 'signName', params: { name: a } };
+  return names.length === 2
+    ? { key: 'signTwo', params: { a, b } }
+    : { key: 'signMore', params: { a, count: names.length - 1 } };
+};

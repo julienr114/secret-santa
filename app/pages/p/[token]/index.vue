@@ -7,6 +7,7 @@ import {
   frise,
   gameTile,
   giftBoxState,
+  organizerSign,
   partyDay,
 } from '#server/utils/personal';
 import { shortDay } from '#shared/utils/dates';
@@ -177,11 +178,12 @@ const dateLine = computed(() => {
 });
 
 // « Avant le tirage »: « Hugo te fera signe », or « Ton organisateur… ».
-const sign = computed(() =>
-  me.value?.organizer
-    ? t('participant.home.before.signName', { name: me.value.organizer.name })
-    : t('participant.home.before.sign', { count: organizers.value }),
-);
+const sign = computed(() => {
+  const said = organizerSign(me.value?.organizer?.names ?? []);
+  return said
+    ? t(`participant.home.before.${said.key}`, said.params)
+    : t('participant.home.before.sign', { count: organizers.value });
+});
 
 const organizerName = computed(() => me.value?.organizer?.name ?? null);
 /** The sentence in bold of the welcome without an account (ticket 223). */
@@ -191,7 +193,12 @@ const welcomeState = computed(() => {
   const answer = me.value?.answer;
   switch (stage.value) {
     case 'before':
-      return t('participant.welcome.before', { who: mid });
+      return t('participant.welcome.before', {
+        // A name keeps its capital; « Ton organisateur » follows the colon.
+        sign: me.value?.organizer
+          ? sign.value
+          : sign.value.charAt(0).toLowerCase() + sign.value.slice(1),
+      });
     case 'closed':
       return t('participant.welcome.closed');
     case 'answer': {

@@ -428,6 +428,7 @@ test('V3SantaOuverture and V3SantaRecto: touching the envelope opens it, the car
     'closed',
     { timeout: 3000 },
   );
+  // A bound: the card must stay shut, so there is nothing to wait for.
   await page.waitForTimeout(1500);
   await expect(page.getByTestId('envelope')).toHaveAttribute(
     'data-phase',

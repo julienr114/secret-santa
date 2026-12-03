@@ -157,10 +157,6 @@ export default {
       one: '{count} new gift idea since your last visit',
       other: '{count} new gift ideas since your last visit',
     },
-    nothing: '{name} hasn’t written anything yet.',
-    title: 'To help you choose',
-    ask: 'Ask for gift ideas',
-    askHint: 'Without saying it comes from you.',
     sent: 'Request sent.',
     sentEmail: '{name} just got an email, without knowing it comes from you.',
     sentPage:

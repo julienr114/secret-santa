@@ -3,6 +3,12 @@ import type { Dict } from '../../types';
 
 export default {
   myList: {
+    emptyTitle: 'What I’d like',
+    emptyText: 'Whoever draws you will see it. No one else.',
+    tastesTitle: 'Say what I like',
+    tastesText: 'Three questions, one minute',
+    ideaPlaceholder: 'A gift idea…',
+    ideaHint: 'A link, a size, a colour: anything helps',
     ideaLabel: 'A gift idea',
     add: 'Add',
     accountNote:

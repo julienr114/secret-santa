@@ -269,6 +269,17 @@ export const useJournalSeenMutation = (token: Token) =>
  * (README section 11). The rest is refetched: the journal may have gained
  * an entry, and the page now offers to see the result again.
  */
+/**
+ * The result read again by someone who already discovered it, not counted
+ * (the page of what the one they give to likes, ticket 218). A mutation on
+ * purpose, like the result itself: never kept in the cache.
+ */
+export const useResultMutation = (token: Token) =>
+  useApiMutation<Reveal, undefined>(
+    () => api(`${base(token)}/result`),
+    () => [],
+  );
+
 export const useRevealMutation = (token: Token) =>
   useApiMutation<Reveal, undefined>(
     () => api(`${base(token)}/reveal`, { method: 'POST' }),

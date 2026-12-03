@@ -1,28 +1,17 @@
 import { refuseWhileSignupsPaused } from '#server/http/pauses';
-import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import {
   createAccount,
   findAccountByEmail,
   openSessionFor,
 } from '#server/database/accounts';
-import {
-  addPersonToList,
-  createIdea,
-  ensureSelf,
-  findList,
-} from '#server/database/lists';
-import { newListForDraw } from '#server/database/drawLists';
-import { santaNameForSubject } from '#server/database/editions';
-import { myListFor } from '#server/database/listSharing';
-import { familyMembers } from '#server/database/schema';
 import { optionalAccount } from '#server/http/auth';
-import { dataKeyOf, nowIso } from '#server/http/context';
-import { tellNewIdeas } from '#server/database/newsEvents';
+import { nowIso } from '#server/http/context';
 import { requirePersonalLink } from '#server/http/personal';
+import { writeFirstThing } from '#server/http/firstThing';
 import { validatedBody } from '#server/http/validate';
 import { avatarOf } from '#server/utils/avatars';
-import { drawListTitle, IDEA_TEXT_MAX } from '#server/utils/lists';
+import { IDEA_TEXT_MAX } from '#server/utils/lists';
 import { localeOf } from '#shared/i18n';
 import { HINT_TEXT_MAX } from '#shared/utils/hints';
 
@@ -48,7 +37,8 @@ const refuse = (statusMessage: string) =>
   createError({ statusCode: 409, statusMessage });
 
 export default defineEventHandler(async (event) => {
-  const { db, person, group, edition } = await requirePersonalLink(event);
+  const context = await requirePersonalLink(event);
+  const { db, person } = context;
   const { text, lately } = await validatedBody(event, bodySchema);
   if (await optionalAccount(event)) throw refuse('already_logged_in');
   if (!person.email) throw refuse('email_needed');
@@ -67,58 +57,10 @@ export default defineEventHandler(async (event) => {
     avatar: avatarOf(person),
     now,
   });
-  await ensureSelf(db, account.id);
-  const [self] = await db
-    .select({ id: familyMembers.id, texts: familyMembers.texts })
-    .from(familyMembers)
-    .where(
-      and(
-        eq(familyMembers.accountId, account.id),
-        eq(familyMembers.isSelf, true),
-      ),
-    )
-    .limit(1);
-  // A new list, with me on it already, first (ticket 136).
-  const made = { selfPersonId: null as string | null };
-  const listId = await myListFor(db, account.id, group, async () => {
-    const list = await newListForDraw(
-      db,
-      account.id,
-      group,
-      drawListTitle(
-        localeOf(person.language),
-        await santaNameForSubject(db, edition),
-      ),
-    );
-    // Already on another list of the event this year (ticket 201).
-    if (!list) {
-      throw createError({
-        statusCode: 409,
-        statusMessage: 'already_in_occasion',
-      });
-    }
-    made.selfPersonId = list.selfPersonId;
-    return list.id;
+  const listId = await writeFirstThing(event, context, account, {
+    text,
+    lately,
   });
-  const list = await findList(db, listId);
-  const listPersonId =
-    made.selfPersonId ??
-    (list && self ? await addPersonToList(db, list, self.id) : null);
-  if (listPersonId && text) {
-    await createIdea(db, listId, listPersonId, { text, url: null }, null);
-    await tellNewIdeas(
-      db,
-      { listId, listPersonId, by: account.id, dataKey: await dataKeyOf(event) },
-      now,
-    );
-  }
-  // Their tastes are theirs, the same on every list: on the « Moi » card.
-  if (self && lately) {
-    await db
-      .update(familyMembers)
-      .set({ texts: { ...(self.texts ?? {}), lately } })
-      .where(eq(familyMembers.id, self.id));
-  }
   const sessionId = await openSessionFor(db, {
     accountId: account.id,
     userAgent: getRequestHeader(event, 'user-agent') ?? null,

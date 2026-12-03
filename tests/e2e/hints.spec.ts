@@ -142,12 +142,12 @@ test('asking for hints is anonymous, and possible once per draw', async ({
   // They have nothing written: « Ce qui lui ferait plaisir » opens what the
   // card can say of them.
   await page.getByTestId('giver-list').click();
-  await expect(
-    page.getByText(`${receiver} n’a encore rien écrit.`),
-  ).toBeVisible();
-  await page
-    .getByRole('button', { name: 'Lui demander des idées de cadeaux' })
-    .click();
+  await expect(page.getByTestId('draw-person')).toHaveText(receiver);
+  await expect(page.getByTestId('taste-none')).toHaveText('Pas encore écrits.');
+  await expect(page.getByTestId('no-idea')).toContainText(
+    'Pas encore d’idée de cadeau précise.',
+  );
+  await page.getByTestId('ask-ideas').click();
   await expect(
     page.getByRole('heading', {
       name: `Demander des idées de cadeaux à ${receiver} ?`,
@@ -178,9 +178,7 @@ test('asking for hints is anonymous, and possible once per draw', async ({
   await page.getByRole('button', { name: 'Ouvrir mon enveloppe' }).click();
   await page.getByTestId('giver-list').click();
   await expect(page.getByTestId('hints-request-sent')).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: 'Lui demander des idées de cadeaux' }),
-  ).toHaveCount(0);
+  await expect(page.getByTestId('ask-ideas')).toHaveCount(0);
   const again = await page.request.post(
     `/api/p/${state.tokens[giver]}/hints/request`,
   );

@@ -749,6 +749,7 @@ export default {
     ideas: 'Gift ideas',
     remind: 'Tick what you’re giving. No one will know it’s you.',
     noIdea: 'No specific gift idea yet.',
+    noTastes: 'Not written yet.',
     askTitle: 'Ask for ideas',
     askText: 'Without saying it’s you',
     seeAll: 'See the whole {title} list',

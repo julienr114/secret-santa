@@ -160,7 +160,10 @@ test('a list made from my Secret Santa has me on it, first, and starts from last
   );
   // No list of this year where she figures: no question, a new list.
   const page = await open('Inès', `/p/${state.tokens['Inès']}/liste`);
-  await expect(page).toHaveURL(/\/listes\/[^/?]+(\?[\w=&/-]+)?$/);
+  // Nothing is made by opening it (Q-106): the empty page, then the list.
+  await expect(page.getByTestId('my-list-empty')).toBeVisible();
+  const made = await page.request.post(`/api/p/${state.tokens['Inès']}/list`);
+  await page.goto(`/listes/${(await made.json()).id}`);
   await hydrated(page);
   state.inesList = page.url().split('?')[0]!.split('/listes/')[1] ?? '';
   // A new list is a draft, like any other: nobody sees it before « Publier ».
@@ -201,7 +204,7 @@ test('a list made from my Secret Santa has me on it, first, and starts from last
   await expect(block).toHaveCount(0);
   // Coming back from the Secret Santa gives the same list, no question.
   const again = await ok(await api.get(`/api/p/${state.tokens['Inès']}/list`));
-  expect(again).toEqual({ list: state.inesList, reusable: [] });
+  expect(again).toMatchObject({ list: state.inesList, reusable: [] });
   await page.close();
 });
 
@@ -221,7 +224,7 @@ test('« Ma liste de cadeaux » opens the list I hold where I figure, in the eve
   state.otherList = id;
   expect(
     await ok(await api.get(`/api/p/${state.tokens['Jules']}/list`)),
-  ).toEqual({ list: id, reusable: [] });
+  ).toMatchObject({ list: id, reusable: [] });
   const page = await open('Jules', `/p/${state.tokens['Jules']}/liste`);
   await expect(page).toHaveURL(new RegExp(`/listes/${id}(\\?retour=[^&]+)?$`));
   await page.close();

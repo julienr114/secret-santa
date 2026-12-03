@@ -159,10 +159,6 @@ export default {
       one: '{count} nouvelle idée de cadeau depuis ta dernière visite',
       other: '{count} nouvelles idées de cadeaux depuis ta dernière visite',
     },
-    nothing: '{name} n’a encore rien écrit.',
-    title: 'Pour t’aider à choisir',
-    ask: 'Lui demander des idées de cadeaux',
-    askHint: 'Sans dire que ça vient de toi.',
     sent: 'Demande envoyée.',
     sentEmail:
       '{name} vient de recevoir un email, sans savoir que ça vient de toi.',

@@ -280,7 +280,7 @@ test('from my Secret Santa, the panel offers the lists where I figure, and touch
   // It is her list for the Secret Santa from now on, no panel.
   expect(
     await ok(await ines.get(`/api/p/${state.tokens['Inès']}/list`)),
-  ).toEqual({ list: state.lists.mamie, reusable: [] });
+  ).toMatchObject({ list: state.lists.mamie, reusable: [] });
   await page.close();
 });
 

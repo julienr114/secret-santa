@@ -123,21 +123,13 @@ test('the page of the draw, open at once', async ({ page }) => {
   // The request for ideas stays anonymous, even revealed (ticket 110).
   if (draw.hints && !draw.hints.requested && !draw.list) {
     await page.getByTestId('giver-list').click();
-    await expect(
-      page.getByText('Sans dire que ça vient de toi.'),
-    ).toBeVisible();
-    await page
-      .getByRole('button', { name: 'Lui demander des idées de cadeaux' })
-      .click();
+    await expect(page.getByTestId('draw-person')).toHaveText(
+      draw.receiver.name,
+    );
+    await page.getByTestId('ask-ideas').click();
     await expect(page.getByText('Ton nom n’apparaît nulle part')).toBeVisible();
     await page.getByRole('button', { name: 'Pas maintenant' }).click();
-    // The panel of her goûts is still open under it: closed as well.
-    const panel = page.getByRole('dialog');
-    await expect(panel).toHaveCount(1);
-    await expect(async () => {
-      await page.keyboard.press('Escape');
-      await expect(panel).toHaveCount(0, { timeout: 1000 });
-    }).toPass();
+    await page.goBack();
   }
   // « Qui m'offre mon cadeau ? », folded, then shown.
   const line = page.getByTestId('santa-line');

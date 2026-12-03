@@ -87,6 +87,10 @@ test('from a Secret Santa: five steps, once, and no note of the first line', asy
   const context = await login(browser, 'visite-secret@example.com');
   const page = await context.newPage();
   await page.goto(`/p/${state.token}/liste`);
+  await expect(page.getByTestId('my-list-empty')).toBeVisible();
+  // The first idea written makes the list, and opens its visit.
+  await page.locator('#my-first-idea').fill('Un livre de cuisine');
+  await page.locator('#my-first-idea').press('Enter');
   await expect(page).toHaveURL(/\/listes\/[^/?]+\?retour=[^&]+&visite=secret$/);
   await hydrated(page);
   const listUrl = page.url().split('?')[0];

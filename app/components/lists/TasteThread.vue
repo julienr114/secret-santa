@@ -25,6 +25,8 @@ const props = defineProps<{
   to?: string;
   /** The airy rhythm of a page that starts from them (draw, my list). */
   airy?: boolean;
+  /** Nothing written: « Pas encore écrits. » under the title (Q-105). */
+  showEmpty?: boolean;
 }>();
 const { t, tk } = useT();
 const tastes = computed(() => tastesOf(props.member));
@@ -99,6 +101,25 @@ const row = computed(() => (props.airy ? 'py-[11px]' : 'py-2'));
           text.text
         }}</span>
       </span>
+    </li>
+  </ul>
+  <ul
+    v-else-if="showEmpty"
+    class="m-0 flex list-none flex-col p-0 pl-[9px]"
+    data-testid="taste-thread"
+  >
+    <li
+      class="pt-[22px] pb-0.5 pl-[41px] text-[11.5px] font-extrabold tracking-[0.06em] text-ink-pink uppercase"
+      data-testid="taste-title"
+    >
+      {{ mine ? t('lists.thread.mine') : t('lists.thread.theirs') }}
+    </li>
+    <li
+      class="pl-[41px] text-[15px] leading-[1.4] text-toned"
+      :class="row"
+      data-testid="taste-none"
+    >
+      {{ t('lists.thread.noTastes') }}
     </li>
   </ul>
   <NuxtLink

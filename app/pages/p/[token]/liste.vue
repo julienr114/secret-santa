@@ -26,30 +26,34 @@ const opening = ref(false);
 const writing = ref(false);
 const back = computed(() => `/p/${token.value}`);
 
+/** My list is not made yet: its empty page, and my « Moi » card (Q-106). */
+const empty = ref<{ self: string | null } | null>(null);
 /**
- * Opens my list for the event: the one I have, or a new one with me on
- * it.
+ * Makes my list for the event with its first idea, and opens it.
  * @returns Once on it.
  */
-const openMine = async () => {
+const onMyFirstIdea = async () => {
+  if (!myIdea.value.trim()) return;
+  writing.value = true;
   try {
-    const { id, created } = await api<{ id: string; created: boolean }>(
+    const { id } = await api<{ id: string; created: boolean }>(
       `/api/p/${token.value}/list`,
-      { method: 'POST', body: {} },
+      { method: 'POST', body: { text: myIdea.value.trim() } },
     );
     // Made here: its visit opens on it (ticket 149).
-    await navigateTo(
-      `/listes/${id}?retour=${back.value}${created ? '&visite=secret' : ''}`,
-      { replace: true },
-    );
+    await navigateTo(`/listes/${id}?retour=${back.value}&visite=secret`, {
+      replace: true,
+    });
   } catch (error) {
     failure.value = error;
-    opening.value = false;
+    writing.value = false;
   }
 };
+const myIdea = ref('');
 /**
- * My list for the event if I have one; else a new one is made.
- * @returns Once on a list.
+ * My list for the event if I have one; else nothing is made: the page of
+ * my list says what it will hold (Q-106), and the first idea makes it.
+ * @returns Once on a list, or on its empty page.
  */
 const findMine = async () => {
   opening.value = true;
@@ -57,6 +61,7 @@ const findMine = async () => {
     const found = await api<{
       list: string | null;
       reusable: { id: string }[];
+      self: string | null;
     }>(`/api/p/${token.value}/list`);
     if (found.list) {
       await navigateTo(`/listes/${found.list}?retour=${back.value}`, {
@@ -70,7 +75,8 @@ const findMine = async () => {
       await navigateTo(`/p/${token.value}?liste=choisir`, { replace: true });
       return;
     }
-    await openMine();
+    empty.value = { self: found.self };
+    opening.value = false;
   } catch (error) {
     failure.value = error;
     opening.value = false;
@@ -146,6 +152,70 @@ const onSend = () =>
       variant="subtle"
       :description="errorMessage(failure)"
     />
+    <!-- My list, the first time (V3MaListeSantaVide): nothing is made until
+         the first idea. -->
+    <section
+      v-else-if="me && loggedIn && empty"
+      class="list-person relative flex flex-col gap-0.5"
+      data-testid="my-list-empty"
+    >
+      <ListsPersonThread />
+      <header class="flex items-center gap-2.5">
+        <UiAvatar :avatar="me.avatar" :px="40" class="shrink-0" />
+        <div class="flex min-w-0 flex-col gap-0.5">
+          <h1 class="font-display text-[26px] leading-[1.1] font-bold">
+            {{ t('participant.myList.emptyTitle') }}
+          </h1>
+          <p class="text-sm text-toned">
+            {{ t('participant.myList.emptyText') }}
+          </p>
+        </div>
+      </header>
+      <p
+        class="pt-[22px] pb-0.5 pl-[50px] text-[11.5px] font-extrabold tracking-[0.06em] text-ink-pink uppercase"
+      >
+        {{ t('lists.thread.mine') }}
+      </p>
+      <NuxtLink
+        :to="empty.self ? `/famille/${empty.self}` : '/famille'"
+        class="relative z-1 mt-2.5 mb-0.5 ml-3 flex items-center gap-2.5 rounded-[14px] bg-taste-box py-2 pr-3 text-left active:bg-box-pressed"
+        data-testid="say-tastes"
+      >
+        <span
+          class="flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-sm shadow-[0_0_0_3px_var(--color-taste-box)]"
+          aria-hidden="true"
+          ><UiEmoji emoji="💬"
+        /></span>
+        <span class="flex min-w-0 grow flex-col">
+          <span class="text-sm font-bold">{{
+            t('participant.myList.tastesTitle')
+          }}</span>
+          <span class="text-[12.5px] font-bold text-ink-pink">{{
+            t('participant.myList.tastesText')
+          }}</span>
+        </span>
+        <UIcon
+          name="i-lucide-chevron-right"
+          class="size-[18px] text-toned"
+          aria-hidden="true"
+        />
+      </NuxtLink>
+      <ListsIdeasTitle big :title="t('lists.thread.ideasMine')" />
+      <div class="flex flex-col gap-1.5 pl-[50px]">
+        <UiTextField
+          id="my-first-idea"
+          v-model="myIdea"
+          :multiline="false"
+          :maxlength="200"
+          :label="t('participant.myList.ideaPlaceholder')"
+          :disabled="writing"
+          @keydown.enter.prevent="onMyFirstIdea"
+        />
+        <p class="text-[13px] leading-[1.4] text-toned">
+          {{ t('participant.myList.ideaHint') }}
+        </p>
+      </div>
+    </section>
     <div v-else-if="me && loggedIn" class="flex flex-col gap-4">
       <p class="text-sm font-semibold text-toned">
         {{ me.groupName }} · {{ me.editionLabel }}

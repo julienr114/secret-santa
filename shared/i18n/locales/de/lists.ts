@@ -764,6 +764,7 @@ export default {
     ideas: 'Geschenkideen',
     remind: 'Hak ab, was du schenkst. Niemand erfährt, dass du es bist.',
     noIdea: 'Noch keine konkrete Geschenkidee.',
+    noTastes: 'Noch nicht geschrieben.',
     askTitle: 'Nach Ideen fragen',
     askText: 'Ohne zu sagen, dass du es bist',
     seeAll: 'Ganze Liste {title} ansehen',

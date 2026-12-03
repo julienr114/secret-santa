@@ -1,6 +1,12 @@
 // The participant's side: personal page, journal.
 export default {
   myList: {
+    emptyTitle: 'Ce qui me ferait plaisir',
+    emptyText: 'Qui te tire le verra. Personne d’autre.',
+    tastesTitle: 'Dire ce que j’aime',
+    tastesText: 'Trois questions, une minute',
+    ideaPlaceholder: 'Une idée de cadeau…',
+    ideaHint: 'Un lien, une taille, une couleur : tout aide',
     ideaLabel: 'Une idée de cadeau',
     add: 'Ajouter',
     accountNote:

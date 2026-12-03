@@ -7,8 +7,10 @@ import { requireMyDraw, takeMyDraw } from '#server/http/drawList';
 import { nowIso } from '#server/http/context';
 import { notFound } from '#server/http/errors';
 import { validatedBody } from '#server/http/validate';
-import { drawListTitle } from '#server/utils/lists';
+import { drawListTitle, IDEA_TEXT_MAX } from '#server/utils/lists';
 import { localeOf } from '#shared/i18n';
+import { HINT_TEXT_MAX } from '#shared/utils/hints';
+import { writeFirstThing } from '#server/http/firstThing';
 
 // « Ma liste de cadeaux », from my Secret Santa (tickets 107, 136, 201):
 // my list for the event if I have one, else a new one, made for the event
@@ -17,14 +19,28 @@ import { localeOf } from '#shared/i18n';
 // who drew me sees it as a member of the event once I publish it. With
 // `from` (ticket 204, « Reprendre une liste de cadeaux »): a list I hold in
 // another occasion, which is then in this one too, in its state.
-const bodySchema = z.object({ from: z.string().min(1).max(40).optional() });
+// `text` and `lately` (Q-106): the first idea written on the empty page of my
+// list makes the list, and is the first thing on it.
+const bodySchema = z.object({
+  from: z.string().min(1).max(40).optional(),
+  text: z.string().trim().max(IDEA_TEXT_MAX).optional(),
+  lately: z.string().trim().max(HINT_TEXT_MAX).optional(),
+});
 
 export default defineEventHandler(async (event) => {
   const context = await requireMyDraw(event);
   const { db, group, account, person, edition } = context;
   // The body is optional: asking for my list alone sends none.
-  const { from } = (await validatedBody(event, bodySchema.optional())) ?? {};
+  const { from, text, lately } =
+    (await validatedBody(event, bodySchema.optional())) ?? {};
   await takeMyDraw(context);
+  if (!from && (text || lately)) {
+    const id = await writeFirstThing(event, context, account, {
+      text: text ?? '',
+      lately: lately ?? '',
+    });
+    return { id, created: true };
+  }
   if (from) {
     const verdict = await reuseList(
       db,

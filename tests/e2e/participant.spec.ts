@@ -168,6 +168,9 @@ test('before the draw: waiting screen and gift hints', async ({ page }) => {
   // Santa.
   await apiLogin(page.request, 'alice-lutins@example.com');
   await open(page, `/p/${tokenOf('Alice')}/liste`);
+  await expect(page.getByTestId('my-list-empty')).toBeVisible();
+  await page.locator('#my-first-idea').fill('Un livre de cuisine');
+  await page.locator('#my-first-idea').press('Enter');
   await expect(page).toHaveURL(/\/listes\/[^/?]+(\?.*)?$/);
   await hydrated(page);
   await expect(page.getByTestId('share-stage')).toContainText('Brouillon');
@@ -198,27 +201,7 @@ test('before the draw: waiting screen and gift hints', async ({ page }) => {
     await page.request.post(`/api/p/${tokenOf('Alice')}/list`),
   );
   expect(again.id).toBe(listId);
-  expect((await participantNamed('Alice')).hasHints).toBe(false);
-  const doc = await ok(await page.request.get(`/api/lists/${listId}`));
-  const person =
-    doc.people[0]?.id ??
-    (
-      await ok(
-        await page.request.post(`/api/lists/${listId}/people`, {
-          data: {
-            newMember: {
-              firstName: 'Alice',
-              avatar: { emoji: '🦊', color: 'frost' },
-            },
-          },
-        }),
-      )
-    ).id;
-  await ok(
-    await page.request.post(`/api/lists/${listId}/ideas`, {
-      data: { listPersonId: person, text: 'Un livre de cuisine' },
-    }),
-  );
+  // The first idea written made the list: the organiser learns it, never what.
   // The organiser learns that she wrote her list, never what.
   const response2 = await edition();
   expect(await response2.text()).not.toMatch(/livre de cuisine/);
@@ -272,12 +255,13 @@ test('after the draw: the reveal is explicit, counted and journaled', async ({
   // The receiver's hints, and only theirs, behind « Ce qui lui ferait
   // plaisir » (they have no list).
   await page.getByTestId('giver-list').click();
-  await expect(page.getByText('Pour t’aider à choisir')).toBeVisible();
+  await expect(page.getByTestId('draw-person')).toHaveText(receiver);
   await expect(page.getByText(`Idée de ${receiver}`)).toBeVisible();
   await expect(page.getByText(`Idée de ${other}`)).toHaveCount(0);
   await expect(page.getByText('Un livre de cuisine')).toHaveCount(0);
+  // Reading it again on this page is not a consultation.
   expect((await participantNamed('Alice')).viewCount).toBe(1);
-  await page.keyboard.press('Escape');
+  await page.goBack();
 
   // The result does not survive a reload: the envelope is closed again,
   // with no name anywhere on the page.

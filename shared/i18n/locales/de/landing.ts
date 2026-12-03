@@ -100,7 +100,7 @@ export default {
   shots: {
     home: 'Die Startseite eines Kontos, nach Anlass',
     palmares: 'Die Siegerehrung des Spiels',
-    santa: 'Ein laufendes Wichteln',
+    santa: 'Das Ergebnis einer Auslosung, in ihrem Umschlag',
     list: 'Eine Wunschliste, mit den Mitgliedern des Anlasses geteilt',
     byLink: 'Eine Wunschliste, über ihren Link geöffnet',
   },

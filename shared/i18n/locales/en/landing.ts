@@ -100,7 +100,7 @@ export default {
   shots: {
     home: 'The home of an account, by occasion',
     palmares: 'The awards of the game',
-    santa: 'A Secret Santa under way',
+    santa: 'The result of a draw, in its envelope',
     list: 'A gift list shared with the members of the occasion',
     byLink: 'A gift list opened by its link',
   },

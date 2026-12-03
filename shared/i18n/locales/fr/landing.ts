@@ -102,7 +102,7 @@ export default {
   shots: {
     home: 'L’accueil d’un compte, par occasion',
     palmares: 'Le palmarès du jeu',
-    santa: 'Un Secret Santa en cours',
+    santa: 'Le résultat d’un tirage, dans son enveloppe',
     list: 'Une liste de cadeaux partagée avec les membres de l’occasion',
     byLink: 'Une liste de cadeaux ouverte par son lien',
   },

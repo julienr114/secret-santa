@@ -218,7 +218,7 @@ test('a participant logs in with their address and finds their draw', async ({
   // No more « Salut Dana ! » (ticket 212): the page opens on the event, and
   // before the draw it names who will make a sign.
   await expect(page.getByText('Le tirage n’est pas encore fait')).toBeVisible();
-  await expect(page.getByText(/te fera signe/)).toBeVisible();
+  await expect(page.getByText(/te fer(a|ont) signe/)).toBeVisible();
   // Logged in, the draw shows the way back, opened from home or from its
   // link (here a reload): to the home (ticket 114).
   await expect(page.getByRole('button', { name: 'Retour' })).toBeVisible();

@@ -293,7 +293,13 @@ export type PartyLike = {
  * the occasion, or the offer to write it (a list is born in one occasion).
  */
 export type MeEntry<P extends PartyLike> =
-  | { kind: 'mine'; party: P; mine: NonNullable<P['mine']> }
+  | {
+      kind: 'mine';
+      party: P;
+      mine: NonNullable<P['mine']>;
+      /** Already shown in an occasion above: no message under it again. */
+      again: boolean;
+    }
   | { kind: 'write'; party: P };
 
 /** « Qui veut quoi ? »: my list first, then the lists of the others. */
@@ -333,8 +339,8 @@ export type SectionBody<P extends PartyLike> = {
 /**
  * What a panel of the home holds: the cards of its Secret Santa, each with
  * its « Qui veut quoi ? », the boxes, the carousel of the occasions without
- * a Secret Santa. My list is shown once whatever the occasions it is in,
- * first in the carousel of its occasion; each occasion where I hold none
+ * a Secret Santa. My list is first in the carousel of each occasion it is
+ * in (the message of a draft only under the first); each occasion where I hold none
  * offers once to write it (ticket 201), in the same place. The lists of the
  * others are shown once in the whole panel, in the carousel of the first
  * occasion that has them. An occasion without a Secret Santa where there is
@@ -348,13 +354,21 @@ export const sectionBody = <P extends PartyLike>(
 ): SectionBody<P> => {
   const placed = new Set<string>();
   const shown = new Set<string>();
-  /** My list of an occasion, once; else the offer to write it. */
+  /**
+   * My list in the first card of each occasion that has it (ticket 220); the
+   * message of a draft only under the first. Else the offer to write it.
+   */
   const meOf = (party: P): MeEntry<P> | null => {
     const mine = party.mine;
     if (!mine) return { kind: 'write', party };
-    if (placed.has(mine.id)) return null;
+    const again = placed.has(mine.id);
     placed.add(mine.id);
-    return { kind: 'mine', party, mine: mine as NonNullable<P['mine']> };
+    return {
+      kind: 'mine',
+      party,
+      mine: mine as NonNullable<P['mine']>,
+      again,
+    };
   };
   /** The lists of others of some occasions, ordered, not yet shown. */
   const headsOf = (ofParties: readonly P[]) =>

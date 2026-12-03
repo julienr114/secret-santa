@@ -23,7 +23,7 @@ const { start, sheet, creating } = useListOccasion();
 /** Where « Publier ma liste de cadeaux » leads: the list, its panel open. */
 const publishTo = computed(() => {
   const { me } = props.who;
-  return me?.kind === 'mine' && me.mine.draft && me.mine.ideas > 0
+  return me?.kind === 'mine' && !me.again && me.mine.draft && me.mine.ideas > 0
     ? me.mine.to
     : null;
 });

@@ -438,15 +438,39 @@ describe('sectionBody', () => {
     expect(body.ground).toBeNull();
   });
 
-  it('shows my list once, even in two occasions of the panel', () => {
+  it('shows my list in the card of each occasion that has it, the message of a draft only under the first', () => {
+    const body = sectionBody([
+      party('a', { secretSantas: [card], mine: { id: 'l1' } }),
+      party('b', { secretSantas: [card], mine: { id: 'l1' } }),
+    ]);
+    expect(meOf(body, 0)).toBe('mine:l1');
+    expect(meOf(body, 1)).toBe('mine:l1');
+    expect(
+      body.cards.map((one) => (one.who?.me as { again?: boolean })?.again),
+    ).toEqual([false, true]);
+    expect(body.boxes).toEqual([]);
+    expect(body.writes).toEqual([]);
+  });
+
+  it('keeps my list in the box of an occasion without a Secret Santa, even when it is in a card above', () => {
     const body = sectionBody([
       party('a', { secretSantas: [card], mine: { id: 'l1' } }),
       party('b', { mine: { id: 'l1' } }),
     ]);
     expect(meOf(body, 0)).toBe('mine:l1');
-    expect(body.boxes).toEqual([]);
+    expect(body.boxes.map((box) => box.mine.id)).toEqual(['l1']);
     expect(body.writes).toEqual([]);
     expect(body.ground).toBeNull();
+  });
+
+  it('shows it once in an occasion with two Secret Santa: the first card only (Q-095)', () => {
+    const body = sectionBody([
+      party('a', { secretSantas: [card, card], mine: { id: 'l1' } }),
+    ]);
+    expect(body.cards.map((_, at) => meOf(body, at))).toEqual([
+      'mine:l1',
+      null,
+    ]);
   });
 
   it('puts my list alone in an occasion without a Secret Santa in its violet box', () => {
@@ -511,14 +535,6 @@ describe('sectionBody', () => {
       ['z'],
     ]);
     expect(body.ground).toBeNull();
-  });
-
-  it('shows no carousel in a card that has neither my list nor a list', () => {
-    const body = sectionBody([
-      party('a', { secretSantas: [card], mine: { id: 'l1' } }),
-      party('b', { secretSantas: [card], mine: { id: 'l1' } }),
-    ]);
-    expect(body.cards[1]?.who).toBeNull();
   });
 
   it('puts the carousel of the occasions without a Secret Santa on the ground, my list first', () => {

@@ -1548,3 +1548,57 @@ test('V3AccueilApresNoel: after the date, only the palmarès in white tiles and 
   await expect(page).toHaveURL(/\/evenements-passes$/);
   await Promise.all([hugo, tonton].map((who) => who.api.dispose()));
 });
+
+test('ticket 220: my list is in the card of each occasion that has it', async ({
+  page,
+  playwright,
+  baseURL,
+}) => {
+  const id = 'pan-two-cards';
+  const hugo = await account(playwright, baseURL, id, 'Hugo', '🐧');
+  const camille = await account(playwright, baseURL, id, 'Camille');
+  const mamie = await account(playwright, baseURL, id, 'Mamie', '🤶');
+  const people = [hugo, mamie].map((who) => ({
+    firstName: who.firstName,
+    email: who.email,
+  }));
+  const amis = await makeParty(camille, {
+    category: 'christmas',
+    name: 'Amis de Camille',
+    date: `${CHRISTMAS}-12-20`,
+  });
+  await makeSanta(camille, amis, {
+    date: `${CHRISTMAS}-12-20`,
+    draw: true,
+    people,
+  });
+  const famille = await makeParty(camille, {
+    category: 'christmas',
+    name: 'Famille Camille',
+    date: `${CHRISTMAS}-12-25`,
+  });
+  await makeSanta(camille, famille, {
+    date: `${CHRISTMAS}-12-25`,
+    draw: true,
+    people,
+  });
+  // Two gifts, shared in the family and, taken up, in the friends.
+  const mine = await makeList(hugo, famille, ['Léo', 'moi'], { ideas: 2 });
+  await ok(
+    await hugo.api.post(`/api/parties/${amis}/reused-list`, {
+      data: { list: mine.id },
+    }),
+  );
+
+  await open(page, hugo);
+  const cards = page.getByTestId('home-santa');
+  await expect(cards).toHaveCount(2);
+  // « Ma liste » heads the carousel of each card; nothing to write.
+  for (const card of ['Amis de Camille', 'Famille Camille']) {
+    await expect(
+      cards.filter({ hasText: card }).getByTestId('home-mine'),
+    ).toContainText('Ma liste');
+  }
+  await expect(page.getByTestId('home-write')).toHaveCount(0);
+  await Promise.all([hugo, camille, mamie].map((who) => who.api.dispose()));
+});

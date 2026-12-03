@@ -1160,11 +1160,11 @@ test('ticket 213: the verb at the head of my gift list, and the last days of the
   );
   await expect(drafts.getByTestId('home-mine')).toContainText('Pour Zoé');
   const empties = panel(page, 'Crémaillère de la liste vide');
-  // The housewarming has no label of its own: « Occasion ».
-  await expect(empties.getByTestId('panel-label')).toHaveText('Occasion');
+  // The housewarming has its own label and icon (ticket 214).
+  await expect(empties.getByTestId('panel-label')).toHaveText('Crémaillère');
   await expect(
     empties.getByTestId('panel-label').locator('img'),
-  ).toHaveAttribute('src', '/emoji/1f389.png');
+  ).toHaveAttribute('src', '/emoji/1f3e1.png');
   await expect(empties.getByTestId('home-mine')).toContainText(
     'Écrire ma liste de cadeaux',
   );

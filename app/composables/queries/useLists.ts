@@ -7,7 +7,6 @@ import type {
   VisitorDocument,
 } from '#server/http/lists';
 import type { Avatar } from '#server/utils/avatars';
-import type { LinePart } from '#shared/utils/lines';
 import type { HolderLevel } from '#server/utils/listAccess';
 import type { MemberRemoval, ShareAsk } from '#server/utils/lists';
 import type { ListStage } from '#server/utils/listSharing';
@@ -86,44 +85,12 @@ export const useCreateListMutation = () =>
       from?: string;
       /** The address of the event it is made for (ticket 106). */
       party?: string;
+      /** A new list starts with me on it (ticket 221). */
+      withMe?: boolean;
     }
   >(
     (body) => api('/api/lists', { method: 'POST', body }),
     () => [keys.lists(), keys.home()],
-  );
-
-/** A list one can start from, with what it would bring (lot 27). */
-export type ResumableList = {
-  id: string;
-  icon: { emoji: string; color: string };
-  title: string;
-  /** The first names of its people, « moi » last (ticket 119). */
-  names: LinePart | null;
-  people: number;
-  ideas: number;
-  /** A list without people (lot 27 bis). */
-  single: boolean;
-};
-
-export const useResumableQuery = (
-  id: Id,
-  enabled: MaybeRefOrGetter<boolean> = true,
-) =>
-  useApiQuery<ResumableList[]>(
-    () => [...keys.list(toValue(id)), 'resumable'],
-    () => `/api/lists/${toValue(id)}/resumable`,
-    enabled,
-  );
-
-/** « Repartir d'une liste », in the empty document of a new list. */
-export const useResumeMutation = (id: Id) =>
-  useApiMutation<{ ok: true }, string>(
-    (from) =>
-      api(`/api/lists/${toValue(id)}/resume`, {
-        method: 'POST',
-        body: { from },
-      }),
-    () => listKeys(toValue(id)),
   );
 
 export type ListPatch = {

@@ -792,6 +792,11 @@ export const giftLists = sqliteTable(
     iconEmoji: text('icon_emoji').notNull(),
     iconColor: text('icon_color').notNull(),
     title: text('title').notNull().default(''),
+    // Whether the name was written by hand (ticket 221): until then it is
+    // the first names of the people, and follows them.
+    titleEdited: integer('title_edited', { mode: 'boolean' })
+      .notNull()
+      .default(false),
     eventDate: text('event_date'),
     // The word for the family: the starting text while untouched, the
     // holder's own once changed, nothing once erased.

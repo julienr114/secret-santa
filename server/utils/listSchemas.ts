@@ -71,6 +71,8 @@ export const newListSchema = z.object({
   from: z.string().min(1).max(40).optional(),
   /** The address of the event it is made for (ticket 106). */
   party: z.string().min(1).max(80).optional(),
+  /** A new list starts with me on it (ticket 221, V3ListeNouvelle). */
+  withMe: z.boolean().optional(),
 });
 
 const ideaTextSchema = z.string().trim().max(IDEA_TEXT_MAX);

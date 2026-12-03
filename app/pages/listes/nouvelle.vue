@@ -25,6 +25,8 @@ onMounted(() =>
       icon: randomListIcon((n) => Math.floor(Math.random() * n)),
       party,
       from,
+      // Me on it already (ticket 221, V3ListeNouvelle).
+      withMe: !from,
     },
     {
       // Its visit opens on it (ticket 149), unless taken up from last

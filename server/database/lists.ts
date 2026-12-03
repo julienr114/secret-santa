@@ -1,4 +1,5 @@
 import { sameFirstName } from '#shared/utils/samePerson';
+import { localeOf } from '#shared/i18n';
 import { and, asc, desc, eq, gt, inArray, isNull, ne, or } from 'drizzle-orm';
 import { mergeLines } from '#shared/utils/reorder';
 import type { Db } from './client';
@@ -32,6 +33,7 @@ import { avatarOf, type Avatar } from '#server/utils/avatars';
 import type { HolderLevel } from '#server/utils/listAccess';
 import {
   carriedIdeas,
+  defaultListName,
   mergeResumed,
   resumedList,
   type ResumablePerson,
@@ -575,6 +577,8 @@ export const createList = async (
     eventDate: string | null;
     /** The event it is made for (ticket 106), if any. */
     partyId?: string;
+    /** Whether the name was written by hand (ticket 221). */
+    titleEdited?: boolean;
   },
 ): Promise<string> => {
   const id = newId();
@@ -586,6 +590,7 @@ export const createList = async (
       iconEmoji: list.icon.emoji,
       iconColor: list.icon.color,
       title: list.title,
+      titleEdited: list.titleEdited ?? false,
       eventDate: list.eventDate,
       // Its link from the start, and its occasion: the event it is made
       // for, else its own (ticket 106).
@@ -625,6 +630,7 @@ export const updateList = (
     Pick<
       GiftListRow,
       | 'title'
+      | 'titleEdited'
       | 'eventDate'
       | 'note'
       | 'noteEdited'
@@ -642,6 +648,84 @@ export const updateList = (
       .where(eq(giftLists.id, id)),
     renameOwnParty(db, id, patch),
   ]);
+
+/**
+ * Gives the lists their default name (ticket 221): the first names of
+ * their people, as long as nobody wrote a name by hand. A list without
+ * people, or without a part of its own (« sans personne »), keeps the
+ * name it has.
+ * @param db - The database.
+ * @param listIds - The lists whose people just changed.
+ * @returns Once the names are up to date.
+ */
+export const refreshDefaultTitles = async (
+  db: Db,
+  listIds: readonly string[],
+): Promise<void> => {
+  if (listIds.length === 0) return;
+  const lists = await db
+    .select({
+      id: giftLists.id,
+      title: giftLists.title,
+      language: accounts.language,
+    })
+    .from(giftLists)
+    .innerJoin(accounts, eq(accounts.id, giftLists.accountId))
+    .where(
+      and(
+        inArray(giftLists.id, [...listIds]),
+        eq(giftLists.titleEdited, false),
+      ),
+    );
+  if (lists.length === 0) return;
+  const people = await db
+    .select({
+      listId: giftListPeople.listId,
+      firstName: familyMembers.firstName,
+      placeholder: familyMembers.placeholder,
+    })
+    .from(giftListPeople)
+    .innerJoin(familyMembers, eq(familyMembers.id, giftListPeople.memberId))
+    .where(
+      inArray(
+        giftListPeople.listId,
+        lists.map((list) => list.id),
+      ),
+    )
+    .orderBy(asc(giftListPeople.position));
+  for (const list of lists) {
+    const there = people.filter((person) => person.listId === list.id);
+    if (there.length === 0 || there.some((person) => person.placeholder)) {
+      continue;
+    }
+    const title = defaultListName(
+      localeOf(list.language),
+      there.map((person) => person.firstName),
+    );
+    if (title !== list.title) await updateList(db, list.id, { title });
+  }
+};
+
+/**
+ * The lists a person of my family is on, to give them their default name
+ * again once the person is renamed.
+ * @param db - The database.
+ * @param memberId - The person.
+ * @returns Once their lists have their name.
+ */
+export const refreshTitlesOfMember = async (
+  db: Db,
+  memberId: string,
+): Promise<void> =>
+  refreshDefaultTitles(
+    db,
+    (
+      await db
+        .select({ listId: giftListPeople.listId })
+        .from(giftListPeople)
+        .where(eq(giftListPeople.memberId, memberId))
+    ).map((row) => row.listId),
+  );
 
 /**
  * Deletes a list with its people and ideas, out of every party. Those who

@@ -92,27 +92,22 @@ test.afterAll(async () => {
   await state.voisin?.close();
 });
 
-test('an empty new list starts from an old one', async () => {
-  // A new Christmas list: the old one, a Christmas too, looks like it
-  // (ticket 119).
+test('a new list is taken from an old one', async () => {
+  // « Reprendre une liste » (ticket 204): the new list takes its people
+  // and the ideas nobody ticked.
   const { id } = await (
     await api().post('/api/lists', {
-      data: { icon: { emoji: '🎄', color: 'pine' }, title: '' },
+      data: {
+        icon: { emoji: '🎄', color: 'pine' },
+        title: '',
+        from: state.oldId,
+      },
     })
   ).json();
   state.newId = id;
   const page = await open(`/listes/${id}?nouvelle=1`);
-  // « Repartir d'une liste »: my lists that look like it, with the first
-  // names of their people and what each would bring.
-  const block = page.getByTestId('resume-from');
-  await expect(block.getByRole('heading')).toHaveText(
-    'Repartir d’une liste de cadeaux',
-  );
-  const old = block.getByTestId('resume-list').filter({ hasText: 'Noël 2025' });
-  await expect(old).toContainText(
-    'Léo et Zoé · 3 idées de cadeaux pas encore offertes',
-  );
-  await old.click();
+  // Never the block of before: « Repartir d'une liste » is gone.
+  await expect(page.getByTestId('resume-from')).toHaveCount(0);
 
   // The people, in their order, with the ideas nobody ticked.
   await expect(page.getByTestId('list-person')).toHaveCount(2);
@@ -127,8 +122,6 @@ test('an empty new list starts from an old one', async () => {
   await expect(page.locator('body')).not.toContainText('Circuit de billes');
   await expect(page.getByTestId('holder-off-list')).toHaveCount(0);
   await expect(page.getByTestId('idea-who')).toHaveCount(0);
-  // The block is gone: the list is no longer empty.
-  await expect(block).toHaveCount(0);
   // Where it comes from, and the mark on each idea taken.
   await expect(page.getByTestId('resumed-from')).toContainText(
     'Reprise de Noël 2025. Les idées de cadeaux marquées',
@@ -210,34 +203,13 @@ test('a past list is taken up again from its document', async () => {
   await page.close();
 });
 
-test('only a list with no idea starts from a list, and only from one I hold', async () => {
-  // The new list has ideas now: nothing is mixed into it (Q-032).
-  const full = await api().post(`/api/lists/${state.newId}/resume`, {
-    data: { from: state.oldId },
-  });
-  expect(full.status()).toBe(409);
-  expect((await full.json()).statusMessage).toBe('list_not_empty');
-  // Someone else cannot start from my list, by either way.
+test('only a list I hold can be taken up', async () => {
+  // Someone else cannot start from my list.
   if (!state.voisin) throw new Error('Voisin is not logged in');
-  const theirs = await (
-    await state.voisin.request.post('/api/lists', {
-      data: { icon: { emoji: '🎄', color: 'pine' } },
-    })
-  ).json();
-  const stolen = await state.voisin.request.post(
-    `/api/lists/${theirs.id}/resume`,
-    { data: { from: state.oldId } },
-  );
-  expect(stolen.status()).toBe(404);
   const created = await state.voisin.request.post('/api/lists', {
     data: { icon: { emoji: '🎄', color: 'pine' }, from: state.oldId },
   });
   expect(created.status()).toBe(404);
-  // And what they may start from says nothing of mine.
-  const offered = await (
-    await state.voisin.request.get(`/api/lists/${theirs.id}/resumable`)
-  ).text();
-  expect(offered).not.toContain('Noël 2025');
   // By its link, a visitor is told nothing of the marks.
   const mine = await (await api().get(`/api/lists/${state.newId}`)).json();
   const seen = await (

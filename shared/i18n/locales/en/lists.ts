@@ -45,6 +45,11 @@ export default {
     meTag: '(me)',
     drawTitle: 'Gift ideas for the Secret Santa',
     drawTitleOf: 'Gift ideas for the Secret Santa ({name})',
+    defaultName: {
+      two: '{a} and {b}',
+      three: '{a}, {b} and {c}',
+      more: '{a}, {b} and {count} others',
+    },
     age: { one: '{count} year old', other: '{count} years old' },
     size: 'size {size}',
     shoe: 'shoe size {size}',
@@ -64,6 +69,8 @@ export default {
     ideaFor: 'An idea for {name}…',
     ideaLabel: 'Idea for {name}',
     addSomeone: 'Add someone',
+    severalTitle: 'A list for several?',
+    severalHelp: 'The children, a couple: add them, each will have their part.',
     someoneElse: 'Someone else',
     allIn: 'All your people are already on the gift list.',
     doubtMeTitle: '{name}, is that you?',
@@ -256,9 +263,7 @@ export default {
     done: 'Gift list deleted',
   },
   single: {
-    pill: 'A gift list without people',
-    pillHelp:
-      'For a wedding or a housewarming, “A gift list without people”: the gift ideas, one under the other.',
+    pill: 'A gift list without people, for a wedding',
     onePerson: 'A person',
     sorted:
       'The gift list will then be sorted by person. The gift ideas already written will go to the first one.',
@@ -273,29 +278,9 @@ export default {
       one: '{count} person takes part',
       other: '{count} people take part',
     },
-    resume: 'Without people',
   },
   resume: {
-    noIdeas: 'no gift idea to take up',
-    title: 'Start from a gift list',
     untitled: 'Unnamed gift list',
-    names: {
-      me: 'Me',
-      one: '{a}',
-      two: '{a} and {b}',
-      three: '{a}, {b} and {c}',
-      more: {
-        one: '{a}, {b} and {count} other',
-        other: '{a}, {b} and {count} others',
-      },
-      twoMe: '{a} and me',
-      threeMe: '{a}, {b} and me',
-    },
-    ideas: {
-      one: '{count} gift idea not given yet',
-      other: '{count} gift ideas not given yet',
-    },
-    help: 'You take up the people and the gift ideas nobody ticked. The old gift list does not change.',
     again: 'Take this gift list up again',
     from: 'Taken up from {title}.',
     fromUntitled: 'Taken up from another gift list.',
@@ -525,10 +510,6 @@ export default {
         title: 'The name and the date',
         body: 'Tap a text to change it.',
       },
-      resume: {
-        title: 'Your gift ideas from before',
-        body: 'Take back those nobody gave.',
-      },
       add: {
         title: 'A gift list for several',
         body: 'Add your children or someone close: each has their part.',
@@ -540,8 +521,8 @@ export default {
         body: 'They come from the occasion. Tap a text to change it.',
       },
       add: {
-        title: 'For whom?',
-        body: 'One part per person: you, your children, someone close.',
+        title: 'A gift list for several',
+        body: 'Add your children or someone close: each has their part.',
       },
       share: {
         title: 'Nobody sees it yet',

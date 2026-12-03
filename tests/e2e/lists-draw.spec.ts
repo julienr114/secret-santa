@@ -60,51 +60,6 @@ const login = async (browser: Browser, firstName: string) => {
   );
   return context;
 };
-/**
- * A list of mine with « Moi » and someone else, each with their ideas.
- * @returns Its id.
- */
-const listWithMe = async (
-  api: APIRequestContext,
-  data: { title: string; eventDate: string },
-  other: string,
-  ideas: { mine: string[]; theirs: string[] },
-) => {
-  const { id } = await ok(
-    await api.post('/api/lists', {
-      data: { icon: { emoji: '🎄', color: 'pine' }, ...data },
-    }),
-  );
-  const { members } = await ok(await api.get('/api/family'));
-  const self = members.find((m: { isSelf: boolean }) => m.isSelf);
-  const me = await ok(
-    await api.post(`/api/lists/${id}/people`, { data: { memberId: self.id } }),
-  );
-  const them = await ok(
-    await api.post(`/api/lists/${id}/people`, {
-      data: {
-        newMember: {
-          firstName: other,
-          avatar: { emoji: '🚀', color: 'frost' },
-        },
-      },
-    }),
-  );
-  for (const [person, texts] of [
-    [me.id, ideas.mine],
-    [them.id, ideas.theirs],
-  ] as const) {
-    for (const text of texts) {
-      await ok(
-        await api.post(`/api/lists/${id}/ideas`, {
-          data: { listPersonId: person, text },
-        }),
-      );
-    }
-  }
-  return id as string;
-};
-
 test.beforeAll(async ({ playwright, baseURL, browser }) => {
   state.admin = await playwright.request.newContext({ baseURL });
   const admin = state.admin;
@@ -149,15 +104,8 @@ test.afterAll(async () => {
   );
 });
 
-test('a list made from my Secret Santa has me on it, first, and starts from last year’s', async () => {
+test('a list made from my Secret Santa has me on it, first', async () => {
   const api = as('Inès').request;
-  // Last year's list: Inès and Léo, an idea each.
-  await listWithMe(
-    api,
-    { title: 'Noël 2025', eventDate: '2025-12-25' },
-    'Léo',
-    { mine: ['Un bon couteau de cuisine'], theirs: ['Circuit de billes'] },
-  );
   // No list of this year where she figures: no question, a new list.
   const page = await open('Inès', `/p/${state.tokens['Inès']}/liste`);
   // Nothing is made by opening it (Q-106): the empty page, then the list.
@@ -180,28 +128,30 @@ test('a list made from my Secret Santa has me on it, first, and starts from last
   await expect(page.getByTestId('list-title')).toHaveValue(
     'Idées de cadeaux pour le Secret Santa',
   );
-  // « Repartir d'une liste », under her, before « Ajouter quelqu'un »:
-  // last year's list, where she figures (Q-032).
-  const block = page.getByTestId('resume-from');
-  const old = block.getByTestId('resume-list').filter({ hasText: 'Noël 2025' });
-  await expect(old).toContainText(
-    'Léo et moi · 2 idées de cadeaux pas encore offertes',
+  // Nothing to take up here: « Repartir d'une liste » is gone (ticket 221).
+  await expect(page.getByTestId('resume-from')).toHaveCount(0);
+  // The ideas the one who drew her will read: hers, and Léo's after her.
+  const doc = await ok(await api.get(`/api/lists/${state.inesList}`));
+  const leo = await ok(
+    await api.post(`/api/lists/${state.inesList}/people`, {
+      data: {
+        newMember: {
+          firstName: 'Léo',
+          avatar: { emoji: '🚀', color: 'frost' },
+        },
+      },
+    }),
   );
-  await old.click();
-  // She is there once, first; Léo comes after; her idea under her name.
-  await expect(people).toHaveCount(2);
-  await expect(people.nth(0)).toContainText('Inès');
-  await expect(people.nth(0).getByTestId('idea-text')).toHaveText([
-    'Un bon couteau de cuisine',
-  ]);
-  await expect(people.nth(1)).toContainText('Léo');
-  await expect(people.nth(1).getByTestId('idea-text')).toHaveText([
-    'Circuit de billes',
-  ]);
-  // A draft: the ideas taken up carry the mark, for her alone; it goes at
-  // the first publishing.
-  await expect(page.getByTestId('idea-carried')).toHaveCount(2);
-  await expect(block).toHaveCount(0);
+  for (const [person, text] of [
+    [doc.people[0].id, 'Un bon couteau de cuisine'],
+    [leo.id, 'Circuit de billes'],
+  ] as const) {
+    await ok(
+      await api.post(`/api/lists/${state.inesList}/ideas`, {
+        data: { listPersonId: person, text },
+      }),
+    );
+  }
   // Coming back from the Secret Santa gives the same list, no question.
   const again = await ok(await api.get(`/api/p/${state.tokens['Inès']}/list`));
   expect(again).toMatchObject({ list: state.inesList, reusable: [] });

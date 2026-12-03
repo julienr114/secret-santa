@@ -4,6 +4,7 @@ import {
   createList,
   deleteList,
   findHeldList,
+  refreshDefaultTitles,
   resumeList,
 } from '#server/database/lists';
 import { resumeInTheWay } from '#server/http/lists';
@@ -11,6 +12,7 @@ import { notFound } from '#server/http/errors';
 import { requireRoom } from '#server/http/caps';
 import { requireAccount } from '#server/http/auth';
 import { partyFor } from '#server/http/party';
+import { putMeFirst, selfFreeFor, selfOf } from '#server/database/drawLists';
 import { occasionDate } from '#server/database/listSharing';
 import { validatedBody } from '#server/http/validate';
 import { newListSchema } from '#server/utils/listSchemas';
@@ -34,6 +36,14 @@ export default defineEventHandler(async (event) => {
   if (body.from && !source) throw notFound();
   // Made for one of my events: its name, its date and its icon.
   const occasion = body.party ? await partyFor(db, user, body.party) : null;
+  // Made for me: I am on it already, first (ticket 221), unless I am on
+  // another list of the occasion or it starts from another list.
+  const me =
+    body.withMe && !source
+      ? occasion
+        ? await selfFreeFor(db, user.accountId, occasion.party)
+        : await selfOf(db, user.accountId)
+      : null;
   const id = await createList(
     db,
     user.accountId,
@@ -50,8 +60,12 @@ export default defineEventHandler(async (event) => {
           eventDate: await occasionDate(db, occasion.party),
           partyId: occasion.party.id,
         }
-      : body,
+      : { ...body, titleEdited: body.title !== '' },
   );
+  if (me) {
+    await putMeFirst(db, id, me);
+    await refreshDefaultTitles(db, [id]);
+  }
   if (source) {
     const list = await findHeldList(db, user.accountId, id);
     if (list && (await resumeInTheWay(db, list, source))) {

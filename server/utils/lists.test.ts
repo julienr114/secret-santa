@@ -2,11 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   canDeleteList,
   addPersonRefusal,
-  canResumeInto,
   mergeResumed,
   isSingleList,
   singleRefusal,
-  resumeSummary,
   resumedList,
   LIST_EMOJIS,
   ageOn,
@@ -18,6 +16,7 @@ import {
   listStatus,
   memberRemoval,
   noteOf,
+  defaultListName,
   drawListTitle,
   listIconOfParty,
   randomListIcon,
@@ -95,9 +94,11 @@ describe('lists', () => {
     ]);
     expect(shareMissing({ title: 'Noël', peopleCount: 0 })).toEqual(['people']);
     expect(shareMissing({ title: 'Noël', peopleCount: 2 })).toEqual([]);
-    expect(isWorthKeeping({ title: '', peopleCount: 0 })).toBe(false);
-    expect(isWorthKeeping({ title: '', peopleCount: 1 })).toBe(true);
-    expect(isWorthKeeping({ title: 'Noël', peopleCount: 0 })).toBe(true);
+    // Me alone, nothing written, no name by hand: nothing to keep.
+    expect(isWorthKeeping({ named: false, others: 0, ideas: 0 })).toBe(false);
+    expect(isWorthKeeping({ named: false, others: 1, ideas: 0 })).toBe(true);
+    expect(isWorthKeeping({ named: true, others: 0, ideas: 0 })).toBe(true);
+    expect(isWorthKeeping({ named: false, others: 0, ideas: 1 })).toBe(true);
   });
 
   it('has no word until one is written, and none once erased', () => {
@@ -342,33 +343,6 @@ describe('taking a list up again (lot 27)', () => {
     ).toBe(true);
   });
 
-  it('counts what it would bring', () => {
-    expect(resumeSummary(source.people)).toEqual({
-      people: 3,
-      ideas: 3,
-      single: false,
-    });
-    expect(resumeSummary([])).toEqual({ people: 0, ideas: 0, single: false });
-    // A list without people says so, instead of « 1 personne ».
-    expect(
-      resumeSummary([
-        {
-          memberId: 'nobody',
-          position: 0,
-          placeholder: true,
-          ideas: [{ text: 'Un robot', url: null, position: 0, planned: false }],
-        },
-      ]),
-    ).toEqual({ people: 1, ideas: 1, single: true });
-  });
-
-  it('starts a list from another while it has no idea (Q-032)', () => {
-    expect(canResumeInto({ ideas: 0, single: false })).toBe(true);
-    expect(canResumeInto({ ideas: 1, single: false })).toBe(false);
-    // A list without people keeps its shape.
-    expect(canResumeInto({ ideas: 0, single: true })).toBe(false);
-  });
-
   it('keeps those already there in place, and adds the others after', () => {
     const merged = mergeResumed(
       [{ id: 'p-camille', memberId: 'camille', accountId: 'acc-camille' }],
@@ -484,5 +458,33 @@ describe('drawListTitle', () => {
       'Idées de cadeaux pour le Secret Santa (Les adultes)',
     );
     expect(drawListTitle('en', null)).toBe('Gift ideas for the Secret Santa');
+  });
+});
+
+describe('defaultListName', () => {
+  it('names a list after its people, in their order', () => {
+    expect(defaultListName('fr', [])).toBe('');
+    expect(defaultListName('fr', ['Camille'])).toBe('Camille');
+    expect(defaultListName('fr', ['Camille', 'Léo'])).toBe('Camille et Léo');
+    expect(defaultListName('fr', ['Camille', 'Léo', 'Zoé'])).toBe(
+      'Camille, Léo et Zoé',
+    );
+    expect(defaultListName('fr', ['Camille', 'Léo', 'Zoé', 'Max'])).toBe(
+      'Camille, Léo et 2 autres',
+    );
+    expect(defaultListName('fr', ['Camille', 'Léo', 'Zoé', 'Max', 'Ana'])).toBe(
+      'Camille, Léo et 3 autres',
+    );
+  });
+
+  it('speaks the language of the holder', () => {
+    expect(defaultListName('en', ['Camille', 'Léo'])).toBe('Camille and Léo');
+    expect(defaultListName('en', ['A', 'B', 'C', 'D'])).toBe(
+      'A, B and 2 others',
+    );
+    expect(defaultListName('de', ['Camille', 'Léo'])).toBe('Camille und Léo');
+    expect(defaultListName('de', ['A', 'B', 'C', 'D'])).toBe(
+      'A, B und 2 andere',
+    );
   });
 });

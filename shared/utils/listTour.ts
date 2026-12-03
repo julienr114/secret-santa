@@ -6,7 +6,7 @@
 export type TourKind = 'secret' | 'create';
 
 /** What is in the light at a step. */
-export type TourStep = 'me' | 'line' | 'share' | 'name' | 'resume' | 'add';
+export type TourStep = 'me' | 'line' | 'share' | 'name' | 'add';
 
 /** What the address of a list just made says: `?visite=secret|creer`. */
 const KINDS: Record<string, TourKind> = { secret: 'secret', creer: 'create' };
@@ -21,22 +21,13 @@ export const tourKindOf = (asked: unknown, seen: boolean): TourKind | null =>
   !seen && typeof asked === 'string' ? (KINDS[asked] ?? null) : null;
 
 /**
- * The steps of a visit, in order. « Repartir d'une liste » is left out
- * when its block is not on the list (the count says « sur 5 »).
+ * The steps of a visit, in order.
  * @param kind - The visit.
- * @param resume - Whether « Repartir d'une liste » is there.
  * @returns The steps.
  */
-export const tourSteps = (kind: TourKind, resume: boolean): TourStep[] =>
+export const tourSteps = (kind: TourKind): TourStep[] =>
   kind === 'secret'
-    ? [
-        'me',
-        'line',
-        'share',
-        'name',
-        ...(resume ? ['resume' as const] : []),
-        'add',
-      ]
+    ? ['me', 'line', 'share', 'name', 'add']
     : ['name', 'add', 'share'];
 
 /**

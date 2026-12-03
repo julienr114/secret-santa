@@ -1,7 +1,11 @@
 import { eq } from 'drizzle-orm';
 import { useDb } from '#server/database/client';
 import { findAccountByEmail } from '#server/database/accounts';
-import { findReachableMember, setSelfAvatar } from '#server/database/lists';
+import {
+  findReachableMember,
+  refreshTitlesOfMember,
+  setSelfAvatar,
+} from '#server/database/lists';
 import { avatarOf } from '#server/utils/avatars';
 import { familyMembers } from '#server/database/schema';
 import { requireAccount } from '#server/http/auth';
@@ -69,6 +73,8 @@ export default defineEventHandler(async (event) => {
       ...(body.texts ? { texts: { ...row.texts, ...body.texts } } : {}),
     })
     .where(eq(familyMembers.id, row.id));
+  // The lists named after their people take the new name (ticket 221).
+  if (body.firstName !== undefined) await refreshTitlesOfMember(db, row.id);
   // The icon of « Moi » is the account's: changed here, it changes there.
   if (theirs === user.accountId && body.avatar) {
     await setSelfAvatar(db, user.accountId, body.avatar);

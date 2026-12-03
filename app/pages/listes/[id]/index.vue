@@ -10,7 +10,6 @@ import {
   LIST_ICON_GROUP_KEYS,
   LIST_ICON_GROUPS,
   LIST_TITLE_MAX,
-  canResumeInto,
   isWorthKeeping,
 } from '#server/utils/lists';
 import {
@@ -24,9 +23,7 @@ import {
   useUntickMutation,
   useUpdateListMutation,
 } from '~/composables/queries/useLists';
-import { useQueryClient } from '@tanstack/vue-query';
 import { keys } from '~/composables/queries/keys';
-import { api } from '~/composables/queries/useApi';
 import { LIST_EDITING } from '~/composables/useListEditing';
 import { LIST_SHADES } from '~/utils/listShades';
 import {
@@ -102,7 +99,6 @@ onMounted(async () => {
 // After the visit from « Créer », a note on the first line once the
 // first person is added (V3ListeVisiteIdee).
 const tour = useListTour();
-const queryClient = useQueryClient();
 onMounted(async () => {
   await query.suspense();
   const current = doc.value;
@@ -110,20 +106,8 @@ onMounted(async () => {
   if (!asked || !current || !list.value) return;
   const kind = tourKindOf(asked, current.tours.visit);
   if (!kind || !current.manages) return;
-  // « Repartir d'une liste » is a step only when it shows a list.
   const listId = list.value.id;
-  const resume =
-    resumable.value && list.value.status !== 'past'
-      ? (
-          await queryClient
-            .ensureQueryData({
-              queryKey: [...keys.list(listId), 'resumable'],
-              queryFn: () => api<unknown[]>(`/api/lists/${listId}/resumable`),
-            })
-            .catch(() => [])
-        ).length > 0
-      : false;
-  tour.start(kind, listId, resume);
+  tour.start(kind, listId);
 });
 onBeforeUnmount(() => tour.leave());
 /**
@@ -546,13 +530,6 @@ const sections = computed(() => {
   );
   return at === laid.others ? [...laid.rows, null] : laid.rows;
 });
-/** « Repartir d'une liste », while nothing is written (Q-032). */
-const resumable = computed(() =>
-  canResumeInto({
-    ideas: people.value.reduce((sum, person) => sum + person.ideas.length, 0),
-    single: doc.value?.single ?? false,
-  }),
-);
 const onRemovePerson = (person: PersonLine) =>
   removal.start(
     person.id,
@@ -642,8 +619,11 @@ onBeforeRouteLeave(async (to) => {
     !within &&
     current.list.status === 'draft' &&
     !isWorthKeeping({
-      title: title.value,
-      peopleCount: current.people.length,
+      named:
+        current.list.titleEdited ||
+        title.value.trim() !== current.list.title.trim(),
+      others: current.people.filter((p) => !p.member.isSelf).length,
+      ideas: current.people.reduce((sum, p) => sum + p.ideas.length, 0),
     })
   ) {
     remove.mutate(current.list.id);
@@ -840,11 +820,6 @@ onBeforeRouteLeave(async (to) => {
           {{ announced }}
         </p>
 
-        <!-- A list with no idea yet may start from another, people or
-             not (Q-032): under the people, before « Ajouter quelqu'un ». -->
-        <ListsTourStop v-if="resumable && list.status !== 'past'" step="resume">
-          <ListsResumeFrom :list-id="list.id" />
-        </ListsTourStop>
         <!-- A list without people keeps the block until it is shared:
              its shape no longer changes then (lot 27 bis). -->
         <ListsTourStop

@@ -42,6 +42,8 @@ const choosing = ref(false);
 /** Whether the pills of my people show. */
 const picking = computed(() => !props.single || choosing.value);
 /** The people on the list: none on a list without people. */
+/** Me alone on a list that has a part: the block offers « plusieurs ». */
+const alone = computed(() => !props.single && props.onList.length === 1);
 const there = computed(() => (props.single ? [] : props.onList));
 const onError = (error: unknown) => toast.failed(errorMessage(error));
 const claim = useClaimPersonMutation(() => props.listId);
@@ -130,8 +132,15 @@ const deletable = (member: ListDocument['family'][number]) =>
     data-testid="add-someone"
   >
     <h2 class="font-display text-[24px] leading-[1.2] font-bold">
-      {{ t('lists.doc.addSomeone') }}
+      {{ t(alone ? 'lists.doc.severalTitle' : 'lists.doc.addSomeone') }}
     </h2>
+    <p
+      v-if="alone"
+      class="-mt-1.5 text-sm leading-[1.45] text-toned"
+      data-testid="several-help"
+    >
+      {{ t('lists.doc.severalHelp') }}
+    </p>
     <div v-if="!picking" class="flex flex-wrap gap-2">
       <button
         type="button"
@@ -185,25 +194,25 @@ const deletable = (member: ListDocument['family'][number]) =>
         <UIcon name="i-lucide-plus" class="size-4" />
         {{ t('lists.doc.someoneElse') }}
       </button>
-      <button
-        v-if="!single && onList.length === 0"
-        type="button"
-        class="flex h-11 items-center rounded-full border border-dashed border-accented px-4 font-semibold text-primary-ink"
-        :disabled="makeSingle.isPending.value"
-        data-testid="single-pill"
-        @click="makeSingle.mutate(undefined, { onError })"
-      >
-        {{ t('lists.single.pill') }}
-      </button>
     </div>
     <div class="flex flex-col gap-1 text-sm leading-[1.45] text-toned">
       <p v-if="single" data-testid="single-sorted">
         {{ t('lists.single.sorted') }}
       </p>
-      <p v-else-if="onList.length === 0">{{ t('lists.single.pillHelp') }}</p>
       <p v-if="shown.length === 0 && there.length > 0">
         {{ t('lists.doc.allIn') }}
       </p>
+      <button
+        v-if="!single && onList.length <= 1"
+        type="button"
+        class="flex min-h-11 items-center gap-1 self-start text-left font-bold text-primary-ink"
+        :disabled="makeSingle.isPending.value"
+        data-testid="single-pill"
+        @click="makeSingle.mutate(undefined, { onError })"
+      >
+        {{ t('lists.single.pill') }}
+        <UIcon name="i-lucide-chevron-right" class="size-4 shrink-0" />
+      </button>
       <NuxtLink
         v-if="picking"
         to="/famille"

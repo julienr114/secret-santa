@@ -10,17 +10,9 @@ describe('listTour', () => {
     expect(tourKindOf('autre', false)).toBeNull();
   });
 
-  it('has six steps from a Secret Santa, five without « Repartir »', () => {
-    expect(tourSteps('secret', true)).toEqual([
-      'me',
-      'line',
-      'share',
-      'name',
-      'resume',
-      'add',
-    ]);
-    expect(tourSteps('secret', false)).toHaveLength(5);
-    expect(tourSteps('create', true)).toEqual(['name', 'add', 'share']);
+  it('has five steps from a Secret Santa and three from « Créer »', () => {
+    expect(tourSteps('secret')).toEqual(['me', 'line', 'share', 'name', 'add']);
+    expect(tourSteps('create')).toEqual(['name', 'add', 'share']);
   });
 
   it('keeps the note of the first line only after the visit from « Créer », to its end', () => {

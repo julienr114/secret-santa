@@ -408,6 +408,7 @@ const headOf = (list: GiftListRow) => ({
   id: list.id,
   icon: { emoji: list.iconEmoji, color: list.iconColor },
   title: list.title,
+  titleEdited: list.titleEdited,
   eventDate: list.eventDate,
   note: noteOf(list.note, list.noteEdited),
   status: listStatus(list, todayIso()),
@@ -903,6 +904,8 @@ export type ListCard = {
   eventDate: string | null;
   status: ListStatus;
   createdAt: string;
+  /** Whether it is worth keeping: a draft left alone goes (ticket 221). */
+  worth: boolean;
   /** Null when I hold it; otherwise who does, and the link to open. */
   holder: { name: string; avatar: Avatar; token: string } | null;
   people: { firstName: string; avatar: Avatar }[];
@@ -973,6 +976,11 @@ export const listCards = async (
       eventDate: list.eventDate,
       status: listStatus(list, today),
       createdAt: list.createdAt,
+      worth: isWorthKeeping({
+        named: list.titleEdited,
+        others: onList.filter((p) => !p.member.isSelf).length,
+        ideas: onList.reduce((sum, p) => sum + p.ideas.length, 0),
+      }),
       holder:
         holds || !holder
           ? null

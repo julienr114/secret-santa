@@ -174,17 +174,19 @@ export const shareMissing = (list: {
 ];
 
 /**
- * Whether a document left alone is worth keeping: a list without a name
- * and without anyone on it is not.
- * @param list - Its name and how many people are on it.
- * @param list.title - The name of the event.
- * @param list.peopleCount - How many people are on it.
+ * Whether a document left alone is worth keeping: a list with only me on it
+ * (a new one starts so, ticket 221), no idea and a name nobody wrote is not.
+ * @param list - What was written on it.
+ * @param list.named - Whether its name was written by hand.
+ * @param list.others - How many people are on it besides me.
+ * @param list.ideas - How many ideas are on it.
  * @returns True when it is kept.
  */
 export const isWorthKeeping = (list: {
-  title: string;
-  peopleCount: number;
-}): boolean => shareMissing(list).length < 2;
+  named: boolean;
+  others: number;
+  ideas: number;
+}): boolean => list.named || list.others > 0 || list.ideas > 0;
 
 /**
  * The word for the family, in option (V3ListeNouvelle, ticket 147): the
@@ -480,45 +482,6 @@ export const resumedList = (source: {
     })),
 });
 
-/**
- * What taking a list up again would bring, for its line: « 4 personnes ·
- * 6 idées pas encore offertes » ; a list without people says so instead
- * of « 1 personne ».
- * @param people - The people of the old list, with their ideas.
- * @returns How many people, how many ideas nobody ticked, and whether
- *   it is a list without people.
- */
-export const resumeSummary = (
-  people: readonly ResumablePerson[],
-): { people: number; ideas: number; single: boolean } => ({
-  people: people.length,
-  single: isSingleList(
-    people.map((person) => ({
-      member: { placeholder: person.placeholder === true },
-    })),
-  ),
-  // A title is not an idea (ticket 152).
-  ideas: people.reduce(
-    (sum, person) =>
-      sum + carriedIdeas(person.ideas).filter((idea) => !idea.title).length,
-    0,
-  ),
-});
-
-/**
- * Whether a list can be started from another: while it has no idea, even
- * with people on it (Q-032, ticket 136), so that nothing written is ever
- * mixed with what comes. A list without people keeps its shape.
- * @param list - The new list.
- * @param list.ideas - How many ideas are on it.
- * @param list.single - Whether it is a list without people.
- * @returns True while nothing is written on it.
- */
-export const canResumeInto = (list: {
-  ideas: number;
-  single: boolean;
-}): boolean => list.ideas === 0 && !list.single;
-
 /** A person already on the list taken up into, as the merge reads them. */
 export type PersonThere = {
   /** Their place on the list. */
@@ -685,3 +648,29 @@ export const drawListTitle = (locale: Locale, santa: string | null): string =>
   santa
     ? translate(locale, 'lists.doc.drawTitleOf', { name: santa })
     : translate(locale, 'lists.doc.drawTitle');
+
+/**
+ * The name a list takes from its people (ticket 221): « Camille », « Camille
+ * et Léo », « Camille, Léo et Zoé », then « Camille, Léo et 2 autres ». In
+ * the order of the list, first names only, never « moi ».
+ * @param locale - The language of the holder.
+ * @param names - The first names of the people, in order.
+ * @returns The name, or an empty text for a list without people.
+ */
+export const defaultListName = (
+  locale: Locale,
+  names: readonly string[],
+): string => {
+  const [a = '', b = '', c = ''] = names;
+  if (names.length <= 1) return a;
+  if (names.length === 2)
+    return translate(locale, 'lists.doc.defaultName.two', { a, b });
+  if (names.length === 3) {
+    return translate(locale, 'lists.doc.defaultName.three', { a, b, c });
+  }
+  return translate(locale, 'lists.doc.defaultName.more', {
+    a,
+    b,
+    count: names.length - 2,
+  });
+};

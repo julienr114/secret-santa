@@ -1,4 +1,8 @@
-import { makeListSingle, peopleOfLists } from '#server/database/lists';
+import {
+  makeListSingle,
+  peopleOfLists,
+  updateList,
+} from '#server/database/lists';
 import { requireHeldList } from '#server/http/lists';
 import { singleRefusal } from '#server/utils/lists';
 
@@ -14,5 +18,7 @@ export default defineEventHandler(async (event) => {
   // Already one: a second tap.
   if (people[0]?.member.placeholder) return { ok: true };
   await makeListSingle(db, list, people[0]?.id ?? null);
+  // Without people it is no one's name: the one it took from them goes (ticket 221).
+  if (!list.titleEdited) await updateList(db, list.id, { title: '' });
   return { ok: true };
 });

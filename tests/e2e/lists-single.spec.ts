@@ -64,8 +64,8 @@ test.afterAll(async () => {
 test('a pill of the empty document makes a list without people', async () => {
   const page = await open('camille', `/listes/${state.listId}`);
   const block = page.getByTestId('add-someone');
-  await expect(block).toContainText(
-    'Pour un mariage ou une crémaillère, « Une liste de cadeaux sans personne » : les idées de cadeaux, l’une sous l’autre.',
+  await expect(block.getByTestId('single-pill')).toHaveText(
+    'Une liste de cadeaux sans personne, pour un mariage',
   );
   await block.getByTestId('single-pill').click();
 
@@ -225,23 +225,18 @@ test('the first person added takes the ideas already written', async () => {
 test('taken up again, a list without people stays one', async () => {
   const fresh = await (
     await api().post('/api/lists', {
-      // A wedding too: « Repartir d'une liste » offers only the lists
-      // that look like it (ticket 119).
-      data: { icon: { emoji: '💍', color: 'pine' }, title: '' },
+      data: {
+        icon: { emoji: '💍', color: 'pine' },
+        title: '',
+        from: state.listId,
+      },
     })
   ).json();
   const page = await open('camille', `/listes/${fresh.id}`);
-  const from = page
-    .getByTestId('resume-list')
-    .filter({ hasText: 'Le mariage de Camille et Hugo' });
-  // One idea is ticked by Mamie: the other is to take.
-  await expect(from).toContainText(
-    'Sans personne · 1 idée de cadeau pas encore offerte',
-  );
-  await from.click();
   const part = page.getByTestId('list-person');
   await expect(part).toHaveCount(1);
   await expect(part.getByRole('heading')).toHaveCount(0);
+  // One idea is ticked by Mamie: the other is taken.
   await expect(part.getByTestId('idea-text')).toHaveText([
     'Le robot pâtissier',
   ]);

@@ -4,6 +4,7 @@ import {
   findMember,
   givePartTo,
   peopleOfLists,
+  refreshDefaultTitles,
 } from '#server/database/lists';
 import { countFamily, countPeople } from '#server/database/caps';
 import { listsInTheWayOf } from '#server/database/listSharing';
@@ -73,6 +74,7 @@ export default defineEventHandler(async (event) => {
   const hidden = isSingleList(people) ? people[0] : undefined;
   if (hidden) {
     await givePartTo(db, hidden.id, memberId);
+    await refreshDefaultTitles(db, [list.id]);
     await tellPersonAdded(
       db,
       { listId: list.id, listPersonId: hidden.id, by: user.accountId },
@@ -83,6 +85,8 @@ export default defineEventHandler(async (event) => {
   }
   try {
     const id = await addPersonToList(db, list, memberId);
+    // Its name follows its people (ticket 221).
+    await refreshDefaultTitles(db, [list.id]);
     // Those who follow the whole list are told (ticket 122).
     await tellPersonAdded(
       db,

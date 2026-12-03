@@ -18,7 +18,10 @@ import { partyEmoji } from '#shared/utils/categories';
  * @param accountId - My account.
  * @returns Its id, or null before I have a first name.
  */
-const selfOf = async (db: Db, accountId: string): Promise<string | null> => {
+export const selfOf = async (
+  db: Db,
+  accountId: string,
+): Promise<string | null> => {
   await ensureSelf(db, accountId);
   const [self] = await db
     .select({ id: familyMembers.id })
@@ -31,6 +34,58 @@ const selfOf = async (db: Db, accountId: string): Promise<string | null> => {
     )
     .limit(1);
   return self?.id ?? null;
+};
+
+/**
+ * My place to take on a new list of an event: my « Moi », unless I am
+ * already on another list of the occasion this year (« Une seule liste
+ * par personne et par occasion »).
+ * @param db - The database.
+ * @param accountId - My account.
+ * @param party - The event the list is made for.
+ * @returns My « Moi », or null when it is in the way (or before I have a
+ * first name).
+ */
+export const selfFreeFor = async (
+  db: Db,
+  accountId: string,
+  party: PartyRow,
+): Promise<string | null> => {
+  const self = await selfOf(db, accountId);
+  if (!self) return null;
+  const [mine] = await db
+    .select({ accountId: familyMembers.accountId })
+    .from(familyMembers)
+    .where(eq(familyMembers.id, self))
+    .limit(1);
+  const inTheWay = await listsInTheWayOf(
+    db,
+    {
+      id: '',
+      partyId: party.id,
+      eventDate: await occasionDate(db, party),
+      createdAt: nowIso(),
+    },
+    { person: { memberId: self, accountId: mine?.accountId ?? accountId } },
+  );
+  return inTheWay.length > 0 ? null : self;
+};
+
+/**
+ * Puts me first on a list just made.
+ * @param db - The database.
+ * @param listId - The list.
+ * @param memberId - My « Moi ».
+ * @returns My place on it.
+ */
+export const putMeFirst = async (
+  db: Db,
+  listId: string,
+  memberId: string,
+): Promise<string> => {
+  const id = newId();
+  await db.insert(giftListPeople).values({ id, listId, memberId, position: 0 });
+  return id;
 };
 
 /**
@@ -55,33 +110,16 @@ export const newListForDraw = async (
   title: string,
 ): Promise<{ id: string; selfPersonId: string | null } | null> => {
   const self = await selfOf(db, accountId);
-  const eventDate = await occasionDate(db, party);
-  if (self) {
-    const [mine] = await db
-      .select({ accountId: familyMembers.accountId })
-      .from(familyMembers)
-      .where(eq(familyMembers.id, self))
-      .limit(1);
-    const inTheWay = await listsInTheWayOf(
-      db,
-      { id: '', partyId: party.id, eventDate, createdAt: nowIso() },
-      { person: { memberId: self, accountId: mine?.accountId ?? accountId } },
-    );
-    if (inTheWay.length > 0) return null;
-  }
+  if (self && !(await selfFreeFor(db, accountId, party))) return null;
   const id = await createList(db, accountId, {
     icon: listIconOfParty(
       { emoji: partyEmoji(party), color: party.iconColor },
       (n) => crypto.getRandomValues(new Uint32Array(1))[0]! % n,
     ),
     title,
-    eventDate,
+    eventDate: await occasionDate(db, party),
     partyId: party.id,
   });
   if (!self) return { id, selfPersonId: null };
-  const selfPersonId = newId();
-  await db
-    .insert(giftListPeople)
-    .values({ id: selfPersonId, listId: id, memberId: self, position: 0 });
-  return { id, selfPersonId };
+  return { id, selfPersonId: await putMeFirst(db, id, self) };
 };

@@ -77,12 +77,11 @@ export const useListTour = () => {
      * Opens a visit on a list just made.
      * @param kind - The visit.
      * @param listId - The list.
-     * @param resume - Whether « Repartir d'une liste » is there.
      */
-    start: (kind: TourKind, listId: string, resume: boolean) => {
+    start: (kind: TourKind, listId: string) => {
       state.value = {
         kind,
-        steps: tourSteps(kind, resume),
+        steps: tourSteps(kind),
         at: 0,
         listId,
         firstLineOf: null,

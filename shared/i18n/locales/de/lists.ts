@@ -46,6 +46,11 @@ export default {
     meTag: '(ich)',
     drawTitle: 'Geschenkideen fürs Secret Santa',
     drawTitleOf: 'Geschenkideen fürs Secret Santa ({name})',
+    defaultName: {
+      two: '{a} und {b}',
+      three: '{a}, {b} und {c}',
+      more: '{a}, {b} und {count} andere',
+    },
     age: { one: '{count} Jahr', other: '{count} Jahre' },
     size: 'Größe {size}',
     shoe: 'Schuhgröße {size}',
@@ -65,6 +70,9 @@ export default {
     ideaFor: 'Eine Idee für {name}…',
     ideaLabel: 'Idee für {name}',
     addSomeone: 'Jemanden hinzufügen',
+    severalTitle: 'Eine Liste für mehrere?',
+    severalHelp:
+      'Die Kinder, ein Paar: Füge sie hinzu, jede Person bekommt ihren Teil.',
     someoneElse: 'Jemand anderes',
     allIn: 'Alle deine Leute stehen schon auf der Wunschliste.',
     doubtMeTitle: '{name}, bist du das?',
@@ -259,9 +267,7 @@ export default {
     done: 'Wunschliste gelöscht',
   },
   single: {
-    pill: 'Eine Wunschliste ohne Personen',
-    pillHelp:
-      'Für eine Hochzeit oder eine Einweihungsfeier, „Eine Wunschliste ohne Personen“: die Geschenkideen, eine unter der anderen.',
+    pill: 'Eine Wunschliste ohne Personen, für eine Hochzeit',
     onePerson: 'Eine Person',
     sorted:
       'Die Wunschliste wird dann nach Personen geordnet. Die schon geschriebenen Geschenkideen gehen an die erste.',
@@ -276,29 +282,9 @@ export default {
       one: '{count} Person macht mit',
       other: '{count} Personen machen mit',
     },
-    resume: 'Ohne Personen',
   },
   resume: {
-    noIdeas: 'keine Geschenkidee zu übernehmen',
-    title: 'Von einer Wunschliste ausgehen',
     untitled: 'Wunschliste ohne Namen',
-    names: {
-      me: 'Ich',
-      one: '{a}',
-      two: '{a} und {b}',
-      three: '{a}, {b} und {c}',
-      more: {
-        one: '{a}, {b} und {count} weitere Person',
-        other: '{a}, {b} und {count} weitere',
-      },
-      twoMe: '{a} und ich',
-      threeMe: '{a}, {b} und ich',
-    },
-    ideas: {
-      one: '{count} noch nicht verschenkte Geschenkidee',
-      other: '{count} noch nicht verschenkte Geschenkideen',
-    },
-    help: 'Du übernimmst die Personen und die Geschenkideen, die niemand abgehakt hat. Die alte Wunschliste ändert sich nicht.',
     again: 'Diese Wunschliste wieder aufnehmen',
     from: 'Übernommen von {title}.',
     fromUntitled: 'Übernommen von einer anderen Wunschliste.',
@@ -536,10 +522,6 @@ export default {
         title: 'Name und Datum',
         body: 'Tipp einen Text an, um ihn zu ändern.',
       },
-      resume: {
-        title: 'Deine Geschenkideen von vorher',
-        body: 'Übernimm die, die niemand geschenkt hat.',
-      },
       add: {
         title: 'Eine Wunschliste für mehrere',
         body: 'Füge deine Kinder oder jemand Nahestehendes hinzu: Jede Person hat ihren Teil.',
@@ -551,8 +533,8 @@ export default {
         body: 'Sie kommen vom Anlass. Tipp einen Text an, um ihn zu ändern.',
       },
       add: {
-        title: 'Für wen?',
-        body: 'Ein Teil pro Person: du, deine Kinder, jemand Nahestehendes.',
+        title: 'Eine Wunschliste für mehrere',
+        body: 'Füge deine Kinder oder jemand Nahestehendes hinzu: Jede Person hat ihren Teil.',
       },
       share: {
         title: 'Noch sieht sie niemand',

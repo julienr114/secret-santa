@@ -50,6 +50,11 @@ export default {
     meTag: '(moi)',
     drawTitle: 'Idées de cadeaux pour le Secret Santa',
     drawTitleOf: 'Idées de cadeaux pour le Secret Santa ({name})',
+    defaultName: {
+      two: '{a} et {b}',
+      three: '{a}, {b} et {c}',
+      more: '{a}, {b} et {count} autres',
+    },
     age: { one: '{count} an', other: '{count} ans' },
     size: 'taille {size}',
     shoe: 'pointure {size}',
@@ -69,6 +74,8 @@ export default {
     ideaFor: 'Une idée pour {name}…',
     ideaLabel: 'Idée pour {name}',
     addSomeone: 'Ajouter quelqu’un',
+    severalTitle: 'Une liste pour plusieurs ?',
+    severalHelp: 'Les enfants, un couple : ajoute-les, chacun aura sa partie.',
     someoneElse: 'Quelqu’un d’autre',
     allIn: 'Tous tes proches sont déjà sur la liste de cadeaux.',
     doubtMeTitle: '{name}, c’est toi ?',
@@ -264,9 +271,7 @@ export default {
     done: 'Liste de cadeaux supprimée',
   },
   single: {
-    pill: 'Une liste de cadeaux sans personne',
-    pillHelp:
-      'Pour un mariage ou une crémaillère, « Une liste de cadeaux sans personne » : les idées de cadeaux, l’une sous l’autre.',
+    pill: 'Une liste de cadeaux sans personne, pour un mariage',
     onePerson: 'Une personne',
     sorted:
       'La liste de cadeaux sera alors rangée par personne. Les idées de cadeaux déjà écrites iront à la première.',
@@ -281,29 +286,9 @@ export default {
       one: '{count} personne participe',
       other: '{count} personnes participent',
     },
-    resume: 'Sans personne',
   },
   resume: {
-    noIdeas: 'aucune idée de cadeau à reprendre',
-    title: 'Repartir d’une liste de cadeaux',
     untitled: 'Liste de cadeaux sans nom',
-    names: {
-      me: 'Moi',
-      one: '{a}',
-      two: '{a} et {b}',
-      three: '{a}, {b} et {c}',
-      more: {
-        one: '{a}, {b} et {count} autre',
-        other: '{a}, {b} et {count} autres',
-      },
-      twoMe: '{a} et moi',
-      threeMe: '{a}, {b} et moi',
-    },
-    ideas: {
-      one: '{count} idée de cadeau pas encore offerte',
-      other: '{count} idées de cadeaux pas encore offertes',
-    },
-    help: 'Tu reprends les personnes et les idées de cadeaux qui n’ont pas été cochées. L’ancienne liste de cadeaux ne change pas.',
     again: 'Reprendre cette liste de cadeaux',
     from: 'Reprise de {title}.',
     fromUntitled: 'Reprise d’une autre liste de cadeaux.',
@@ -537,10 +522,6 @@ export default {
         title: 'Le nom et la date',
         body: 'Touche un texte pour le changer.',
       },
-      resume: {
-        title: 'Tes idées de cadeaux d’avant',
-        body: 'Reprends celles qui n’ont pas été offertes.',
-      },
       add: {
         title: 'Une liste de cadeaux pour plusieurs',
         body: 'Ajoute tes enfants ou un proche : chacun a sa partie.',
@@ -552,8 +533,8 @@ export default {
         body: 'Ils viennent de l’occasion. Touche un texte pour le changer.',
       },
       add: {
-        title: 'Pour qui ?',
-        body: 'Une partie par personne : toi, tes enfants, un proche.',
+        title: 'Une liste de cadeaux pour plusieurs',
+        body: 'Ajoute tes enfants ou un proche : chacun a sa partie.',
       },
       share: {
         title: 'Personne ne la voit encore',

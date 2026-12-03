@@ -41,8 +41,7 @@ const walk = async (page: Page, titles: string[]) => {
       .getByTestId(at + 1 === titles.length ? 'tour-understood' : 'tour-next')
       .click();
   }
-  await expect(note(page)).toHaveCount(0);
-  await expect(page.getByTestId('tour-veil')).toHaveCount(0);
+  await expect(page.getByTestId('tour-count')).toHaveCount(0);
 };
 
 test.beforeAll(async ({ playwright, baseURL }) => {
@@ -102,6 +101,8 @@ test('from a Secret Santa: five steps, once, and no note of the first line', asy
     'Le nom et la date',
     'Une liste de cadeaux pour plusieurs',
   ]);
+  await expect(note(page)).toHaveCount(0);
+  await expect(page.getByTestId('tour-veil')).toHaveCount(0);
   // « Touche un texte pour le modifier. » is gone.
   await expect(page.locator('body')).not.toContainText(
     'Touche un texte pour le modifier.',
@@ -116,10 +117,6 @@ test('from a Secret Santa: five steps, once, and no note of the first line', asy
   await again.goto('/listes/nouvelle');
   await expect(again).toHaveURL(/\/listes\/[^/?]+/);
   await hydrated(again);
-  await again
-    .getByTestId('add-someone')
-    .getByRole('button', { name: 'Camille' })
-    .click();
   await expect(again.getByTestId('list-person')).toHaveCount(1);
   await expect(note(again)).toHaveCount(0);
   await expect(again.getByTestId('tour-first-line')).toHaveCount(0);
@@ -137,14 +134,10 @@ test('from « Créer »: three steps, then the note of the first line, once', as
   await hydrated(page);
   await walk(page, [
     'Le nom et la date',
-    'Pour qui ?',
+    'Une liste de cadeaux pour plusieurs',
     'Personne ne la voit encore',
   ]);
-  // The first person added: a note alone on their first line.
-  await page
-    .getByTestId('add-someone')
-    .getByRole('button', { name: 'Camille' })
-    .click();
+  // She is on it from the start (ticket 221): a note alone on her first line.
   const first = page.getByTestId('tour-first-line');
   await expect(first).toContainText('Une idée de cadeau par ligne');
   await expect(first).toContainText('Ajoute un lien si tu as trouvé l’objet.');
@@ -156,10 +149,6 @@ test('from « Créer »: three steps, then the note of the first line, once', as
   await expect(page).toHaveURL(/\/listes\/[^/?]+/);
   await hydrated(page);
   await expect(note(page)).toHaveCount(0);
-  await page
-    .getByTestId('add-someone')
-    .getByRole('button', { name: 'Camille' })
-    .click();
   await expect(page.getByTestId('list-person')).toHaveCount(1);
   await expect(page.getByTestId('tour-first-line')).toHaveCount(0);
   await context.close();
@@ -175,10 +164,6 @@ test('« Passer », or Échap, stops the visit for good', async ({ browser }) =>
   await page.keyboard.press('Escape');
   await expect(note(page)).toHaveCount(0);
   // Nothing more: neither the note of the first line nor another visit.
-  await page
-    .getByTestId('add-someone')
-    .getByRole('button', { name: 'Camille' })
-    .click();
   await expect(page.getByTestId('list-person')).toHaveCount(1);
   await expect(page.getByTestId('tour-first-line')).toHaveCount(0);
   await page.goto('/listes/nouvelle');

@@ -63,8 +63,8 @@ describe('occasionLabel', () => {
       key: 'home.label.birth',
     });
     expect(occasionLabel('housewarming')).toEqual({
-      emoji: '🎉',
-      key: 'home.label.other',
+      emoji: '🏡',
+      key: 'home.label.housewarming',
     });
     expect(occasionLabel('other')).toEqual({
       emoji: '🎉',

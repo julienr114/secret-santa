@@ -32,6 +32,7 @@ export const occasionLabel = (category: PartyCategory): OccasionLabel => {
     birthday: '🎂',
     wedding: '💍',
     birth: '🍼',
+    housewarming: '🏡',
   } as const;
   return category in known
     ? {

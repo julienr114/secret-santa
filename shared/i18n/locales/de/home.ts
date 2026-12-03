@@ -45,6 +45,7 @@ export default {
     birthday: 'Geburtstag',
     wedding: 'Hochzeit',
     birth: 'Geburt',
+    housewarming: 'Einweihung',
     other: 'Anlass',
   },
   /** Ticket 213: the verb at the head of my gift list. */

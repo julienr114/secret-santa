@@ -580,8 +580,6 @@ export default {
     remove: 'Supprimer la ligne',
   },
   visitor: {
-    wholeList: 'Toute la liste de cadeaux',
-    filterLabel: 'Ce que tu vois de la liste de cadeaux',
     ideaForMe: 'Une idée pour toi…',
     anotherForMe: 'Une autre idée pour toi…',
     holder: 'La liste de cadeaux de {name}',
@@ -597,7 +595,6 @@ export default {
     },
     youHold: 'Tu tiens cette liste de cadeaux : tu vois qui offre quoi.',
     // Ticket 215: the part of the one I drew, opened by the right of the draw.
-    drawnPart: 'Tu vois la partie de {name}, à qui tu offres un cadeau.',
     // Ticket 177 (V3ListeSuivre): the bell of the title and its panel.
     follow: {
       bell: 'Suivre cette liste de cadeaux',
@@ -719,6 +716,7 @@ export default {
   },
   mode: {
     title: 'Mode anonyme',
+    fixed: 'Mode anonyme · toujours actif',
     why: 'Pourquoi ?',
     off: 'Désactivé : quand tu coches un cadeau, ceux qui tiennent la liste de cadeaux voient ton prénom. Les autres voient seulement que c’est pris.',
     on: 'Activé : quand tu coches un cadeau, personne ne voit ton prénom, pas même ceux qui tiennent la liste de cadeaux. Ils voient « Anonyme ».',
@@ -753,14 +751,33 @@ export default {
     body: 'Touche « Tu l’offres » pour proposer de l’offrir à plusieurs, ou passer en anonyme.',
     bodyAnonymous: 'Touche « Tu l’offres en anonyme » pour changer d’avis.',
   },
-  // The paragraph of a person's tastes (Correction 30): each text set as
-  // it was written, after a fixed opening; never agreed.
-  tastes: {
-    lately: 'En ce moment, {text}.',
-    wouldHelp: 'Il lui faudrait {text}.',
-    avoid: 'À éviter : {text}.',
-    prefers: 'Côté cadeaux, {name} préfère {choices}.',
-    more: 'Voir plus',
-    less: 'Voir moins',
+  // The tastes on the thread of a person, and the list opened from a draw
+  // (ticket 218).
+  thread: {
+    theirs: 'Ses goûts',
+    mine: 'Mes goûts',
+    mineSurprise: {
+      first: 'J’aime la surprise',
+      second: 'Je préfère savoir ce qu’on m’offre',
+    },
+    ideasTheirs: 'Ses idées de cadeaux',
+    ideasMine: 'Mes idées de cadeaux',
+    ideas: 'Idées de cadeaux',
+    remind: 'Coche ce que tu offres. Personne ne saura que c’est toi.',
+    noIdea: 'Pas encore d’idée de cadeau précise.',
+    askTitle: 'Lui demander des idées',
+    askText: 'Sans dire que c’est toi',
+    seeAll: 'Voir toute la liste {title}',
+    seeAllText: 'Les idées de {name} viennent de cette liste.',
+    addTastes: 'Ajouter des goûts',
+    addTastesText: 'Pour aider à choisir',
+    editTastes: 'Modifier ses goûts',
+    editMine: 'Modifier mes goûts',
+    mineTitle: 'Ce qui me ferait plaisir',
+    mineSub: 'Qui te tire le verra. Personne d’autre.',
+    sayTitle: 'Dire ce que j’aime',
+    sayText: 'Trois questions, une minute',
+    ideaPlaceholder: 'Une idée de cadeau…',
+    ideaHelp: 'Un lien, une taille, une couleur : tout aide',
   },
 };

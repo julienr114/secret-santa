@@ -723,6 +723,8 @@ export const findMyListFor = async (
     .selectDistinct({
       id: giftLists.id,
       title: giftLists.title,
+      iconEmoji: giftLists.iconEmoji,
+      iconColor: giftLists.iconColor,
       sharedAt: giftLists.sharedAt,
       partyId: giftLists.partyId,
       eventDate: giftLists.eventDate,
@@ -755,7 +757,13 @@ export const findMyListFor = async (
   );
   const list = figures.find((row) => row !== null);
   return list
-    ? { id: list.id, title: list.title, sharedAt: list.sharedAt }
+    ? {
+        id: list.id,
+        title: list.title,
+        sharedAt: list.sharedAt,
+        iconEmoji: list.iconEmoji,
+        iconColor: list.iconColor,
+      }
     : null;
 };
 

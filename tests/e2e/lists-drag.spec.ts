@@ -132,10 +132,11 @@ test('on a phone, a long press lifts a line and drops it elsewhere', async ({
   // An idea, to another person: it changes hands. Both are brought away
   // from the edges of the screen first, where the page scrolls by itself
   // under a line lifted (people are further apart since Correction 29).
+  // (the title of the ideas, ticket 218, makes them a little further apart)
   await ideasOf(page, 'Léo')
     .nth(2)
     .evaluate((el) =>
-      window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - 250),
+      window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - 130),
     );
   const puzzle = await centre(ideasOf(page, 'Léo').nth(2));
   const poupee = await centre(ideasOf(page, 'Zoé').nth(0));
@@ -144,6 +145,10 @@ test('on a phone, a long press lifts a line and drops it elsewhere', async ({
   await expect(ideasOf(page, 'Léo')).toHaveText(['Circuit', 'Vélo']);
 
   // A person, by their header: folded into one line, with their ideas.
+  // The tastes on the thread (ticket 218) put the people further apart: a
+  // taller screen keeps both headers away from the edges.
+  await page.setViewportSize({ width: 390, height: 1500 });
+  await page.evaluate(() => window.scrollTo(0, 0));
   const zoe = await centre(page.getByRole('heading', { name: 'Zoé' }));
   const leo = await centre(page.getByRole('heading', { name: 'Léo' }));
   await touch.drag(zoe, { x: leo.x, y: leo.y - 30 });
@@ -318,7 +323,7 @@ test('a gift not on the list moves among the ideas of its person, never to anoth
 
   // Towards Zoé: it stays at Léo's, at the end of his part.
   await pull.evaluate((el) =>
-    window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - 250),
+    window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - 120),
   );
   const again = await centre(pull);
   const poupee = await centre(ideasOf(page, 'Zoé').nth(0));

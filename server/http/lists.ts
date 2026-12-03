@@ -774,6 +774,11 @@ export type VisitorDocument = {
    * tirage »): then `people` holds them alone. It never says who.
    */
   viaDraw: boolean;
+  /**
+   * The budget of the Secret Santa the link of a result belongs to
+   * (ticket 218: « Budget : 30 € » under the one I give to), or null.
+   */
+  budget: string | null;
 };
 
 /**
@@ -810,6 +815,7 @@ export const roleOnList = async (
  * @param only - The accounts whose part they read (the draw's right,
  * ticket 215): the others are left out of the document altogether, never
  * hidden by the page. Null: the whole list.
+ * @param budget - The budget of the Secret Santa the link carries, if any.
  * @returns What the page shows.
  */
 export const visitorDocument = async (
@@ -817,6 +823,7 @@ export const visitorDocument = async (
   list: GiftListRow,
   accountId: string | null,
   only: readonly string[] | null = null,
+  budget: string | null = null,
 ): Promise<VisitorDocument> => {
   const read = await roleOnList(db, list, accountId);
   const { role, holders } = read;
@@ -864,6 +871,7 @@ export const visitorDocument = async (
     // A reader by the draw is sent nowhere else.
     past: only === null ? await pastBandOf(db, list, accountId) : null,
     viaDraw: only !== null,
+    budget,
   };
 };
 

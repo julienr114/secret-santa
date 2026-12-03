@@ -55,6 +55,8 @@ export type PersonalState = {
   myList: 'draft' | 'members' | 'link' | null;
   /** How many ideas it holds, or null without a list (ticket 212). */
   myListIdeas: number | null;
+  /** The icon of my list, which « Ce qui me ferait plaisir » takes. */
+  myListIcon: { emoji: string; color: string } | null;
   journalAlerts: number;
   /** Drawn by the app, or already elsewhere (README 22.12). */
   drawMode: 'app' | 'elsewhere';

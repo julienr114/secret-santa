@@ -568,8 +568,6 @@ export default {
     remove: 'Delete the line',
   },
   visitor: {
-    wholeList: 'The whole gift list',
-    filterLabel: 'What you see of the gift list',
     ideaForMe: 'An idea for you…',
     anotherForMe: 'Another idea for you…',
     holder: '{name}’s gift list',
@@ -585,7 +583,6 @@ export default {
     },
     youHold: 'You hold this gift list: you see who gives what.',
     // Ticket 215: the part of the one I drew, opened by the right of the draw.
-    drawnPart: 'You see {name}’s part, the person you are giving a gift to.',
     follow: {
       bell: 'Follow this gift list',
       bellOn: 'What you follow on this gift list',
@@ -704,6 +701,7 @@ export default {
   },
   mode: {
     title: 'Anonymous mode',
+    fixed: 'Anonymous mode · always on',
     why: 'Why?',
     off: 'Off: when you tick a gift, those who hold the gift list see your first name. The others only see that it is taken.',
     on: 'On: when you tick a gift, nobody sees your first name, not even those who hold the gift list. They see “Anonymous”.',
@@ -737,14 +735,33 @@ export default {
     body: 'Tap “You give it” to offer to give it with others, or to go anonymous.',
     bodyAnonymous: 'Tap “You give it anonymously” to change your mind.',
   },
-  // The paragraph of a person's tastes (Correction 30): each text set as
-  // it was written, after a fixed opening; never agreed.
-  tastes: {
-    lately: 'These days, {text}.',
-    wouldHelp: 'Something useful: {text}.',
-    avoid: 'Best avoided: {text}.',
-    prefers: 'When it comes to presents, {name} prefers {choices}.',
-    more: 'See more',
-    less: 'See less',
+  // The tastes on the thread of a person, and the list opened from a draw
+  // (ticket 218).
+  thread: {
+    theirs: 'Their tastes',
+    mine: 'My tastes',
+    mineSurprise: {
+      first: 'I like surprises',
+      second: 'I’d rather know what I’m getting',
+    },
+    ideasTheirs: 'Their gift ideas',
+    ideasMine: 'My gift ideas',
+    ideas: 'Gift ideas',
+    remind: 'Tick what you’re giving. No one will know it’s you.',
+    noIdea: 'No specific gift idea yet.',
+    askTitle: 'Ask for ideas',
+    askText: 'Without saying it’s you',
+    seeAll: 'See the whole {title} list',
+    seeAllText: '{name}’s ideas come from this list.',
+    addTastes: 'Add tastes',
+    addTastesText: 'To help choose',
+    editTastes: 'Edit their tastes',
+    editMine: 'Edit my tastes',
+    mineTitle: 'What would make me happy',
+    mineSub: 'Whoever draws you will see it. No one else.',
+    sayTitle: 'Say what I like',
+    sayText: 'Three questions, one minute',
+    ideaPlaceholder: 'A gift idea…',
+    ideaHelp: 'A link, a size, a colour: anything helps',
   },
 };

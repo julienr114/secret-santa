@@ -106,7 +106,7 @@ export type SantaInput = {
 };
 
 /** The colour of the round of a tile or a box. */
-export type Tone = 'coral' | 'mint' | 'honey' | 'lilac' | 'slate';
+export type Tone = 'coral' | 'mint' | 'honey' | 'lilac' | 'slate' | 'pink';
 
 /** The words of a tile: a text, or the day the game ends (`gameClosing`). */
 export type TilePart = LinePart & { day?: string };

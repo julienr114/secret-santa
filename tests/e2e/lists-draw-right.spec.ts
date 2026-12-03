@@ -215,7 +215,7 @@ test('someone without an account reads the part of the one they drew, and nothin
       (p: { member: { firstName: string } }) => p.member.firstName,
     ),
   ).toEqual([state.alicesPerson]);
-  expect(part.mode).toEqual({ anonymous: true, notice: false });
+  expect(part.mode).toEqual({ anonymous: true, notice: false, fixed: true });
   expect(part.loggedIn).toBe(false);
   // Without the link, the same list says nothing.
   expect((await nobody.get(`/api/l/${list.token}`)).status()).toBe(401);
@@ -282,15 +282,16 @@ test('the screens without an account: « Se connecter » on top, no bar at the b
     'data-mode',
     'anonymous',
   );
-  await expect(page.getByTestId('mode-switch')).toBeDisabled();
+  // Fixed: no switch, no « ? », and the bar says it (ticket 218, Q-099).
+  await expect(page.getByTestId('mode-switch')).toHaveCount(0);
+  await expect(page.getByTestId('mode-bar')).toContainText(
+    'Mode anonyme · toujours actif',
+  );
   await expect(page.getByTestId('list-filter')).toHaveCount(0);
   await expect(page.getByText('Toute la liste de cadeaux')).toHaveCount(0);
-  await expect(page.getByTestId('visitor-drawn')).toContainText(
-    /^Tu vois la partie d(e |')/,
-  );
-  await expect(page.getByTestId('visitor-drawn')).toContainText(
-    `${state.alicesPerson}, à qui tu offres un cadeau.`,
-  );
+  // The page starts from them, and never offers the rest of the list.
+  await expect(page.getByTestId('draw-person')).toHaveText(state.alicesPerson);
+  await expect(page.getByTestId('see-whole')).toHaveCount(0);
   await expect(page.getByTestId('visitor-person')).toHaveCount(1);
   await expect(page.getByTestId('visitor-person')).toContainText(
     `Idée de ${state.alicesPerson}`,
@@ -339,7 +340,7 @@ test('she ticks once she has an account, by her link, and only for the one she d
   await expect(page.getByTestId('idea-mine')).toHaveText(
     'Tu l’offres en anonyme',
   );
-  await expect(page.getByTestId('mode-switch')).toBeEnabled();
+  await expect(page.getByTestId('mode-switch')).toHaveCount(0);
   // Another list stays closed to her (logged in, so 403, not 401): her link
   // is Alice's draw, not a key to the others.
   const other = ACCOUNTS.find((name) => name !== state.alicesPerson)!;

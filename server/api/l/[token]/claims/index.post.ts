@@ -6,7 +6,11 @@ import { requireAccount } from '#server/http/auth';
 import { ticksAnonymous } from '#server/http/anonymous';
 import { anonymousRefusal } from '#server/utils/anonymous';
 import { tickIdea } from '#server/http/claims';
-import { listOfLink, requireReach } from '#server/http/listLink';
+import {
+  listOfLink,
+  openedFromDraw,
+  requireReach,
+} from '#server/http/listLink';
 import { roleOnList } from '#server/http/lists';
 import { validatedBody } from '#server/http/validate';
 import { LIST_NOTE_MAX } from '#server/utils/lists';
@@ -30,7 +34,9 @@ export default defineEventHandler(async (event) => {
   // By the right of the draw: the ideas of the one I drew only (ticket 215).
   await requireReach(db, list, only, { ideaId: body.ideaId });
   // My « mode anonyme » on: alone and anonymous only (Correction 30).
-  const anonymousMode = await ticksAnonymous(db, list.id, user.accountId);
+  const anonymousMode =
+    (await openedFromDraw(event, only)) ||
+    (await ticksAnonymous(db, list.id, user.accountId));
   const refusal = anonymousRefusal(anonymousMode, body);
   if (refusal) throw createError({ statusCode: 409, statusMessage: refusal });
   const joined = await tickIdea(db, list, user.accountId, {

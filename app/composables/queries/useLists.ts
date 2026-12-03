@@ -586,10 +586,22 @@ export const useUpdateMemberMutation = (id: Id) =>
 type Token = MaybeRefOrGetter<string>;
 
 /** What the bar « Mode anonyme » shows; null without one. */
-export type ListMode = { anonymous: boolean; notice: boolean } | null;
+export type ListMode = {
+  anonymous: boolean;
+  notice: boolean;
+  /** Always on, with no switch: opened from a draw (ticket 218). */
+  fixed?: boolean;
+} | null;
 /** A list by its link, with my « mode anonyme » on it (lot 27 ter). */
 export type LinkDocument = VisitorDocument & {
   mode: ListMode;
+  /** The Secret Santa it was opened from, or null (tickets 218, 224). */
+  draw: {
+    path: string;
+    requested: boolean;
+    receiverHasEmail: boolean;
+    requesterHasEmail: boolean;
+  } | null;
   /** My visit before this one, or null (ticket 120). */
   since: string | null;
   /** What I follow on it (ticket 122); null for its holders, or logged out. */

@@ -273,10 +273,13 @@ INSERT INTO gift_list_people (id, list_id, member_id, position) VALUES ('lp3', '
 describe('my list for a Secret Santa (ticket 201)', () => {
   it('is the one I hold where I figure, in the event', async () => {
     const db = setup();
-    expect(await findMyListFor(db, 'ac', 'p1')).toEqual({
+    expect(await findMyListFor(db, 'ac', 'p1')).toMatchObject({
       id: 'l1',
       title: 'Noël 2026',
       sharedAt: null,
+      // Its icon, which « Ce qui me ferait plaisir » takes (ticket 218).
+      iconEmoji: expect.any(String),
+      iconColor: expect.any(String),
     });
     // Another event: none.
     expect(await findMyListFor(db, 'ac', 'p2')).toBeNull();

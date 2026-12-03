@@ -1,6 +1,10 @@
 import type { H3Event } from 'h3';
 import type { Db } from '#server/database/client';
-import { myListIdeaCount, myListStage } from '#server/database/listSharing';
+import {
+  findMyListFor,
+  myListIdeaCount,
+  myListStage,
+} from '#server/database/listSharing';
 import { and, asc, eq, gt, inArray } from 'drizzle-orm';
 import { accounts, auditLog, partyOrganisers } from '#server/database/schema';
 import { dataKeyOf } from '#server/http/context';
@@ -35,12 +39,16 @@ const myListLine = async (
 ) => {
   const viewer = await optionalAccount(event);
   const account = viewer ? await findAccountById(db, viewer.accountId) : null;
-  return account && person.email === account.email
-    ? {
-        stage: await myListStage(db, account.id, partyId),
-        ideas: await myListIdeaCount(db, account.id, partyId),
-      }
-    : { stage: null, ideas: null };
+  if (!account || person.email !== account.email) {
+    return { stage: null, ideas: null, icon: null };
+  }
+  const held = await findMyListFor(db, account.id, partyId);
+  return {
+    stage: await myListStage(db, account.id, partyId),
+    ideas: await myListIdeaCount(db, account.id, partyId),
+    // « Ce qui me ferait plaisir » takes the icon of my list.
+    icon: held ? { emoji: held.iconEmoji, color: held.iconColor } : null,
+  };
 };
 
 /**
@@ -172,6 +180,7 @@ export default defineEventHandler(async (event) => {
     // event, known to my account when it is the person's.
     myList: mine.stage,
     myListIdeas: mine.ideas,
+    myListIcon: mine.icon,
     guess: game
       ? {
           mode: game.mode,

@@ -259,20 +259,34 @@ test('the one who drew me reads my part first, and the rest by « Toute la liste
     'data-mode',
     'anonymous',
   );
-  // Her part alone, under the two choices; her name chosen.
-  const filter = page.getByTestId('list-filter');
-  await expect(filter.getByRole('radio', { name: 'Inès' })).toBeChecked();
+  // Her part alone, the page starts from her (ticket 218): no choice.
+  await expect(page.getByTestId('list-filter')).toHaveCount(0);
+  await expect(page.getByTestId('mode-bar')).toContainText(
+    'Mode anonyme · toujours actif',
+  );
+  await expect(page.getByTestId('draw-person')).toHaveText('Inès');
+  await expect(page.getByTestId('ideas-title')).toHaveText(
+    'Ses idées de cadeaux',
+  );
+  await expect(page.getByTestId('draw-remind')).toHaveText(
+    'Coche ce que tu offres. Personne ne saura que c’est toi.',
+  );
   const people = page.getByTestId('visitor-person');
   await expect(people).toHaveCount(1);
   await expect(people.first()).toContainText('Un bon couteau de cuisine');
   await expect(page.locator('body')).not.toContainText('Circuit de billes');
   await expect(page.locator('body')).not.toContainText(/tu as tiré/i);
-  // « Toute la liste »: everyone, her first, kept in the address.
-  await filter.getByText('Toute la liste de cadeaux').click();
+  await expect(page.getByRole('button', { name: 'Retour' })).toBeVisible();
+  // « Voir toute la liste »: everyone, her first, kept in the address.
+  await page.getByTestId('see-whole').click();
   await expect(page).toHaveURL(/[?&]tout=1/);
   await expect(people).toHaveCount(2);
   await expect(people.nth(0)).toContainText('Inès');
   await expect(people.nth(1)).toContainText('Circuit de billes');
+  await expect(page.getByTestId('list-filter')).toHaveCount(0);
+  await expect(page.getByTestId('mode-bar')).toContainText(
+    'Mode anonyme · toujours actif',
+  );
   // « Retour » then « Suivant » find it again.
   await page.goto('/');
   await hydrated(page);
@@ -280,11 +294,6 @@ test('the one who drew me reads my part first, and the rest by « Toute la liste
   await hydrated(page);
   await expect(page).toHaveURL(/[?&]tout=1/);
   await expect(people).toHaveCount(2);
-  await expect(
-    page
-      .getByTestId('list-filter')
-      .getByRole('radio', { name: 'Toute la liste de cadeaux' }),
-  ).toBeChecked();
   // Arrived by another way, the whole list, without the two choices.
   const token = giver.reveal.list.path.split('?')[0];
   await page.goto(token);

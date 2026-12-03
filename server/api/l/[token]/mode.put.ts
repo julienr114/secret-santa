@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { findMode, saveMode } from '#server/database/anonymous';
 import { requireAccount } from '#server/http/auth';
-import { listOfLink } from '#server/http/listLink';
+import { listOfLink, openedFromDraw } from '#server/http/listLink';
 import { roleOnList } from '#server/http/lists';
 import { validatedBody } from '#server/http/validate';
 import { chooseMode, dismissNotice, modeView } from '#server/utils/anonymous';
@@ -18,7 +18,11 @@ const bodySchema = z.union([
 
 export default defineEventHandler(async (event) => {
   const user = await requireAccount(event);
-  const { db, list } = await listOfLink(event);
+  const { db, list, only } = await listOfLink(event);
+  // Opened from a draw, the mode is always on: nothing to switch (ticket 218).
+  if (await openedFromDraw(event, only)) {
+    throw createError({ statusCode: 409, statusMessage: 'conflict' });
+  }
   const body = await validatedBody(event, bodySchema);
   const { role } = await roleOnList(db, list, user.accountId);
   if (role === 'holder') {

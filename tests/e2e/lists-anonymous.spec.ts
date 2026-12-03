@@ -267,38 +267,19 @@ test('the one who gives reads a link to it, and nobody else', async () => {
   await page.close();
 });
 
-test('from the draw, the list opens in anonymous mode, with a note', async () => {
+test('from the draw, the list opens in anonymous mode, always on, without a switch or a note', async () => {
   const page = await open(state.giver, state.path);
   const bar = page.getByTestId('mode-bar');
   await expect(bar).toHaveAttribute('data-mode', 'anonymous');
-  await expect(bar).toContainText('Mode anonyme');
-  await expect(page.getByTestId('mode-switch')).toBeChecked();
-  const note = page.getByTestId('mode-notice');
-  await expect(note).toContainText('On a activé le mode anonyme pour toi');
-  await expect(note).toContainText(
-    'Tu offres un cadeau dans un Secret Santa à quelqu’un de cette liste de cadeaux',
-  );
-  // It names nobody, and no text of a list says « Père Noël ».
-  await expect(note).not.toContainText(state.receiver);
+  // Fixed (ticket 218, Q-099): said, never asked: no switch, no « ? », no
+  // note, no veil.
+  await expect(bar).toContainText('Mode anonyme · toujours actif');
+  await expect(page.getByTestId('mode-switch')).toHaveCount(0);
+  await expect(page.getByTestId('mode-why')).toHaveCount(0);
+  await expect(page.getByTestId('mode-notice')).toHaveCount(0);
+  await expect(page.getByTestId('mode-veil')).toHaveCount(0);
+  // No text of a list says « Père Noël ».
   await expect(page.locator('body')).not.toContainText('Père Noël');
-  // The list stays usable under the note; « Compris » takes it away for
-  // good.
-  // Behind it, a veil over the whole page, the top bar and the tabs
-  // included; it lets the touches through, and goes with the note.
-  const veil = page.getByTestId('mode-veil');
-  await expect(veil).toHaveCSS('position', 'fixed');
-  await expect(veil).toHaveCSS('pointer-events', 'none');
-  const box = await veil.boundingBox();
-  const size = page.viewportSize();
-  expect(box?.width).toBe(size?.width);
-  expect(box?.height).toBe(size?.height);
-  await page.getByTestId('mode-understood').click();
-  await expect(note).toHaveCount(0);
-  await expect(veil).toHaveCount(0);
-  await page.getByTestId('mode-why').click();
-  await expect(page.getByTestId('mode-explained')).toContainText(
-    'Activé : quand tu coches un cadeau, personne ne voit ton prénom',
-  );
   await page
     .getByTestId('visitor-idea')
     .filter({ hasText: 'Un circuit de billes' })
@@ -308,7 +289,7 @@ test('from the draw, the list opens in anonymous mode, with a note', async () =>
     'Tu l’offres en anonyme',
   );
   // The first tick on this device: its note, in the words of the mode
-  // (Correction 30), once the note of the mode is gone.
+  // (Correction 30).
   await expect(page.getByTestId('tick-notice')).toContainText(
     'Touche « Tu l’offres en anonyme » pour changer d’avis.',
   );
@@ -333,7 +314,7 @@ test('from the draw, the list opens in anonymous mode, with a note', async () =>
   expect(await holderView()).not.toContain(state.giver);
 });
 
-test('the switch stays free: turned off, the next tick says my name', async () => {
+test('the switch is free outside a draw: turned off, the next tick says my name; from a draw it is on again', async () => {
   const page = await open(state.giver, `/l/${state.token}`);
   await page.getByTestId('mode-switch').click();
   const bar = page.getByTestId('mode-bar');
@@ -348,10 +329,12 @@ test('the switch stays free: turned off, the next tick says my name', async () =
     .getByTestId('idea-box')
     .click();
   await expect(page.getByTestId('idea-mine').last()).toHaveText('Tu l’offres');
-  // Kept for the next time, and the address no longer turns it on.
+  // Opened from a draw, the mode is on again, for good and without a switch
+  // (ticket 218): the ticks that follow are anonymous.
   await page.goto(state.path);
   await hydrated(page);
-  await expect(bar).toHaveAttribute('data-mode', 'named');
+  await expect(bar).toHaveAttribute('data-mode', 'anonymous');
+  await expect(page.getByTestId('mode-switch')).toHaveCount(0);
   await expect(page.getByTestId('mode-notice')).toHaveCount(0);
   await page.close();
   // What was ticked in anonymous mode did not change.
@@ -400,7 +383,8 @@ test('the draw is found without the link, and with another address', async ({
       `/api/l/${state.second}?p=${encodeURIComponent(signed)}`,
     ),
   );
-  expect(found.mode).toEqual({ anonymous: true, notice: true });
+  // Opened from a draw (ticket 218): always on, no switch, no note.
+  expect(found.mode).toEqual({ anonymous: true, notice: false, fixed: true });
   await elsewhere.close();
   const forger = await login(browser, 'faux-masque@example.com', 'Faux');
   const forged = await ok(

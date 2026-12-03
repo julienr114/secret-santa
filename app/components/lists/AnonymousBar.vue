@@ -19,6 +19,8 @@ import {
 // the halo of the mockup stopped at the column of the list); only the
 // bar and its note stay in the light. It lets every touch through: the
 // list stays usable.
+// Opened from a draw (ticket 218), it is fixed: « Mode anonyme · toujours
+// actif », no « ? », no switch, no note (Q-099).
 const props = defineProps<{
   token: string;
   mode: NonNullable<ListMode>;
@@ -56,7 +58,7 @@ const onSwitch = (anonymous: boolean) => {
 /** « Compris »: gone at once, and for good. */
 const dismissed = ref(false);
 const notice = computed(
-  () => props.mode.notice && on.value && !dismissed.value,
+  () => !props.mode.fixed && props.mode.notice && on.value && !dismissed.value,
 );
 const onUnderstood = () => {
   dismissed.value = true;
@@ -84,39 +86,41 @@ const onUnderstood = () => {
         :class="on ? '' : 'text-toned'"
       />
       <span class="min-w-0 grow text-sm font-bold">{{
-        t('lists.mode.title')
+        mode.fixed ? t('lists.mode.fixed') : t('lists.mode.title')
       }}</span>
-      <button
-        type="button"
-        class="flex size-9 shrink-0 items-center justify-center rounded-full"
-        :class="on ? 'text-incognito-soft' : 'text-toned'"
-        :aria-expanded="open"
-        aria-controls="mode-why"
-        :aria-label="t('lists.mode.why')"
-        data-testid="mode-why"
-        @click="open = !open"
-      >
-        <UIcon name="i-lucide-circle-help" class="size-5" />
-      </button>
-      <USwitch
-        :model-value="on"
-        size="lg"
-        :disabled="locked || change.isPending.value"
-        :aria-label="t('lists.mode.title')"
-        :ui="
-          on
-            ? {
-                base: 'data-[state=checked]:bg-white',
-                thumb: 'data-[state=checked]:bg-incognito',
-              }
-            : {}
-        "
-        data-testid="mode-switch"
-        @update:model-value="onSwitch"
-      />
+      <template v-if="!mode.fixed">
+        <button
+          type="button"
+          class="flex size-9 shrink-0 items-center justify-center rounded-full"
+          :class="on ? 'text-incognito-soft' : 'text-toned'"
+          :aria-expanded="open"
+          aria-controls="mode-why"
+          :aria-label="t('lists.mode.why')"
+          data-testid="mode-why"
+          @click="open = !open"
+        >
+          <UIcon name="i-lucide-circle-help" class="size-5" />
+        </button>
+        <USwitch
+          :model-value="on"
+          size="lg"
+          :disabled="locked || change.isPending.value"
+          :aria-label="t('lists.mode.title')"
+          :ui="
+            on
+              ? {
+                  base: 'data-[state=checked]:bg-white',
+                  thumb: 'data-[state=checked]:bg-incognito',
+                }
+              : {}
+          "
+          data-testid="mode-switch"
+          @update:model-value="onSwitch"
+        />
+      </template>
     </div>
     <p
-      v-if="open"
+      v-if="open && !mode.fixed"
       id="mode-why"
       class="px-4 pb-3.5 text-[13px] leading-[1.45]"
       :class="on ? 'text-incognito-soft' : 'text-toned'"

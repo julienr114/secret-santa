@@ -9,6 +9,11 @@ import {
 } from '#server/database/lists';
 import { memberWhereShared } from '#server/database/listSharing';
 import { drawnOnList, participationOver } from '#server/database/anonymous';
+import { findReceiverParticipationId } from '#server/database/draw';
+import { findHintRequest } from '#server/database/hints';
+import { personalPath } from '#server/database/participations';
+import { participations, persons, secretSantas } from '#server/database/schema';
+import { and, eq } from 'drizzle-orm';
 import { dataKeyOf, secretsOf } from '#server/http/context';
 import { verifyParticipation } from '#server/utils/anonymous';
 import { optionalAccount, requireAccount } from '#server/http/auth';
@@ -54,6 +59,90 @@ export const vouchedParticipation = async (event: H3Event) => {
     secretsOf(event).dataKey,
   );
 };
+
+/**
+ * What a list opened from a result knows of the draw it comes from (ticket
+ * 218, 224): the page of my Secret Santa, where « Retour » leads, and what
+ * « Lui demander des idées » needs. It names nobody: the page of the draw
+ * is the one of whoever holds the signed link.
+ */
+export type DrawLink = {
+  /** « /p/<token> »: my page of the Secret Santa. */
+  path: string;
+  /** Whether the ideas were already asked of the one I give to. */
+  requested: boolean;
+  /** Whether the one I give to has an address (the request is mailed). */
+  receiverHasEmail: boolean;
+  /** Whether I have one (the answer is mailed). */
+  requesterHasEmail: boolean;
+};
+
+/**
+ * The draw a list is opened from, by the participation its link vouched
+ * for.
+ * @param event - The request.
+ * @param db - The database.
+ * @param participationId - The participation vouched for.
+ * @returns What the list knows of the draw, or null.
+ */
+export const drawLinkOf = async (
+  event: H3Event,
+  db: Db,
+  participationId: string,
+): Promise<DrawLink | null> => {
+  const [row] = await db
+    .select({
+      tokenEnc: participations.tokenEnc,
+      tokenIv: participations.tokenIv,
+      secretSantaId: participations.secretSantaId,
+      personId: participations.personId,
+      email: persons.email,
+    })
+    .from(participations)
+    .innerJoin(persons, eq(persons.id, participations.personId))
+    .innerJoin(secretSantas, eq(secretSantas.id, participations.secretSantaId))
+    .where(eq(participations.id, participationId))
+    .limit(1);
+  if (!row) return null;
+  const dataKey = await dataKeyOf(event);
+  const receiverId = await findReceiverParticipationId(
+    db,
+    row.secretSantaId,
+    row.personId,
+    dataKey,
+  );
+  const [receiver] = receiverId
+    ? await db
+        .select({ email: persons.email })
+        .from(participations)
+        .innerJoin(persons, eq(persons.id, participations.personId))
+        .where(and(eq(participations.id, receiverId)))
+        .limit(1)
+    : [];
+  return {
+    path: await personalPath(row, dataKey),
+    requested: receiverId
+      ? Boolean(await findHintRequest(db, receiverId))
+      : false,
+    receiverHasEmail: Boolean(receiver?.email),
+    requesterHasEmail: Boolean(row.email),
+  };
+};
+
+/**
+ * Whether a list is opened from a draw (ticket 218): by the right of the
+ * draw (`only`), or by a link of a result, which carries a participation
+ * the app signed (`?p=`). Then the mode anonymous is always on, whatever
+ * was chosen before, and the ticks follow it.
+ * @param event - The request.
+ * @param only - The accounts the list is read for, or null.
+ * @returns True when the mode is fixed.
+ */
+export const openedFromDraw = async (
+  event: H3Event,
+  only: readonly string[] | null,
+): Promise<boolean> =>
+  only !== null || (await vouchedParticipation(event)) !== null;
 
 /**
  * A list by the token of its link, for whoever may get in (docs/spec/v3/

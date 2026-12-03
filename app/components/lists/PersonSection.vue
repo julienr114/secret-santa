@@ -233,6 +233,13 @@ const planned = computed(
     props.person.ideas.filter((idea) => idea.view.kind !== 'free').length +
     props.person.offList.length,
 );
+/** Their card, where the tastes are written, and back to this place. */
+const cardPath = computed(
+  () =>
+    `/famille/${member.value.id}?liste=${props.listId}&place=${props.person.id}`,
+);
+/** Mine, or of those of my relatives I may answer for. */
+const canEditTastes = computed(() => member.value.isSelf || member.value.own);
 const menuOpen = ref(false);
 const confirming = ref(false);
 watch(menuOpen, (open) => {
@@ -263,8 +270,19 @@ const menu = computed(() =>
               ? t('lists.doc.myPage')
               : t('lists.doc.personPage'),
             icon: 'i-lucide-user',
-            to: `/famille/${member.value.id}?liste=${props.listId}&place=${props.person.id}`,
+            to: cardPath.value,
           },
+          ...(canEditTastes.value
+            ? [
+                {
+                  label: member.value.isSelf
+                    ? t('lists.thread.editMine')
+                    : t('lists.thread.editTastes'),
+                  icon: 'i-lucide-pencil',
+                  to: cardPath.value,
+                },
+              ]
+            : []),
           // The same as dragging, without dragging.
           ...(drag && !props.first
             ? [
@@ -432,8 +450,16 @@ const explained = ref<string | null>(null);
         </UDropdownMenu>
       </header>
     </ListsTourStop>
-    <!-- What the others read of their tastes, the same paragraph. -->
-    <ListsPersonTastes v-if="!single && !liftedHere" :member="member" />
+    <!-- Their tastes on the thread, the same for everyone, me included
+         (ticket 218), then the title of the ideas. -->
+    <template v-if="!single && !liftedHere">
+      <ListsTasteThread
+        :member="member"
+        :mine="member.isSelf"
+        :to="canEditTastes ? cardPath : undefined"
+      />
+      <ListsIdeasTitle :title="t('lists.thread.ideas')" />
+    </template>
     <!-- A person lifted is folded: their ideas wait, out of the way. -->
     <!-- A line that appears, moves or goes shows it by its movement (lot
          26), unless motion is to be reduced; not while one is dragged. -->

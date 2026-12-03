@@ -344,3 +344,25 @@ export const participationOver = async (
   if (!row || row.status === 'preparing') return false;
   return (await yearsOver(db, [row], today)).has(row.yearId);
 };
+
+/**
+ * The budget of the Secret Santa of a participation, for the head of the
+ * list of the one its link gave (ticket 218, « Budget : 30 € »): no secret,
+ * every message of the Secret Santa says it.
+ * @param db - The database.
+ * @param participationId - The participation its link vouched for.
+ * @returns The budget as written, or null when there is none.
+ */
+export const budgetOfParticipation = async (
+  db: Db,
+  participationId: string,
+): Promise<string | null> => {
+  const [row] = await db
+    .select({ rules: secretSantas.rules })
+    .from(participations)
+    .innerJoin(secretSantas, eq(secretSantas.id, participations.secretSantaId))
+    .where(eq(participations.id, participationId))
+    .limit(1);
+  const rules = row ? mergeRules(row.rules) : null;
+  return rules?.ok && rules.value.budget ? rules.value.budget : null;
+};

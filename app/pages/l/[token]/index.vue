@@ -111,56 +111,74 @@ watch(
  */
 const isFresh = (idea: IdeaLine) =>
   Boolean(since.value) && idea.createdAt > (since.value ?? '');
-// From a result (tickets 107, 136, V3ListeSurligne, V3ListeSurligneTout):
-// the list filtered on the person drawn, `personne` in the address, their
-// part alone; « Toute la liste » (`tout`) shows everyone, them first. The
-// address keeps the choice, for « Retour » then « Suivant ». A filter
-// only: it changes nothing of who may read what. Arrived another way, the
-// whole list, without the two choices.
+// From a result (tickets 107, 136, 218): the page of the one I give to,
+// `personne` in the address, their part alone, their tastes and ideas, no
+// head of a list; « Voir toute la liste » (`tout`) shows everyone, them
+// first, the list as it is. No choice to make between the two (ticket 218).
+// A filter only: it changes nothing of who may read what. Arrived another
+// way, the whole list.
+const drawn = computed(() =>
+  Boolean(doc.value && (doc.value.viaDraw || doc.value.draw)),
+);
+const whole = computed(() => route.query.tout === '1');
 const filterOn = computed(() => {
+  if (!doc.value || doc.value.single) return null;
+  // The right of the draw reads one part: it is the one.
+  if (doc.value.viaDraw) return doc.value.people[0] ?? null;
   const who = route.query.personne;
-  if (typeof who !== 'string' || !doc.value || doc.value.single) return null;
-  // The right of the draw reads one part: nothing to choose between.
-  if (doc.value.viaDraw) return null;
+  if (typeof who !== 'string') return null;
   return doc.value.people.find((person) => person.member.id === who) ?? null;
 });
-const filter = computed<'one' | 'all'>({
-  get: () => (route.query.tout === '1' ? 'all' : 'one'),
-  set: (value) => {
-    const { tout: _all, ...rest } = route.query;
-    void router.replace({
-      query: value === 'all' ? { ...rest, tout: '1' } : rest,
-    });
-  },
-});
-const filterItems = computed(() => [
-  { value: 'one' as const, label: filterOn.value?.member.firstName ?? '' },
-  { value: 'all' as const, label: t('lists.visitor.wholeList') },
-]);
+/** The page of the one I give to: their part alone, from the draw. */
+const drawPage = computed(
+  () => drawn.value && filterOn.value !== null && !whole.value,
+);
 /** The people shown: all of them, or the one filtered on, first. */
 const shownPeople = computed(() => {
   const people = doc.value?.people ?? [];
   const focus = filterOn.value;
   if (!focus) return people;
-  return filter.value === 'one'
+  return drawPage.value
     ? [focus]
     : [focus, ...people.filter((person) => person.id !== focus.id)];
 });
-const holder = computed(() => doc.value?.holder.name ?? '');
-/** « Tu vois la partie d'Inès, à qui tu offres un cadeau. » */
-const drawnPart = computed(() => {
-  const names = (doc.value?.people ?? []).map(
-    (person) => person.member.firstName,
-  );
-  return doc.value?.viaDraw && names.length > 0
-    ? t('lists.visitor.drawnPart', {
-        name: new Intl.ListFormat(locale.value, {
-          style: 'long',
-          type: 'conjunction',
-        }).format(names),
-      })
-    : '';
+/** Where « Voir toute la liste » leads: this address, with `tout`. */
+const wholeTo = computed(() => ({
+  path: route.path,
+  query: { ...route.query, tout: '1' },
+}));
+/** « Retour »: my page of the Secret Santa, when the list comes from it. */
+const backTo = computed(() => {
+  const path = doc.value?.draw?.path;
+  if (!path)
+    return loggedIn.value ? back.value : byLink.value ? '/' : undefined;
+  if (!whole.value) return path;
+  const { tout: _whole, ...rest } = route.query;
+  const search = new URLSearchParams(
+    Object.entries(rest).flatMap(([key, value]) =>
+      typeof value === 'string' ? [[key, value]] : [],
+    ),
+  ).toString();
+  return search ? `${route.path}?${search}` : route.path;
 });
+/** Whether a person is the one the page is about. */
+const isHead = (person: PersonLine) =>
+  drawPage.value && person.id === filterOn.value?.id;
+/** Whether they have an idea of a gift, titles apart. */
+const hasIdeas = (person: PersonLine) =>
+  person.ideas.some((idea) => !idea.title);
+// « Lui demander des idées » (ticket 218): from the list of the one I give
+// to, with nothing precise in it. The request leaves from my page of the
+// Secret Santa, whose token the list carries.
+const askOpen = ref(false);
+const askedNow = ref<boolean | null>(null);
+const drawToken = computed(
+  () => doc.value?.draw?.path.replace('/p/', '') ?? '',
+);
+const asked = computed(
+  () => doc.value?.draw?.requested || askedNow.value !== null,
+);
+const holder = computed(() => doc.value?.holder.name ?? '');
 /** « Tenue par Inès et Hugo »: shown to those who do not hold the list. */
 const heldBy = computed(() => {
   const part = heldByPart((doc.value?.holders ?? []).map((one) => one.name));
@@ -439,7 +457,7 @@ const writes = (person: PersonLine) =>
 
 <template>
   <ListsScreen
-    :back="loggedIn ? back : byLink ? '/' : undefined"
+    :back="backTo"
     :sign-in="signIn"
     :pending="query.isPending.value"
     :error="query.error.value"
@@ -456,7 +474,7 @@ const writes = (person: PersonLine) =>
         :locked="!loggedIn"
         :from="from"
       />
-      <div class="flex flex-col gap-2">
+      <div v-if="!drawPage" class="flex flex-col gap-2">
         <div class="flex items-center gap-3">
           <ListsTile :icon="doc.list.icon" size="head" />
           <h1
@@ -505,13 +523,6 @@ const writes = (person: PersonLine) =>
           {{ noteText }}
         </p>
         <p
-          v-if="drawnPart"
-          class="text-sm leading-[1.45] text-toned"
-          data-testid="visitor-drawn"
-        >
-          {{ drawnPart }}
-        </p>
-        <p
           v-if="doc.holds"
           class="text-sm text-toned"
           data-testid="visitor-sentence"
@@ -527,13 +538,6 @@ const writes = (person: PersonLine) =>
         />
       </div>
 
-      <UiSegmented
-        v-if="filterOn"
-        v-model="filter"
-        :items="filterItems"
-        :label="t('lists.visitor.filterLabel')"
-        data-testid="list-filter"
-      />
       <section
         v-for="(person, index) in shownPeople"
         :id="`personne-${person.member.id}`"
@@ -546,7 +550,30 @@ const writes = (person: PersonLine) =>
              ListeGroupeFil): the icon and the boxes on the left, all the
              text on one edge. -->
         <ListsPersonThread v-if="!doc.single" />
-        <header v-if="!doc.single" class="flex items-center gap-2.5">
+        <!-- From a draw (ticket 218): the page starts from them, their
+             face, their name in big, the budget of the Secret Santa. -->
+        <header
+          v-if="!doc.single && isHead(person)"
+          class="flex items-center gap-2.5"
+        >
+          <UiAvatar :avatar="person.member.avatar" :px="40" class="shrink-0" />
+          <div class="flex min-w-0 flex-col gap-0.5">
+            <h1
+              class="font-display text-[30px] leading-[1.1] font-bold break-words"
+              data-testid="draw-person"
+            >
+              {{ person.member.firstName }}
+            </h1>
+            <p
+              v-if="doc.budget"
+              class="text-sm text-toned"
+              data-testid="draw-budget"
+            >
+              {{ t('participant.home.card.budget', { budget: doc.budget }) }}
+            </p>
+          </div>
+        </header>
+        <header v-else-if="!doc.single" class="flex items-center gap-2.5">
           <UiAvatar :avatar="person.member.avatar" :px="40" class="shrink-0" />
           <div class="flex min-w-0 flex-col gap-0.5">
             <h2 class="font-display text-2xl leading-[1.15] font-bold">
@@ -561,7 +588,72 @@ const writes = (person: PersonLine) =>
             </p>
           </div>
         </header>
-        <ListsPersonTastes v-if="!doc.single" :member="person.member" />
+        <template v-if="!doc.single">
+          <ListsTasteThread
+            :member="person.member"
+            :mine="writes(person)"
+            :airy="isHead(person)"
+            :to="writes(person) ? `/famille/${person.member.id}` : undefined"
+          />
+          <ListsIdeasTitle
+            :big="isHead(person)"
+            :title="
+              isHead(person)
+                ? t('lists.thread.ideasTheirs')
+                : t('lists.thread.ideas')
+            "
+          />
+          <p
+            v-if="isHead(person) && hasIdeas(person) && doc.mode?.anonymous"
+            class="pb-2.5 pl-[50px] text-sm leading-[1.4] text-toned"
+            data-testid="draw-remind"
+          >
+            {{ t('lists.thread.remind') }}
+          </p>
+          <div
+            v-if="isHead(person) && !hasIdeas(person)"
+            class="flex flex-col gap-3 pt-1 pb-2 pl-[50px]"
+            data-testid="no-idea"
+          >
+            <p class="text-[15px] leading-[1.4] text-toned">
+              {{ t('lists.thread.noIdea') }}
+            </p>
+            <UiNotice
+              v-if="doc.draw && asked"
+              variant="positive"
+              icon="i-lucide-send"
+              data-testid="hints-request-sent"
+            >
+              <span>
+                <strong>{{ t('hints.result.sent') }}</strong>
+                {{
+                  (askedNow ?? doc.draw.receiverHasEmail)
+                    ? t('hints.result.sentEmail', {
+                        name: person.member.firstName,
+                      })
+                    : t('hints.result.sentPage', {
+                        name: person.member.firstName,
+                      })
+                }}
+                {{
+                  doc.draw.requesterHasEmail
+                    ? t('hints.result.willEmail')
+                    : t('hints.result.willSee')
+                }}
+              </span>
+            </UiNotice>
+            <UiToneTile
+              v-else-if="doc.draw"
+              variant="box"
+              tone="pink"
+              emoji="💬"
+              :title="t('lists.thread.askTitle')"
+              :text="t('lists.thread.askText')"
+              :on-press="() => (askOpen = true)"
+              data-testid="ask-ideas"
+            />
+          </div>
+        </template>
         <TransitionGroup
           v-if="writes(person)"
           tag="ul"
@@ -665,6 +757,27 @@ const writes = (person: PersonLine) =>
           />
         </TransitionGroup>
       </section>
+      <!-- Quiet, at the bottom: the whole list the ideas come from, never
+           when only the right of the draw lets in (it reads their part). -->
+      <NuxtLink
+        v-if="drawPage && !doc.viaDraw && doc.people.length > 1"
+        :to="wholeTo"
+        class="flex min-h-11 flex-col items-center justify-center gap-0.5 self-center py-1 text-center"
+        data-testid="see-whole"
+      >
+        <span class="text-sm font-semibold text-toned"
+          >{{ t('lists.thread.seeAll', { title: doc.list.title }) }}
+          <UIcon
+            name="i-lucide-chevron-right"
+            class="inline size-3.5 align-text-bottom"
+            aria-hidden="true"
+        /></span>
+        <span class="text-[12.5px] text-muted">{{
+          t('lists.thread.seeAllText', {
+            name: filterOn?.member.firstName ?? '',
+          })
+        }}</span>
+      </NuxtLink>
       <UiReportLink v-if="!doc.holds" via="list" :token="token" />
     </template>
 
@@ -707,6 +820,14 @@ const writes = (person: PersonLine) =>
       :idea="joining.idea"
       :for-name="joining.forName"
       :anonymous-mode="doc?.mode?.anonymous ?? false"
+    />
+    <ParticipantAskSheet
+      v-if="doc?.draw && filterOn"
+      v-model:open="askOpen"
+      :token="drawToken"
+      :name="filterOn.member.firstName"
+      :receiver-has-email="doc.draw.receiverHasEmail"
+      @sent="(emailed) => (askedNow = emailed)"
     />
     <ListsFollowSheet
       v-if="canFollow && loggedIn"

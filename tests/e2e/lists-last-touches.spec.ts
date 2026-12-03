@@ -118,34 +118,19 @@ test('each person in two columns, a thread, and their tastes in a paragraph', as
   expect(
     Math.abs((box?.x ?? 0) + 11 - ((along?.x ?? 0) + 1)),
   ).toBeLessThanOrEqual(1);
-  // No more « ses goûts »: a paragraph, three lines at most.
+  // The tastes on the thread (ticket 218): their title, a line with its
+  // round for each clear-cut answer, then the texts under their titles.
   await expect(section.getByRole('link', { name: 'ses goûts' })).toHaveCount(0);
   await expect(section.locator('header')).toContainText('taille 6 ans');
-  const tastes = section.getByTestId('person-tastes-text');
-  await expect(tastes).toContainText(
-    'En ce moment, les dinosaures et les billes',
+  await expect(section.getByTestId('taste-title')).toHaveText('Ses goûts');
+  await expect(section.getByTestId('taste-line').first()).toBeVisible();
+  await expect(section.getByTestId('taste-text').first()).toContainText(LATELY);
+  await expect(section.getByTestId('taste-text').last()).toContainText(
+    'peluches, il en a trop',
   );
-  await expect(tastes.locator('strong')).toHaveText(
-    LATELY.replace('Les', 'les'),
+  await expect(section.getByTestId('ideas-title')).toHaveText(
+    'Idées de cadeaux',
   );
-  const more = section.getByTestId('person-tastes-more');
-  await expect(more).toHaveText('Voir plus');
-  await expect(more).toHaveAttribute('aria-expanded', 'false');
-  const folded = (await tastes.boundingBox())?.height ?? 0;
-  expect(folded).toBeLessThanOrEqual(3 * 15 * 1.5 + 1);
-  await more.click();
-  await expect(more).toHaveText('Voir moins');
-  await expect(more).toHaveAttribute('aria-expanded', 'true');
-  await expect(tastes).toContainText(
-    'À éviter : les peluches, il en a trop. Côté cadeaux, Léo préfère quelque chose à garder plutôt qu’à consommer. Léo aime la surprise.',
-  );
-  await expect
-    .poll(async () => (await tastes.boundingBox())?.height ?? 0)
-    .toBeGreaterThan(folded);
-  // Not kept from one visit to the next.
-  await page.reload();
-  await hydrated(page);
-  await expect(page.getByTestId('person-tastes-more')).toHaveText('Voir plus');
   await page.close();
 });
 
@@ -282,15 +267,15 @@ test('in anonymous mode, the other choices are closed, on the server too', async
   await api.put(`/api/l/${state.token}/mode`, { data: { anonymous: false } });
 });
 
-test('the holder: the same columns, the thread, the paragraph', async () => {
+test('the holder: the same columns, the thread, the tastes', async () => {
   if (!state.camille) throw new Error('Camille is not logged in');
   const page = await state.camille.newPage();
   await page.goto(`/listes/${state.listId}`);
   await hydrated(page);
   const section = page.getByTestId('list-person');
   await expect(section.getByTestId('person-thread')).toHaveCount(1);
-  await expect(section.getByTestId('person-tastes-text')).toContainText(
-    'En ce moment, les dinosaures',
+  await expect(section.getByTestId('taste-text').first()).toContainText(
+    'dinosaures',
   );
   const name = await section.getByTestId('person-name').boundingBox();
   const text = await section

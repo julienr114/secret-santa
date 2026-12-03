@@ -258,11 +258,23 @@
   --color-disc-lilac-to: #8a68ef;
   --color-disc-slate-from: #cfd9e6;
   --color-disc-slate-to: #7f93ab;
+  /* The round of « Dire ce que j'aime », « Lui demander des idées » (ticket
+     218, V3ListeTireeGoutsSeuls). */
+  --color-disc-pink-from: #ffc6dd;
+  --color-disc-pink-to: #ef6fa3;
   --color-ink-coral: var(--color-coral-600);
   --color-ink-mint: var(--color-mint-500);
   --color-ink-honey: #8a6100;
   --color-ink-lilac: var(--color-lilac-800);
   --color-ink-palmares: #14936d;
+  /* The pink of the tastes of a person on a list (ticket 218): the small
+     titles in capitals, the line under « Lui demander des idées », and the
+     pale round that carries a preference or the first ideas. */
+  --color-ink-pink: #c2417a;
+  --color-taste-soft: #ffe4ec;
+  --color-taste-box: #ffe9ef;
+  /* The halo of a round on the thread of the tastes. */
+  --color-taste-ring: #fff4ef;
   /* « Qui veut quoi ? » (ticket 217): the thin rule above it in a card; the
      dashes of my list not written yet (peach) and in draft (grey); the ring
      of the eye crossed out, on a tile and on an element. */

@@ -579,8 +579,6 @@ export default {
     remove: 'Zeile löschen',
   },
   visitor: {
-    wholeList: 'Die ganze Wunschliste',
-    filterLabel: 'Was du von der Wunschliste siehst',
     ideaForMe: 'Eine Idee für dich…',
     anotherForMe: 'Noch eine Idee für dich…',
     holder: 'Die Wunschliste von {name}',
@@ -596,8 +594,6 @@ export default {
     },
     youHold: 'Du führst diese Wunschliste: Du siehst, wer was schenkt.',
     // Ticket 215: the part of the one I drew, opened by the right of the draw.
-    drawnPart:
-      'Du siehst den Teil von {name}, der Person, der du etwas schenkst.',
     follow: {
       bell: 'Dieser Wunschliste folgen',
       bellOn: 'Was du auf dieser Wunschliste verfolgst',
@@ -719,6 +715,7 @@ export default {
   },
   mode: {
     title: 'Anonymer Modus',
+    fixed: 'Anonymer Modus · immer aktiv',
     why: 'Warum?',
     off: 'Aus: Wenn du ein Geschenk abhakst, sehen die, die die Wunschliste führen, deinen Vornamen. Die anderen sehen nur, dass es vergeben ist.',
     on: 'An: Wenn du ein Geschenk abhakst, sieht niemand deinen Vornamen, auch nicht die, die die Wunschliste führen. Sie sehen „Anonym“.',
@@ -753,14 +750,33 @@ export default {
     bodyAnonymous:
       'Tippe auf „Du schenkst es anonym“, um es dir anders zu überlegen.',
   },
-  // The paragraph of a person's tastes (Correction 30): each text set as
-  // it was written, after a fixed opening; never agreed.
-  tastes: {
-    lately: 'Im Moment: {text}.',
-    wouldHelp: 'Nützlich wäre: {text}.',
-    avoid: 'Lieber nicht: {text}.',
-    prefers: 'Bei Geschenken mag {name} lieber {choices}.',
-    more: 'Mehr anzeigen',
-    less: 'Weniger anzeigen',
+  // The tastes on the thread of a person, and the list opened from a draw
+  // (ticket 218).
+  thread: {
+    theirs: 'Vorlieben',
+    mine: 'Meine Vorlieben',
+    mineSurprise: {
+      first: 'Ich mag Überraschungen',
+      second: 'Ich weiß lieber, was ich bekomme',
+    },
+    ideasTheirs: 'Geschenkideen',
+    ideasMine: 'Meine Geschenkideen',
+    ideas: 'Geschenkideen',
+    remind: 'Hak ab, was du schenkst. Niemand erfährt, dass du es bist.',
+    noIdea: 'Noch keine konkrete Geschenkidee.',
+    askTitle: 'Nach Ideen fragen',
+    askText: 'Ohne zu sagen, dass du es bist',
+    seeAll: 'Ganze Liste {title} ansehen',
+    seeAllText: 'Die Ideen von {name} stammen aus dieser Liste.',
+    addTastes: 'Vorlieben hinzufügen',
+    addTastesText: 'Als Entscheidungshilfe',
+    editTastes: 'Vorlieben ändern',
+    editMine: 'Meine Vorlieben ändern',
+    mineTitle: 'Was mir Freude machen würde',
+    mineSub: 'Wer dich zieht, sieht es. Sonst niemand.',
+    sayTitle: 'Sagen, was ich mag',
+    sayText: 'Drei Fragen, eine Minute',
+    ideaPlaceholder: 'Eine Geschenkidee…',
+    ideaHelp: 'Ein Link, eine Größe, eine Farbe: alles hilft',
   },
 };

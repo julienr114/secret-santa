@@ -476,11 +476,11 @@ const onCreate = () => {
             "
             data-testid="my-list"
           >
-            <template v-if="gift === 'draft' || gift === 'mine'" #icon>
-              <HomeListIcon
-                :icon="{ emoji: '❄️', color: 'night' }"
-                :size="36"
-              />
+            <template
+              v-if="(gift === 'draft' || gift === 'mine') && me?.myListIcon"
+              #icon
+            >
+              <HomeListIcon :icon="me.myListIcon" :size="36" />
             </template>
           </ParticipantHalf>
           <ParticipantHalf
@@ -510,11 +510,11 @@ const onCreate = () => {
             "
             data-testid="my-list"
           >
-            <template v-if="gift === 'draft' || gift === 'mine'" #icon>
-              <HomeListIcon
-                :icon="{ emoji: '❄️', color: 'night' }"
-                :size="40"
-              />
+            <template
+              v-if="(gift === 'draft' || gift === 'mine') && me?.myListIcon"
+              #icon
+            >
+              <HomeListIcon :icon="me.myListIcon" :size="40" />
             </template>
           </UiToneTile>
           <UiToneTile

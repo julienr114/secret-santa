@@ -10,6 +10,8 @@ import type { GiftListRow } from '#server/database/schema';
 import { dataKeyOf, secretsOf } from '#server/http/context';
 import { todayIso } from '#server/http/lists';
 import {
+  FIXED_MODE,
+  fixedRow,
   modeView,
   settleMode,
   signParticipation,
@@ -30,8 +32,9 @@ import {
  * @param db - The database.
  * @param list - The list.
  * @param accountId - The account looking; not one of those who hold it.
- * @param viaDraw - Whether the list opens by the right of the draw (ticket
- * 215): the mode is on as if asked, with no note.
+ * @param fixed - Whether the list is opened from a draw (ticket 218: the
+ * right of the draw, or a link from the result): the mode is always on, with
+ * no switch and no note.
  * @returns What the bar shows.
  */
 export const openMode = async (
@@ -39,9 +42,17 @@ export const openMode = async (
   db: Db,
   list: GiftListRow,
   accountId: string,
-  viaDraw = false,
+  fixed = false,
 ): Promise<ModeView> => {
   const row = await findMode(db, list.id, accountId);
+  if (fixed) {
+    // On for good, so that the ticks that follow are anonymous too.
+    const kept = fixedRow(row);
+    if (kept.anonymous !== row.anonymous || kept.notice !== row.notice) {
+      await saveMode(db, list.id, accountId, kept);
+    }
+    return FIXED_MODE;
+  }
   const query = getQuery(event);
   const account = await findAccountById(db, accountId);
   // The draw is read only while it may still turn the mode on.
@@ -63,8 +74,7 @@ export const openMode = async (
       : false;
   const next = settleMode(row, {
     detected,
-    // By the right of the draw, as asked from the result: on, no note.
-    asked: query.anonyme !== undefined || viaDraw,
+    asked: query.anonyme !== undefined,
     named: Boolean(account?.firstName),
   });
   if (next.anonymous !== row.anonymous || next.notice !== row.notice) {

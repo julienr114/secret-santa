@@ -785,6 +785,11 @@ export type VisitorDocument = {
    * (ticket 218: « Budget : 30 € » under the one I give to), or null.
    */
   budget: string | null;
+  /**
+   * The name of the occasion it was made for, when it is a real event and
+   * not the list's own (ticket 221: « Famille Camille · le 25 décembre »).
+   */
+  occasion: string | null;
 };
 
 /**
@@ -858,6 +863,13 @@ export const visitorDocument = async (
       )
       .map((person) => person.id),
   );
+  const [event] = list.partyId
+    ? await db
+        .select({ name: parties.name, fromList: parties.fromList })
+        .from(parties)
+        .where(eq(parties.id, list.partyId))
+        .limit(1)
+    : [];
   /** My own section first, for whoever figures on the list. */
   const rank = (line: PersonLine) => (role === 'linked' && line.mine ? 0 : 1);
   return {
@@ -893,6 +905,7 @@ export const visitorDocument = async (
     past: only === null ? await pastBandOf(db, list, accountId) : null,
     viaDraw: only !== null,
     budget,
+    occasion: event && !event.fromList && event.name ? event.name : null,
   };
 };
 

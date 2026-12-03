@@ -162,9 +162,24 @@ const backTo = computed(() => {
   ).toString();
   return search ? `${route.path}?${search}` : route.path;
 });
+/**
+ * A list of one person, seen by someone else (ticket 221): the person is
+ * the title, no icon, no name of the list, no word of welcome.
+ */
+const solo = computed(() => {
+  const d = doc.value;
+  return Boolean(
+    d &&
+    !d.single &&
+    !d.holds &&
+    !d.figures &&
+    !drawn.value &&
+    d.people.length === 1,
+  );
+});
 /** Whether a person is the one the page is about. */
 const isHead = (person: PersonLine) =>
-  drawPage.value && person.id === filterOn.value?.id;
+  drawPage.value ? person.id === filterOn.value?.id : solo.value;
 /** Whether they have an idea of a gift, titles apart. */
 const hasIdeas = (person: PersonLine) =>
   person.ideas.some((idea) => !idea.title);
@@ -206,6 +221,29 @@ const dateLine = computed(() => {
   return date
     ? t('lists.visitor.holderOn', { date, name: holder.value })
     : t('lists.visitor.holder', { name: holder.value });
+});
+/** « Famille Camille · le 25 décembre », under the one a list is about. */
+const soloLine = computed(() => {
+  const d = doc.value;
+  if (!d) return '';
+  if (!d.occasion) return dateLine.value;
+  return d.list.eventDate
+    ? t('lists.visitor.occasionOn', {
+        occasion: d.occasion,
+        date: formatEventDate(d.list.eventDate, locale.value),
+      })
+    : d.occasion;
+});
+/** « Tenue par … », unless the person holds their own list. */
+const soloHeld = computed(() => {
+  const d = doc.value;
+  const one = d?.people[0];
+  return Boolean(
+    d &&
+    one &&
+    d.holders.length > 0 &&
+    !(one.holdsOwn && d.holders.length === 1),
+  );
 });
 /** « 6 ans · taille 6 ans, pointure 30 ». */
 const details = (person: PersonLine) => {
@@ -475,7 +513,7 @@ const writes = (person: PersonLine) =>
         :locked="!loggedIn"
         :from="from"
       />
-      <div v-if="!drawPage" class="flex flex-col gap-2">
+      <div v-if="!drawPage && !solo" class="flex flex-col gap-2">
         <div class="flex items-center gap-3">
           <ListsTile :icon="doc.list.icon" size="head" />
           <h1
@@ -561,19 +599,56 @@ const writes = (person: PersonLine) =>
           <div class="flex min-w-0 flex-col gap-0.5">
             <h1
               class="font-display text-[30px] leading-[1.1] font-bold break-words"
-              data-testid="draw-person"
+              :data-testid="solo ? 'solo-person' : 'draw-person'"
             >
               {{ person.member.firstName }}
             </h1>
             <p
-              v-if="doc.budget"
+              v-if="!solo && doc.budget"
               class="text-sm text-toned"
               data-testid="draw-budget"
             >
               {{ t('participant.home.card.budget', { budget: doc.budget }) }}
             </p>
+            <p
+              v-if="solo && soloLine"
+              class="text-[15px] text-toned"
+              data-testid="visitor-date"
+            >
+              {{ soloLine }}
+            </p>
+            <p
+              v-if="solo && details(person)"
+              class="text-sm leading-[1.4] text-toned"
+            >
+              {{ details(person) }}
+            </p>
           </div>
+          <ListsFollowBell
+            v-if="solo && canFollow"
+            class="ml-auto"
+            :on="followState.kind !== 'none'"
+            :label="
+              t(
+                followState.kind !== 'none'
+                  ? 'lists.visitor.follow.bellOn'
+                  : 'lists.visitor.follow.bell',
+              )
+            "
+            @toggle="onBell"
+          />
         </header>
+        <p
+          v-if="solo && soloHeld"
+          class="flex items-center gap-2 pt-1 text-sm text-toned"
+          data-testid="visitor-holders"
+        >
+          <UiAvatarStack
+            :avatars="doc.holders.map((one) => one.avatar)"
+            :label="heldBy"
+          />
+          {{ heldBy }}
+        </p>
         <header v-else-if="!doc.single" class="flex items-center gap-2.5">
           <UiAvatar :avatar="person.member.avatar" :px="40" class="shrink-0" />
           <div class="flex min-w-0 flex-col gap-0.5">
@@ -605,14 +680,22 @@ const writes = (person: PersonLine) =>
             "
           />
           <p
-            v-if="isHead(person) && hasIdeas(person) && doc.mode?.anonymous"
+            v-if="
+              isHead(person) &&
+              hasIdeas(person) &&
+              (doc.mode?.anonymous || solo)
+            "
             class="pb-2.5 pl-[50px] text-sm leading-[1.4] text-toned"
             data-testid="draw-remind"
           >
             {{
-              person.holdsOwn
-                ? t('lists.thread.remindOwn', { name: person.member.firstName })
-                : t('lists.thread.remind')
+              !doc.mode?.anonymous
+                ? t('lists.thread.remindPlain')
+                : person.holdsOwn
+                  ? t('lists.thread.remindOwn', {
+                      name: person.member.firstName,
+                    })
+                  : t('lists.thread.remind')
             }}
           </p>
           <div

@@ -76,6 +76,8 @@ export default {
     addSomeone: 'Ajouter quelqu’un',
     severalTitle: 'Une liste pour plusieurs ?',
     severalHelp: 'Les enfants, un couple : ajoute-les, chacun aura sa partie.',
+    joined: '{name} est sur la liste. Elle s’appelle maintenant « {title} ».',
+    rename: 'Renommer',
     someoneElse: 'Quelqu’un d’autre',
     allIn: 'Tous tes proches sont déjà sur la liste de cadeaux.',
     doubtMeTitle: '{name}, c’est toi ?',
@@ -565,6 +567,7 @@ export default {
     anotherForMe: 'Une autre idée pour toi…',
     holder: 'La liste de cadeaux de {name}',
     holderOn: '{date} · la liste de cadeaux de {name}',
+    occasionOn: '{occasion} · le {date}',
     heldBy: {
       one: 'Tenue par {a}',
       two: 'Tenue par {a} et {b}',
@@ -745,6 +748,7 @@ export default {
     ideasMine: 'Mes idées de cadeaux',
     ideas: 'Idées de cadeaux',
     remind: 'Coche ce que tu offres. Personne ne saura que c’est toi.',
+    remindPlain: 'Coche ce que tu offres.',
     remindOwn:
       '{name} verra qu’une idée est prise, pas par qui. Pour lui garder la surprise, tu peux ne rien cocher.',
     noIdea: 'Pas encore d’idée de cadeau précise.',

@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
-import { apiLogin } from './helpers';
+import { apiLogin, hydrated } from './helpers';
 
 // The name of a list follows its people until someone writes it by hand
 // (docs/spec/v3/listes.md, « Le nom par défaut d'une liste suit ses
@@ -86,4 +86,32 @@ test('a list without people keeps the name it was given, and one made without pe
   expect(await nameOf(wedding.id)).toBe('Camille');
   await api().post(`/api/lists/${wedding.id}/single`);
   expect(await nameOf(wedding.id)).toBe('');
+});
+
+test('adding a second person says the new name, and « Renommer » leads to it', async ({
+  browser,
+}) => {
+  const context = await browser.newContext();
+  await apiLogin(context.request, 'default-name-ui@example.com');
+  await context.request.put('/api/auth/profile', {
+    data: { firstName: 'Camille', avatarEmoji: '🦌', avatarColor: 'plum' },
+  });
+  const page = await context.newPage();
+  await page.goto('/listes/nouvelle');
+  await expect(page).toHaveURL(/\/listes\/[^/?]+/);
+  await hydrated(page);
+  // I am on it from the start; nothing is said of a rename yet.
+  await expect(page.getByTestId('list-person')).toHaveCount(1);
+  await expect(page.getByTestId('list-title')).toHaveValue('Camille');
+  await expect(page.getByTestId('list-renamed')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Quelqu’un d’autre' }).click();
+  await page.getByLabel('Prénom').fill('Léo');
+  await page.getByRole('button', { name: 'Ajouter' }).click();
+  await expect(page.getByTestId('list-renamed')).toContainText(
+    'Léo est sur la liste. Elle s’appelle maintenant « Camille et Léo ».',
+  );
+  await expect(page.getByTestId('list-title')).toHaveValue('Camille et Léo');
+  await page.getByTestId('list-rename').click();
+  await expect(page.getByTestId('list-title')).toBeFocused();
+  await context.close();
 });

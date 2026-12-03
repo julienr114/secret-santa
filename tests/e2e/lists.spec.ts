@@ -46,7 +46,9 @@ test('a list is written in its document, and published', async ({ page }) => {
     'Ajouter un mot d’accueil',
   );
 
-  // The name, written in place; then someone new, and myself.
+  // I am on it already, first (ticket 221): « Camille », not named yet.
+  await expect(page.getByTestId('list-title')).toHaveValue('Camille');
+  // The name, written in place; then someone new.
   await page.getByTestId('list-title').fill('Noël 2026');
   await page.getByTestId('list-title').press('Enter');
   await page.getByRole('button', { name: 'Quelqu’un d’autre' }).click();
@@ -54,10 +56,6 @@ test('a list is written in its document, and published', async ({ page }) => {
   await page.getByRole('button', { name: 'Ajouter' }).click();
   const leo = page.getByTestId('list-person').filter({ hasText: 'Léo' });
   await expect(leo).toBeVisible();
-  await page
-    .getByTestId('add-someone')
-    .getByRole('button', { name: 'Camille' })
-    .click();
   await expect(
     page
       .getByTestId('list-person')

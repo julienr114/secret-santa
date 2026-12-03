@@ -129,7 +129,7 @@ test('each person in two columns, a thread, and their tastes in a paragraph', as
     'peluches, il en a trop',
   );
   await expect(section.getByTestId('ideas-title')).toHaveText(
-    'Idées de cadeaux',
+    'Ses idées de cadeaux',
   );
   await page.close();
 });

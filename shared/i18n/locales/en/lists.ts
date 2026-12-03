@@ -71,6 +71,8 @@ export default {
     addSomeone: 'Add someone',
     severalTitle: 'A list for several?',
     severalHelp: 'The children, a couple: add them, each will have their part.',
+    joined: '{name} is on the list. It is now called “{title}”.',
+    rename: 'Rename',
     someoneElse: 'Someone else',
     allIn: 'All your people are already on the gift list.',
     doubtMeTitle: '{name}, is that you?',
@@ -553,6 +555,7 @@ export default {
     anotherForMe: 'Another idea for you…',
     holder: '{name}’s gift list',
     holderOn: '{date} · {name}’s gift list',
+    occasionOn: '{occasion} · on {date}',
     heldBy: {
       one: 'Held by {a}',
       two: 'Held by {a} and {b}',
@@ -729,6 +732,7 @@ export default {
     ideasMine: 'My gift ideas',
     ideas: 'Gift ideas',
     remind: 'Tick what you’re giving. No one will know it’s you.',
+    remindPlain: 'Tick what you’re giving.',
     remindOwn:
       '{name} will see that an idea is taken, not by whom. To keep the surprise, you can tick nothing.',
     noIdea: 'No specific gift idea yet.',

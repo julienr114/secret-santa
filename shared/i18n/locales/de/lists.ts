@@ -71,6 +71,8 @@ export default {
     ideaLabel: 'Idee für {name}',
     addSomeone: 'Jemanden hinzufügen',
     severalTitle: 'Eine Liste für mehrere?',
+    joined: '{name} steht auf der Liste. Sie heißt jetzt „{title}“.',
+    rename: 'Umbenennen',
     severalHelp:
       'Die Kinder, ein Paar: Füge sie hinzu, jede Person bekommt ihren Teil.',
     someoneElse: 'Jemand anderes',
@@ -565,6 +567,7 @@ export default {
     anotherForMe: 'Noch eine Idee für dich…',
     holder: 'Die Wunschliste von {name}',
     holderOn: '{date} · die Wunschliste von {name}',
+    occasionOn: '{occasion} · am {date}',
     heldBy: {
       one: 'Geführt von {a}',
       two: 'Geführt von {a} und {b}',
@@ -745,6 +748,7 @@ export default {
     ideasMine: 'Meine Geschenkideen',
     ideas: 'Geschenkideen',
     remind: 'Hak ab, was du schenkst. Niemand erfährt, dass du es bist.',
+    remindPlain: 'Hak ab, was du schenkst.',
     remindOwn:
       '{name} sieht, dass eine Idee vergeben ist, aber nicht von wem. Um die Überraschung zu bewahren, kannst du nichts abhaken.',
     noIdea: 'Noch keine konkrete Geschenkidee.',

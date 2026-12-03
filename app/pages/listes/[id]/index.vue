@@ -831,6 +831,9 @@ onBeforeRouteLeave(async (to) => {
             :family="doc.family"
             :on-list="people"
             :single="doc.single"
+            :title="list.title"
+            :title-edited="list.titleEdited"
+            @rename="titleField?.textareaRef?.focus()"
           />
         </ListsTourStop>
       </template>

@@ -31,7 +31,11 @@ const props = defineProps<{
    * takes the ideas already written, and the list is then by person.
    */
   single?: boolean;
+  /** Its name, and whether someone wrote it by hand (ticket 221). */
+  title?: string;
+  titleEdited?: boolean;
 }>();
+const emit = defineEmits<{ rename: [] }>();
 const { t } = useT();
 const errorMessage = useErrorMessage();
 const toast = useMessages();
@@ -80,11 +84,32 @@ const answers = computed(() => [
   },
   { value: 'add', label: t('lists.doc.doubtNo') },
 ]);
+/** The first name just added: the list took their name too (ticket 221). */
+const joined = ref<string | null>(null);
+/**
+ * « Léo est sur la liste. Elle s'appelle maintenant « Camille et Léo ». »:
+ * once the second person is there and the name was never written by hand.
+ * Back to one person, nothing is said.
+ */
+const renamed = computed(() =>
+  joined.value &&
+  !props.titleEdited &&
+  props.title &&
+  props.onList.length === 2 &&
+  !props.single
+    ? t('lists.doc.joined', { name: joined.value, title: props.title })
+    : '',
+);
 const onAdd = (memberId: string) => {
   adding.value = memberId;
   add.mutate(
     { memberId },
     {
+      onSuccess: () => {
+        joined.value =
+          props.family.find((member) => member.id === memberId)?.firstName ??
+          null;
+      },
       onError,
       onSettled: () => {
         adding.value = null;
@@ -109,6 +134,7 @@ const onNew = (firstName: string) =>
     {
       onSuccess: () => {
         sheetOpen.value = false;
+        joined.value = firstName;
       },
       onError,
     },
@@ -222,6 +248,21 @@ const deletable = (member: ListDocument['family'][number]) =>
         <UIcon name="i-lucide-chevron-right" class="size-4" />
       </NuxtLink>
     </div>
+    <p
+      v-if="renamed"
+      class="flex flex-wrap items-baseline gap-x-2 text-sm leading-[1.45] text-toned"
+      data-testid="list-renamed"
+    >
+      {{ renamed }}
+      <button
+        type="button"
+        class="min-h-11 font-bold text-primary-ink"
+        data-testid="list-rename"
+        @click="emit('rename')"
+      >
+        {{ t('lists.doc.rename') }}
+      </button>
+    </p>
     <UiChoiceSheet
       v-model:open="asking"
       :title="

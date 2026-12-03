@@ -125,7 +125,8 @@ test('a new address gives its first name, then reaches the list it wanted', asyn
   await page.getByLabel('Ton prénom').fill('Lou');
   await submit.click();
   await expect(page).toHaveURL(new RegExp(`/l/${state.token}`));
-  await expect(heading(page)).toHaveText('Noël à nommer');
+  // One person on the list: they are the title (ticket 221).
+  await expect(page.getByTestId('solo-person')).toHaveText('Léo');
   await page.goto('/compte');
   await hydrated(page);
   await expect(page.getByTestId('profile').getByLabel('Prénom')).toHaveValue(

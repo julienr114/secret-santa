@@ -148,15 +148,14 @@ try {
   const hugoPage = await hugo.newPage();
   const paulPage = await paul.newPage();
 
+  // A list is named by its people when nobody named it (ticket 221): the
+  // list of the family is the one of two people or more, Lou's the first.
   const lists = await get<{
-    coming: { id: string; title: string }[];
+    coming: { id: string; people: unknown[] }[];
   }>(camille, '/api/lists');
-  const mine = lists?.coming.find((list) => list.title.startsWith('Famille'));
-  const louLists = await get<{ coming: { id: string; title: string }[] }>(
-    lou,
-    '/api/lists',
-  );
-  const wedding = louLists?.coming.find((list) => /Mariage/i.test(list.title));
+  const mine = lists?.coming.find((list) => list.people.length >= 2);
+  const louLists = await get<{ coming: { id: string }[] }>(lou, '/api/lists');
+  const wedding = louLists?.coming[0];
   const weddingDoc = wedding
     ? await get<{ list: { shareToken?: string } }>(
         lou,

@@ -48,6 +48,24 @@ const listText = (list: NonNullable<typeof data.value>['lists'][number]) => {
     ? t('party.past.offered', { count: list.offered })
     : undefined;
 };
+// The years over of the event, the most recent first: touching one changes
+// the page, and « Retour » keeps leading where this page was reached from.
+const yearChoice = computed({
+  get: () => String(year.value),
+  set: (next: string) => {
+    if (Number(next) === year.value) return;
+    void navigateTo({
+      path: `/e/${slug.value}/annees/${next}`,
+      query: route.query.depuis ? { depuis: String(route.query.depuis) } : {},
+    });
+  },
+});
+const yearItems = computed(() =>
+  (data.value?.years ?? []).map((past) => ({
+    value: String(past),
+    label: String(past),
+  })),
+);
 const games = computed(
   () => data.value?.secretSantas.filter((santa) => santa.game) ?? [],
 );
@@ -74,6 +92,15 @@ const games = computed(
           <p v-if="data.date" class="text-[15px] font-bold text-toned">
             {{ dayOf(data.date, true) }}
           </p>
+        </div>
+
+        <div v-if="yearItems.length > 1" class="self-start">
+          <UiSegmented
+            v-model="yearChoice"
+            :items="yearItems"
+            :label="t('party.past.yearChoice')"
+            data-testid="past-year-choice"
+          />
         </div>
 
         <UiList

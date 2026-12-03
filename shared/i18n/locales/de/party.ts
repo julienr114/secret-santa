@@ -60,6 +60,7 @@ export default {
   },
   // The years over (ticket 108, V3FetesPassees, V3FeteAnneePassee).
   past: {
+    yearChoice: 'Das Jahr',
     years: 'Vergangene Jahre',
     empty: 'Noch kein vergangenes Event.',
     gaveTo: 'Du hast {name} beschenkt',

@@ -398,6 +398,8 @@ export type PastYearPage = {
     forWhom: ForWhom | null;
   };
   year: number;
+  /** The years over of the event, the most recent first: the chooser. */
+  years: number[];
   date: string | null;
   /**
    * The settings of an event over for good, for its organiser: made to
@@ -553,6 +555,7 @@ export const loadPastYear = async (
       forWhom: forWhom(party, year, account.id),
     },
     year,
+    years: timeline.past.map((row) => row.year),
     date: over.date,
     secretSantas: santas
       .filter((santa) => role === 'organiser' || paths.has(santa.id))

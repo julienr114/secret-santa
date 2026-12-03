@@ -207,3 +207,41 @@ test('a Secret Santa not drawn yet is deleted from its settings', async ({
   );
   expect(old.status()).toBe(409);
 });
+
+test('a year over has the years of the event over it, the most recent first (ticket 214)', async ({
+  page,
+}) => {
+  await apiLogin(page.request, HUGO);
+  // One year over only: nothing to choose.
+  await page.goto(`/e/${state.slug}/annees/${year - 1}?depuis=evenement`);
+  await hydrated(page);
+  await expect(page.getByTestId('past-year-name')).toHaveText(
+    `Noël ${year - 1}`,
+  );
+  await expect(page.getByTestId('past-year-choice')).toHaveCount(0);
+  // An older year over: the choice appears, on the year of the page.
+  await seedSql(`
+INSERT INTO party_years (id, party_id, year, date, created_at)
+  SELECT 'py-older-${year}', id, ${year - 2}, '${year - 2}${date.slice(4)}', '${year - 2}-01-01T00:00:00.000Z'
+  FROM parties WHERE slug = '${state.slug}';
+`);
+  await page.reload();
+  await hydrated(page);
+  const choice = page.getByTestId('past-year-choice');
+  await expect(choice.getByRole('radio')).toHaveCount(2);
+  await expect(choice.getByRole('radio').first()).toBeChecked();
+  await expect(choice.getByRole('radio').first()).toHaveAccessibleName(
+    String(year - 1),
+  );
+  // Touching a year changes the page, and keeps where « Retour » leads.
+  await choice.getByText(String(year - 2)).click();
+  await expect(page).toHaveURL(
+    new RegExp(`/annees/${year - 2}\\?depuis=evenement$`),
+  );
+  await expect(page.getByTestId('past-year-name')).toHaveText(
+    `Noël ${year - 2}`,
+  );
+  await expect(
+    page.getByTestId('past-year-choice').getByRole('radio').nth(1),
+  ).toBeChecked();
+});

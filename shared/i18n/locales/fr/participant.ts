@@ -46,6 +46,8 @@ export default {
   home: {
     header: {
       eyebrow: 'Secret Santa',
+      noteLabel: 'Le mot de l’organisateur :',
+      noteQuote: '« {note} »',
       inDays: { one: 'dans {count} jour', other: 'dans {count} jours' },
       date: '{label} · {day}',
       today: 'aujourd’hui',
@@ -55,7 +57,7 @@ export default {
       label: 'Étapes du Secret Santa',
       invitation: 'Invitation',
       drawSoon: 'Tirage · bientôt',
-      answer: 'Ta réponse',
+      answer: 'Tirage hors appli',
       drawRevealed: 'Tirage dévoilé',
       drawDone: 'Tirage fait',
       party: 'Jour J',
@@ -148,8 +150,13 @@ export default {
     card: {
       title: 'À qui offres-tu un cadeau ?',
       action: 'Dire à qui j’offre',
-      savedTitle: 'C’est noté',
-      review: 'Revoir ou corriger ma réponse',
+      secret: 'Personne d’autre ne le saura, pas même {name}.',
+      secretOrganizers: {
+        one: 'Personne d’autre ne le saura, pas même ton organisateur.',
+        other: 'Personne d’autre ne le saura, pas même tes organisateurs.',
+      },
+      noted: 'C’est noté : tu offres un cadeau à',
+      fix: 'Corriger ma réponse',
     },
     choose: {
       title: 'À qui offres-tu un cadeau ?',

@@ -77,7 +77,16 @@ export type PersonalState = {
     count: { played: number; total: number };
   } | null;
   /** While answers are collected: theirs given, and how many are. */
-  answer: { given: boolean; answered: number; total: number } | null;
+  answer: {
+    given: boolean;
+    answered: number;
+    total: number;
+    /** Whom they said they give to, and what helps to choose (ticket 225). */
+    result: Pick<
+      Reveal,
+      'receiver' | 'list' | 'hints' | 'receiverHasEmail' | 'requesterHasEmail'
+    > | null;
+  } | null;
 };
 /** Someone they may say they give to. */
 export type AnswerChoice = { id: string; name: string; avatar: Avatar };

@@ -114,9 +114,14 @@ test('a participant answers on their page, secretly', async ({
   request,
 }) => {
   await open(page, `/p/${state.tokens.Agnès}`);
-  await expect(page.getByTestId('answer-open')).toContainText(
+  // Ticket 225: a card, 🤫, and the button; the frise says it.
+  await expect(page.getByTestId('answer-card')).toContainText(
     'À qui offres-tu un cadeau ?',
   );
+  await expect(page.getByTestId('answer-card')).toContainText(
+    'Personne d’autre ne le saura, pas même',
+  );
+  await expect(page.getByTestId('frise')).toContainText('Tirage hors appli');
   await page.getByTestId('answer-open').click();
   // Everyone but herself.
   const options = page.getByRole('option');
@@ -127,9 +132,12 @@ test('a participant answers on their page, secretly', async ({
     page.getByRole('heading', { name: 'Tu offres un cadeau à Bruno ?' }),
   ).toBeVisible();
   await page.getByTestId('answer-confirm').click();
-  await expect(page.getByTestId('answer-open')).toContainText('C’est noté');
-  await expect(page.getByTestId('answer-open')).toContainText(
-    'Revoir ou corriger ma réponse',
+  await expect(page.getByTestId('answer-done')).toContainText(
+    'C’est noté : tu offres un cadeau à',
+  );
+  await expect(page.getByTestId('receiver')).toHaveText('Bruno');
+  await expect(page.getByTestId('answer-open')).toHaveText(
+    'Corriger ma réponse',
   );
   // Nobody can answer for themselves, nor name someone out of the edition.
   expect((await answer(request, 'Bruno', 'Bruno')).status()).toBe(400);
@@ -177,7 +185,7 @@ test('two answers that clash name both, with no error for them', async ({
   );
   // Bruno's page says nothing of it.
   await open(page, `/p/${state.tokens.Bruno}`);
-  await expect(page.getByTestId('answer-open')).toContainText('C’est noté');
+  await expect(page.getByTestId('answer-done')).toContainText('C’est noté');
 });
 
 test('the last answer follows from the others, and validates', async ({

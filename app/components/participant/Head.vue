@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import type { Avatar } from '#server/utils/avatars';
-
 // The head of the page of my Secret Santa (ticket 212, V3SantaRecto): the
 // small capitals « SECRET SANTA », its name, the countdown in red on the
 // right, then « Noël 2026 · ven. 25 déc. ». Then the organiser's word, on one
-// line: their face (22 px), their first name in bold, the word; no word, no
-// line. A touch opens a long word in full.
+// line (ticket 225): « Le mot de l'organisateur : » in grey, the word in
+// italic between quotes; no word, no line. A touch opens a long word in
+// full.
 defineProps<{
   title: string;
   /** « dans 23 jours », « aujourd'hui », or empty. */
@@ -14,7 +13,6 @@ defineProps<{
   line: string;
   /** The organiser's word, or empty. */
   note: string;
-  organizer: { name: string; avatar: Avatar } | null;
 }>();
 const { t } = useT();
 const open = ref(false);
@@ -48,18 +46,17 @@ const open = ref(false);
       data-testid="organizer-note"
       @click="open = !open"
     >
-      <UiAvatar
-        v-if="organizer"
-        :avatar="organizer.avatar"
-        :px="22"
-        class="mt-px"
-      />
       <span
-        class="min-w-0 text-sm leading-[1.35] break-words whitespace-pre-line"
+        class="min-w-0 text-[15px] leading-[1.35] break-words whitespace-pre-line"
         :class="open ? '' : 'line-clamp-1'"
       >
-        <b v-if="organizer" class="font-bold">{{ organizer.name }}</b>
-        <template v-if="organizer"> · </template>{{ note }}
+        <span class="text-toned">{{
+          t('participant.home.header.noteLabel')
+        }}</span>
+        {{ ' '
+        }}<i class="text-default">{{
+          t('participant.home.header.noteQuote', { note })
+        }}</i>
       </span>
     </button>
   </header>

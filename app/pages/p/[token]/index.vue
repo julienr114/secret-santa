@@ -366,7 +366,6 @@ const onCreate = () => {
         :countdown="countdownText"
         :line="dateLine"
         :note="me.guardianMessage"
-        :organizer="me.organizer"
       />
       <ParticipantFrise
         :steps="timeline.steps"
@@ -412,23 +411,14 @@ const onCreate = () => {
           :text="sign"
           data-testid="draw-card"
         />
-        <UiToneTile
-          v-else-if="stage === 'answer'"
-          variant="box"
-          tone="coral"
-          emoji="✉️"
-          :title="
-            me.answer?.given
-              ? t('participant.answer.card.savedTitle')
-              : t('participant.answer.card.title')
-          "
-          :text="
-            me.answer?.given
-              ? t('participant.answer.card.review')
-              : t('participant.answer.card.action')
-          "
-          :on-press="onAnswer"
-          data-testid="answer-open"
+        <ParticipantAnswer
+          v-else-if="stage === 'answer' && me.answer"
+          :token="token"
+          :answer="me.answer"
+          :organizer="me.organizer?.name ?? null"
+          :organizers="organizers"
+          :busy="openAnswer.isPending.value"
+          @answer="onAnswer"
         />
         <ParticipantEnvelope
           v-else

@@ -47,6 +47,8 @@ export default {
   home: {
     header: {
       eyebrow: 'Secret Santa',
+      noteLabel: 'The organizer’s note:',
+      noteQuote: '“{note}”',
       inDays: { one: 'in {count} day', other: 'in {count} days' },
       date: '{label} · {day}',
       today: 'today',
@@ -56,7 +58,7 @@ export default {
       label: 'Steps of the Secret Santa',
       invitation: 'Invitation',
       drawSoon: 'Draw · soon',
-      answer: 'Your answer',
+      answer: 'Draw outside the app',
       drawRevealed: 'Draw revealed',
       drawDone: 'Draw done',
       party: 'Big day',
@@ -147,8 +149,13 @@ export default {
     card: {
       title: 'Who are you giving a gift to?',
       action: "Say who I'm giving to",
-      savedTitle: 'Got it',
-      review: 'See or correct my answer',
+      secret: 'No one else will know, not even {name}.',
+      secretOrganizers: {
+        one: 'No one else will know, not even your organizer.',
+        other: 'No one else will know, not even your organizers.',
+      },
+      noted: 'Got it: you’re giving a gift to',
+      fix: 'Correct my answer',
     },
     choose: {
       title: 'Who are you giving a gift to?',

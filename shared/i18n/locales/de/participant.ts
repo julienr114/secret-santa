@@ -48,6 +48,8 @@ export default {
   home: {
     header: {
       eyebrow: 'Secret Santa',
+      noteLabel: 'Nachricht vom Organisator:',
+      noteQuote: '„{note}“',
       inDays: { one: 'in {count} Tag', other: 'in {count} Tagen' },
       date: '{label} · {day}',
       today: 'heute',
@@ -57,7 +59,7 @@ export default {
       label: 'Schritte des Secret Santa',
       invitation: 'Einladung',
       drawSoon: 'Auslosung · bald',
-      answer: 'Deine Antwort',
+      answer: 'Auslosung außerhalb der App',
       drawRevealed: 'Auslosung aufgedeckt',
       drawDone: 'Auslosung erfolgt',
       party: 'Der große Tag',
@@ -149,8 +151,13 @@ export default {
     card: {
       title: 'Wen beschenkst du?',
       action: 'Sagen, wen ich beschenke',
-      savedTitle: 'Ist notiert',
-      review: 'Meine Antwort ansehen oder korrigieren',
+      secret: 'Niemand sonst erfährt es, nicht einmal {name}.',
+      secretOrganizers: {
+        one: 'Niemand sonst erfährt es, nicht einmal dein Organisator.',
+        other: 'Niemand sonst erfährt es, nicht einmal deine Organisatoren.',
+      },
+      noted: 'Ist notiert: Du beschenkst',
+      fix: 'Meine Antwort korrigieren',
     },
     choose: {
       title: 'Wen beschenkst du?',

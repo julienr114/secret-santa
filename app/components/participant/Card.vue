@@ -8,7 +8,7 @@ import type { Reveal } from '~/composables/queries/usePersonal';
 // until the party, « Remettre dans l'enveloppe », a quiet link with the eye
 // crossed out. The name is where the focus goes once it is open: a screen
 // reader hears « Tu offres un cadeau à Inès ».
-const props = defineProps<{
+defineProps<{
   token: string;
   reveal: Reveal;
   /** The party has come: the card stays open, nothing to put back. */
@@ -17,10 +17,7 @@ const props = defineProps<{
 const emit = defineEmits<{ putBack: [] }>();
 const { t } = useT();
 const head = ref<HTMLElement | null>(null);
-const sheet = ref(false);
 defineExpose({ focus: () => head.value?.focus({ preventScroll: true }) });
-const list = computed(() => props.reveal.list ?? null);
-const news = computed(() => list.value?.newIdeas ?? 0);
 </script>
 
 <template>
@@ -51,24 +48,7 @@ const news = computed(() => list.value?.newIdeas ?? 0);
       >{{ t('participant.home.card.budget', { budget: reveal.budget }) }}</span
     >
     <div class="mt-2.5 self-stretch">
-      <UiToneTile
-        v-if="list || reveal.hints"
-        variant="line"
-        tone="lilac"
-        :title="t('participant.home.card.wish.title')"
-        :text="
-          news > 0
-            ? t('hints.result.newIdeas', { count: news })
-            : t('participant.home.card.wish.text')
-        "
-        :to="list?.path"
-        :on-press="list ? undefined : () => (sheet = true)"
-        data-testid="giver-list"
-      >
-        <template #icon>
-          <HomeListIcon :icon="{ emoji: '❄️', color: 'night' }" :size="36" />
-        </template>
-      </UiToneTile>
+      <ParticipantWishTile :token="token" :reveal="reveal" />
     </div>
     <button
       v-if="!past"
@@ -80,15 +60,5 @@ const news = computed(() => list.value?.newIdeas ?? 0);
       <UIcon name="i-lucide-eye-off" class="size-[15px]" aria-hidden="true" />
       {{ t('participant.home.card.putBack') }}
     </button>
-    <UiSheet
-      v-if="!list && reveal.hints"
-      v-model:open="sheet"
-      :title="t('participant.home.card.wish.title')"
-    >
-      <ParticipantGiverHints
-        :token="token"
-        :reveal="{ ...reveal, hints: reveal.hints }"
-      />
-    </UiSheet>
   </div>
 </template>

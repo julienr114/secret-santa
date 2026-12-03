@@ -6,7 +6,8 @@ import { discGradient } from '~/utils/tones';
 // the whole width: Invitation · Tirage fait (« Tirage · bientôt » before) ·
 // Jour J, the labels to the left, the middle and the right. Done: a green
 // round with a check; current: a coral round with ✉️; to come: a pale pink
-// round, full, with 🎄 in colour. The line is green up to the current step.
+// round, full, with 🎄 in colour. A draw made outside the app: « Tirage hors
+// appli » with 📝 (ticket 225). The line is green up to the current step.
 // It shows where things stand; it is not a navigation.
 defineProps<{
   steps: FriseStep[];
@@ -54,7 +55,7 @@ const SIDES = [
           :style="{ backgroundImage: discGradient('coral') }"
           aria-hidden="true"
         >
-          <UiEmoji emoji="✉️" />
+          <UiEmoji :emoji="step.label === 'answer' ? '📝' : '✉️'" />
         </span>
         <span
           v-else

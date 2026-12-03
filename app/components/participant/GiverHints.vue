@@ -11,7 +11,10 @@ import { giverPortrait, portraitTexts } from '#shared/utils/hints';
 // at once, anonymous, even once the draw is revealed (ticket 110).
 const props = defineProps<{
   token: string;
-  reveal: Reveal & { hints: NonNullable<Reveal['hints']> };
+  reveal: Pick<
+    Reveal,
+    'receiver' | 'list' | 'receiverHasEmail' | 'requesterHasEmail'
+  > & { hints: NonNullable<Reveal['hints']> };
 }>();
 const { t, tk } = useT();
 const sentNow = ref<boolean | null>(null);

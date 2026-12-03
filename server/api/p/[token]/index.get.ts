@@ -19,6 +19,9 @@ import { editionPersons, findAnswers } from '#server/database/answers';
 import { answersState } from '#server/utils/answers';
 import { gamePayload } from '#server/http/guesses';
 import { organizerCount } from '#server/database/groups';
+import { listEditionPeople } from '#server/database/participations';
+import { resultHelp } from '#server/http/hints';
+import { displayName } from '#server/utils/people';
 
 /**
  * My list for the event, for an account logged in with the person's
@@ -90,11 +93,49 @@ export default defineEventHandler(async (event) => {
   // many did; never what anyone answered.
   const collecting =
     edition.status === 'preparing' && edition.drawMode === 'elsewhere';
+  const found = collecting
+    ? await findAnswers(db, edition.id, await dataKeyOf(event))
+    : [];
   const answers = collecting
     ? answersState(
         (await editionPersons(db, edition.id)).map((p) => p.id),
-        await findAnswers(db, edition.id, await dataKeyOf(event)),
+        found,
       )
+    : null;
+  // Their own answer, for the card « C'est noté : tu offres un cadeau à
+  // Inès » (ticket 225): it is theirs to read, nobody else's.
+  const answered = found.find((one) => one.giverId === person.id);
+  const named = answered
+    ? (await listEditionPeople(db, edition.id)).find(
+        (one) => one.person.id === answered.receiverId,
+      )
+    : undefined;
+  const answerResult = named
+    ? await (async () => {
+        const people = await listEditionPeople(db, edition.id);
+        const help = await resultHelp(event, db, {
+          receiver: {
+            participationId: named.participationId,
+            email: named.person.email,
+          },
+          partyId: edition.partyId,
+          giverParticipationId: participation.id,
+          giverEmail: person.email,
+        });
+        return {
+          receiver: {
+            name: displayName(
+              named.person,
+              people.map((one) => one.person),
+            ),
+            avatar: avatarOf(named.person),
+          },
+          list: help.list,
+          hints: help.hints,
+          receiverHasEmail: Boolean(named.person.email),
+          requesterHasEmail: Boolean(person.email),
+        };
+      })()
     : null;
   // « Devine qui » (README 22.17): what its tile and its cards need,
   // never anyone else's guess.
@@ -164,6 +205,7 @@ export default defineEventHandler(async (event) => {
           given: answers.answered.includes(person.id),
           answered: answers.answered.length,
           total: answers.answered.length + answers.missing.length,
+          result: answerResult,
         }
       : null,
     // The day of the party is no secret: the messages give it to all.

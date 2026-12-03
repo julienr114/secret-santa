@@ -148,8 +148,10 @@ test('V3SantaAvant: before the draw, no envelope, a box that says who will let m
     `Noël 2026 · ${dayOf(isoIn(23), true)}`,
   );
   const note = page.getByTestId('organizer-note');
-  await expect(note).toContainText('Hugo');
+  // « Le mot de l'organisateur : « … » »: no face, no first name (ticket 225).
+  await expect(note).toContainText('Le mot de l’organisateur :');
   await expect(note).toContainText(WORD);
+  await expect(note).not.toContainText('Hugo');
   await expect(page.getByText(/^Salut /)).toHaveCount(0);
   // The timeline: a green check, ✉️ on coral, then 🎄 on a full pale pink.
   const steps = page.getByRole('list', { name: 'Étapes du Secret Santa' });

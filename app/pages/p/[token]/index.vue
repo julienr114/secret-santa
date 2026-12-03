@@ -21,10 +21,7 @@ import {
   type AnswerPayload,
   type Reveal,
 } from '~/composables/queries/usePersonal';
-import {
-  useClaimMutation,
-  useRequestLinkMutation,
-} from '~/composables/queries/useAuth';
+import { useClaimMutation } from '~/composables/queries/useAuth';
 import { useListOccasion } from '~/composables/useListOccasion';
 
 // The page of my Secret Santa (ticket 212, docs/spec/v3/secret-santa.md,
@@ -186,6 +183,35 @@ const sign = computed(() =>
     : t('participant.home.before.sign', { count: organizers.value }),
 );
 
+const organizerName = computed(() => me.value?.organizer?.name ?? null);
+/** The sentence in bold of the welcome without an account (ticket 223). */
+const welcomeState = computed(() => {
+  const who = organizerName.value;
+  const mid = who ?? t('participant.welcome.whoMid');
+  const answer = me.value?.answer;
+  switch (stage.value) {
+    case 'before':
+      return t('participant.welcome.before', { who: mid });
+    case 'closed':
+      return t('participant.welcome.closed');
+    case 'answer': {
+      if (!answer) return '';
+      const waiting = answer.total - answer.answered;
+      if (!answer.given) {
+        return t('participant.welcome.elsewhere', {
+          who: who ?? t('participant.welcome.whoStart'),
+          whoMid: mid,
+        });
+      }
+      return waiting > 0
+        ? t('participant.welcome.waiting', { count: waiting })
+        : '';
+    }
+    default:
+      return '';
+  }
+});
+
 // A draw made elsewhere (README 22.12): saying who they give to, or
 // seeing and correcting it. The answer is loaded only when asked for, and
 // forgotten when the sheets close.
@@ -233,9 +259,7 @@ const onConfirmAnswer = (personId: string) =>
 // elsewhere (`useListOccasion`, ticket 216), never a redirection to open it.
 // Otherwise it opens my list (a first idea can make the account, Q-018).
 const { start, sheet, creating } = useListOccasion();
-const gift = computed(() =>
-  giftBoxState(me.value?.myList ?? null, loggedIn.value),
-);
+const gift = computed(() => giftBoxState(me.value?.myList ?? null));
 const giftStarts = computed(
   () => gift.value === 'none' && me.value?.linked === 'mine',
 );
@@ -296,9 +320,7 @@ const gameCount = computed(() => {
 /** My list is no longer written once the Secret Santa is closed. */
 const showGift = computed(() => me.value?.status !== 'closed');
 /** « Qui m'offre ? » is played from my page, not by a link alone. */
-const showGame = computed(
-  () => loggedIn.value && !palmares.value && gameText.value !== null,
-);
+const showGame = computed(() => !palmares.value && gameText.value !== null);
 const halves = computed(() => showGift.value && showGame.value);
 /** What my half tile says: the ideas and who sees them, or the state. */
 const giftHalf = computed(() => {
@@ -333,21 +355,6 @@ const onClaim = () =>
     onSuccess: () => toast.done(t('participant.account.added')),
     onError: (error) => toast.failed(errorMessage(error)),
   });
-// With an address given by the organiser, one tap sends the login link: the
-// account is created with this first name, and the draw is in it. Without
-// one, the account form opens with the first name filled in.
-const signup = useRequestLinkMutation();
-const onSignup = () =>
-  me.value?.email &&
-  signup.mutate({
-    email: me.value.email,
-    firstName: me.value.firstName,
-    next: `/p/${token.value}`,
-  });
-const prefill = useSignupPrefill();
-const onCreate = () => {
-  prefill.value = { firstName: me.value?.firstName ?? '', email: '' };
-};
 </script>
 
 <template>
@@ -361,13 +368,34 @@ const onCreate = () => {
     airy
   >
     <template v-if="me">
+      <!-- Without an account (ticket 223): the timeline on top, then a head
+           that welcomes. -->
+      <template v-if="!loggedIn">
+        <ParticipantFrise
+          :steps="timeline.steps"
+          :progress="timeline.progress"
+          :label="t('participant.home.steps.label')"
+        />
+        <ParticipantWelcome
+          :name="me.firstName"
+          :avatar="me.avatar"
+          :who="organizerName ?? t('participant.welcome.whoStart')"
+          :group="me.groupName"
+          :day="after ? '' : partyDay(me.eventDate, locale, false)"
+          :countdown="countdownText"
+          :note="me.guardianMessage"
+          :state="welcomeState"
+        />
+      </template>
       <ParticipantHead
+        v-if="loggedIn"
         :title="me.groupName"
         :countdown="countdownText"
         :line="dateLine"
         :note="me.guardianMessage"
       />
       <ParticipantFrise
+        v-if="loggedIn"
         :steps="timeline.steps"
         :progress="timeline.progress"
         :label="t('participant.home.steps.label')"
@@ -401,16 +429,20 @@ const onCreate = () => {
       </ParticipantGroup>
 
       <ParticipantGroup :title="t('participant.home.groups.give')">
-        <UiToneTile
-          v-if="stage === 'before'"
-          variant="box"
-          inert
-          tone="coral"
-          emoji="⏳"
-          :title="t('participant.home.before.title')"
-          :text="sign"
-          data-testid="draw-card"
-        />
+        <!-- Before the draw: the box says so; without an account the welcome
+             says it already. -->
+        <template v-if="stage === 'before'">
+          <UiToneTile
+            v-if="loggedIn"
+            variant="box"
+            inert
+            tone="coral"
+            emoji="⏳"
+            :title="t('participant.home.before.title')"
+            :text="sign"
+            data-testid="draw-card"
+          />
+        </template>
         <ParticipantAnswer
           v-else-if="stage === 'answer' && me.answer"
           :token="token"
@@ -490,7 +522,7 @@ const onCreate = () => {
             v-if="showGift"
             variant="box"
             tone="lilac"
-            :emoji="gift === 'none' || gift === 'account' ? '✏️' : undefined"
+            :emoji="gift === 'none' ? '✏️' : undefined"
             :title="t('participant.home.gift.title')"
             :text="giftText"
             :to="giftStarts ? undefined : `/p/${token}/liste`"
@@ -541,8 +573,14 @@ const onCreate = () => {
         <PartyLeave v-if="me.linked === 'mine'" :slug="me.partySlug" plain />
       </ParticipantGroup>
 
+      <!-- Without an account: what one adds (ticket 223), then the offer to
+           install the app on a phone. -->
+      <template v-if="!loggedIn">
+        <ParticipantUnlock :next="route.fullPath" />
+        <ParticipantInstall />
+      </template>
       <UiCard
-        v-if="me.linked === null || me.linked === 'free'"
+        v-else-if="me.linked === 'free'"
         padding="lg"
         class="flex flex-col gap-3"
         data-testid="account-invite"
@@ -551,49 +589,9 @@ const onCreate = () => {
           {{ t('participant.account.title') }}
         </p>
         <p class="text-sm text-muted">
-          {{
-            me.linked === null
-              ? t('participant.account.body')
-              : t('participant.account.bodyClaim')
-          }}
+          {{ t('participant.account.bodyClaim') }}
         </p>
-        <template v-if="me.linked === null && me.email">
-          <p
-            v-if="signup.isSuccess.value"
-            class="text-sm font-medium"
-            role="status"
-          >
-            {{ t('participant.account.sent', { email: me.email }) }}
-          </p>
-          <UButton
-            v-if="signup.data.value?.devLink"
-            :to="signup.data.value.devLink"
-            external
-            block
-            variant="soft"
-            :label="t('auth.login.devLink')"
-          />
-          <UButton
-            v-if="!signup.isSuccess.value"
-            block
-            variant="soft"
-            icon="i-lucide-mail"
-            :loading="signup.isPending.value"
-            :label="t('participant.account.sendTo', { email: me.email })"
-            @click="onSignup"
-          />
-        </template>
         <UButton
-          v-else-if="me.linked === null"
-          :to="`/login?mode=signup&next=/p/${token}`"
-          block
-          variant="soft"
-          icon="i-lucide-user-plus"
-          :label="t('participant.account.create')"
-          @click="onCreate"
-        />
-        <UButton
-          v-else
           block
           variant="soft"
           icon="i-lucide-link"

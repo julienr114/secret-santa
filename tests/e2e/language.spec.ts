@@ -82,12 +82,12 @@ test('a personal page follows the preferred language, and can change it', async 
   // The browser asks for French; Greta's preference wins.
   await page.goto(state.link);
   await hydrated(page);
-  await expect(heading(page)).toHaveText('Famille Polyglotte');
+  await expect(heading(page)).toHaveText('Hallo Greta!');
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
   // The old link has no language: it goes to the address in hers (ticket 189).
   await expect(page).toHaveURL(/\/de\/p\//);
   await expect(
-    page.getByText('Die Auslosung hat noch nicht stattgefunden'),
+    page.getByText('Die Auslosung ist noch nicht gemacht'),
   ).toBeVisible();
   // Without an account the page has no journal to go to (V3SantaSansCompte);
   // its address still opens, in her language.
@@ -105,7 +105,7 @@ test('a personal page follows the preferred language, and can change it', async 
   // presentation): saved as her preference, not just on screen.
   const languages = page.getByTestId('landing-languages');
   await languages.getByRole('button', { name: 'English' }).click();
-  await expect(page.getByText('The draw hasn’t happened yet')).toBeVisible();
+  await expect(page.getByText('The draw has not been made yet')).toBeVisible();
   await expect(page).toHaveURL(/\/en\/p\//);
   await expect.poll(async () => (await messageOf('Greta')).language).toBe('en');
   expect((await messageOf('Greta')).text).toMatch(/^Hi Greta! 🎁/);
@@ -124,11 +124,11 @@ test('a personal page follows the preferred language, and can change it', async 
     page.getByText('Greta changed their language (English)'),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Back' }).click();
-  await expect(heading(page)).toHaveText('Famille Polyglotte');
+  await expect(heading(page)).toHaveText('Hi Greta!');
 
   await page.reload();
   await hydrated(page);
-  await expect(page.getByText('The draw hasn’t happened yet')).toBeVisible();
+  await expect(page.getByText('The draw has not been made yet')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 

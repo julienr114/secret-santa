@@ -187,6 +187,7 @@ export default defineEventHandler(async (event) => {
         ? Boolean(await findAccountByEmail(db, person.email))
         : false,
     firstName: person.firstName,
+    avatar: avatarOf(person),
     language: localeOf(person.language),
     groupName: group.name,
     // « Quitter » (ticket 207): the occasion this draw is in.

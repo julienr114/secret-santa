@@ -103,10 +103,10 @@ test('before the draw: waiting screen and gift hints', async ({ page }) => {
   expect(response?.headers()['x-robots-tag']).toContain('noindex');
   // Link previews must not show a name.
   await expect(page).toHaveTitle('Under the Tree');
-  await expect(heading(page)).toHaveText('Famille Lutins');
+  await expect(heading(page)).toHaveText('Salut Alice !');
   // Before the draw there is no envelope: a box says so (V3SantaAvant), and
   // who will let her know (the organiser, by name).
-  const wait = page.getByTestId('draw-card');
+  const wait = page.getByTestId('welcome-state');
   await expect(wait).toContainText('Le tirage n’est pas encore fait');
   await expect(wait).toContainText(/te fera signe/);
   await expect(page.getByTestId('envelope')).toHaveCount(0);
@@ -119,15 +119,14 @@ test('before the draw: waiting screen and gift hints', async ({ page }) => {
   await expect(steps).toContainText(/Jour J/);
   // « Ce qui me ferait plaisir », without an account: what an account is for.
   await expect(page.getByTestId('my-list')).toContainText(
-    'Avec un compte, qui te tire le lira',
+    'Rien d’écrit pour l’instant',
   );
-  // The name of the Secret Santa and of its occasion; the budget is on the
-  // card, not in the head.
-  await expect(page.getByTestId('draw-date')).toContainText('Noël des lutins');
+  // The welcome names the group; the budget is on the card, not in the head.
+  await expect(page.getByTestId('welcome-invite')).toContainText(
+    'Famille Lutins',
+  );
   await expect(page.getByText('20 € max')).toHaveCount(0);
-  // No « Salut … ! », and neither the journal nor « Quitter » without an
-  // account.
-  await expect(page.getByText(/^Salut /)).toHaveCount(0);
+  // Neither the journal nor « Quitter » without an account.
   await expect(page.getByTestId('journal-row')).toHaveCount(0);
 
   // The avatar API only trusts the link (no screen of the page changes it
@@ -169,7 +168,7 @@ test('before the draw: waiting screen and gift hints', async ({ page }) => {
   // Santa.
   await apiLogin(page.request, 'alice-lutins@example.com');
   await open(page, `/p/${tokenOf('Alice')}/liste`);
-  await expect(page).toHaveURL(/\/listes\/[^/]+$/);
+  await expect(page).toHaveURL(/\/listes\/[^/?]+(\?.*)?$/);
   await hydrated(page);
   await expect(page.getByTestId('share-stage')).toContainText('Brouillon');
   await expect(page.getByTestId('share-stage')).toContainText(
@@ -400,7 +399,7 @@ test('unknown and regenerated links are refused', async ({ page }) => {
     (await page.request.post(`/api/p/${old.split('/p/')[1]}/reveal`)).status(),
   ).toBe(404);
   await open(page, new URL(link).pathname);
-  await expect(heading(page)).toHaveText('Famille Lutins');
+  await expect(heading(page)).toHaveText('Salut Bruno !');
 });
 
 test('a closed edition is read only', async ({ page }) => {
@@ -423,10 +422,10 @@ test('a closed edition is read only', async ({ page }) => {
   // changes: the box is gone.
   await open(page, `/p/${token}`);
   await expect(page.locator('[aria-current="step"]')).toHaveCount(0);
-  await expect(page.getByTestId('draw-date')).toHaveText(
-    'Noël des lutins · c’était le 24 déc.',
+  await expect(page.getByTestId('welcome-invite')).toContainText(
+    'Famille Lutins',
   );
-  await expect(page.getByTestId('draw-countdown')).toHaveCount(0);
+  await expect(page.getByTestId('welcome-invite')).not.toContainText('dans ');
   await expect(
     page.getByRole('button', { name: 'Ouvrir mon enveloppe' }),
   ).toBeVisible();

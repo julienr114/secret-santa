@@ -80,18 +80,18 @@ test('the first idea makes the account and the list, said once', async ({
   );
   await page.getByLabel('Une idée de cadeau').fill('Un livre de cuisine');
   await page.getByRole('button', { name: 'Ajouter' }).click();
-  await expect(page).toHaveURL(/\/listes\/[^/?]+\?compte=1$/);
+  await expect(page).toHaveURL(/\/listes\/[^/?]+\?compte=1(&retour=[^&]+)?$/);
   const made = page.getByRole('dialog', { name: 'C’est enregistré' });
   await expect(made).toContainText(
     'Un compte a été créé avec ton adresse, pour retrouver ta liste de cadeaux.',
   );
   await made.getByRole('button', { name: 'Compris' }).click();
   await expect(made).toBeHidden();
-  await expect(page).toHaveURL(/\/listes\/[^/?]+$/);
+  await expect(page).toHaveURL(/\/listes\/[^/?]+(\?retour=[^&]+)?$/);
   // A draft like any new list (ticket 201).
   await expect(page.getByTestId('share-stage')).toContainText('Brouillon');
   await expect(page.getByText('Un livre de cuisine')).toBeVisible();
-  const listId = page.url().split('/listes/')[1] ?? '';
+  const listId = (page.url().split('/listes/')[1] ?? '').split('?')[0];
 
   // Found again by logging in, elsewhere.
   const later = await playwright.request.newContext({ baseURL });
@@ -138,7 +138,7 @@ test('a taste is a first thing written too: it goes on the « Moi » card', asyn
   await hydrated(page);
   await page.getByLabel('En ce moment').fill('Je me mets à la poterie');
   await page.getByRole('button', { name: 'Ajouter' }).click();
-  await expect(page).toHaveURL(/\/listes\/[^/?]+\?compte=1$/);
+  await expect(page).toHaveURL(/\/listes\/[^/?]+\?compte=1(&retour=[^&]+)?$/);
   await expect(
     page.getByRole('dialog', { name: 'C’est enregistré' }),
   ).toBeVisible();

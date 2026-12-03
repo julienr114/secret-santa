@@ -137,22 +137,20 @@ test('V3SantaAvant: before the draw, no envelope, a box that says who will let m
   const context = await browser.newContext();
   const page = await context.newPage();
   await open(page, state.tokens.Tom!);
-  // The head: the name, the countdown in red, the day, the organiser's word on
-  // one line with their face; no « Salut … ! ».
+  // The head without an account (ticket 223): « Salut Tom ! », who invites,
+  // the day and the delay, the organiser's word, where things stand.
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Famille Santa',
+    'Salut Tom !',
   );
-  await expect(page.getByText('Secret Santa', { exact: true })).toBeVisible();
-  await expect(page.getByTestId('draw-countdown')).toHaveText('dans 23 jours');
-  await expect(page.getByTestId('draw-date')).toHaveText(
-    `Noël 2026 · ${dayOf(isoIn(23), true)}`,
-  );
+  const invite = page.getByTestId('welcome-invite');
+  await expect(invite).toContainText('Famille Santa');
+  await expect(invite).toContainText('dans 23 jours');
+  await expect(invite).toContainText(dayOf(isoIn(23), true));
   const note = page.getByTestId('organizer-note');
   // « Le mot de l'organisateur : « … » »: no face, no first name (ticket 225).
   await expect(note).toContainText('Le mot de l’organisateur :');
   await expect(note).toContainText(WORD);
   await expect(note).not.toContainText('Hugo');
-  await expect(page.getByText(/^Salut /)).toHaveCount(0);
   // The timeline: a green check, ✉️ on coral, then 🎄 on a full pale pink.
   const steps = page.getByRole('list', { name: 'Étapes du Secret Santa' });
   await expect(steps.locator('[data-state="done"]')).toContainText(
@@ -170,10 +168,9 @@ test('V3SantaAvant: before the draw, no envelope, a box that says who will let m
   await expect(todo.locator('img')).toHaveAttribute('src', /1f384/);
   // « À qui j'offre »: no envelope.
   await expect(page.getByText('À qui j’offre', { exact: true })).toBeVisible();
-  const box = page.getByTestId('draw-card');
+  const box = page.getByTestId('welcome-state');
   await expect(box).toContainText('Le tirage n’est pas encore fait');
   await expect(box).toContainText('Hugo te fera signe');
-  await expect(box.locator('img').first()).toHaveAttribute('src', /23f3/);
   await expect(page.getByTestId('envelope')).toHaveCount(0);
   // « Pour moi »: nothing about the game before the draw.
   await expect(page.getByText('Pour moi', { exact: true })).toBeVisible();
@@ -200,7 +197,7 @@ test('V3SantaSansCompte: without an account, « Se connecter » on top, the lang
     'true',
   );
   await expect(page.getByTestId('my-list')).toContainText(
-    'Avec un compte, qui te tire le lira',
+    'Rien d’écrit pour l’instant',
   );
   await expect(page.getByTestId('journal-row')).toHaveCount(0);
   await expect(page.getByTestId('party-leave')).toHaveCount(0);
@@ -598,7 +595,8 @@ test('V3SantaSansCompte: without an account the card opens, and its tile leads t
     }
   });
   await open(page, state.tokens.Tom!);
-  await expect(page.getByTestId('game-tile')).toHaveCount(0);
+  // The game is played without an account too (ticket 223).
+  await expect(page.getByTestId('game-tile')).toHaveCount(1);
   // Closed, with no account to read anything else: the whole document and
   // every answer hold none of the three others by name.
   for (const name of ['Léa', 'Inès', 'Zoé']) {
@@ -625,10 +623,11 @@ test('V3SantaApres: after the party, the card stays open without « Remettre dan
   const page = await context.newPage();
   // One who never looked still has the envelope to touch.
   await open(page, state.past['Tom']!);
-  await expect(page.getByTestId('draw-countdown')).toHaveCount(0);
-  await expect(page.getByTestId('draw-date')).toHaveText(
-    `Noël 2025 · c’était le ${dayOf(isoIn(-2), false)}`,
+  // Without an account, the party behind: no day, no delay (ticket 223).
+  await expect(page.getByTestId('welcome-invite')).toContainText(
+    'Famille Santa',
   );
+  await expect(page.getByTestId('welcome-invite')).not.toContainText('dans ');
   const steps = page.getByRole('list', { name: 'Étapes du Secret Santa' });
   await expect(steps.locator('[data-state="done"]')).toHaveCount(3);
   await expect(

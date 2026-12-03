@@ -178,21 +178,18 @@ export const frise = (input: {
 };
 
 /** What the box « Ce qui me ferait plaisir » of « Pour moi » says. */
-export type GiftBoxState = 'account' | 'none' | 'draft' | 'mine';
+export type GiftBoxState = 'none' | 'draft' | 'mine';
 
 /**
- * The line under « Ce qui me ferait plaisir »: without an account, what an
- * account is for; with one, nothing written yet, a draft, or my goûts and
- * ideas (ticket 218).
+ * The line under « Ce qui me ferait plaisir »: nothing written yet, a draft,
+ * or my goûts and ideas (ticket 218). The same with or without an account
+ * (ticket 223: never « il faut un compte »).
  * @param stage - My list for the event (`myListStage`), or null.
- * @param account - I have an account (logged in).
  * @returns The state.
  */
 export const giftBoxState = (
   stage: 'draft' | 'members' | 'link' | null,
-  account: boolean,
 ): GiftBoxState => {
-  if (!account) return 'account';
   if (stage === null) return 'none';
   return stage === 'draft' ? 'draft' : 'mine';
 };

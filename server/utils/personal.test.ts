@@ -186,16 +186,11 @@ describe('frise', () => {
 });
 
 describe('giftBoxState', () => {
-  it('tells what an account is for, without one', () => {
-    expect(giftBoxState(null, false)).toBe('account');
-    expect(giftBoxState('draft', false)).toBe('account');
-  });
-
   it('says nothing is written, a draft, or the goûts and ideas', () => {
-    expect(giftBoxState(null, true)).toBe('none');
-    expect(giftBoxState('draft', true)).toBe('draft');
-    expect(giftBoxState('members', true)).toBe('mine');
-    expect(giftBoxState('link', true)).toBe('mine');
+    expect(giftBoxState(null)).toBe('none');
+    expect(giftBoxState('draft')).toBe('draft');
+    expect(giftBoxState('members')).toBe('mine');
+    expect(giftBoxState('link')).toBe('mine');
   });
 });
 

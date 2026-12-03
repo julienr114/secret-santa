@@ -248,17 +248,16 @@ test('a participant keeps a draw opened by its personal link in an account', asy
 
   await page.goto(personal);
   await hydrated(page);
+  // Without an account: what an account adds, and a way to sign in.
+  await expect(page.getByTestId('unlock')).toContainText(
+    'Débloque encore plus avec un compte',
+  );
+  await expect(page.getByTestId('unlock-sign-in')).toBeVisible();
+  // Signed in, back on the draw: add it to the account.
+  await apiLogin(page.request, 'ada-invite@example.com');
+  await page.goto(personal);
+  await hydrated(page);
   const card = page.getByTestId('account-invite');
-  await expect(card).toContainText('Garde tes Secret Santa au même endroit');
-  await card.getByRole('link', { name: 'Créer mon compte' }).click();
-  // The link opens on the creation of an account, the first name filled.
-  await expect(page.getByLabel('Prénom')).toHaveValue('Ada');
-  await page.getByLabel('Adresse email').fill('ada-invite@example.com');
-  await page.getByRole('button', { name: 'Créer mon compte' }).click();
-  await page.getByRole('link', { name: /Mode développement/ }).click();
-  await page.getByRole('button', { name: 'Se connecter' }).click();
-  // Back on the draw, logged in: add it to the account.
-  await expect(page).toHaveURL(new RegExp(`${personal}$`));
   await card.getByRole('button', { name: 'Ajouter à mon compte' }).click();
   await expect(
     page.getByText('Secret Santa ajouté à ton compte').first(),
@@ -267,48 +266,6 @@ test('a participant keeps a draw opened by its personal link in an account', asy
   await page.goto('/');
   await hydrated(page);
   await expect(page.getByTestId('home-panel')).toContainText('Famille Invite');
-});
-
-test('with an address already known, one tap sends the login link', async ({
-  page,
-}) => {
-  const { persons } = await (await state.api!.get(`${ADMIN}/persons`)).json();
-  const bob = persons.find((p: { firstName: string }) => p.firstName === 'Bob');
-  await state.api!.patch(`${ADMIN}/persons/${bob.id}`, {
-    data: { email: 'bob-invite@example.com' },
-  });
-  const { participants } = await (
-    await state.api!.get(`${ADMIN}/editions/${state.editionId}`)
-  ).json();
-  const row = participants.find(
-    (p: { firstName: string }) => p.firstName === 'Bob',
-  );
-  const { messages } = await (
-    await state.api!.get(
-      `${ADMIN}/editions/${state.editionId}/messages?type=invitation`,
-    )
-  ).json();
-  const personal = new URL(messages[row.participationId].link).pathname;
-
-  await page.goto(personal);
-  await hydrated(page);
-  const card = page.getByTestId('account-invite');
-  await card
-    .getByRole('button', { name: 'Recevoir mon lien à bob-invite@example.com' })
-    .click();
-  await expect(card).toContainText('Lien envoyé à bob-invite@example.com');
-  await card.getByRole('link', { name: /Mode développement/ }).click();
-  await page.getByRole('button', { name: 'Se connecter' }).click();
-  // Back on the draw: it is already in the account, named Bob.
-  await expect(page).toHaveURL(new RegExp(`${personal}$`));
-  await expect(card).toHaveCount(0);
-  // The home of the account: read again until the session is there, since
-  // on a slow machine the first reading came before it (a landing page).
-  await expect(async () => {
-    await page.goto('/');
-    await hydrated(page);
-    await expect(heading(page)).toHaveText('Bonjour Bob', { timeout: 3000 });
-  }).toPass({ timeout: 20_000 });
 });
 
 test('the link stops at its places, then at its last day', async ({

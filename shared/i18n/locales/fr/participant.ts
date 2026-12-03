@@ -7,6 +7,7 @@ export default {
       'Un compte sera créé avec ton adresse {email}, pour retrouver ta liste de cadeaux.',
     title: 'Ton adresse email, pour écrire ta liste de cadeaux',
     label: 'Ton adresse email',
+    placeholder: 'prenom@exemple.fr',
     submit: 'Valider',
     confirm: 'Tu reçois un lien pour la confirmer.',
     sent: 'Lien envoyé à {email} : ouvre-le pour écrire ta liste de cadeaux. Pense à regarder dans les indésirables.',
@@ -88,7 +89,6 @@ export default {
       none: 'Rien d’écrit pour l’instant',
       draft: 'Brouillon : personne ne le voit encore',
       mine: 'Mes goûts et mes idées de cadeaux',
-      account: 'Avec un compte, qui te tire le lira',
       seenBy: {
         members: '{party} le voit',
         link: 'Quiconque a le lien le voit',
@@ -133,17 +133,39 @@ export default {
     edition: 'Secret Santa',
     empty: 'Calme plat. C’est bon signe.',
   },
+  // The page of my Secret Santa without an account (ticket 223).
+  welcome: {
+    hi: 'Salut {name} !',
+    invite: '{who} t’invite à jouer au Secret Santa {group}, le {day}',
+    inviteNoDay: '{who} t’invite à jouer au Secret Santa {group}.',
+    whoStart: 'Ton organisateur',
+    whoMid: 'ton organisateur',
+    before: 'Le tirage n’est pas encore fait : {who} te fera signe.',
+    closed:
+      'Le tirage est fait : ouvre l’enveloppe pour découvrir à qui tu offres un cadeau.',
+    elsewhere:
+      '{who} a indiqué que le tirage s’est fait hors de l’appli, avec des petits papiers par exemple. Indique qui tu as tiré, pour que {whoMid} puisse gérer le Secret Santa depuis l’appli.',
+    waiting: {
+      one: 'Merci d’avoir répondu ! On attend encore la réponse de {count} personne.',
+      other:
+        'Merci d’avoir répondu ! On attend encore la réponse de {count} personnes.',
+    },
+  },
+  unlock: {
+    title: 'Débloque encore plus avec un compte',
+    app: 'Retrouver tes Secret Santa dans l’appli, sans chercher le lien au fin fond de ta boîte mail',
+    news: 'Être prévenu quand il y a du nouveau',
+    list: 'Garder ta liste de cadeaux d’une année sur l’autre',
+    create:
+      'Créer tes Secret Santa et tes listes de cadeaux, pour toutes les occasions',
+  },
   invalid: { title: 'Oups, ce lien ne marche plus' },
   account: {
     title: 'Garde tes Secret Santa au même endroit',
-    body: 'Crée un compte avec ton adresse email : tu retrouveras ce Secret Santa, et les suivants, sans chercher le lien.',
     bodyClaim:
       'Ajoute ce Secret Santa à ton compte pour le retrouver depuis ton accueil.',
-    create: 'Créer mon compte',
     claim: 'Ajouter à mon compte',
     added: 'Secret Santa ajouté à ton compte',
-    sendTo: 'Recevoir mon lien à {email}',
-    sent: 'Lien envoyé à {email} : ouvre-le pour créer ton compte. Pense à regarder dans les indésirables.',
   },
   // A draw made elsewhere (README 22.12): saying who they give to.
   answer: {

@@ -27,6 +27,8 @@ export type PersonalState = {
   /** That address already has an account (Q-018). */
   emailHasAccount: boolean;
   firstName: string;
+  /** Their own face, for the welcome without an account (ticket 223). */
+  avatar: Avatar;
   language: Locale;
   groupName: string;
   /** The occasion of this draw, for « Quitter » (ticket 207). */

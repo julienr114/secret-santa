@@ -136,13 +136,9 @@ test('asking for hints is anonymous, and possible once per draw', async ({
   // What the organiser reads once the result is on screen (seeing it again
   // is counted, as always), before the request.
   const before = await organiserView();
-  // The organiser's word is in the head, on one line; a touch reads it in
-  // full.
+  // The organiser's word is in the head, in full (without an account).
   const note = page.getByTestId('organizer-note');
   await expect(note).toContainText('Rendez-vous chez Mamie.');
-  await expect(note).toHaveAttribute('aria-expanded', 'false');
-  await note.click();
-  await expect(note).toHaveAttribute('aria-expanded', 'true');
   // They have nothing written: « Ce qui lui ferait plaisir » opens what the
   // card can say of them.
   await page.getByTestId('giver-list').click();

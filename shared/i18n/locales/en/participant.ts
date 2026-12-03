@@ -9,6 +9,7 @@ export default {
       'An account will be created with your address {email}, to find your gift list again.',
     title: 'Your email address, to write your gift list',
     label: 'Your email address',
+    placeholder: 'name@example.com',
     submit: 'Confirm',
     confirm: 'You get a link to confirm it.',
     sent: 'Link sent to {email}: open it to write your gift list. Remember to check your spam.',
@@ -89,7 +90,6 @@ export default {
       none: 'Nothing written yet',
       draft: 'Draft: nobody can see it yet',
       mine: 'My tastes and my gift ideas',
-      account: 'With an account, whoever draws you can read it',
       seenBy: {
         members: '{party} can see it',
         link: 'Anyone with the link can see it',
@@ -133,17 +133,38 @@ export default {
     edition: 'Secret Santa',
     empty: 'All quiet. That’s a good sign.',
   },
+  // The page of my Secret Santa without an account (ticket 223).
+  welcome: {
+    hi: 'Hi {name}!',
+    invite: '{who} invites you to play the Secret Santa {group}, on {day}.',
+    inviteNoDay: '{who} invites you to play the Secret Santa {group}.',
+    whoStart: 'Your organizer',
+    whoMid: 'your organizer',
+    before: 'The draw has not been made yet: {who} will let you know.',
+    closed:
+      'The draw is done: open the envelope to find out who you are giving a gift to.',
+    elsewhere:
+      '{who} said the draw was made outside the app, with slips of paper for example. Say who you drew, so that {whoMid} can run the Secret Santa from the app.',
+    waiting: {
+      one: 'Thanks for answering! We are still waiting for the answer of {count} person.',
+      other:
+        'Thanks for answering! We are still waiting for the answer of {count} people.',
+    },
+  },
+  unlock: {
+    title: 'Unlock even more with an account',
+    app: 'Find your Secret Santas in the app, without digging for the link in your inbox',
+    news: 'Get told when there is something new',
+    list: 'Keep your gift list from one year to the next',
+    create: 'Create your Secret Santas and gift lists, for every occasion',
+  },
   invalid: { title: 'Oops, this link no longer works' },
   account: {
     title: 'Keep your Secret Santas in one place',
-    body: 'Create an account with your email address: you will find this Secret Santa, and the next ones, without looking for the link.',
     bodyClaim:
       'Add this Secret Santa to your account to find it from your home page.',
-    create: 'Create my account',
     claim: 'Add to my account',
     added: 'Secret Santa added to your account',
-    sendTo: 'Get my link at {email}',
-    sent: 'Link sent to {email}: open it to create your account. Remember to look in your spam folder.',
   },
   answer: {
     card: {

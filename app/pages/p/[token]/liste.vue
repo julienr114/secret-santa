@@ -206,6 +206,8 @@ const onSend = () =>
           id="list-address"
           v-model="email"
           inputmode="email"
+          :multiline="false"
+          :placeholder="t('participant.myList.placeholder')"
           :label="t('participant.myList.label')"
         />
         <UButton

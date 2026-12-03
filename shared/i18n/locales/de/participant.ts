@@ -9,6 +9,7 @@ export default {
       'Mit deiner Adresse {email} wird ein Konto erstellt, damit du deine Wunschliste wiederfindest.',
     title: 'Deine E-Mail-Adresse, um deine Wunschliste zu schreiben',
     label: 'Deine E-Mail-Adresse',
+    placeholder: 'vorname@beispiel.de',
     submit: 'Bestätigen',
     confirm: 'Du bekommst einen Link, um sie zu bestätigen.',
     sent: 'Link an {email} gesendet: Öffne ihn, um deine Wunschliste zu schreiben. Schau auch im Spam nach.',
@@ -90,7 +91,6 @@ export default {
       none: 'Noch nichts geschrieben',
       draft: 'Entwurf: noch sieht ihn niemand',
       mine: 'Meine Vorlieben und meine Geschenkideen',
-      account: 'Mit einem Konto liest es, wer dich zieht',
       seenBy: {
         members: '{party} sieht es',
         link: 'Wer den Link hat, sieht es',
@@ -135,17 +135,39 @@ export default {
     edition: 'Wichteln',
     empty: 'Alles ruhig. Ein gutes Zeichen.',
   },
+  // The page of my Secret Santa without an account (ticket 223).
+  welcome: {
+    hi: 'Hallo {name}!',
+    invite:
+      '{who} lädt dich ein, beim Secret Santa {group} mitzuspielen, am {day}',
+    inviteNoDay: '{who} lädt dich ein, beim Secret Santa {group} mitzuspielen.',
+    whoStart: 'Dein Organisator',
+    whoMid: 'dein Organisator',
+    before: 'Die Auslosung ist noch nicht gemacht: {who} meldet sich bei dir.',
+    closed:
+      'Die Auslosung ist gemacht: Öffne den Umschlag, um zu erfahren, wen du beschenkst.',
+    elsewhere:
+      '{who} hat angegeben, dass die Auslosung außerhalb der App stattfand, zum Beispiel mit Zetteln. Sag, wen du gezogen hast, damit {whoMid} das Secret Santa aus der App verwalten kann.',
+    waiting: {
+      one: 'Danke für deine Antwort! Wir warten noch auf die Antwort von {count} Person.',
+      other:
+        'Danke für deine Antwort! Wir warten noch auf die Antwort von {count} Personen.',
+    },
+  },
+  unlock: {
+    title: 'Mit einem Konto noch mehr freischalten',
+    app: 'Deine Secret Santas in der App finden, ohne den Link im Posteingang zu suchen',
+    news: 'Erfahren, wenn es etwas Neues gibt',
+    list: 'Deine Wunschliste von einem Jahr zum nächsten behalten',
+    create: 'Eigene Secret Santas und Wunschlisten für jeden Anlass erstellen',
+  },
   invalid: { title: 'Hoppla, dieser Link funktioniert nicht mehr' },
   account: {
     title: 'Behalte deine Wichteln an einem Ort',
-    body: 'Erstelle ein Konto mit deiner E-Mail-Adresse: Du findest dieses Wichteln und die nächsten, ohne den Link zu suchen.',
     bodyClaim:
       'Füge dieses Wichteln deinem Konto hinzu, um es auf deiner Startseite zu finden.',
-    create: 'Mein Konto erstellen',
     claim: 'Zu meinem Konto hinzufügen',
     added: 'Wichteln zu deinem Konto hinzugefügt',
-    sendTo: 'Meinen Link an {email} senden',
-    sent: 'Link an {email} gesendet: Öffne ihn, um dein Konto zu erstellen. Schau auch im Spam-Ordner nach.',
   },
   answer: {
     card: {

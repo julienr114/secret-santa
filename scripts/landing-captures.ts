@@ -19,7 +19,7 @@
 //
 // It clicks nothing: no « Découvrir », no result of a draw is ever opened,
 // only pages that are read.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, type BrowserContext, type Page } from '@playwright/test';
 import fr from '../shared/i18n/locales/fr/landing.ts';
@@ -198,11 +198,19 @@ try {
   await lou.close();
   await paul.close();
   // The colours of the top and of the bottom of each picture, for the phones.
+  // The pictures this script does not take (`santa`, from the mockups) keep
+  // theirs.
+  const file = join(OUT, 'bars.json');
+  const kept = existsSync(file)
+    ? (JSON.parse(readFileSync(file, 'utf8')) as typeof bars)
+    : {};
   writeFileSync(
-    join(OUT, 'bars.json'),
+    file,
     `${JSON.stringify(
       Object.fromEntries(
-        Object.entries(bars).toSorted(([a], [b]) => a.localeCompare(b)),
+        Object.entries({ ...kept, ...bars }).toSorted(([a], [b]) =>
+          a.localeCompare(b),
+        ),
       ),
       null,
       2,

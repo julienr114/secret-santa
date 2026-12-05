@@ -4,7 +4,11 @@ import type { Participant } from '#server/database/editions';
 import { sortParticipants } from '#server/utils/editions';
 import { listView } from '#shared/utils/lists';
 import { gamePossible, type GuessMode } from '#server/utils/guesses';
-import type { DrawCheck } from '~/composables/queries/useEdition';
+import type { Avatar } from '#server/utils/avatars';
+import {
+  useAddParticipantMutation,
+  type DrawCheck,
+} from '~/composables/queries/useEdition';
 
 // Step 1 of an edition, "Préparer": what to do now (check the list, then
 // start the draw), the participants, and what can be done if wished
@@ -12,13 +16,21 @@ import type { DrawCheck } from '~/composables/queries/useEdition';
 // README 22.16). Nothing about sending:
 // the follow-up starts with the draw (README 13.2). Under the draw, « Le
 // tirage a déjà été fait ailleurs ? » (README 22.12).
+/** Someone of the event who is not in this draw, and why they might be. */
+export type NotInDraw = {
+  id: string;
+  name: string;
+  avatar: Avatar;
+  /** Played in the previous Secret Santa of the event. */
+  lastYear: boolean;
+};
 const props = defineProps<{
   slug: string;
   editionId: string;
   participants: Participant[];
   check: DrawCheck | undefined;
-  /** First names of active people of the group left out of the edition. */
-  missing: string[];
+  /** Active people of the event left out of this draw (ticket 243). */
+  notInDraw: NotInDraw[];
   exclusionCount: number;
   /** The game chosen so far, and the day of the party (ticket 237). */
   guessMode: GuessMode;
@@ -27,6 +39,7 @@ const props = defineProps<{
 const emit = defineEmits<{ draw: []; elsewhere: [] }>();
 const { t, tk, locale } = useT();
 const errorMessage = useErrorMessage();
+const toast = useMessages();
 
 const occasion = useOccasionName(() => props.slug);
 // The game is offered once four people are there, and chosen at once.
@@ -112,16 +125,21 @@ const view = computed(() =>
     nameOf: fullName,
   }),
 );
-const missingText = computed(() =>
-  props.missing.length === 0
-    ? undefined
-    : t('adminEdition.cockpit.missing', {
-        count: props.missing.length,
-        names: new Intl.ListFormat(locale.value, {
-          type: 'conjunction',
-        }).format(props.missing),
-      }),
+const add = useAddParticipantMutation(
+  () => props.slug,
+  () => props.editionId,
 );
+/** Who is being put back in the draw, until the page says so. */
+const adding = ref<string | null>(null);
+const onAdd = (personId: string) => {
+  adding.value = personId;
+  add.mutate(personId, {
+    onSettled: () => {
+      adding.value = null;
+    },
+    onError: (error) => toast.failed(errorMessage(error)),
+  });
+};
 </script>
 
 <template>
@@ -311,10 +329,56 @@ const missingText = computed(() =>
         v-if="!empty"
         :to="`${base}/ajouter`"
         icon="i-lucide-user-plus"
-        :title="t('adminEdition.addParticipants.title')"
-        :subtitle="missingText"
+        :title="t('adminEdition.screen.prepare.add')"
+        :subtitle="t('adminEdition.inviteStep.addHint')"
+        data-testid="prepare-add"
+      />
+      <UiListItem
+        v-if="!empty"
+        :to="`${base}/invitation`"
+        icon="i-lucide-link"
+        :title="t('adminEdition.screen.empty.invite')"
+        :subtitle="t('adminEdition.addParticipants.inviteHint')"
+        data-testid="prepare-invite"
       />
     </UiList>
+  </section>
+
+  <section
+    v-if="notInDraw.length > 0"
+    class="flex flex-col gap-1.5"
+    data-testid="not-in-draw"
+  >
+    <UiSectionTitle>{{
+      t('adminEdition.screen.prepare.notInDraw')
+    }}</UiSectionTitle>
+    <UiList>
+      <UiListItem
+        v-for="person in notInDraw"
+        :key="person.id"
+        :avatar="person.avatar"
+        :title="person.name"
+        :subtitle="
+          person.lastYear
+            ? t('adminEdition.screen.prepare.lastYear')
+            : t('adminEdition.screen.prepare.eventMember')
+        "
+      >
+        <template #trailing>
+          <UButton
+            variant="ghost"
+            class="min-h-11 font-bold"
+            :loading="adding === person.id"
+            :label="t('common.actions.add')"
+            :data-testid="`not-in-draw-add-${person.id}`"
+            @click="onAdd(person.id)"
+          />
+        </template>
+      </UiListItem>
+    </UiList>
+    <p class="px-1 text-[13px] leading-[1.4] text-toned">
+      {{ t('adminEdition.screen.prepare.notInDrawNote') }}
+    </p>
   </section>
 
   <UiList :title="t('adminEdition.screen.prepare.optional')">

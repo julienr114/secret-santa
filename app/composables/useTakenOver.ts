@@ -57,5 +57,16 @@ export const useTakenOver = (
     // A first Secret Santa plays every pair (ticket 150).
     () => previousEditionQuery.data.value?.guess.mode ?? 'all',
   );
-  return { previous, previousRules, previousGuessMode, members, pending };
+  /** Who played in the previous edition, by person. */
+  const previousIds = computed(() =>
+    (previousEditionQuery.data.value?.participants ?? []).map((p) => p.id),
+  );
+  return {
+    previous,
+    previousRules,
+    previousGuessMode,
+    previousIds,
+    members,
+    pending,
+  };
 };

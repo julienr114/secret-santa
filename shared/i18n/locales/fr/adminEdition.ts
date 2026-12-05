@@ -331,6 +331,10 @@ export default {
     },
     now: 'À faire maintenant',
     prepare: {
+      notInDraw: 'Pas dans ce tirage',
+      lastYear: 'Participait l’an dernier',
+      eventMember: 'Membre de l’événement',
+      notInDrawNote: 'Ils restent membres de l’événement et voient vos listes.',
       title: 'Vérifie la liste, puis lance le tirage',
       ready: {
         one: '{count} participant, toutes les règles sont respectées.',

@@ -108,14 +108,24 @@ const canClose = computed(
     partyIsOver(eventDate.value, today),
 );
 
-// People of the group left out of the edition, for the add row and the
-// draw sheet.
-const missing = computed(() => {
+// People of the event left out of this draw, for « Pas dans ce tirage » and
+// the draw sheet (ticket 243): those who played last time say so.
+const { previousIds } = useTakenOver(
+  slug,
+  () => edition.data.value?.edition.year ?? null,
+);
+const notInDraw = computed(() => {
   const inEdition = new Set(participants.value.map((p) => p.id));
   return (people.data.value?.persons ?? [])
     .filter((p) => p.active && !inEdition.has(p.id))
-    .map(fullName);
+    .map((p) => ({
+      id: p.id,
+      name: fullName(p),
+      avatar: p.avatar,
+      lastYear: previousIds.value.includes(p.id),
+    }));
 });
+const missing = computed(() => notInDraw.value.map((p) => p.name));
 const avatars = computed(() => participants.value.map((p) => p.avatar));
 /** Those the app cannot email after the draw (ticket 169). */
 const unreached = computed(() =>
@@ -318,7 +328,7 @@ const onSent = () => {
         :edition-id="id"
         :participants="participants"
         :check="check.data.value"
-        :missing="missing"
+        :not-in-draw="notInDraw"
         :exclusion-count="exclusionCount"
         :guess-mode="edition.data.value?.guess.mode ?? 'none'"
         :event-date="eventDate"

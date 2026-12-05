@@ -342,6 +342,11 @@ export default {
     },
     now: 'Jetzt zu tun',
     prepare: {
+      notInDraw: 'Nicht in dieser Auslosung',
+      lastYear: 'War letztes Jahr dabei',
+      eventMember: 'Mitglied des Ereignisses',
+      notInDrawNote:
+        'Sie bleiben Mitglieder des Ereignisses und sehen eure Listen.',
       title: 'Prüfe die Liste, dann starte die Auslosung',
       ready: {
         one: '{count} Teilnehmer, alle Regeln sind eingehalten.',

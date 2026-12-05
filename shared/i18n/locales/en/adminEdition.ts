@@ -332,6 +332,10 @@ export default {
     },
     now: 'To do now',
     prepare: {
+      notInDraw: 'Not in this draw',
+      lastYear: 'Took part last year',
+      eventMember: 'Member of the event',
+      notInDrawNote: 'They stay members of the event and see your lists.',
       title: 'Check the list, then start the draw',
       ready: {
         one: '{count} participant, every rule is respected.',

@@ -107,7 +107,7 @@ test('choosing the participants adds and removes them at once', async ({
   await apiLogin(page.request, SUPER);
   await page.goto(`/admin/cas-choix/editions/${id}`);
   await hydrated(page);
-  await page.getByRole('link', { name: 'Choisir les participants' }).click();
+  await page.getByRole('link', { name: 'Ajouter des participants' }).click();
   await expect(page.getByText('3 personnes de « cas-choix »')).toBeVisible();
   await page.getByRole('checkbox', { name: 'Faire participer Bob' }).uncheck();
   // Someone new joins the group and comes back ticked, Bob still unticked.

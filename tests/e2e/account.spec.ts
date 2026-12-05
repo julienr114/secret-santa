@@ -34,7 +34,11 @@ test('an address that is not one is refused', async ({ page }) => {
 test('creating an account asks for a first name', async ({ page }) => {
   await page.goto('/login');
   await hydrated(page);
-  await page.getByRole('tab', { name: 'Créer un compte' }).click();
+  const modes = page.getByTestId('login-modes');
+  await modes.getByText('Créer un compte', { exact: true }).click();
+  await expect(
+    modes.getByRole('radio', { name: 'Créer un compte' }),
+  ).toBeChecked();
   const submit = page.getByRole('button', { name: 'Créer mon compte' });
   await page.getByLabel('Adresse email').fill('mila@example.com');
   await expect(submit).toBeDisabled();

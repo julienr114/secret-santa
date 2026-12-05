@@ -20,6 +20,7 @@ export default {
     sentTitle: 'Regarde ta boîte mail',
     again: 'Utiliser une autre adresse',
     devLink: 'Mode développement : ouvrir le lien de connexion',
+    modeLabel: 'Se connecter ou créer un compte',
     tabLogin: 'Se connecter',
     tabSignup: 'Créer un compte',
     signupSubmit: 'Créer mon compte',

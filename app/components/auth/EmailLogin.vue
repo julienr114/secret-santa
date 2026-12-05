@@ -154,28 +154,13 @@ const onAgain = () => {
     @submit.prevent="onSubmit"
   >
     <p v-if="intro" class="text-[15px] leading-[1.45]">{{ intro }}</p>
-    <div
+    <UiSegmented
       v-if="tabs"
-      class="grid grid-cols-2 gap-1 rounded-2xl bg-peach-100 p-1"
-      role="tablist"
-    >
-      <button
-        v-for="item in modes"
-        :key="item.value"
-        type="button"
-        role="tab"
-        :aria-selected="mode === item.value"
-        class="h-10 rounded-[10px] px-3 text-[15px] transition-colors"
-        :class="
-          mode === item.value
-            ? 'bg-default font-bold text-default shadow-sm'
-            : 'font-semibold text-toned'
-        "
-        @click="mode = item.value"
-      >
-        {{ item.label }}
-      </button>
-    </div>
+      v-model="mode"
+      :items="modes"
+      :label="t('auth.login.modeLabel')"
+      data-testid="login-modes"
+    />
     <UFormField
       v-if="mode === 'signup'"
       :label="t('adminGroup.personForm.firstNameLabel')"

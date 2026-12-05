@@ -22,6 +22,7 @@ export default {
     sentTitle: 'Schau in dein Postfach',
     again: 'Andere Adresse verwenden',
     devLink: 'Entwicklungsmodus: Anmeldelink öffnen',
+    modeLabel: 'Anmelden oder Konto erstellen',
     tabLogin: 'Anmelden',
     tabSignup: 'Konto erstellen',
     signupSubmit: 'Mein Konto erstellen',

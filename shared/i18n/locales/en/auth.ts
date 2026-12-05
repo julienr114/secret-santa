@@ -21,6 +21,7 @@ export default {
     sentTitle: 'Check your inbox',
     again: 'Use another address',
     devLink: 'Development mode: open the login link',
+    modeLabel: 'Log in or create an account',
     tabLogin: 'Log in',
     tabSignup: 'Create an account',
     signupSubmit: 'Create my account',

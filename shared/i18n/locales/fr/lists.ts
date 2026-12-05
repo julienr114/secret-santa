@@ -703,7 +703,13 @@ export default {
   },
   mode: {
     title: 'Mode anonyme',
-    fixed: 'Mode anonyme · toujours actif',
+    offTitle: 'Désactiver le mode anonyme ?',
+    offBody:
+      'Ton prénom apparaîtra sur ce que tu coches pour {name}. {name} et les autres se douteront que c’est toi qui as tiré {name}.',
+    offBodyMany:
+      'Ton prénom apparaîtra sur ce que tu coches pour la personne que tu as tirée. Cette personne et les autres se douteront que c’est toi qui l’as tirée.',
+    stay: 'Rester anonyme',
+    offAnyway: 'Désactiver quand même',
     why: 'Pourquoi ?',
     off: 'Désactivé : quand tu coches un cadeau, ceux qui tiennent la liste de cadeaux voient ton prénom. Les autres voient seulement que c’est pris.',
     on: 'Activé : quand tu coches un cadeau, personne ne voit ton prénom, pas même ceux qui tiennent la liste de cadeaux. Ils voient « Anonyme ».',

@@ -512,6 +512,7 @@ const writes = (person: PersonLine) =>
         :mode="doc.mode"
         :locked="!loggedIn"
         :from="from"
+        :drawn-name="filterOn?.member.firstName ?? null"
       />
       <div v-if="!drawPage && !solo" class="flex flex-col gap-2">
         <div class="flex items-center gap-3">

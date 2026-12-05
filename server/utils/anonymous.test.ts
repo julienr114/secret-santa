@@ -6,6 +6,7 @@ import {
   dismissNotice,
   drawStillSecret,
   modeView,
+  drawnRow,
   settleMode,
   signParticipation,
   verifyParticipation,
@@ -129,5 +130,24 @@ describe('what the anonymous mode forbids', () => {
     expect(anonymousRefusal(true, { anonymous: false })).toBe('anonymous_mode');
     expect(anonymousRefusal(true, { mode: 'group' })).toBe('anonymous_mode');
     expect(anonymousRefusal(true, { joins: true })).toBe('anonymous_mode');
+  });
+});
+
+describe('a list that holds the one I drew', () => {
+  it('is on until I choose, with no note', () => {
+    expect(drawnRow({ anonymous: null, notice: null })).toEqual({
+      anonymous: true,
+      notice: null,
+    });
+    expect(drawnRow({ anonymous: null, notice: 'pending' }).notice).toBe(
+      'seen',
+    );
+  });
+
+  it('keeps a choice made, off included', () => {
+    expect(drawnRow({ anonymous: false, notice: 'seen' })).toEqual({
+      anonymous: false,
+      notice: 'seen',
+    });
   });
 });

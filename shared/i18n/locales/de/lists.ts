@@ -703,7 +703,13 @@ export default {
   },
   mode: {
     title: 'Anonymer Modus',
-    fixed: 'Anonymer Modus · immer aktiv',
+    offTitle: 'Anonymen Modus ausschalten?',
+    offBody:
+      'Dein Vorname erscheint bei dem, was du für {name} abhakst. {name} und die anderen werden vermuten, dass du {name} gezogen hast.',
+    offBodyMany:
+      'Dein Vorname erscheint bei dem, was du für die Person abhakst, die du gezogen hast. Sie und die anderen werden vermuten, dass du sie gezogen hast.',
+    stay: 'Anonym bleiben',
+    offAnyway: 'Trotzdem ausschalten',
     why: 'Warum?',
     off: 'Aus: Wenn du ein Geschenk abhakst, sehen die, die die Wunschliste führen, deinen Vornamen. Die anderen sehen nur, dass es vergeben ist.',
     on: 'An: Wenn du ein Geschenk abhakst, sieht niemand deinen Vornamen, auch nicht die, die die Wunschliste führen. Sie sehen „Anonym“.',

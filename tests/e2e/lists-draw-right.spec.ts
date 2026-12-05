@@ -215,7 +215,7 @@ test('someone without an account reads the part of the one they drew, and nothin
       (p: { member: { firstName: string } }) => p.member.firstName,
     ),
   ).toEqual([state.alicesPerson]);
-  expect(part.mode).toEqual({ anonymous: true, notice: false, fixed: true });
+  expect(part.mode).toEqual({ anonymous: true, notice: false, warn: true });
   expect(part.loggedIn).toBe(false);
   // Without the link, the same list says nothing.
   expect((await nobody.get(`/api/l/${list.token}`)).status()).toBe(401);
@@ -282,10 +282,15 @@ test('the screens without an account: « Se connecter » on top, no bar at the b
     'data-mode',
     'anonymous',
   );
-  // Fixed: no switch, no « ? », and the bar says it (ticket 218, Q-099).
-  await expect(page.getByTestId('mode-switch')).toHaveCount(0);
-  await expect(page.getByTestId('mode-bar')).toContainText(
-    'Mode anonyme · toujours actif',
+  // On to begin with, with its switch and its alert, by her name (ticket 233).
+  await page.getByTestId('mode-switch').click();
+  await expect(page.getByTestId('mode-alert-text')).toContainText(
+    `Ton prénom apparaîtra sur ce que tu coches pour ${state.alicesPerson}.`,
+  );
+  await page.getByTestId('mode-alert-stay').click();
+  await expect(page.getByTestId('mode-bar')).toHaveAttribute(
+    'data-mode',
+    'anonymous',
   );
   await expect(page.getByTestId('list-filter')).toHaveCount(0);
   await expect(page.getByText('Toute la liste de cadeaux')).toHaveCount(0);
@@ -351,7 +356,7 @@ test('she ticks once she has an account, by her link, and only for the one she d
   await expect(page.getByTestId('idea-mine')).toHaveText(
     'Tu l’offres en anonyme',
   );
-  await expect(page.getByTestId('mode-switch')).toHaveCount(0);
+  await expect(page.getByTestId('mode-switch')).toBeVisible();
   // Another list stays closed to her (logged in, so 403, not 401): her link
   // is Alice's draw, not a key to the others.
   const other = ACCOUNTS.find((name) => name !== state.alicesPerson)!;

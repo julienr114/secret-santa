@@ -688,7 +688,13 @@ export default {
   },
   mode: {
     title: 'Anonymous mode',
-    fixed: 'Anonymous mode · always on',
+    offTitle: 'Turn off anonymous mode?',
+    offBody:
+      'Your first name will show on what you tick for {name}. {name} and the others will suspect that you drew {name}.',
+    offBodyMany:
+      'Your first name will show on what you tick for the person you drew. They and the others will suspect that you drew them.',
+    stay: 'Stay anonymous',
+    offAnyway: 'Turn off anyway',
     why: 'Why?',
     off: 'Off: when you tick a gift, those who hold the gift list see your first name. The others only see that it is taken.',
     on: 'On: when you tick a gift, nobody sees your first name, not even those who hold the gift list. They see “Anonymous”.',

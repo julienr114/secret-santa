@@ -5,7 +5,6 @@ import { myFollowState } from '#server/database/follows';
 import { useDb } from '#server/database/client';
 import { optionalAccount } from '#server/http/auth';
 import { openMode } from '#server/http/anonymous';
-import { FIXED_MODE } from '#server/utils/anonymous';
 import {
   drawLinkOf,
   listOfLink,
@@ -44,7 +43,7 @@ export default defineEventHandler(async (event) => {
    * « Mode anonyme » (lot 27 ter): the setting of whoever is logged in
    * and does not hold the list; nothing without a session.
    */
-  const fixed = await openedFromDraw(event, only);
+  const fromDraw = await openedFromDraw(event, only);
   const modeOf = async (accountId: string) => {
     // Someone whose address a holder gave becomes that person by coming.
     await settleArrivals(db, accountId);
@@ -52,7 +51,7 @@ export default defineEventHandler(async (event) => {
     if (role === 'holder') return { mode: null, since: null, follow: null };
     const since = await recordVisit(db, list.id, accountId);
     return {
-      mode: await openMode(event, db, list, accountId, fixed),
+      mode: await openMode(event, db, list, accountId, fromDraw),
       since,
       // What I follow on it (ticket 122).
       follow: await myFollowState(db, accountId, list.id),
@@ -64,7 +63,10 @@ export default defineEventHandler(async (event) => {
     user && !admin
       ? await modeOf(user.accountId)
       : {
-          mode: only !== null ? FIXED_MODE : null,
+          mode:
+            only !== null
+              ? { anonymous: true, notice: false, warn: true }
+              : null,
           since: null,
           follow: null,
         };

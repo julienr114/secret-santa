@@ -6,11 +6,7 @@ import { ticksAnonymous } from '#server/http/anonymous';
 import { requireAccount } from '#server/http/auth';
 import { requireRoom } from '#server/http/caps';
 import { notFound } from '#server/http/errors';
-import {
-  listOfLink,
-  openedFromDraw,
-  requireReach,
-} from '#server/http/listLink';
+import { listOfLink, requireReach } from '#server/http/listLink';
 import { roleOnList } from '#server/http/lists';
 import { validatedBody } from '#server/http/validate';
 import { IDEA_TEXT_MAX } from '#server/utils/lists';
@@ -36,10 +32,8 @@ export default defineEventHandler(async (event) => {
     listId: list.id,
     accountId: user.accountId,
     ...body,
-    // Opened from a draw: always anonymous (ticket 218).
     anonymous:
-      (await openedFromDraw(event, only)) ||
-      (body.anonymous ?? (await ticksAnonymous(db, list.id, user.accountId))),
+      body.anonymous ?? (await ticksAnonymous(db, list.id, user.accountId)),
   });
   const { role } = await roleOnList(db, list, user.accountId);
   if (role !== 'holder') await recordVisit(db, list.id, user.accountId);

@@ -3,7 +3,7 @@ import { ticksAnonymous } from '#server/http/anonymous';
 import { requireAccount } from '#server/http/auth';
 import { anonymousRefusal } from '#server/utils/anonymous';
 import { changeIdeaClaim } from '#server/http/claims';
-import { listOfLink, openedFromDraw } from '#server/http/listLink';
+import { listOfLink } from '#server/http/listLink';
 import { validatedBody } from '#server/http/validate';
 import { LIST_NOTE_MAX } from '#server/utils/lists';
 
@@ -23,13 +23,11 @@ const bodySchema = z
 
 export default defineEventHandler(async (event) => {
   const user = await requireAccount(event);
-  const { db, list, only } = await listOfLink(event);
+  const { db, list } = await listOfLink(event);
   const body = await validatedBody(event, bodySchema);
   // My « mode anonyme » on (Correction 30): « Je l'offre seul, en
   // anonyme » only. Back to alone from a group, the tick is anonymous.
-  const anonymousMode =
-    (await openedFromDraw(event, only)) ||
-    (await ticksAnonymous(db, list.id, user.accountId));
+  const anonymousMode = await ticksAnonymous(db, list.id, user.accountId);
   const refusal = anonymousRefusal(anonymousMode, body);
   if (refusal) throw createError({ statusCode: 409, statusMessage: refusal });
   await changeIdeaClaim(

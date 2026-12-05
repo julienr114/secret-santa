@@ -11,8 +11,7 @@ import type { GiftListRow } from '#server/database/schema';
 import { dataKeyOf, secretsOf } from '#server/http/context';
 import { todayIso } from '#server/http/lists';
 import {
-  FIXED_MODE,
-  fixedRow,
+  drawnRow,
   modeView,
   settleMode,
   signParticipation,
@@ -61,14 +60,15 @@ export const onlyMyDrawn = async (
  * first name unless the address asks otherwise, I have no first name, or
  * the server finds that, in a draw still secret, I give to someone the
  * list is about. That is looked for once: after its note, the switch is
- * mine. Nothing says which draw nor who.
+ * mine. Nothing says which draw nor who. A list opened from a draw, or
+ * holding the one I drew, is on until I choose, and says so with `warn`
+ * (ticket 233).
  * @param event - The request, with `anonyme` and `p` in its query.
  * @param db - The database.
  * @param list - The list.
  * @param accountId - The account looking; not one of those who hold it.
- * @param fixed - Whether the list is opened from a draw (ticket 218: the
- * right of the draw, or a link from the result): the mode is always on, with
- * no switch and no note.
+ * @param fromDraw - Whether the list is opened from a draw (ticket 218: the
+ * right of the draw, or a link from the result).
  * @returns What the bar shows.
  */
 export const openMode = async (
@@ -76,20 +76,9 @@ export const openMode = async (
   db: Db,
   list: GiftListRow,
   accountId: string,
-  fixed = false,
+  fromDraw = false,
 ): Promise<ModeView> => {
   const row = await findMode(db, list.id, accountId);
-  // A list with the one I gave to alone, a classic Secret Santa (ticket
-  // 228): fixed by whichever path it is opened.
-  const alone = !fixed && (await onlyMyDrawn(event, db, list.id, accountId));
-  if (fixed || alone) {
-    // On for good, so that the ticks that follow are anonymous too.
-    const kept = fixedRow(row);
-    if (kept.anonymous !== row.anonymous || kept.notice !== row.notice) {
-      await saveMode(db, list.id, accountId, kept);
-    }
-    return FIXED_MODE;
-  }
   const query = getQuery(event);
   const account = await findAccountById(db, accountId);
   const mine = account
@@ -101,9 +90,14 @@ export const openMode = async (
         ),
       }
     : null;
-  // The draw is read only while it may still turn the mode on.
-  const detected =
-    row.notice === null && mine
+  // Opened from a draw, or the list of the one I drew alone (ticket 228):
+  // on until I choose, with no note.
+  const quiet = fromDraw || (await onlyMyDrawn(event, db, list.id, accountId));
+  // The draw is read for the alert, once per opening; nothing but yes or
+  // no leaves.
+  const holdsMyDrawn =
+    quiet ||
+    (mine
       ? await givesToSomeoneOn(
           db,
           list.id,
@@ -111,16 +105,18 @@ export const openMode = async (
           await dataKeyOf(event),
           todayIso(),
         )
-      : false;
-  const next = settleMode(row, {
-    detected,
-    asked: query.anonyme !== undefined,
-    named: Boolean(account?.firstName),
-  });
+      : false);
+  const next = quiet
+    ? drawnRow(row)
+    : settleMode(row, {
+        detected: holdsMyDrawn,
+        asked: query.anonyme !== undefined,
+        named: Boolean(account?.firstName),
+      });
   if (next.anonymous !== row.anonymous || next.notice !== row.notice) {
     await saveMode(db, list.id, accountId, next);
   }
-  return modeView(next);
+  return { ...modeView(next), ...(holdsMyDrawn ? { warn: true } : {}) };
 };
 
 /**

@@ -95,25 +95,23 @@ export const dismissNotice = (row: ModeRow): ModeRow => ({
 export type ModeView = {
   anonymous: boolean;
   notice: boolean;
-  /** Always on, with no switch (ticket 218): a list opened from a draw. */
-  fixed?: boolean;
-};
-
-/** What the bar shows when the mode is always on (ticket 218). */
-export const FIXED_MODE: ModeView = {
-  anonymous: true,
-  notice: false,
-  fixed: true,
+  /**
+   * The list holds the person I give to, in a draw still secret (ticket
+   * 233): turning the mode off asks first, since my first name would show
+   * on what I tick for them.
+   */
+  warn?: boolean;
 };
 
 /**
- * What is kept of my mode on a list opened from a draw (ticket 218): on
- * for good, its note, which spoke of a switch, read.
+ * What is kept of my mode on a list that holds the person I give to
+ * (tickets 218, 228, 233): on until I choose otherwise, with no note (the
+ * alert of the switch says what turning it off shows). A choice made stays.
  * @param row - What is kept.
  * @returns What to keep.
  */
-export const fixedRow = (row: ModeRow): ModeRow => ({
-  anonymous: true,
+export const drawnRow = (row: ModeRow): ModeRow => ({
+  anonymous: row.anonymous ?? true,
   notice: row.notice === 'pending' ? 'seen' : row.notice,
 });
 

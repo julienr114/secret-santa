@@ -212,9 +212,7 @@ test('the one who drew me reads my part first, and the rest by « Toute la liste
   );
   // Her part alone, the page starts from her (ticket 218): no choice.
   await expect(page.getByTestId('list-filter')).toHaveCount(0);
-  await expect(page.getByTestId('mode-bar')).toContainText(
-    'Mode anonyme · toujours actif',
-  );
+  await expect(page.getByTestId('mode-switch')).toBeVisible();
   await expect(page.getByTestId('draw-person')).toHaveText('Inès');
   await expect(page.getByTestId('ideas-title')).toHaveText(
     'Ses idées de cadeaux',
@@ -236,9 +234,7 @@ test('the one who drew me reads my part first, and the rest by « Toute la liste
   await expect(people.nth(0)).toContainText('Inès');
   await expect(people.nth(1)).toContainText('Circuit de billes');
   await expect(page.getByTestId('list-filter')).toHaveCount(0);
-  await expect(page.getByTestId('mode-bar')).toContainText(
-    'Mode anonyme · toujours actif',
-  );
+  await expect(page.getByTestId('mode-switch')).toBeVisible();
   // « Retour » then « Suivant » find it again.
   await page.goto('/');
   await hydrated(page);

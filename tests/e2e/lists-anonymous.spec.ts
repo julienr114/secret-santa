@@ -267,15 +267,13 @@ test('the one who gives reads a link to it, and nobody else', async () => {
   await page.close();
 });
 
-test('from the draw, the list opens in anonymous mode, always on, without a switch or a note', async () => {
+test('from the draw, the list opens in anonymous mode, on to begin with, with its switch and without a note', async () => {
   const page = await open(state.giver, state.path);
   const bar = page.getByTestId('mode-bar');
   await expect(bar).toHaveAttribute('data-mode', 'anonymous');
-  // Fixed (ticket 218, Q-099): said, never asked: no switch, no « ? », no
-  // note, no veil.
-  await expect(bar).toContainText('Mode anonyme · toujours actif');
-  await expect(page.getByTestId('mode-switch')).toHaveCount(0);
-  await expect(page.getByTestId('mode-why')).toHaveCount(0);
+  // On to begin with, and the switch is there (ticket 233): no note, no veil.
+  await expect(bar).toContainText('Mode anonyme');
+  await expect(page.getByTestId('mode-switch')).toBeVisible();
   await expect(page.getByTestId('mode-notice')).toHaveCount(0);
   await expect(page.getByTestId('mode-veil')).toHaveCount(0);
   // No text of a list says « Père Noël ».
@@ -314,9 +312,11 @@ test('from the draw, the list opens in anonymous mode, always on, without a swit
   expect(await holderView()).not.toContain(state.giver);
 });
 
-test('the switch is free outside a draw: turned off, the next tick says my name; from a draw it is on again', async () => {
+test('the switch is free, after its alert: turned off, the next tick says my name, from a draw too', async () => {
   const page = await open(state.giver, `/l/${state.token}`);
   await page.getByTestId('mode-switch').click();
+  // This list holds the one I drew: turning it off asks first (ticket 233).
+  await page.getByTestId('mode-alert-off').click();
   const bar = page.getByTestId('mode-bar');
   await expect(bar).toHaveAttribute('data-mode', 'named');
   await page.getByTestId('mode-why').click();
@@ -329,12 +329,11 @@ test('the switch is free outside a draw: turned off, the next tick says my name;
     .getByTestId('idea-box')
     .click();
   await expect(page.getByTestId('idea-mine').last()).toHaveText('Tu l’offres');
-  // Opened from a draw, the mode is on again, for good and without a switch
-  // (ticket 218): the ticks that follow are anonymous.
+  // Opened from a draw, the choice made stays (ticket 233): not turned on
+  // again behind my back.
   await page.goto(state.path);
   await hydrated(page);
-  await expect(bar).toHaveAttribute('data-mode', 'anonymous');
-  await expect(page.getByTestId('mode-switch')).toHaveCount(0);
+  await expect(bar).toHaveAttribute('data-mode', 'named');
   await expect(page.getByTestId('mode-notice')).toHaveCount(0);
   await page.close();
   // What was ticked in anonymous mode did not change.
@@ -383,8 +382,9 @@ test('the draw is found without the link, and with another address', async ({
       `/api/l/${state.second}?p=${encodeURIComponent(signed)}`,
     ),
   );
-  // Opened from a draw (ticket 218): always on, no switch, no note.
-  expect(found.mode).toEqual({ anonymous: true, notice: false, fixed: true });
+  // Opened from a draw (ticket 233): on to begin with, no note, and turning
+  // it off warns.
+  expect(found.mode).toEqual({ anonymous: true, notice: false, warn: true });
   await elsewhere.close();
   const forger = await login(browser, 'faux-masque@example.com', 'Faux');
   const forged = await ok(
@@ -481,7 +481,7 @@ test('the line says the ideas new since my last visit, and opens on their part',
   await page.close();
 });
 
-test('a list with the one I drew alone: the mode is always on, by any path (ticket 228)', async () => {
+test('a list with the one I drew alone: the mode is on to begin with, by any path, and turning it off warns (tickets 228, 233)', async () => {
   const api = as(state.receiver).request;
   // A list of one: the one who receives, alone on it, shared with the members.
   const { members } = await ok(await api.get('/api/family'));
@@ -508,15 +508,25 @@ test('a list with the one I drew alone: the mode is always on, by any path (tick
   );
   // Opened by the plain link, from nowhere near the draw.
   const page = await open(state.giver, `/l/${token}`);
-  await expect(page.getByTestId('mode-bar')).toContainText(
-    'Mode anonyme · toujours actif',
-  );
-  await expect(page.getByTestId('mode-switch')).toHaveCount(0);
+  const bar = page.getByTestId('mode-bar');
+  await expect(bar).toHaveAttribute('data-mode', 'anonymous');
   await expect(page.getByTestId('mode-notice')).toHaveCount(0);
-  // The switch is refused by the server too.
-  const refused = await as(state.giver).request.put(`/api/l/${token}/mode`, {
-    data: { anonymous: false },
-  });
-  expect(refused.status()).toBe(409);
+  // Turning it off asks first; « Rester anonyme » changes nothing.
+  await page.getByTestId('mode-switch').click();
+  await expect(page.getByTestId('mode-alert-text')).toContainText(
+    'Ton prénom apparaîtra sur ce que tu coches pour',
+  );
+  await page.getByTestId('mode-alert-stay').click();
+  await expect(bar).toHaveAttribute('data-mode', 'anonymous');
+  // « Désactiver quand même » turns it off; turning it on again asks nothing.
+  await page.getByTestId('mode-switch').click();
+  await page.getByTestId('mode-alert-off').click();
+  await expect(bar).toHaveAttribute('data-mode', 'named');
+  await page.getByTestId('mode-switch').click();
+  await expect(bar).toHaveAttribute('data-mode', 'anonymous');
+  await expect(page.getByTestId('mode-alert-text')).toHaveCount(0);
+  await page.reload();
+  await hydrated(page);
+  await expect(bar).toHaveAttribute('data-mode', 'anonymous');
   await page.close();
 });

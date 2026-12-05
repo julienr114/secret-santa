@@ -556,8 +556,8 @@ type Token = MaybeRefOrGetter<string>;
 export type ListMode = {
   anonymous: boolean;
   notice: boolean;
-  /** Always on, with no switch: opened from a draw (ticket 218). */
-  fixed?: boolean;
+  /** The list holds the one I drew: turning it off asks first (ticket 233). */
+  warn?: boolean;
 } | null;
 /** A list by its link, with my « mode anonyme » on it (lot 27 ter). */
 export type LinkDocument = VisitorDocument & {

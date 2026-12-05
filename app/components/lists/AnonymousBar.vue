@@ -19,8 +19,9 @@ import {
 // the halo of the mockup stopped at the column of the list); only the
 // bar and its note stay in the light. It lets every touch through: the
 // list stays usable.
-// Opened from a draw (ticket 218), it is fixed: « Mode anonyme · toujours
-// actif », no « ? », no switch, no note (Q-099).
+// On a list that holds the one I drew, in a Secret Santa still a secret
+// (ticket 233), it is on to begin with, and turning it off asks first
+// (V3ListeAnonymeAlerte): my first name would show on what I tick for them.
 const props = defineProps<{
   token: string;
   mode: NonNullable<ListMode>;
@@ -31,6 +32,8 @@ const props = defineProps<{
   locked?: boolean;
   /** What the address carried from a draw, sent along (ticket 215). */
   from?: string;
+  /** The first name of the one I drew, when the list is about them alone. */
+  drawnName?: string | null;
 }>();
 const { t } = useT();
 const toast = useMessages();
@@ -41,9 +44,16 @@ const change = useListModeMutation(
 );
 /** What the switch was just asked, until the list says so itself. */
 const asked = ref<boolean | null>(null);
-const on = computed(() => asked.value ?? props.mode.anonymous);
+/** Without an account nothing is kept: the choice lives on this page. */
+const local = ref<boolean | null>(null);
+const on = computed(() => asked.value ?? local.value ?? props.mode.anonymous);
 const open = ref(false);
-const onSwitch = (anonymous: boolean) => {
+const alert = ref(false);
+const setMode = (anonymous: boolean) => {
+  if (props.locked) {
+    local.value = anonymous;
+    return;
+  }
   asked.value = anonymous;
   change.mutate(
     { anonymous },
@@ -55,10 +65,22 @@ const onSwitch = (anonymous: boolean) => {
     },
   );
 };
+/** Turning it off asks first when it would give me away (ticket 233). */
+const onSwitch = (anonymous: boolean) => {
+  if (!anonymous && props.mode.warn) {
+    alert.value = true;
+    return;
+  }
+  setMode(anonymous);
+};
+const onDisable = () => {
+  alert.value = false;
+  setMode(false);
+};
 /** « Compris »: gone at once, and for good. */
 const dismissed = ref(false);
 const notice = computed(
-  () => !props.mode.fixed && props.mode.notice && on.value && !dismissed.value,
+  () => props.mode.notice && on.value && !dismissed.value,
 );
 const onUnderstood = () => {
   dismissed.value = true;
@@ -86,41 +108,39 @@ const onUnderstood = () => {
         :class="on ? '' : 'text-toned'"
       />
       <span class="min-w-0 grow text-sm font-bold">{{
-        mode.fixed ? t('lists.mode.fixed') : t('lists.mode.title')
+        t('lists.mode.title')
       }}</span>
-      <template v-if="!mode.fixed">
-        <button
-          type="button"
-          class="flex size-9 shrink-0 items-center justify-center rounded-full"
-          :class="on ? 'text-incognito-soft' : 'text-toned'"
-          :aria-expanded="open"
-          aria-controls="mode-why"
-          :aria-label="t('lists.mode.why')"
-          data-testid="mode-why"
-          @click="open = !open"
-        >
-          <UIcon name="i-lucide-circle-help" class="size-5" />
-        </button>
-        <USwitch
-          :model-value="on"
-          size="lg"
-          :disabled="locked || change.isPending.value"
-          :aria-label="t('lists.mode.title')"
-          :ui="
-            on
-              ? {
-                  base: 'data-[state=checked]:bg-white',
-                  thumb: 'data-[state=checked]:bg-incognito',
-                }
-              : {}
-          "
-          data-testid="mode-switch"
-          @update:model-value="onSwitch"
-        />
-      </template>
+      <button
+        type="button"
+        class="flex size-9 shrink-0 items-center justify-center rounded-full"
+        :class="on ? 'text-incognito-soft' : 'text-toned'"
+        :aria-expanded="open"
+        aria-controls="mode-why"
+        :aria-label="t('lists.mode.why')"
+        data-testid="mode-why"
+        @click="open = !open"
+      >
+        <UIcon name="i-lucide-circle-help" class="size-5" />
+      </button>
+      <USwitch
+        :model-value="on"
+        size="lg"
+        :disabled="change.isPending.value"
+        :aria-label="t('lists.mode.title')"
+        :ui="
+          on
+            ? {
+                base: 'data-[state=checked]:bg-white',
+                thumb: 'data-[state=checked]:bg-incognito',
+              }
+            : {}
+        "
+        data-testid="mode-switch"
+        @update:model-value="onSwitch"
+      />
     </div>
     <p
-      v-if="open && !mode.fixed"
+      v-if="open"
       id="mode-why"
       class="px-4 pb-3.5 text-[13px] leading-[1.45]"
       :class="on ? 'text-incognito-soft' : 'text-toned'"
@@ -142,5 +162,41 @@ const onUnderstood = () => {
         @understood="onUnderstood"
       />
     </div>
+    <UiSheet
+      v-model:open="alert"
+      :title="t('lists.mode.offTitle')"
+      data-testid="mode-alert"
+    >
+      <p
+        class="text-[15px] leading-normal text-toned"
+        data-testid="mode-alert-text"
+      >
+        {{
+          drawnName
+            ? t('lists.mode.offBody', { name: drawnName })
+            : t('lists.mode.offBodyMany')
+        }}
+      </p>
+      <template #footer>
+        <div class="flex flex-col items-center gap-1">
+          <button
+            type="button"
+            class="flex min-h-[52px] w-full items-center justify-center rounded-full bg-incognito text-base font-bold text-white"
+            data-testid="mode-alert-stay"
+            @click="alert = false"
+          >
+            {{ t('lists.mode.stay') }}
+          </button>
+          <button
+            type="button"
+            class="flex min-h-11 items-center px-2 text-[15px] font-bold text-toned"
+            data-testid="mode-alert-off"
+            @click="onDisable"
+          >
+            {{ t('lists.mode.offAnyway') }}
+          </button>
+        </div>
+      </template>
+    </UiSheet>
   </div>
 </template>

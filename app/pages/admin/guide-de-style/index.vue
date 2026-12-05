@@ -1062,8 +1062,10 @@ const undone = ref(0);
       />
       <p class="px-1 text-xs text-muted">
         UiStickyFooter garde le bouton d'un long écran en bas, au-dessus de la
-        barre du bas. Sur une page où l'on rédige (inline), le bouton est dans
-        la page, à la fin du contenu : rien ne se place au-dessus du clavier.
+        barre du bas, sur le fond de la page : ni bande blanche ni trait, un
+        fondu de 24 px au-dessus du bouton cache ce qui défile dessous. Sur une
+        page où l'on rédige (inline), le bouton est dans la page, à la fin du
+        contenu : rien ne se place au-dessus du clavier.
       </p>
     </section>
 

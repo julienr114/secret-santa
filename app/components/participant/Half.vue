@@ -29,11 +29,12 @@ const NuxtLink = resolveComponent('NuxtLink');
 </script>
 
 <template>
-  <component
-    :is="onPress ? 'button' : NuxtLink"
+  <UiCard
+    :as="onPress ? 'button' : NuxtLink"
+    padding="none"
     :to="onPress ? undefined : to"
     :type="onPress ? 'button' : undefined"
-    class="flex min-w-0 flex-1 flex-col items-start gap-3 rounded-[28px] bg-white p-3.5 text-left shadow-card transition-[transform,background-color] duration-120 ease-out active:scale-95 active:bg-box-pressed motion-reduce:active:scale-100"
+    class="flex min-w-0 flex-1 flex-col items-start gap-3 p-3.5 text-left transition-[transform,background-color] duration-120 ease-out active:scale-95 active:bg-box-pressed motion-reduce:active:scale-100"
     @click="props.onPress?.()"
   >
     <slot name="icon">
@@ -61,5 +62,5 @@ const NuxtLink = resolveComponent('NuxtLink');
         >{{ more }}</span
       >
     </span>
-  </component>
+  </UiCard>
 </template>

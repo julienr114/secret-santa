@@ -66,8 +66,9 @@ const dotOf = (tile: SantaTile) => (tile.dot ? t('lines.dot') : undefined);
 </script>
 
 <template>
-  <section
-    class="flex flex-col gap-2.5 rounded-[28px] bg-default px-3.5 pt-4.5 pb-3.5 shadow-card"
+  <UiCard
+    padding="none"
+    class="flex flex-col gap-2.5 px-3.5 pt-4.5 pb-3.5"
     data-testid="home-santa"
   >
     <div class="flex items-center justify-between gap-2 px-1 pb-2">
@@ -119,5 +120,5 @@ const dotOf = (tile: SantaTile) => (tile.dot ? t('lines.dot') : undefined);
       data-testid="home-launch"
     />
     <HomeWho v-if="who" :who="who" in-card />
-  </section>
+  </UiCard>
 </template>

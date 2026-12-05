@@ -11,10 +11,7 @@ const { t } = useT({ christmas: () => props.christmas });
 </script>
 
 <template>
-  <section
-    class="flex items-start gap-3 rounded-2xl bg-default p-4 shadow-card"
-    data-testid="game-surprise"
-  >
+  <UiCard class="flex items-start gap-3" data-testid="game-surprise">
     <span
       class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary"
       aria-hidden="true"
@@ -41,5 +38,5 @@ const { t } = useT({ christmas: () => props.christmas });
         }}
       </p>
     </div>
-  </section>
+  </UiCard>
 </template>

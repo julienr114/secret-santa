@@ -54,8 +54,9 @@ const dotOf = (tile: SantaTile) => (tile.dot ? t('lines.dot') : undefined);
 </script>
 
 <template>
-  <section
-    class="flex flex-col gap-2.5 rounded-[28px] bg-default px-3.5 pt-4 pb-3.5 shadow-card"
+  <UiCard
+    padding="none"
+    class="flex flex-col gap-2.5 px-3.5 pt-4 pb-3.5"
     data-testid="party-santa"
   >
     <div class="flex items-center justify-between gap-2 px-1 pb-1.5">
@@ -106,5 +107,5 @@ const dotOf = (tile: SantaTile) => (tile.dot ? t('lines.dot') : undefined);
         aria-hidden="true"
       />
     </NuxtLink>
-  </section>
+  </UiCard>
 </template>

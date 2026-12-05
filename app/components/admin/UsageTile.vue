@@ -14,10 +14,11 @@ defineProps<{
 </script>
 
 <template>
-  <component
-    :is="to ? NuxtLink : 'div'"
+  <UiCard
+    :as="to ? NuxtLink : 'div'"
+    padding="none"
     :to="to"
-    class="flex items-center gap-1 rounded-2xl bg-default py-3.5 pr-3 pl-4 shadow-card"
+    class="flex items-center gap-1 py-3.5 pr-3 pl-4"
   >
     <span class="flex min-w-0 grow flex-col gap-0.5">
       <span class="font-display text-[28px] leading-[1.1] font-bold">{{
@@ -34,5 +35,5 @@ defineProps<{
       class="size-5 shrink-0 text-dimmed"
       aria-hidden="true"
     />
-  </component>
+  </UiCard>
 </template>

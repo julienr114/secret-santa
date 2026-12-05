@@ -27,9 +27,11 @@ const secret = computed(() =>
 </script>
 
 <template>
-  <div
+  <UiCard
     v-if="answer.result"
-    class="flex flex-col items-center gap-3 rounded-[28px] bg-white p-5 shadow-card"
+    as="div"
+    padding="none"
+    class="flex flex-col items-center gap-3 p-5"
     data-testid="answer-done"
   >
     <div class="flex w-full items-center gap-3">
@@ -59,10 +61,12 @@ const secret = computed(() =>
     >
       {{ t('participant.answer.card.fix') }}
     </button>
-  </div>
-  <div
+  </UiCard>
+  <UiCard
     v-else
-    class="flex flex-col items-center gap-2 rounded-[28px] bg-white px-5 py-6 text-center shadow-card"
+    as="div"
+    padding="none"
+    class="flex flex-col items-center gap-2 px-5 py-6 text-center"
     data-testid="answer-card"
   >
     <span
@@ -82,5 +86,5 @@ const secret = computed(() =>
       data-testid="answer-open"
       @click="emit('answer')"
     />
-  </div>
+  </UiCard>
 </template>

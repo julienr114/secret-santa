@@ -253,10 +253,11 @@ onMounted(() => {
         </div>
       </section>
 
-      <section
+      <UiCard
         v-for="(block, blockIndex) in BLOCKS"
         :key="block.key"
-        class="flex flex-col gap-3.5 rounded-[28px] bg-default p-5 shadow-card lg:grid lg:grid-cols-2 lg:items-center lg:gap-16 lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none"
+        padding="none"
+        class="flex flex-col gap-3.5 p-5 lg:grid lg:grid-cols-2 lg:items-center lg:gap-16 lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none"
         :data-testid="`landing-${block.key}`"
       >
         <div
@@ -315,10 +316,11 @@ onMounted(() => {
             :alt="tk(`landing.shots.${block.shotAlt}`)"
           />
         </div>
-      </section>
+      </UiCard>
 
-      <section
-        class="flex flex-col gap-3.5 rounded-[28px] bg-default p-5 shadow-card lg:grid lg:grid-cols-2 lg:items-center lg:gap-16 lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none"
+      <UiCard
+        padding="none"
+        class="flex flex-col gap-3.5 p-5 lg:grid lg:grid-cols-2 lg:items-center lg:gap-16 lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none"
         data-testid="landing-ai"
       >
         <div class="flex flex-col gap-3.5 lg:order-2 lg:gap-4">
@@ -378,10 +380,11 @@ onMounted(() => {
         >
           <HomeChat large />
         </div>
-      </section>
+      </UiCard>
 
-      <section
-        class="flex flex-col gap-3.5 rounded-[28px] bg-default p-5 shadow-card lg:grid lg:grid-cols-[1fr_1.2fr] lg:items-center lg:gap-12 lg:p-10"
+      <UiCard
+        padding="none"
+        class="flex flex-col gap-3.5 p-5 lg:grid lg:grid-cols-[1fr_1.2fr] lg:items-center lg:gap-12 lg:p-10"
         data-testid="landing-data"
       >
         <div class="flex flex-col gap-3.5 lg:items-start lg:gap-4">
@@ -448,7 +451,7 @@ onMounted(() => {
             <span>{{ tk(`landing.data.${point}`) }}</span>
           </li>
         </ul>
-      </section>
+      </UiCard>
 
       <section class="flex flex-col gap-5 lg:gap-5" data-testid="landing-also">
         <UiSectionTitle

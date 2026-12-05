@@ -13,8 +13,10 @@ const rows = [
 </script>
 
 <template>
-  <div
-    class="flex flex-col gap-3 rounded-[28px] bg-white p-5 shadow-card"
+  <UiCard
+    as="div"
+    padding="none"
+    class="flex flex-col gap-3 p-5"
     data-testid="unlock"
   >
     <p class="font-display text-lg font-bold">
@@ -37,5 +39,5 @@ const rows = [
       class="self-start"
       data-testid="unlock-sign-in"
     />
-  </div>
+  </UiCard>
 </template>

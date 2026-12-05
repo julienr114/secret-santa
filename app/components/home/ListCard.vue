@@ -8,12 +8,15 @@ import type { HomeHead } from '#server/database/homeParties';
 defineProps<{ head: HomeHead }>();
 const words = useLineText();
 const { t } = useT();
+const NuxtLink = resolveComponent('NuxtLink');
 </script>
 
 <template>
-  <NuxtLink
+  <UiCard
+    :as="NuxtLink"
+    padding="none"
     :to="head.to"
-    class="flex min-h-11 items-center gap-3 rounded-[28px] bg-white px-3.5 py-4 shadow-card transition-[transform,background-color] duration-120 ease-out active:scale-95 active:bg-box-pressed motion-reduce:active:scale-100"
+    class="flex min-h-11 items-center gap-3 px-3.5 py-4 transition-[transform,background-color] duration-120 ease-out active:scale-95 active:bg-box-pressed motion-reduce:active:scale-100"
     data-testid="home-single"
   >
     <UiFaces :faces="head.faces" :size="44" />
@@ -37,5 +40,5 @@ const { t } = useT();
       class="size-4.5 shrink-0 text-dimmed"
       aria-hidden="true"
     />
-  </NuxtLink>
+  </UiCard>
 </template>

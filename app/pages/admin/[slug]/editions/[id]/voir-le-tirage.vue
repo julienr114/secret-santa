@@ -120,9 +120,10 @@ const onReveal = () =>
       </div>
 
       <template v-if="pair">
-        <section
+        <UiCard
+          padding="none"
           aria-live="polite"
-          class="flex flex-col items-center gap-4 rounded-2xl bg-default px-5 py-6 text-center shadow-card"
+          class="flex flex-col items-center gap-4 px-5 py-6 text-center"
           data-testid="revealed"
         >
           <div class="flex items-center gap-3.5">
@@ -156,7 +157,7 @@ const onReveal = () =>
               {{ receiver ? fullName(receiver) : '?' }}
             </p>
           </div>
-        </section>
+        </UiCard>
         <UiNotice variant="caution" icon="i-lucide-eye">
           {{ t('adminEdition.reveal.shownNotice') }}
         </UiNotice>

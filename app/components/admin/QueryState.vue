@@ -83,10 +83,11 @@ const onRetry = async () => {
 </script>
 
 <template>
-  <section
+  <UiCard
     v-if="error"
+    padding="none"
     role="alert"
-    class="flex flex-col gap-3.5 rounded-2xl bg-default px-5 py-6 shadow-card"
+    class="flex flex-col gap-3.5 px-5 py-6"
     data-testid="query-error"
   >
     <div class="flex items-start gap-3">
@@ -124,7 +125,7 @@ const onRetry = async () => {
       class="min-h-11 justify-center font-semibold"
       :label="failure.back"
     />
-  </section>
+  </UiCard>
   <UiSkeleton
     v-else-if="pending"
     :parts="skeleton"

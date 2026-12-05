@@ -300,7 +300,7 @@ test('« Qui reprendre ? » makes those of another event participants', async ({
   await expect(people).toContainText('Ines');
   await page.getByRole('checkbox', { name: 'Reprendre Louis' }).uncheck();
   await page.getByTestId('take-submit').click();
-  await expect(heading(page)).toHaveText('Choisir les participants');
+  await expect(heading(page)).toHaveText('Ajouter des participants');
   const { participants } = await ok(
     await camille().get(`/api/admin/${slug}/editions/${edition.id}`),
   );

@@ -101,18 +101,22 @@ export default {
     regenerateAction: 'Regenerate',
   },
   addParticipants: {
-    title: 'Choose the participants',
+    title: 'Add participants',
     subtitle: 'Tick those taking part.',
     members: {
       one: '{count} person in “{name}”',
       other: '{count} people in “{name}”',
     },
+    membersPlain: {
+      one: '{count} person',
+      other: '{count} people',
+    },
     allChosen: 'Tick all',
     noneChosen: 'Untick all',
     choose: 'Include {name}',
     someoneNew: 'Someone new',
-    create: 'Create a person',
-    createHint: 'They join the event and this Secret Santa',
+    create: 'Add someone',
+    createHint: 'A first name, an address if you have one',
     inviteHint: 'Everyone signs up on their own',
     save: {
       one: 'Save · {count} participant',

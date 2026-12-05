@@ -87,7 +87,7 @@ test('the link of a Secret Santa is there from its creation, and the organiser c
   await expect(page.getByTestId('party-members-row')).not.toContainText(
     'Inviter',
   );
-  await page.goto(`/admin/${SLUG}/editions/${state.editionId}/ajouter`);
+  await page.goto(`/admin/${SLUG}/editions/${state.editionId}`);
   await hydrated(page);
   await page.getByRole('link', { name: /^Inviter par lien/ }).click();
   await expect(page).toHaveURL(
@@ -125,7 +125,7 @@ test('the link of a Secret Santa is there from its creation, and the organiser c
   // link was asked from, not the parent in the tree.
   await page.getByRole('button', { name: 'Retour' }).click();
   await expect(page).toHaveURL(
-    new RegExp(`/admin/${SLUG}/editions/${state.editionId}/ajouter$`),
+    new RegExp(`/admin/${SLUG}/editions/${state.editionId}$`),
   );
 
   // The old addresses of the link's settings lead to « Inviter »; that of

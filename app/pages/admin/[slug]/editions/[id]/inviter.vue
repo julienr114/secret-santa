@@ -1,8 +1,4 @@
 <script setup lang="ts">
-import {
-  usePartyCandidatesQuery,
-  usePartyQuery,
-} from '~/composables/queries/useParty';
 import { useEditionQuery } from '~/composables/queries/useGroup';
 
 // « Inviter », the second step of a Secret Santa (ticket 243,
@@ -18,7 +14,6 @@ const slug = computed(() => String(route.params.slug));
 const id = computed(() => String(route.params.id));
 const base = computed(() => `/admin/${slug.value}/editions/${id.value}`);
 const edition = useEditionQuery(slug, id);
-const party = usePartyQuery(slug);
 const label = computed(
   () =>
     edition.data.value?.edition.label ??
@@ -36,16 +31,7 @@ const onRenew = () =>
     confirming.value = false;
   });
 // Another event of mine to take people from, when there is one.
-const candidates = usePartyCandidatesQuery();
-const others = computed(() =>
-  (candidates.data.value?.parties ?? []).filter(
-    (candidate) => candidate.id !== party.data.value?.party.id,
-  ),
-);
-const othersLine = computed(() => {
-  const names = others.value.map((other) => other.name);
-  return names.slice(0, 2).join(', ') + (names.length > 2 ? '…' : '');
-});
+const { others, line: othersLine } = useOtherEvents(slug);
 /** The stepper: « Inviter » now, « Créer » done. */
 const steps = computed(() =>
   (['create', 'invite', 'draw', 'party'] as const).map((step, index) => ({

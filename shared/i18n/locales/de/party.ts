@@ -113,7 +113,6 @@ export default {
   // Santa or a list, never for the event alone.
   take: {
     row: 'Aus einem anderen Event übernehmen',
-    rowHint: 'Du hakst an, wen',
     title: 'Wen übernehmen?',
     from: 'Personen aus',
     noEmail: 'Keine E-Mail-Adresse',

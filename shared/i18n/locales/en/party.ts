@@ -113,7 +113,6 @@ export default {
   // Santa or a list, never for the event alone.
   take: {
     row: 'Bring in people from another event',
-    rowHint: 'You tick who',
     title: 'Who to bring in?',
     from: 'People from',
     noEmail: 'No email address',

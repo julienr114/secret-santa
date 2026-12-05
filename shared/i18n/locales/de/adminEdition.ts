@@ -102,18 +102,22 @@ export default {
     regenerateAction: 'Neu erzeugen',
   },
   addParticipants: {
-    title: 'Teilnehmer auswählen',
+    title: 'Teilnehmende hinzufügen',
     subtitle: 'Hake an, wer mitmacht.',
     members: {
       one: '{count} Person in „{name}“',
       other: '{count} Personen in „{name}“',
     },
+    membersPlain: {
+      one: '{count} Person',
+      other: '{count} Personen',
+    },
     allChosen: 'Alle anhaken',
     noneChosen: 'Alle abwählen',
     choose: '{name} teilnehmen lassen',
     someoneNew: 'Jemand Neues',
-    create: 'Person anlegen',
-    createHint: 'Sie tritt dem Event und diesem Wichteln bei',
+    create: 'Jemanden hinzufügen',
+    createHint: 'Ein Vorname, eine Adresse, falls du sie hast',
     inviteHint: 'Jeder meldet sich selbst an',
     save: {
       one: 'Speichern · {count} Teilnehmer',

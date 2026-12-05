@@ -111,7 +111,7 @@ test('choosing the participants adds and removes them at once', async ({
   await expect(page.getByText('3 personnes de « cas-choix »')).toBeVisible();
   await page.getByRole('checkbox', { name: 'Faire participer Bob' }).uncheck();
   // Someone new joins the group and comes back ticked, Bob still unticked.
-  await page.getByRole('link', { name: /^Créer une personne/ }).click();
+  await page.getByRole('link', { name: /^Ajouter quelqu’un/ }).click();
   await page.getByLabel('Prénom').fill('Dan');
   await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
   await expect(
@@ -519,4 +519,36 @@ test('before the party, revealing asks for a phrase', async ({ page }) => {
   expect(entries[0].text).toBe(
     'L’organisateur a dévoilé les résultats avant le jour J',
   );
+});
+
+test('« Ajouter des participants »: no repeated name, no choice that is not one (ticket 245)', async ({
+  page,
+}) => {
+  // An event made with its Secret Santa has its name: one name above the
+  // title; two people are not worth « Tout cocher »; no other event of
+  // mine, no row to take from one; no link row here.
+  const { id } = await setUp('cas-double', ['Ada', 'Bob']);
+  await apiLogin(page.request, SUPER);
+  const renamed = await page.request.patch('/api/parties/cas-double', {
+    data: { name: 'Noël cas' },
+  });
+  expect(renamed.ok()).toBe(true);
+  await page.goto(`/admin/cas-double/editions/${id}/ajouter`);
+  await hydrated(page);
+  await expect(page.getByLabel('Tu es ici').getByRole('link')).toHaveCount(1);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Ajouter des participants',
+  );
+  await expect(page.getByTestId('members')).toContainText('2 personnes');
+  await expect(page.getByTestId('members')).not.toContainText('de «');
+  await expect(page.getByRole('button', { name: 'Tout cocher' })).toHaveCount(
+    0,
+  );
+  await expect(page.getByTestId('take-row')).toHaveCount(0);
+  await expect(
+    page.getByRole('link', { name: /^Inviter par lien/ }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole('link', { name: /^Ajouter quelqu’un/ }),
+  ).toContainText('Un prénom, une adresse si tu l’as');
 });

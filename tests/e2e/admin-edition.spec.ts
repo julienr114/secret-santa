@@ -107,15 +107,15 @@ test('guardian adds people, an exclusion, and runs an edition to the end', async
   await expect(page.getByTestId('settings-row')).toContainText('Budget 20 €');
   const editionUrl = new URL(page.url()).pathname;
 
-  // People: « Choisir les participants › Créer une personne », each one in
+  // People: « Ajouter des participants › Ajouter quelqu’un », each one in
   // the event and in this Secret Santa together.
   await page.goto(`${editionUrl}/ajouter`);
   await hydrated(page);
   for (const firstName of ['Léa', 'Tom', 'Zoé', 'Hugo']) {
-    await page.getByRole('link', { name: /^Créer une personne/ }).click();
+    await page.getByRole('link', { name: /^Ajouter quelqu’un/ }).click();
     await page.getByLabel('Prénom').fill(firstName);
     await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
-    await expect(heading(page)).toHaveText('Choisir les participants');
+    await expect(heading(page)).toHaveText('Ajouter des participants');
   }
   await page
     .getByRole('button', { name: 'Enregistrer · 5 participants' })

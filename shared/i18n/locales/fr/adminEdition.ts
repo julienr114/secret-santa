@@ -100,18 +100,22 @@ export default {
     regenerateAction: 'Régénérer',
   },
   addParticipants: {
-    title: 'Choisir les participants',
+    title: 'Ajouter des participants',
     subtitle: 'Coche ceux qui participent.',
     members: {
       one: '{count} personne de « {name} »',
       other: '{count} personnes de « {name} »',
     },
+    membersPlain: {
+      one: '{count} personne',
+      other: '{count} personnes',
+    },
     allChosen: 'Tout cocher',
     noneChosen: 'Tout décocher',
     choose: 'Faire participer {name}',
     someoneNew: 'Quelqu’un de nouveau',
-    create: 'Créer une personne',
-    createHint: 'Elle rejoint l’événement et ce Secret Santa',
+    create: 'Ajouter quelqu’un',
+    createHint: 'Un prénom, une adresse si tu l’as',
     inviteHint: 'Chacun s’inscrit lui-même',
     save: {
       one: 'Enregistrer · {count} participant',

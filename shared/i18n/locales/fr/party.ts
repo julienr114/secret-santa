@@ -112,7 +112,6 @@ export default {
   // Santa or a list, never for the event alone.
   take: {
     row: 'Reprendre ceux d’un autre événement',
-    rowHint: 'Tu coches qui',
     title: 'Qui reprendre ?',
     from: 'Ceux de',
     noEmail: 'Pas d’adresse email',

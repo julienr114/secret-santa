@@ -2,6 +2,7 @@
 import { stripLocale } from '#shared/utils/localizedPath';
 import { byName, fullName } from '#server/utils/people';
 import { listView } from '#shared/utils/lists';
+import { contextNames } from '#shared/utils/titles';
 import { participantChanges, toggleChosen } from '#shared/utils/participants';
 import {
   useEditionQuery,
@@ -12,15 +13,18 @@ import {
   useRemoveParticipantMutation,
 } from '~/composables/queries/useEdition';
 
-// Choosing who takes part, before the draw: every active member of the
-// group with a box, ticked when they take part. Saving adds the newly
-// ticked and removes the unticked, one call each, then goes back to the
-// edition. Someone new is created, invited by link, or taken from another
-// event, below: they join the event by this Secret Santa (ticket 117).
+// « Ajouter des participants », before the draw: every active member of the
+// event with a box, ticked when they take part. Saving adds the newly
+// ticked and removes the unticked, one call each, then goes back. Someone
+// new is created, or taken from another event I organise, below: they join
+// the event by this Secret Santa (ticket 117). The link is on « Inviter »
+// (ticket 245).
+
 definePageMeta({ middleware: 'admin', layout: 'admin' });
 const route = useRoute();
 const slug = computed(() => String(route.params.slug));
 const occasion = useOccasionName(slug);
+const { others, line: othersLine } = useOtherEvents(slug);
 const id = computed(() => String(route.params.id));
 const editionPath = computed(() => `/admin/${slug.value}/editions/${id.value}`);
 const toast = useMessages();
@@ -76,6 +80,14 @@ const isChosen = (personId: string) => chosen.value.includes(personId);
 const choose = (personId: string, on: boolean) => {
   ticked.value = toggleChosen(chosen.value, personId, on);
 };
+/** The name of the event, when it is not the Secret Santa's own. */
+const eventName = computed(() =>
+  contextNames(occasion.value, edition.data.value?.edition.label).length === 2
+    ? occasion.value
+    : null,
+);
+/** « Tout cocher » is worth it from three people. */
+const ALL_FROM = 3;
 const allChosen = computed(
   () => members.value.length > 0 && members.value.every((p) => isChosen(p.id)),
 );
@@ -148,7 +160,7 @@ const onSave = async () => {
           :label="t('common.context')"
         />
         <UiPageTitle>{{ t('adminEdition.addParticipants.title') }}</UiPageTitle>
-        <p class="text-[15px] text-toned">
+        <p v-if="members.length > 0" class="text-[15px] text-toned">
           {{ t('adminEdition.addParticipants.subtitle') }}
         </p>
       </div>
@@ -162,12 +174,17 @@ const onSave = async () => {
       >
         <div class="flex items-center justify-between gap-2">
           <UiSectionTitle>{{
-            t('adminEdition.addParticipants.members', {
-              count: members.length,
-              name: occasion,
-            })
+            eventName
+              ? t('adminEdition.addParticipants.members', {
+                  count: members.length,
+                  name: eventName,
+                })
+              : t('adminEdition.addParticipants.membersPlain', {
+                  count: members.length,
+                })
           }}</UiSectionTitle>
           <button
+            v-if="members.length >= ALL_FROM"
             type="button"
             class="min-h-11 px-1 text-sm font-bold text-primary-ink"
             @click="chooseAll"
@@ -230,16 +247,11 @@ const onSave = async () => {
           :subtitle="t('adminEdition.addParticipants.createHint')"
         />
         <UiListItem
-          :to="`/admin/${slug}/editions/${id}/inviter`"
-          icon="i-lucide-link"
-          :title="t('adminEdition.screen.empty.invite')"
-          :subtitle="t('adminEdition.addParticipants.inviteHint')"
-        />
-        <UiListItem
+          v-if="others.length > 0"
           :to="`/admin/${slug}/editions/${id}/reprendre`"
           icon="i-lucide-users"
           :title="t('party.take.row')"
-          :subtitle="t('party.take.rowHint')"
+          :subtitle="othersLine"
           data-testid="take-row"
         />
       </UiList>

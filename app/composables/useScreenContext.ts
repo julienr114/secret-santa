@@ -1,4 +1,4 @@
-import { pageTitle } from '#shared/utils/titles';
+import { contextNames, pageTitle } from '#shared/utils/titles';
 import {
   useDashboardQuery,
   useEditionQuery,
@@ -27,12 +27,13 @@ export const useScreenContext = (
     const group = dashboard.data.value?.group.name;
     const label = editionId ? edition.data.value?.edition.label : undefined;
     const base = `/admin/${toValue(slug)}`;
-    return [
-      ...(group ? [{ label: group, to: `/e/${toValue(slug)}` }] : []),
-      ...(label
-        ? [{ label, to: `${base}/editions/${toValue(editionId)}` }]
-        : []),
-    ];
+    // The same name twice is said once, for the Secret Santa.
+    const names = contextNames(group, label);
+    return names.map((name) =>
+      name === label
+        ? { label: name, to: `${base}/editions/${toValue(editionId)}` }
+        : { label: name, to: `/e/${toValue(slug)}` },
+    );
   });
   /**
    * The tab's title for a screen.

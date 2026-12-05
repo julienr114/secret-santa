@@ -170,27 +170,21 @@ const emojiOf = (category: PartyCategory) => CATEGORY_DEFAULTS[category].emoji;
           t('party.create.forWhom')
         }}</span>
         <div class="flex flex-wrap gap-2">
-          <button
+          <UiChoiceChip
             v-for="person in people"
             :key="person.id"
-            type="button"
-            class="flex h-10 items-center gap-1.5 rounded-full bg-default px-3 text-sm font-semibold ring-1 ring-default"
-            :class="form.forWhom === person.id ? 'ring-2 ring-primary' : ''"
-            :aria-pressed="form.forWhom === person.id"
+            :selected="form.forWhom === person.id"
             @click="fill('birthday', person.id)"
           >
             <UiEmoji :emoji="person.avatar.emoji" />
             {{ person.isSelf ? t('party.create.me') : person.firstName }}
-          </button>
-          <button
-            type="button"
-            class="flex h-10 items-center rounded-full bg-default px-3 text-sm font-semibold ring-1 ring-default"
-            :class="form.forWhom === 'other' ? 'ring-2 ring-primary' : ''"
-            :aria-pressed="form.forWhom === 'other'"
+          </UiChoiceChip>
+          <UiChoiceChip
+            :selected="form.forWhom === 'other'"
             @click="fill('birthday', 'other')"
           >
             {{ t('party.create.someoneElse') }}
-          </button>
+          </UiChoiceChip>
         </div>
       </div>
 

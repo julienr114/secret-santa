@@ -357,38 +357,25 @@ const onResend = (expired: Invite) =>
           {{ t('lists.holders.inviteTitle') }}
         </h2>
         <div class="flex flex-wrap gap-2">
-          <button
+          <UiChoiceChip
             v-for="member in suggestions"
             :key="member.memberId"
-            type="button"
-            class="flex h-11 items-center gap-2 rounded-full pr-3.5 pl-1.5 text-[15px] font-bold"
-            :class="
-              chosen === member.memberId
-                ? 'bg-primary-tint ring-2 ring-primary ring-inset'
-                : 'bg-default ring-1 ring-default ring-inset'
-            "
-            :aria-pressed="chosen === member.memberId"
+            :selected="chosen === member.memberId"
             data-testid="invite-pill"
             @click="chosen = member.memberId"
           >
             <UiAvatar :avatar="member.avatar" size="sm" />
             {{ member.name }}
-          </button>
-          <button
-            type="button"
-            class="flex h-11 items-center gap-1.5 rounded-full px-3.5 text-[15px] font-bold text-primary-ink"
-            :class="
-              chosen === 'other'
-                ? 'bg-primary-tint ring-2 ring-primary ring-inset'
-                : 'border border-dashed border-accented'
-            "
-            :aria-pressed="chosen === 'other'"
+          </UiChoiceChip>
+          <UiChoiceChip
+            dashed
+            :selected="chosen === 'other'"
             data-testid="invite-other"
             @click="chosen = 'other'"
           >
             <UIcon name="i-lucide-plus" class="size-4" />
             {{ t('lists.holders.someoneElse') }}
-          </button>
+          </UiChoiceChip>
         </div>
         <template v-if="chosen">
           <div v-if="chosen === 'other'" class="flex flex-col gap-1.5">

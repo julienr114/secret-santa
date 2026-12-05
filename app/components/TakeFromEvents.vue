@@ -85,19 +85,16 @@ const choose = (id: string, on: boolean) => {
   <section v-if="events.length > 0" class="flex flex-col gap-2">
     <UiSectionTitle>{{ t('party.take.from') }}</UiSectionTitle>
     <div class="flex flex-wrap gap-2">
-      <button
+      <UiChoiceChip
         v-for="party in events"
         :key="party.id"
-        type="button"
-        class="flex h-10 items-center gap-1.5 rounded-full bg-default px-3 text-sm font-semibold ring-1 ring-default"
-        :class="from.includes(party.id) ? 'ring-2 ring-primary' : ''"
-        :aria-pressed="from.includes(party.id)"
+        :selected="from.includes(party.id)"
         :data-testid="`take-from-${party.id}`"
         @click="toggleFrom(party.id)"
       >
         <UiEmoji :emoji="partyEmoji(party)" />
         {{ party.name }}
-      </button>
+      </UiChoiceChip>
     </div>
   </section>
   <UiList v-if="shown.length > 0" data-testid="take-people">

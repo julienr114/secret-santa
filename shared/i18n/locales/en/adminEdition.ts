@@ -683,6 +683,8 @@ export default {
     },
     needsFour: 'From four participants.',
     without: 'No game',
+    chosenLine: 'The game: {game}',
+    until: 'Until {date} at {time}',
     add: 'Add',
     needsFourWhy:
       'With three, everyone already knows who gives to them: there is nothing to guess.',

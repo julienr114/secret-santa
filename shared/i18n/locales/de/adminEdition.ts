@@ -695,6 +695,8 @@ export default {
     },
     needsFour: 'Ab vier Teilnehmenden.',
     without: 'Ohne Spiel',
+    chosenLine: 'Das Spiel: {game}',
+    until: 'Bis zum {date} um {time}',
     add: 'Hinzufügen',
     needsFourWhy:
       'Zu dritt weiß jeder schon, wer ihn beschenkt: Es gibt nichts zu erraten.',

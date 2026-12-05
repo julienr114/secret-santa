@@ -23,6 +23,9 @@ const props = defineProps<{
   gameOff?: boolean;
   /** The game chosen so far, and the day of the party (ticket 237). */
   guessMode: GuessMode;
+  /** The end of the guesses (instant) and its zone, once a game is chosen. */
+  guessEndsAt?: string | null;
+  guessTimeZone?: string | null;
   eventDate: string;
   loading: boolean;
 }>();
@@ -51,6 +54,32 @@ watch(
     chosen.value = null;
   },
 );
+/** « Le jeu : Qui offre à qui ? », and until when: a game already chosen. */
+const gameChosen = computed(() => {
+  if (props.guessMode === 'none' || !gamePossible(props.avatars.length)) {
+    return null;
+  }
+  const at = props.guessEndsAt ? new Date(props.guessEndsAt) : null;
+  const zone = props.guessTimeZone ?? undefined;
+  return {
+    title: t('adminEdition.guess.chosenLine', {
+      game: t(`adminEdition.guess.choice.${props.guessMode}`),
+    }),
+    detail: at
+      ? t('adminEdition.guess.until', {
+          date: new Intl.DateTimeFormat(locale.value, {
+            day: 'numeric',
+            month: 'long',
+            timeZone: zone,
+          }).format(at),
+          time: new Intl.DateTimeFormat(locale.value, {
+            hour: 'numeric',
+            timeZone: zone,
+          }).format(at),
+        })
+      : undefined,
+  };
+});
 const gameRow = computed(
   () =>
     props.eventDate !== '' &&
@@ -108,6 +137,9 @@ const items = computed<NoticeItem[]>(() => [
           })
         : t('adminEdition.screen.drawSheet.rulesDetailNone'),
   },
+  ...(gameChosen.value && !adding.value
+    ? [{ key: 'gameChosen', state: 'ok' as const, ...gameChosen.value }]
+    : []),
   ...(gameRow.value
     ? [
         {

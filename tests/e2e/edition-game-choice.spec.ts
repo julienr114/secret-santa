@@ -82,6 +82,9 @@ test('« Lancer le tirage ? » offers the game only while there is none, and dra
   await page.getByRole('button', { name: 'Lancer le tirage' }).click();
   await expect(page.getByTestId('draw-sheet')).toBeVisible();
   await expect(page.getByTestId('notice-game')).toHaveCount(0);
+  // It is recalled as a line of the recap, with until when.
+  await expect(page.getByTestId('draw-sheet')).toContainText('Le jeu : Qui');
+  await expect(page.getByTestId('draw-sheet')).toContainText('Jusqu’au');
   await page.getByRole('button', { name: 'Pas encore' }).click();
   // Back to « Sans »: the row is there, closed.
   await page

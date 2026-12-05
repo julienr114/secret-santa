@@ -460,6 +460,8 @@ const onSent = () => {
       :unreached="unreached"
       :game-off="gameOff"
       :guess-mode="edition.data.value?.guess.mode ?? 'none'"
+      :guess-ends-at="edition.data.value?.guess.endsAt"
+      :guess-time-zone="edition.data.value?.guess.timeZone"
       :event-date="eventDate"
       :loading="drawMutation.isPending.value"
       @confirm="runDraw"

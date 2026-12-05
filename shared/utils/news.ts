@@ -17,6 +17,8 @@ export const NEWS_KINDS = [
   'palmares',
   'joined',
   'all_viewed',
+  // Ticket 231: someone else than a participant opened their personal link.
+  'wrong_link',
   'santa_added',
   'list_shared',
   'game_open',
@@ -71,6 +73,7 @@ export const NEWS_SHAPE: Record<
   palmares: { level: 'other', target: 'game' },
   joined: { level: 'other', target: 'party' },
   all_viewed: { level: 'other', target: 'follow' },
+  wrong_link: { level: 'other', target: 'follow' },
   // Ticket 117: an organiser put me in their Secret Santa; someone who
   // manages a list made me a member of its event to see it.
   santa_added: { level: 'other', target: 'santa' },
@@ -116,6 +119,7 @@ export const NEWS_EMAIL: Record<NewsKind, 'news' | 'own' | 'never'> = {
   palmares: 'news',
   joined: 'news',
   all_viewed: 'news',
+  wrong_link: 'news',
   santa_added: 'news',
   list_shared: 'news',
   game_open: 'news',

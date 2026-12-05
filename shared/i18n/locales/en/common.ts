@@ -19,7 +19,7 @@ export default {
     drawn: 'Draw done',
     closed: 'Closed',
   },
-  badge: { sent: 'sent', hints: 'list', viewed: 'envelope opened' },
+  badge: { sent: 'sent', hints: 'gifts', viewed: 'envelope opened' },
   messageType: {
     invitation: 'Invitation',
     drawn: 'Draw done',

@@ -40,9 +40,14 @@ const invite = computed(() => {
   <header class="flex flex-col gap-2.5 px-1" data-testid="welcome">
     <div class="flex items-center gap-3">
       <UiAvatar :avatar="avatar" :px="48" />
-      <h1 class="font-display text-[26px] leading-[1.1] font-bold break-words">
-        {{ t('participant.welcome.hi', { name }) }}
-      </h1>
+      <div class="flex min-w-0 flex-col">
+        <h1
+          class="font-display text-[26px] leading-[1.1] font-bold break-words"
+        >
+          {{ t('participant.welcome.hi', { name }) }}
+        </h1>
+        <slot name="aside" />
+      </div>
     </div>
     <p class="text-[15px] leading-[1.45]" data-testid="welcome-invite">
       {{ invite.before }}<b class="font-bold">{{ group }}</b

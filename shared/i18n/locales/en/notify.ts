@@ -53,6 +53,7 @@ export default {
       revealed: 'the draw is revealed',
       palmares: 'the awards of the game are here',
       joined: '{name} signed up with the link',
+      wrong_link: 'someone other than {name} opened their link',
       all_viewed: 'everyone has seen their draw',
       santa_added: '{name} added you to the Secret Santa',
       list_shared: '{name} published their gift list for you',

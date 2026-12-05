@@ -55,6 +55,7 @@ export default {
       revealed: 'Die Auslosung ist aufgedeckt',
       palmares: 'Die Siegerehrung des Spiels ist da',
       joined: '{name} hat sich über den Link angemeldet',
+      wrong_link: 'jemand anderes als {name} hat den Link geöffnet',
       all_viewed: 'Alle haben ihre Auslosung gesehen',
       santa_added: '{name} hat dich zum Wichteln hinzugefügt',
       list_shared: '{name} hat die eigene Wunschliste für dich veröffentlicht',

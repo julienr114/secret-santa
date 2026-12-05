@@ -242,6 +242,12 @@ export const useRequestHintsMutation = (token: Token) =>
     api(`${base(token)}/hints/request`, { method: 'POST' }),
   );
 
+/** « Pas toi ? » (ticket 231): tells the organisers, once a day. */
+export const useNotMeMutation = (token: Token) =>
+  useApiMutation<{ told: true }, undefined>(() =>
+    api(`${base(token)}/not-me`, { method: 'POST' }),
+  );
+
 export const useJournalQuery = (token: Token) =>
   usePersonalRead<JournalPayload>(
     () => keys.journal(toValue(token)),

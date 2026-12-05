@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray } from 'drizzle-orm';
 import type { Db } from './client';
 import {
   accounts,
@@ -160,6 +160,56 @@ export const tellOrganisers = (
       now,
     ),
   );
+
+/**
+ * « Quelqu'un d'autre que Camille a ouvert son lien » (ticket 231): for the
+ * organisers, once per link and per day. It leads to the follow-up, where
+ * « Renvoyer son lien » is. Nothing of the draw, nothing of who warned.
+ * @param db - The database.
+ * @param input - The event, the Secret Santa, the link opened.
+ * @param input.partyId - The event.
+ * @param input.secretSantaId - The Secret Santa.
+ * @param input.participationId - The participation whose link it is.
+ * @param input.name - Their first name.
+ * @param now - Now (ISO).
+ * @returns Once written, or when one already went today.
+ */
+export const tellWrongLink = (
+  db: Db,
+  input: {
+    partyId: string;
+    secretSantaId: string;
+    participationId: string;
+    name: string;
+  },
+  now: string,
+) =>
+  quietly(async () => {
+    const [already] = await db
+      .select({ id: news.id })
+      .from(news)
+      .where(
+        and(
+          eq(news.kind, 'wrong_link'),
+          eq(news.targetId, input.secretSantaId),
+          eq(news.detail, input.participationId),
+          gte(news.updatedAt, `${now.slice(0, 10)}T00:00:00.000Z`),
+        ),
+      )
+      .limit(1);
+    if (already) return;
+    await addNews(
+      db,
+      newsFor(await organiserAccounts(db, input.partyId), {
+        kind: 'wrong_link',
+        targetId: input.secretSantaId,
+        partyId: input.partyId,
+        name: input.name,
+        detail: input.participationId,
+      }),
+      now,
+    );
+  });
 
 /**
  * « Quelqu'un te demande des idées » (ticket 107): for the one asked,

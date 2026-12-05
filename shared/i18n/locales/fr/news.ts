@@ -66,6 +66,7 @@ export default {
     joined: '{name} s’inscrit par le lien',
     joinedIn: '{name} s’inscrit par le lien ({detail})',
     all_viewed: 'Tout le monde a découvert son tirage',
+    wrong_link: 'Quelqu’un d’autre que {name} a ouvert son lien',
     santa_added: '{name} t’ajoute au Secret Santa',
     game_open: 'Le jeu : à toi de jouer',
     list_shared: '{name} a publié sa liste de cadeaux pour toi',

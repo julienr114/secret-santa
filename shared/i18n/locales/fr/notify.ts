@@ -57,6 +57,7 @@ export default {
       palmares: 'le palmarès du jeu est là',
       joined: '{name} s’inscrit par le lien',
       all_viewed: 'tout le monde a découvert son tirage',
+      wrong_link: 'quelqu’un d’autre que {name} a ouvert son lien',
       santa_added: '{name} t’ajoute au Secret Santa',
       list_shared: '{name} a publié sa liste de cadeaux pour toi',
       game_open: 'à toi de jouer',

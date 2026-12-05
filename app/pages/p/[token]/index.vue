@@ -400,7 +400,15 @@ const onClaim = () =>
           :countdown="countdownText"
           :note="me.guardianMessage"
           :state="welcomeState"
-        />
+        >
+          <template #aside>
+            <ParticipantNotMe
+              :token="token"
+              :name="me.firstName"
+              :who="organizerName ?? t('participant.welcome.whoMid')"
+            />
+          </template>
+        </ParticipantWelcome>
       </template>
       <ParticipantHead
         v-if="loggedIn"

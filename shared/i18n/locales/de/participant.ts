@@ -146,6 +146,14 @@ export default {
   // The page of my Secret Santa without an account (ticket 223).
   welcome: {
     hi: 'Hallo {name}!',
+    notMe: {
+      link: 'Nicht du?',
+      title: 'Dieser Link gehört {name}',
+      body: 'Jeder bekommt seinen eigenen per E-Mail, damit niemand die Auslosung eines anderen sieht. Öffne den Umschlag nicht: {who} schickt dir deinen Link gern noch einmal.',
+      warn: 'Melden: {who} erfährt es',
+      itsMe: 'Das bin ich',
+      done: 'Erledigt: {who} hat die Nachricht bekommen.',
+    },
     invite:
       '{who} lädt dich ein, beim Secret Santa {group} mitzuspielen, am {day}',
     inviteNoDay: '{who} lädt dich ein, beim Secret Santa {group} mitzuspielen.',

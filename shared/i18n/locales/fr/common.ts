@@ -16,7 +16,7 @@ export default {
     drawn: 'Tirage fait',
     closed: 'Clôturée',
   },
-  badge: { sent: 'envoyé', hints: 'liste', viewed: 'enveloppe ouverte' },
+  badge: { sent: 'envoyé', hints: 'cadeaux', viewed: 'enveloppe ouverte' },
   messageType: {
     invitation: 'Invitation',
     drawn: 'Tirage fait',

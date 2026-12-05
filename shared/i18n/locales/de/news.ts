@@ -64,6 +64,7 @@ export default {
     palmares: 'Die Siegerehrung des Spiels ist da',
     joined: '{name} hat sich über den Link angemeldet',
     joinedIn: '{name} hat sich über den Link angemeldet ({detail})',
+    wrong_link: 'Jemand anderes als {name} hat den Link geöffnet',
     all_viewed: 'Alle haben ihr Los entdeckt',
     santa_added: '{name} hat dich zum Wichteln hinzugefügt',
     game_open: 'Das Spiel: Du bist dran',

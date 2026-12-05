@@ -61,6 +61,7 @@ export default {
     palmares: 'The awards of the game are here',
     joined: '{name} signed up with the link',
     joinedIn: '{name} signed up with the link ({detail})',
+    wrong_link: 'Someone other than {name} opened their link',
     all_viewed: 'Everyone has found out who they drew',
     santa_added: '{name} added you to the Secret Santa',
     game_open: 'The game: your turn',

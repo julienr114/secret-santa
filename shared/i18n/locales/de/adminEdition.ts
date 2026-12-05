@@ -316,10 +316,10 @@ export default {
     },
     steps: {
       label: 'Schritte des Wichtelns',
-      prepare: 'Vorbereiten',
+      create: 'Erstellen',
+      invite: 'Einladen',
       draw: 'Auslosen',
       answers: 'Antworten',
-      drawDone: 'Ausgelost',
       party: 'Feiern',
     },
     partyOn: 'Am {date}',

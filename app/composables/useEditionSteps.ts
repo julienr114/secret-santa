@@ -7,10 +7,10 @@ import type { Step } from '~/components/ui/Stepper.vue';
 
 /** The words of each step, in the dictionaries. */
 const LABELS = {
-  prepare: 'adminEdition.screen.steps.prepare',
+  create: 'adminEdition.screen.steps.create',
+  invite: 'adminEdition.screen.steps.invite',
   draw: 'adminEdition.screen.steps.draw',
   answers: 'adminEdition.screen.steps.answers',
-  drawDone: 'adminEdition.screen.steps.drawDone',
   party: 'adminEdition.screen.steps.party',
   partyDone: 'adminEdition.screen.closed.partyDone',
 } as const satisfies Record<EditionStepView['label'], string>;

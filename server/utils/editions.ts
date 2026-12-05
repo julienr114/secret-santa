@@ -279,15 +279,17 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** How a step of the stepper reads, and where it stands. */
 export type EditionStepView = {
-  /** The words of the step: « Préparer », « Tirage fait », « Fêté »… */
-  label: 'prepare' | 'draw' | 'answers' | 'drawDone' | 'party' | 'partyDone';
+  /** The words of the step: « Créer », « Inviter », « Tirer », « Fêté »… */
+  label: 'create' | 'invite' | 'draw' | 'answers' | 'party' | 'partyDone';
   state: 'done' | 'current' | 'todo';
 };
 
 /**
- * The three steps of an edition as the stepper shows them: done before
- * the current one, all done once closed or revealed; the draw reads
- * « Tirage fait » once drawn, the party « Fêté » once closed or revealed.
+ * The four steps of an edition as the stepper shows them (ticket 243):
+ * « Créer » (always done: the follow-up exists), « Inviter » while it is
+ * prepared, « Tirer » (done once drawn), the party « Jour J » (« Fêté »
+ * once closed or revealed). Done before the current one, all done once
+ * closed or revealed.
  * @param status - Status of the edition.
  * @param eventDate - Day of the party (ISO), or anything else when unknown.
  * @param today - ISO day.
@@ -304,13 +306,12 @@ export const editionSteps = (
   drawMode: string = 'app',
 ): EditionStepView[] => {
   const answering = status === 'preparing' && drawMode === 'elsewhere';
-  const at = answering
-    ? 1
-    : EDITION_STEPS.indexOf(editionStep(status, eventDate, today));
+  const at = answering ? 2 : status === 'preparing' ? 1 : 3;
   const closed = status === 'closed' || revealed;
   const labels = [
-    'prepare',
-    answering ? 'answers' : status === 'preparing' ? 'draw' : 'drawDone',
+    'create',
+    'invite',
+    answering ? 'answers' : 'draw',
     closed ? 'partyDone' : 'party',
   ] as const;
   return labels.map((label, index) => ({

@@ -306,10 +306,10 @@ export default {
     },
     steps: {
       label: 'Steps of the Secret Santa',
-      prepare: 'Prepare',
+      create: 'Create',
+      invite: 'Invite',
       draw: 'Draw',
       answers: 'Answers',
-      drawDone: 'Drawn',
       party: 'Celebrate',
     },
     partyOn: 'On {date}',

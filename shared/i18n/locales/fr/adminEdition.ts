@@ -305,10 +305,10 @@ export default {
     },
     steps: {
       label: 'Étapes du Secret Santa',
-      prepare: 'Préparer',
+      create: 'Créer',
+      invite: 'Inviter',
       draw: 'Tirer',
       answers: 'Réponses',
-      drawDone: 'Tirage fait',
       party: 'Fêter',
     },
     partyOn: 'Le {date}',

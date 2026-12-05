@@ -129,9 +129,10 @@ const sheet = ref(false);
 const envelopeOpen = ref(false);
 /** Examples of the edition components. */
 const steps = [
-  { label: 'Préparer', state: 'done' as const },
-  { label: 'Tirer', state: 'current' as const, icon: 'i-lucide-sparkle' },
-  { label: 'Fêter', state: 'todo' as const },
+  { label: 'Créer', state: 'done' as const },
+  { label: 'Inviter', state: 'current' as const, icon: 'i-lucide-sparkle' },
+  { label: 'Tirer', state: 'todo' as const },
+  { label: 'Jour J', state: 'todo' as const },
 ];
 const counters = [
   { value: 3, label: 'à prévenir', tone: 'primary' as const },

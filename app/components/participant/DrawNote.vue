@@ -118,7 +118,7 @@ const onRemove = () =>
     @click="start"
   >
     <span
-      class="mt-px flex size-[22px] shrink-0 items-center justify-center rounded-sm border-2 border-dashed border-accented bg-page text-primary-ink"
+      class="relative z-1 mt-px flex size-[22px] shrink-0 items-center justify-center rounded-sm border-2 border-dashed border-accented bg-page text-primary-ink"
       aria-hidden="true"
     >
       <UIcon name="i-lucide-plus" class="size-3.5" />

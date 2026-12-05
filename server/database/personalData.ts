@@ -110,6 +110,7 @@ export const exportOfAccount = async (db: Db, accountId: string) => {
           person: persons,
           party: parties.name,
           participationId: participations.id,
+          joinedBy: participations.joinedBy,
         })
         .from(persons)
         .innerJoin(parties, eq(parties.id, persons.partyId))
@@ -184,12 +185,15 @@ export const exportOfAccount = async (db: Db, accountId: string) => {
       texts: member.texts,
       email: member.email,
     })),
-    myEvents: places.map(({ person, party, participationId }) => ({
+    myEvents: places.map(({ person, party, participationId, joinedBy }) => ({
       event: party,
       firstName: person.firstName,
       lastName: person.lastName,
       language: person.language,
       iOrganise: organisedIds.has(person.partyId),
+      // How I came into this Secret Santa: by its link or added by an
+      // organiser (ticket 246).
+      joinedBy,
       myHints: {
         ideas: hints
           .filter((hint) => hint.participationId === participationId)

@@ -222,6 +222,9 @@ export const participations = sqliteTable(
     // the one who gives to me is shown a link to. No foreign key: the
     // list may be deleted meanwhile, and the link then shows nowhere.
     giftListId: text('gift_list_id'),
+    // How the person came into this Secret Santa (ticket 246): by its
+    // invitation link, or added by an organiser; null before the ticket.
+    joinedBy: text('joined_by', { enum: ['link', 'organiser'] }),
   },
   (t) => [
     uniqueIndex('participations_secret_santa_person_idx').on(

@@ -196,7 +196,16 @@ export const participantCounts = async (
 
 /** A fresh participation with its personal link token, encrypted at rest. */
 export const newParticipation = async (
-  { secretSantaId, personId }: { secretSantaId: string; personId: string },
+  {
+    secretSantaId,
+    personId,
+    joinedBy,
+  }: {
+    secretSantaId: string;
+    personId: string;
+    /** By the invitation link, or added by an organiser (ticket 246). */
+    joinedBy: 'link' | 'organiser';
+  },
   dataKey: CryptoKey,
 ) => {
   const token = generateToken();
@@ -205,6 +214,7 @@ export const newParticipation = async (
     id: newId(),
     secretSantaId,
     personId,
+    joinedBy,
     tokenHash: await hashToken(token),
     tokenEnc: enc,
     tokenIv: iv,
@@ -283,7 +293,10 @@ export const createSecretSanta = async (
   };
   const rows = await Promise.all(
     input.personIds.map((personId) =>
-      newParticipation({ secretSantaId: edition.id, personId }, input.dataKey),
+      newParticipation(
+        { secretSantaId: edition.id, personId, joinedBy: 'organiser' },
+        input.dataKey,
+      ),
     ),
   );
   // One statement per participant: D1 caps a statement at 100 bound
@@ -310,6 +323,8 @@ export type Participant = PublicPerson & {
   linkCopiedAt: string | null;
   viewCount: number;
   lastViewedAt: string | null;
+  /** How they came in: by the link, by an organiser, unknown before. */
+  joinedBy: 'link' | 'organiser' | null;
   /**
    * Wrote their list for the event (ticket 107), or left gift hints
    * before the V3: a yes or no, never what.
@@ -350,6 +365,7 @@ export const listParticipants = async (
       linkCopiedAt: participation.linkCopiedAt,
       viewCount: participation.viewCount,
       lastViewedAt: participation.lastViewedAt,
+      joinedBy: participation.joinedBy,
       hasHints:
         withHints.has(participation.id) ||
         Boolean(person.email && wrote.has(person.email)),

@@ -293,6 +293,7 @@ export default {
     },
     now: 'To do now',
     prepare: {
+      joinedByLink: 'Signed up by the link',
       notInDraw: 'Not in this draw',
       lastYear: 'Took part last year',
       eventMember: 'Member of the event',

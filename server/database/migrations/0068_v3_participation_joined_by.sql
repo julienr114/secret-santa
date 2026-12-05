@@ -1,0 +1,1 @@
+ALTER TABLE `participations` ADD `joined_by` text;

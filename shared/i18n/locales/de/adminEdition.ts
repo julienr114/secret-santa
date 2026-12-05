@@ -302,6 +302,7 @@ export default {
     },
     now: 'Jetzt zu tun',
     prepare: {
+      joinedByLink: 'Per Link angemeldet',
       notInDraw: 'Nicht in dieser Auslosung',
       lastYear: 'War letztes Jahr dabei',
       eventMember: 'Mitglied des Ereignisses',

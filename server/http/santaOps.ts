@@ -271,7 +271,7 @@ export const takePartFor = async (
     .where(eq(participations.secretSantaId, edition.id));
   unwrap(checkParticipantCount((size?.n ?? 0) + 1));
   const row = await newParticipation(
-    { secretSantaId: edition.id, personId: person.id },
+    { secretSantaId: edition.id, personId: person.id, joinedBy: 'organiser' },
     dataKey,
   );
   await db.batch([

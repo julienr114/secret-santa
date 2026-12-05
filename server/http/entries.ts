@@ -172,7 +172,10 @@ export const addToSanta = async (
   const fresh = [...new Set(personIds)].filter((id) => !taking.has(id));
   const rows = await Promise.all(
     fresh.map((personId) =>
-      newParticipation({ secretSantaId: santa.id, personId }, dataKey),
+      newParticipation(
+        { secretSantaId: santa.id, personId, joinedBy: 'organiser' },
+        dataKey,
+      ),
     ),
   );
   if (rows.length > 0) {

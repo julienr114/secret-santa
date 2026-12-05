@@ -477,6 +477,13 @@
       "when": 1796487763207,
       "tag": "0067_v3_invite_link_always",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "6",
+      "when": 1796489339996,
+      "tag": "0068_v3_participation_joined_by",
+      "breakpoints": true
     }
   ]
 }

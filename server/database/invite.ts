@@ -106,7 +106,7 @@ export const joinSecretSanta = async (
   const size = await participantCount(db, santa.id);
   if (!checkParticipantCount(size + 1).ok) return null;
   const row = await newParticipation(
-    { secretSantaId: santa.id, personId },
+    { secretSantaId: santa.id, personId, joinedBy: 'link' },
     dataKey,
   );
   await db.batch([

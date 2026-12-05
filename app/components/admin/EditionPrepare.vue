@@ -70,7 +70,8 @@ const sorted = computed(() =>
 );
 /**
  * The line under a participant before the draw: whether they left hints,
- * and the language of their messages when it is not the organiser's.
+ * the language of their messages when it is not the organiser's, and last
+ * « Inscription par le lien » (ticket 246).
  * @param p - The participant.
  * @returns The line, or undefined when there is nothing to say.
  */
@@ -79,6 +80,7 @@ const subtitleOf = (p: Participant) =>
     p.hasHints && t('hints.state.left'),
     p.language !== locale.value &&
       tk(`adminEdition.screen.prepare.messagesIn.${p.language}`),
+    p.joinedBy === 'link' && t('adminEdition.screen.prepare.joinedByLink'),
   ]
     .filter(Boolean)
     .join(' · ') || undefined;

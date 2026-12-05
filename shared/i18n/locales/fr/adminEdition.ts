@@ -292,6 +292,7 @@ export default {
     },
     now: 'À faire maintenant',
     prepare: {
+      joinedByLink: 'Inscription par le lien',
       notInDraw: 'Pas dans ce tirage',
       lastYear: 'Participait l’an dernier',
       eventMember: 'Membre de l’événement',

@@ -204,6 +204,38 @@ test('someone with the link signs up to that Secret Santa, not to the other', as
   );
 });
 
+test('the follow-up says who signed up by the link, and the export keeps it (ticket 246)', async ({
+  page,
+}) => {
+  // Zoé came by the link; Ada and Bob were added by the organiser.
+  const { participants } = await (
+    await state.api!.get(`${ADMIN}/editions/${state.editionId}`)
+  ).json();
+  const howOf = (name: string) =>
+    participants.find((p: { firstName: string }) => p.firstName === name)
+      ?.joinedBy;
+  expect(howOf('Zoé')).toBe('link');
+  expect(howOf('Ada')).toBe('organiser');
+  expect(howOf('Bob')).toBe('organiser');
+  await apiLogin(page.request, SUPER);
+  await page.goto(`/admin/${SLUG}/editions/${state.editionId}`);
+  await hydrated(page);
+  const row = (name: string) =>
+    page.getByTestId('participants').getByRole('listitem').filter({
+      hasText: name,
+    });
+  await expect(row('Zoé')).toContainText('Inscription par le lien');
+  await expect(row('Ada')).not.toContainText('Inscription par le lien');
+  // « Télécharger mes données »: the way I came in is mine.
+  await apiLogin(page.request, 'zoe-invite@example.com');
+  const exported = JSON.parse(
+    await (await page.request.get('/api/auth/data')).text(),
+  );
+  expect(
+    exported.myEvents.map((e: { joinedBy: string | null }) => e.joinedBy),
+  ).toContain('link');
+});
+
 test('a member who signs up to the other Secret Santa takes no place', async ({
   page,
 }) => {

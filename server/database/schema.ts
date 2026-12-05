@@ -1110,6 +1110,18 @@ export const giftOffList = sqliteTable(
   (t) => [index('gift_off_list_list_idx').on(t.listId)],
 );
 
+// « J'offre autre chose à Inès » on the page of the one I drew, with no list
+// to hold it (ticket 232): a note tied to my draw, not to a list. One per
+// giver (a giver has one receiver per draw); read by the giver alone, it
+// goes with the draw, at the end of the Secret Santa.
+export const drawNotes = sqliteTable('draw_notes', {
+  participationId: text('participation_id')
+    .primaryKey()
+    .references(() => participations.id),
+  text: text('text').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
 // A list opened while logged in: it shows in the « Listes » tab, with the
 // ideas written since the last visit.
 export const giftListVisits = sqliteTable(

@@ -135,6 +135,7 @@ export default defineEventHandler(async (event) => {
           },
           list: help.list,
           hints: help.hints,
+          note: help.note,
           receiverHasEmail: Boolean(named.person.email),
           requesterHasEmail: Boolean(person.email),
         };

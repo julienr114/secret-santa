@@ -106,6 +106,7 @@ export default defineEventHandler(async (event) => {
     // « La liste de cadeaux d'Inès »: a line, nothing of the list.
     list: help.list,
     hints: help.hints,
+    note: help.note,
     receiverHasEmail: Boolean(
       people.find((p) => p.id === view.receiverId)?.email,
     ),

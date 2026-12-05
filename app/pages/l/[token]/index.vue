@@ -744,6 +744,16 @@ const writes = (person: PersonLine) =>
               data-testid="ask-ideas"
             />
           </div>
+          <!-- What I noted without a list stays on their page once they
+               publish one (ticket 232). -->
+          <div v-if="isHead(person) && doc.draw?.note" class="pb-2 pl-[50px]">
+            <ParticipantDrawNote
+              :token="drawToken"
+              :name="person.member.firstName"
+              :note="doc.draw.note"
+              only-written
+            />
+          </div>
         </template>
         <TransitionGroup
           v-if="writes(person)"

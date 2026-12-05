@@ -86,7 +86,12 @@ export type PersonalState = {
     /** Whom they said they give to, and what helps to choose (ticket 225). */
     result: Pick<
       Reveal,
-      'receiver' | 'list' | 'hints' | 'receiverHasEmail' | 'requesterHasEmail'
+      | 'receiver'
+      | 'list'
+      | 'hints'
+      | 'note'
+      | 'receiverHasEmail'
+      | 'requesterHasEmail'
     > | null;
   } | null;
 };
@@ -136,6 +141,8 @@ export type Reveal = {
     path: string;
     newIdeas: number;
   } | null;
+  /** What I noted about them, tied to my draw (ticket 232). */
+  note?: string | null;
   receiverHasEmail: boolean;
   requesterHasEmail: boolean;
   viewCount: number;
@@ -240,6 +247,20 @@ export const useOpenDrawQuery = (token: Token, enabled: () => boolean) =>
 export const useRequestHintsMutation = (token: Token) =>
   useApiMutation<{ requested: true; emailed: boolean }, undefined>(() =>
     api(`${base(token)}/hints/request`, { method: 'POST' }),
+  );
+
+/**
+ * « J'offre autre chose à Inès » without a list (ticket 232): my note about
+ * the one I drew, written, changed or taken away. The page holds it in its
+ * own state.
+ */
+export const useDrawNoteMutation = (token: Token) =>
+  useApiMutation<{ text: string }, string>((text) =>
+    api(`${base(token)}/note`, { method: 'PUT', body: { text } }),
+  );
+export const useDeleteDrawNoteMutation = (token: Token) =>
+  useApiMutation<{ ok: true }, undefined>(() =>
+    api(`${base(token)}/note`, { method: 'DELETE' }),
   );
 
 /** « Pas toi ? » (ticket 231): tells the organisers, once a day. */

@@ -68,6 +68,7 @@ export const readResult = async (event: H3Event, context: PersonalContext) => {
     // « La liste de cadeaux d'Inès »: a line, nothing of the list.
     list: help.list,
     hints: help.hints,
+    note: help.note,
     // For the words under « Lui demander des idées ».
     receiverHasEmail: Boolean(receiver.person.email),
     requesterHasEmail: Boolean(person.email),

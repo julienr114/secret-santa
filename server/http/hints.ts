@@ -13,6 +13,7 @@ import {
   participations,
   persons,
 } from '#server/database/schema';
+import { findDrawNote } from '#server/database/drawNotes';
 import { giverHelp } from '#server/database/hints';
 import { sharedEventsOf } from '#server/database/listSharing';
 
@@ -310,6 +311,8 @@ export const resultHelp = async (
     ideasSeen: (list?.seenIdeas ?? 0) + help.ideas.length,
     draft:
       !list && help.accountId ? await draftListOf(db, help.accountId) : null,
+    // What the giver noted about them, tied to the draw (ticket 232).
+    note: await findDrawNote(db, input.giverParticipationId),
     hints: {
       mode: help.mode,
       portrait: help.portrait,

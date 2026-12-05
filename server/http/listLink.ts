@@ -10,6 +10,7 @@ import {
 import { memberWhereShared } from '#server/database/listSharing';
 import { drawnOnList, participationOver } from '#server/database/anonymous';
 import { findReceiverParticipationId } from '#server/database/draw';
+import { findDrawNote } from '#server/database/drawNotes';
 import { findHintRequest } from '#server/database/hints';
 import { personalPath } from '#server/database/participations';
 import { participations, persons, secretSantas } from '#server/database/schema';
@@ -75,6 +76,8 @@ export type DrawLink = {
   receiverHasEmail: boolean;
   /** Whether I have one (the answer is mailed). */
   requesterHasEmail: boolean;
+  /** What I noted about them, tied to my draw (ticket 232). */
+  note: string | null;
 };
 
 /**
@@ -126,6 +129,7 @@ export const drawLinkOf = async (
       : false,
     receiverHasEmail: Boolean(receiver?.email),
     requesterHasEmail: Boolean(row.email),
+    note: await findDrawNote(db, participationId),
   };
 };
 

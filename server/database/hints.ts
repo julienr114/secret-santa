@@ -5,6 +5,7 @@ import {
   accounts,
   familyMembers,
   giftPortraits,
+  drawNotes,
   hintRequests,
   participations,
   wishes,
@@ -171,6 +172,10 @@ export const deleteHintsOf = (
     db
       .delete(hintRequests)
       .where(inIds(hintRequests.receiverParticipationId, participationIds)),
+    // The note of the giver about the one they drew (ticket 232).
+    db
+      .delete(drawNotes)
+      .where(inIds(drawNotes.participationId, participationIds)),
   ] as const;
 
 /**

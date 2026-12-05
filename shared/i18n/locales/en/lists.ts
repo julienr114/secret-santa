@@ -713,6 +713,8 @@ export default {
     sent: 'On its way: open the link sent to {email}, from this phone.',
   },
   offList: {
+    noteHint: 'Note here what you give them',
+    edit: 'Edit',
     inlineHint:
       '{name} will read these words. The others will only see “A surprise gift, not on the gift list”.',
   },

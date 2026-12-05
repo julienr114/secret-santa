@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm';
 import { secretSantas, participations } from '#server/database/schema';
 import { deleteAssignments } from '#server/database/draw';
 import { recordEvent } from '#server/database/audit';
+import { deleteDrawNotesOf } from '#server/database/drawNotes';
 import { deleteHintRequestsOf } from '#server/database/hints';
 import { deleteGuessesOf } from '#server/database/guesses';
 import { deleteNewsOf } from '#server/database/news';
@@ -28,6 +29,8 @@ export default defineEventHandler(async (event) => {
   await db.batch([
     deleteAssignments(db, edition.id),
     deleteHintRequestsOf(db, edition.id),
+    // What was noted about the old receivers goes (ticket 232).
+    deleteDrawNotesOf(db, edition.id),
     // The guesses of « Devine qui » were about this draw (README 22.17).
     deleteGuessesOf(db, [edition.id]),
     // Its news were about this draw (ticket 120).

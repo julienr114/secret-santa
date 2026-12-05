@@ -729,6 +729,8 @@ export default {
     sent: 'C’est parti : ouvre le lien reçu à {email}, depuis ce téléphone.',
   },
   offList: {
+    noteHint: 'Note ici ce que tu lui offres',
+    edit: 'Modifier',
     inlineHint:
       '{name} lira ces mots. Les autres verront seulement « Un cadeau surprise, hors liste de cadeaux ».',
   },

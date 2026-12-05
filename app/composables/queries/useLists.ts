@@ -568,6 +568,8 @@ export type LinkDocument = VisitorDocument & {
     requested: boolean;
     receiverHasEmail: boolean;
     requesterHasEmail: boolean;
+    /** What I noted about them, tied to my draw (ticket 232). */
+    note: string | null;
   } | null;
   /** My visit before this one, or null (ticket 120). */
   since: string | null;

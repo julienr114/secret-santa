@@ -728,6 +728,8 @@ export default {
     sent: 'Unterwegs: Öffne den Link, der an {email} ging, auf diesem Telefon.',
   },
   offList: {
+    noteHint: 'Notiere hier, was du schenkst',
+    edit: 'Ändern',
     inlineHint:
       '{name} liest diese Worte. Die anderen sehen nur „Ein Überraschungsgeschenk, nicht auf der Wunschliste“.',
   },

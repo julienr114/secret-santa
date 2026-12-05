@@ -49,8 +49,8 @@ test('« Créer » makes the event and the Secret Santa together, then « Invite
   );
   // No other event of mine to take people from.
   await expect(page.getByTestId('invite-take')).toHaveCount(0);
-  await expect(page.getByTestId('invite-settings')).toContainText(
-    'Réglages du lien',
+  await expect(page.getByTestId('invite-renew')).toContainText(
+    'Créer un nouveau lien',
   );
   await page.getByTestId('invite-continue').click();
   // The follow-up, with the stepper at « Inviter ».

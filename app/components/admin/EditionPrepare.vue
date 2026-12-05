@@ -164,7 +164,7 @@ const onAdd = (personId: string) => {
         :label="t('adminEdition.screen.prepare.add')"
       />
       <UButton
-        :to="`${base}/invitation`"
+        :to="`${base}/inviter`"
         block
         variant="ghost"
         class="h-11 justify-center text-[15px] font-semibold text-primary-ink"
@@ -335,7 +335,7 @@ const onAdd = (personId: string) => {
       />
       <UiListItem
         v-if="!empty"
-        :to="`${base}/invitation`"
+        :to="`${base}/inviter`"
         icon="i-lucide-link"
         :title="t('adminEdition.screen.empty.invite')"
         :subtitle="t('adminEdition.addParticipants.inviteHint')"

@@ -8,8 +8,8 @@ import {
 
 /**
  * The invitation link of a Secret Santa as the organiser shares it (ticket
- * 116, ticket 243): the link while it is open and the Secret Santa is
- * prepared, the message the guests read, and what shares or copies it.
+ * 116, ticket 244): the link, there from the creation until the draw, the
+ * message the guests read, and what shares, copies or renews it.
  * @param slug - The party.
  * @param id - The Secret Santa.
  * @returns The link, its message, and the gestures.
@@ -43,7 +43,6 @@ export const useInviteShare = (
               edition.data.value?.santaName ?? null,
             ),
             url: url.value,
-            until: invite.value?.until ?? null,
           },
           locale.value,
         )
@@ -51,8 +50,9 @@ export const useInviteShare = (
   );
   /** Shows an error in a toast. */
   const onError = (failure: unknown) => toast.failed(errorMessage(failure));
-  /** Opens the link (it is closed by default). */
-  const open = () => mutation.mutate({ open: true }, { onError });
+  /** Gives a new link; the old one stops working. */
+  const renew = (onDone: () => void) =>
+    mutation.mutate(undefined, { onSuccess: onDone, onError });
   /** Copies the message to share. */
   const copy = async () => {
     await navigator.clipboard.writeText(message.value);
@@ -63,5 +63,15 @@ export const useInviteShare = (
     typeof navigator.share === 'function'
       ? navigator.share({ text: message.value }).catch(() => null)
       : copy();
-  return { code, url, message, mutation, preparing, open, copy, share };
+  return {
+    code,
+    url,
+    message,
+    mutation,
+    preparing,
+    full: computed(() => invite.value?.room === 0),
+    renew,
+    copy,
+    share,
+  };
 };

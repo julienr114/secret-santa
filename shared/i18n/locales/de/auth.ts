@@ -330,10 +330,6 @@ export default {
     joinGroup: 'Mitmachen',
     signedAs: 'Angemeldet als {email}',
     notMe: 'Das bin nicht ich',
-    organiserWord: {
-      one: 'Das Wort des Organisators',
-      other: 'Das Wort der Organisatoren',
-    },
     welcome: 'Willkommen in {group}',
     inDraw: 'Du machst bei {label} mit.',
     notDrawnYet: {
@@ -356,20 +352,10 @@ export default {
       },
     },
     full: {
-      title: 'Über diesen Link ist kein Platz mehr frei',
+      title: 'Die Veranstaltung ist voll',
       body: {
-        one: 'Sag dem Organisator von {group} Bescheid: Er kann Plätze freigeben oder dich selbst hinzufügen.',
-        other:
-          'Sag den Organisatoren von {group} Bescheid: Sie können Plätze freigeben oder dich selbst hinzufügen.',
-      },
-    },
-    expired: {
-      title: 'Dieser Einladungslink ist nicht mehr gültig',
-      titleSince: 'Dieser Einladungslink ist seit dem {date} nicht mehr gültig',
-      body: {
-        one: 'Sag dem Organisator von {group} Bescheid: Er kann ihn verlängern oder dich selbst hinzufügen.',
-        other:
-          'Sag den Organisatoren von {group} Bescheid: Sie können ihn verlängern oder dich selbst hinzufügen.',
+        one: 'Sag dem Organisator von {group} Bescheid.',
+        other: 'Sag den Organisatoren von {group} Bescheid.',
       },
     },
     invalid: {

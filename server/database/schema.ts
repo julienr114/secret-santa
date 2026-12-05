@@ -176,6 +176,7 @@ export const secretSantas = sqliteTable(
     // when closed), the last day it works (optional), how many may still
     // sign up by it, and the organiser's words on its page.
     inviteCode: text('invite_code').unique(),
+    // No longer read (ticket 244): a later migration drops these three.
     inviteUntil: text('invite_until'),
     invitePlaces: integer('invite_places'),
     inviteMessage: text('invite_message'),

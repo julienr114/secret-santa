@@ -2,8 +2,6 @@
 import { z } from 'zod';
 import { partyEmoji } from '#shared/utils/categories';
 import { invitePlace } from '#server/utils/invite';
-import { dayAfter } from '#shared/utils/dates';
-import { formatDay } from '~/utils/labels';
 import { useInviteQuery, useJoinMutation } from '~/composables/queries/useAuth';
 import { HOME, useLogoutMutation } from '~/composables/queries/useSession';
 
@@ -111,17 +109,6 @@ const closed = computed(() => {
       body: t('auth.invite.full.body', { group, count: organizers.value }),
     };
   }
-  if (data.value?.closed === 'invite_expired') {
-    const after = data.value.expiredAfter;
-    return {
-      title: after
-        ? t('auth.invite.expired.titleSince', {
-            date: formatDay(dayAfter(after), locale.value),
-          })
-        : t('auth.invite.expired.title'),
-      body: t('auth.invite.expired.body', { group, count: organizers.value }),
-    };
-  }
   return null;
 });
 </script>
@@ -220,18 +207,6 @@ const closed = computed(() => {
           {{ partyLine }}
         </p>
       </div>
-
-      <figure v-if="data.message" class="flex flex-col gap-1.5">
-        <blockquote
-          class="rounded-bubble rounded-bl-[6px] bg-muted px-3.5 py-3 leading-[1.45]"
-          data-testid="invite-words"
-        >
-          {{ data.message }}
-        </blockquote>
-        <figcaption class="px-1 text-[13px] text-toned">
-          {{ t('auth.invite.organiserWord', { count: organizers }) }}
-        </figcaption>
-      </figure>
 
       <UiCard v-if="loggedIn" padding="lg">
         <form class="flex flex-col gap-4" novalidate @submit.prevent="onJoin">

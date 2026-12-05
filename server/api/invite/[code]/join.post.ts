@@ -15,13 +15,13 @@ import {
   insertPersonFromAccount,
 } from '#server/database/people';
 import { requireInvite } from '#server/http/invite';
-import { accounts, persons, secretSantas } from '#server/database/schema';
+import { accounts, persons } from '#server/database/schema';
 import { requireAccount } from '#server/http/auth';
 import { dataKeyOf, newId, nowIso } from '#server/http/context';
 import { mergeRules } from '#server/utils/rules';
 import { unwrap } from '#server/http/errors';
 import { validatedBody } from '#server/http/validate';
-import { canSignUp, linkPlaces } from '#server/utils/invite';
+import { canSignUp } from '#server/utils/invite';
 import { nameSchema } from '#server/utils/people';
 
 // Signs up to a Secret Santa by its invitation link, as the logged-in
@@ -29,9 +29,9 @@ import { nameSchema } from '#server/utils/people';
 // member of its event when it was not (a person copied from its profile,
 // or its own, if the organiser already added that address). Only while
 // the draw has not taken place. The first name given here names the
-// person, and completes the profile when it has none. Each newcomer to the
-// event takes one place of the link, never past the 30 members of an
-// event; a member takes none, and signing up twice changes nothing. The
+// person, and completes the profile when it has none. A newcomer to the
+// event never goes past its 30 members; a member takes no place, and
+// signing up twice changes nothing. The
 // organisers are told, by email unless this Secret Santa turned it off.
 // The answer gives the way to the person's page.
 const bodySchema = z.object({ firstName: nameSchema });
@@ -56,18 +56,11 @@ export default defineEventHandler(async (event) => {
   }
   const now = nowIso();
   unwrap(
-    canSignUp(
-      {
-        status: santa.status,
-        until: santa.inviteUntil,
-        places: linkPlaces(
-          santa.invitePlaces,
-          await countActiveMembers(db, group.id),
-        ),
-        member,
-      },
-      now.slice(0, 10),
-    ),
+    canSignUp({
+      status: santa.status,
+      members: await countActiveMembers(db, group.id),
+      member,
+    }),
   );
   unwrap(checkParticipantCount((await participantCount(db, santa.id)) + 1));
   if (!found.firstName) {
@@ -98,12 +91,6 @@ export default defineEventHandler(async (event) => {
   const path = participation
     ? await personalPath(participation, dataKey)
     : null;
-  if (!member) {
-    await db
-      .update(secretSantas)
-      .set({ invitePlaces: (santa.invitePlaces ?? 1) - 1 })
-      .where(eq(secretSantas.id, santa.id));
-  }
   // In the app, and by email as each organiser chose (ticket 121), if
   // the Secret Santa wants it.
   const rules = mergeRules(santa.rules);

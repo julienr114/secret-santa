@@ -65,7 +65,7 @@ const onTake = (personIds: string[]) =>
       >
         <UiList>
           <UiListItem
-            :to="`/admin/${slug}/editions/${id}/invitation`"
+            :to="`/admin/${slug}/editions/${id}/inviter`"
             icon="i-lucide-link"
             :title="t('adminEdition.screen.empty.invite')"
             :subtitle="t('adminEdition.addParticipants.inviteHint')"

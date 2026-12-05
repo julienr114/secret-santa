@@ -160,18 +160,14 @@ export type InvitePayload = {
   };
   /** How many organisers the event has (« tes organisateurs »). */
   organizers: number;
-  /** The organiser's words, if any. */
-  message: string | null;
   /** The Secret Santa of the link. */
   edition: {
     label: string;
     status: 'preparing' | 'drawn' | 'closed';
     participants: number;
   };
-  /** The last day an expired link worked. */
-  expiredAfter: string | null;
   /** Why the link no longer lets this visitor in, or null. */
-  closed: 'invite_drawn' | 'invite_expired' | 'invite_full' | null;
+  closed: 'invite_drawn' | 'invite_full' | null;
   /** For a logged-in account: its first name, and whether it takes part. */
   account: {
     email: string;

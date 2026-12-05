@@ -136,6 +136,18 @@ describe('gonePathOf', () => {
     expect(gonePathOf('/e/famille/reglages/organisateur')).toBeNull();
   });
 
+  it('leads the settings of the link of a Secret Santa to « Inviter » (ticket 244)', () => {
+    const inviter = '/admin/famille/editions/e1/inviter';
+    expect(gonePathOf('/admin/famille/editions/e1/invitation')).toBe(inviter);
+    expect(gonePathOf('/admin/famille/editions/e1/invitation/date')).toBe(
+      inviter,
+    );
+    expect(gonePathOf('/admin/famille/editions/e1/invitation/mot')).toBe(
+      inviter,
+    );
+    expect(gonePathOf(inviter)).toBeNull();
+  });
+
   it('leads « Inviter quelqu’un » and the message of a list to the list (ticket 139)', () => {
     expect(gonePathOf('/listes/l1/inviter')).toBe('/listes/l1');
     expect(gonePathOf('/listes/l1/inviter/email')).toBe('/listes/l1');

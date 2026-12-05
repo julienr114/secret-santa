@@ -335,10 +335,6 @@ export default {
     joinGroup: 'Participer',
     signedAs: 'Connecté avec {email}',
     notMe: 'Ce n’est pas moi',
-    organiserWord: {
-      one: 'Le mot de l’organisateur',
-      other: 'Le mot des organisateurs',
-    },
     welcome: 'Bienvenue dans {group}',
     inDraw: 'Tu participes à {label}.',
     notDrawnYet: {
@@ -360,20 +356,10 @@ export default {
       },
     },
     full: {
-      title: 'Il n’y a plus de place par ce lien',
+      title: 'L’événement est complet',
       body: {
-        one: 'Préviens l’organisateur de {group} : il peut rouvrir des places ou t’ajouter lui-même.',
-        other:
-          'Préviens les organisateurs de {group} : ils peuvent rouvrir des places ou t’ajouter eux-mêmes.',
-      },
-    },
-    expired: {
-      title: 'Ce lien d’invitation n’est plus valable',
-      titleSince: 'Ce lien d’invitation n’est plus valable depuis le {date}',
-      body: {
-        one: 'Préviens l’organisateur de {group} : il peut le prolonger ou t’ajouter lui-même.',
-        other:
-          'Préviens les organisateurs de {group} : ils peuvent le prolonger ou t’ajouter eux-mêmes.',
+        one: 'Préviens l’organisateur de {group}.',
+        other: 'Préviens les organisateurs de {group}.',
       },
     },
     invalid: {

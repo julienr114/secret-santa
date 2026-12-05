@@ -230,7 +230,7 @@ const onSave = async () => {
           :subtitle="t('adminEdition.addParticipants.createHint')"
         />
         <UiListItem
-          :to="`/admin/${slug}/editions/${id}/invitation`"
+          :to="`/admin/${slug}/editions/${id}/inviter`"
           icon="i-lucide-link"
           :title="t('adminEdition.screen.empty.invite')"
           :subtitle="t('adminEdition.addParticipants.inviteHint')"

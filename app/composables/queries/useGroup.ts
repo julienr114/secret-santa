@@ -88,13 +88,8 @@ export type EditionPayload = {
   santaName: string | null;
   /** Its invitation link (ticket 116). */
   invite: {
-    /** Null when closed. */
+    /** There from the creation (null for a Secret Santa drawn before). */
     code: string | null;
-    until: string | null;
-    places: number | null;
-    message: string | null;
-    /** The places the link really offers: none at 30 members. */
-    placesLeft: number;
     /** What the event can still take before 30 members. */
     room: number;
   };
@@ -269,22 +264,10 @@ export const useUpdateEditionMutation = (slug: Slug) =>
     () => groupKeys(slug),
   );
 
-/** Opens, renews or closes the invitation link of a Secret Santa. */
+/** Gives a Secret Santa a new invitation link; the old one stops working. */
 export const useInviteLinkMutation = (slug: Slug, id: Slug) =>
-  useApiMutation<
-    { inviteCode: string | null },
-    {
-      open: boolean;
-      renew?: boolean;
-      until?: string | null;
-      places?: number;
-      message?: string | null;
-    }
-  >(
-    (body) =>
-      api(`${base(slug)}/editions/${toValue(id)}/invite`, {
-        method: 'POST',
-        body,
-      }),
+  useApiMutation<{ inviteCode: string }, undefined>(
+    () =>
+      api(`${base(slug)}/editions/${toValue(id)}/invite`, { method: 'POST' }),
     () => groupKeys(slug),
   );

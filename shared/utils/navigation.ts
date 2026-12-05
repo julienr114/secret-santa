@@ -133,6 +133,11 @@ export const gonePathOf = (path: string): string | null => {
   );
   if (list) return `/listes/${list[1]}`;
   if (/^\/admin\/demandes(\/.*)?$/.test(path)) return '/admin';
+  // The settings of the link of a Secret Santa are gone (ticket 244): its
+  // link has none, « Inviter » shows it.
+  const link =
+    /^\/admin\/([^/]+)\/editions\/([^/]+)\/invitation(?:\/.*)?$/.exec(path);
+  if (link) return `/admin/${link[1]}/editions/${link[2]}/inviter`;
   const word = /^\/e\/([^/]+)\/reglages(?:\/mot)?\/?$/.exec(path);
   return word ? `/e/${word[1]}` : null;
 };

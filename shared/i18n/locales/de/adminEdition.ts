@@ -34,7 +34,6 @@ export default {
     title: 'Lade die Teilnehmenden ein',
     description:
       'Teile den Link: Alle melden sich mit ihrer Adresse an, bis zur Auslosung.',
-    settings: 'Einstellungen des Links',
     orAdd: 'Oder füge sie selbst hinzu',
     addHint: 'Ein Vorname, eine Adresse, falls du sie hast',
     later: 'Du kannst bis zur Auslosung noch einladen.',
@@ -216,43 +215,20 @@ export default {
     copiedDescription: 'Füge sie in die App deiner Wahl ein.',
   },
   invite: {
-    description:
-      'Wer sich anmeldet, macht beim Wichteln mit und tritt „{name}“ bei.',
-    closed: 'Der Link ist deaktiviert: Niemand kann sich anmelden.',
     afterDraw:
       'Die Auslosung hat schon stattgefunden: Niemand kann sich mehr anmelden.',
-    create: 'Link erstellen',
+    full: 'Die Veranstaltung ist voll: Niemand kann sich mehr anmelden.',
     shareLink: 'Link teilen',
     copyMessage: 'Nachricht kopieren',
     copied: 'Nachricht kopiert',
-    settings: 'Einstellungen des Links',
-    places: 'Freie Plätze',
-    placesHelp:
-      'Wie viele Personen sich über diesen Link noch anmelden können.',
-    capacity: {
-      one: 'Das Event kann höchstens noch {count} Person aufnehmen.',
-      other: 'Das Event kann höchstens noch {count} Personen aufnehmen.',
-    },
-    fewer: 'Ein Platz weniger',
-    more: 'Ein Platz mehr',
-    until: 'Letzter Tag',
-    untilHelp: 'Optional. Nach diesem Tag funktioniert der Link nicht mehr.',
-    noUntil: 'Kein letzter Tag',
-    none: 'Keiner',
-    messageRow: 'Dein Wort auf der Seite',
-    messageHelp: 'Optional. Was die Eingeladenen beim Öffnen des Links lesen.',
     noWords: 'Keins',
     renew: 'Neuen Link erstellen',
     renewHint: 'Der alte funktioniert nicht mehr',
     renewConfirm:
       'Der alte Link funktioniert nicht mehr. Neuen Link erstellen?',
-    close: 'Link deaktivieren',
-    closeHint: 'Niemand kann sich mehr anmelden',
-    closeConfirm: 'Link deaktivieren? Niemand kann sich mehr anmelden.',
     message: {
       intro: 'Hallo! Du bist zum Wichteln „{group}“ eingeladen 🎁',
       how: 'Melde dich mit deiner E-Mail-Adresse über diesen Link an:',
-      until: 'Du hast Zeit bis zum {date}.',
     },
   },
   screen: {

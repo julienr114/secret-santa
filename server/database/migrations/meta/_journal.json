@@ -470,6 +470,13 @@
       "when": 1796469409799,
       "tag": "0066_v3_draw_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "6",
+      "when": 1796487763207,
+      "tag": "0067_v3_invite_link_always",
+      "breakpoints": true
     }
   ]
 }

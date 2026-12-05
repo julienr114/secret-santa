@@ -96,7 +96,7 @@ test('an edition without participants says to add them', async ({ page }) => {
   // The link of this Secret Santa (ticket 116).
   await expect(
     card.getByRole('link', { name: 'Inviter par lien' }),
-  ).toHaveAttribute('href', /\/editions\/[^/]+\/invitation$/);
+  ).toHaveAttribute('href', /\/editions\/[^/]+\/inviter$/);
   await expect(page.getByText('Personne pour l’instant.')).toBeVisible();
 });
 
@@ -178,13 +178,16 @@ test('a large group folds its lists, before and after the draw', async ({
   expect(more.status()).toBe(409);
   expect((await more.json()).statusMessage).toBe('too_many_members');
   const { inviteCode } = await (
-    await state.api!.post(`${at}/editions/${id}/invite`, {
-      data: { open: true, places: 5 },
-    })
+    await state.api!.post(`${at}/editions/${id}/invite`)
   ).json();
   expect(
     (await (await page.request.get(`/api/invite/${inviteCode}`)).json()).closed,
   ).toBe('invite_full');
+  await page.goto(`/rejoindre/${inviteCode}`);
+  await hydrated(page);
+  await expect(page.getByTestId('invite-closed')).toContainText(
+    'L’événement est complet',
+  );
   await page.goto('/e/cas-grand/membres');
   await hydrated(page);
   await expect(page.getByTestId('members-count')).toHaveText('30 sur 30');

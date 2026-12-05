@@ -57,7 +57,7 @@ Les anciennes sections de ce fichier sur « Qui voit ta liste ? » à deux choix
 
 | Maquette | Ce que fait le code | Décidé par |
 |---|---|---|
-| `V3FeteInviter` | **Des états que la maquette ne montre pas** : avant d'être créé, la carte dit « Le lien est désactivé : personne ne peut s'inscrire. » et « Créer le lien » ; après le tirage, « Le tirage a déjà eu lieu : plus personne ne peut s'inscrire. », sans bouton ni réglages ; à 30 membres, « Places restantes » vaut « En pause · l'événement est complet ». | Seul |
+| `V3FeteInviter` | Le lien existe dès la création du Secret Santa et ne se désactive pas (ticket 244) : plus d'état « Le lien est désactivé », plus de « Créer le lien », de « Places restantes », de date limite ni de mot (Julien, 5 décembre 2026). Reste « Créer un nouveau lien » (l'ancien ne marche plus), sur l'étape « Inviter ; les anciennes adresses des réglages y mènent. Après le tirage : « Le tirage a déjà eu lieu : plus personne ne peut s'inscrire. », sans message ni geste ; à 30 membres, le message reste avec « L'événement est complet : plus personne ne peut s'inscrire. » dessous. | Julien (ticket) |
 | `V3FeteRejoindre`, `RejoindreConnecte` | Connecté, la page garde la ligne de `V3FeteRejoindre` (« 🎄 Noël · le 25 décembre 2026 · 5 inscrits ») plutôt que celle de `RejoindreConnecte` (« Noël 2026 · échange le 25 décembre · 5 personnes inscrites ») : une seule ligne pour les deux états. « 5 inscrits » compte les participants du Secret Santa. Le nom du Secret Santa suit celui de l'événement, entre parenthèses, quand il y en a plusieurs la même année. | Seul |
 | `RejoindreFerme` | Après le tirage, la même page dit « Le tirage a déjà eu lieu » · « Préviens l'organisateur de Famille Camille. » (« les organisateurs » quand ils sont plusieurs). Quelqu'un qui participe déjà voit `RejoindreFait`, avec « Voir mon tirage ». | Julien (ticket) |
 | `V3QuoiDeNeuf` | La nouveauté des organisateurs dit « Hugo s'inscrit par le lien » (au présent, sans accord : l'application ne connaît pas le genre) et non « Hugo s'est inscrit », suivi du nom du Secret Santa entre parenthèses quand l'événement en a plusieurs cette année-là (Q-028). | Seul |
@@ -196,7 +196,6 @@ Les anciennes sections de ce fichier sur « Qui voit ta liste ? » à deux choix
 | `V3FeteMembresReprendre` | Les pastilles des fêtes se cochent : cocher une fête montre et coche ses membres. Le nombre du bouton me compte. Plus de ligne « Inviter d'autres personnes » : un événement n'a plus de lien d'invitation (ticket 116), et l'étape disparaît avec le ticket 117. Seules les fêtes que j'organise sont proposées. | Seul |
 | `V3FeteNouvelle`, `V3FeteMembresReprendre` | Après « Créer la fête », on arrive sur l'écran d'aujourd'hui de ce qu'on venait créer (création d'une édition, nouvelle liste), sinon sur la fête. | Julien, 20 novembre 2026 |
 | `V3FeteReglages` | La catégorie et la date se changent dans un panneau du bas (comme les autres réglages), pas sur une page. Plus de section « Secret Santa » (ticket 159) : ses réglages s'ouvrent depuis son suivi. | Seul |
-| `V3FeteInviter` | « Désactiver le lien » garde sa ligne d'aide (« Plus personne ne pourra s'inscrire »). | Seul |
 
 ## Les dernières retouches de la liste (Correction 30)
 
@@ -394,7 +393,7 @@ Les anciennes sections de ce fichier sur « Qui voit ta liste ? » à deux choix
 | Maquette | Ce que fait le code | Décidé par |
 |---|---|---|
 | `V3FeteNouvelle`, `ProcheNaissance` | Le champ est `UInputDate` de Nuxt UI, habillé comme nos champs (52 px, l'arrondi de 14 px) ; ses segments se lisent « jour », « mois », « année » dans la langue de l'application. Une date hors de ses années (ou à venir, pour une naissance) remplace la date en toutes lettres par « Une date entre 2026 et 2028. » (ou « Une date déjà passée. »), en rouge, et « Valider » reste éteint. | Seul (la spec dit « refusée par nous », pas comment) |
-| — | La date d'un Secret Santa (depuis son suivi ou ses réglages), la date d'une liste, la date limite du lien d'invitation et la date de l'événement dans ses réglages ouvrent chacune **une page** (`AdminDatePage`), et non plus un calendrier dans un panneau : « le même champ partout », et un panneau ne porte jamais de champ (`regles-d-ecran.md`). Aucune maquette ne dessine ces pages : celle de `ProcheNaissance`, avec ce que disait le panneau sous le champ. | Seul (la spec) |
+| — | La date d'un Secret Santa (depuis son suivi ou ses réglages), la date d'une liste et la date de l'événement dans ses réglages ouvrent chacune **une page** (`AdminDatePage`), et non plus un calendrier dans un panneau : « le même champ partout », et un panneau ne porte jamais de champ (`regles-d-ecran.md`). Aucune maquette ne dessine ces pages : celle de `ProcheNaissance`, avec ce que disait le panneau sous le champ. | Seul (la spec) |
 
 ## L'application installée (ticket 124)
 

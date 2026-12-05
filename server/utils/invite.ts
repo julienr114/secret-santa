@@ -1,6 +1,5 @@
 import { ok, fail, type Result } from './result';
 import { membersLeft } from './parties';
-import { formatEventDate } from './rules';
 import { translate, type Locale } from '#shared/i18n';
 import { randomBytes, toBase64Url } from './crypto';
 
@@ -21,25 +20,23 @@ export const generateInviteCode = (): string => toBase64Url(randomBytes(12));
 export type InviteDoor = {
   /** The Secret Santa: the link lives until its draw. */
   status: 'preparing' | 'drawn' | 'closed';
-  /** Last day the link works (ISO day), or null for no limit. */
-  until: string | null;
-  /** How many newcomers may still come in by the link. */
-  places: number;
+  /** Active people of the event: it takes 30 at most. */
+  members: number;
   /** Already a member of the event: takes no place (secret-santa.md). */
   member: boolean;
 };
 
 /**
- * Whether someone may sign up by the link on `today`: not once drawn, not
- * after its last day; a newcomer needs a place, a member does not.
- * @param door - The Secret Santa, the deadline, the places, who signs up.
- * @param today - ISO day.
- * @returns Ok, `invite_drawn`, `invite_expired` or `invite_full`.
+ * Whether someone may sign up by the link: not once drawn; a newcomer
+ * needs the event not to be full (30 members), a member does not.
+ * @param door - The Secret Santa, the members of the event, who signs up.
+ * @returns Ok, `invite_drawn` or `invite_full`.
  */
-export const canSignUp = (door: InviteDoor, today: string): Result<true> => {
+export const canSignUp = (door: InviteDoor): Result<true> => {
   if (door.status !== 'preparing') return fail('invite_drawn');
-  if (door.until && today > door.until) return fail('invite_expired');
-  return door.member || door.places > 0 ? ok(true) : fail('invite_full');
+  return door.member || membersLeft(door.members) > 0
+    ? ok(true)
+    : fail('invite_full');
 };
 
 /**
@@ -52,28 +49,6 @@ export const canSignUp = (door: InviteDoor, today: string): Result<true> => {
  */
 export const invitePlace = (event: string, santa: string | null): string =>
   santa ? `${event} (${santa})` : event;
-
-/**
- * How many places a new link offers by default: what the event can still
- * take before its 30 members.
- * @param activePeople - Active people in the party.
- * @returns The places left, never below zero.
- */
-export const defaultInvitePlaces = (activePeople: number): number =>
-  membersLeft(activePeople);
-
-/**
- * The places a link really offers: never more than what is left before
- * 30 members, so a full party pauses its link by itself, and a member who
- * leaves opens it again (docs/spec/v3/fete.md, « 30 membres au plus »).
- * @param places - The places the organiser gave the link.
- * @param activePeople - Active people in the party.
- * @returns The places one may still take by the link.
- */
-export const linkPlaces = (
-  places: number | null,
-  activePeople: number,
-): number => Math.min(places ?? 0, membersLeft(activePeople));
 
 /**
  * Whether a draw opened by its personal link may be linked to an account:
@@ -90,19 +65,16 @@ export const canClaim = (
     ? ok(true)
     : fail('person_has_other_email');
 
-/** Longest message an organiser may write on the invitation page. */
-export const INVITE_MESSAGE_MAX = 500;
-
 /**
  * The message to share with the link, like the messages of a draw: to
- * which Secret Santa, until when, and the link alone on its line.
+ * which Secret Santa, and the link alone on its line.
  * @param invite - The event (with the Secret Santa's name when it must be
- *   said), link, last day (optional).
+ *   said) and the link.
  * @param locale - Language of the message.
  * @returns The text, ready to copy or share.
  */
 export const buildInviteMessage = (
-  invite: { place: string; url: string; until: string | null },
+  invite: { place: string; url: string },
   locale: Locale,
 ): string =>
   [
@@ -110,13 +82,6 @@ export const buildInviteMessage = (
       group: invite.place,
     }),
     translate(locale, 'adminEdition.invite.message.how'),
-    ...(invite.until
-      ? [
-          translate(locale, 'adminEdition.invite.message.until', {
-            date: formatEventDate(invite.until, locale),
-          }),
-        ]
-      : []),
     '',
     invite.url,
   ].join('\n');

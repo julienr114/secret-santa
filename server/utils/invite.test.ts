@@ -5,8 +5,6 @@ import {
   canClaim,
   canSignUp,
   invitePlace,
-  defaultInvitePlaces,
-  linkPlaces,
   generateInviteCode,
 } from './invite';
 import { MAX_PARTY_MEMBERS } from './parties';
@@ -21,42 +19,27 @@ describe('generateInviteCode', () => {
 });
 
 describe('canSignUp', () => {
-  const door = {
-    status: 'preparing',
-    until: '2026-12-20',
-    places: 3,
-    member: false,
-  } as const;
+  const door = { status: 'preparing', members: 8, member: false } as const;
 
-  it('lets people in until the last day, while places remain', () => {
-    expect(canSignUp(door, '2026-12-01').ok).toBe(true);
-    expect(canSignUp(door, '2026-12-20').ok).toBe(true);
-    expect(canSignUp({ ...door, until: null }, '2030-01-01').ok).toBe(true);
-  });
-
-  it('refuses after the last day', () => {
-    expect(failureOf(canSignUp(door, '2026-12-21')).reason).toBe(
-      'invite_expired',
+  it('lets people in until the draw, while the event is not full', () => {
+    expect(canSignUp(door).ok).toBe(true);
+    expect(canSignUp({ ...door, members: MAX_PARTY_MEMBERS - 1 }).ok).toBe(
+      true,
     );
   });
 
-  it('refuses a newcomer once the places are taken, not a member', () => {
-    expect(
-      failureOf(canSignUp({ ...door, places: 0 }, '2026-12-01')).reason,
-    ).toBe('invite_full');
-    expect(
-      canSignUp({ ...door, places: 0, member: true }, '2026-12-01').ok,
-    ).toBe(true);
+  it('refuses a newcomer once the event has 30 members, not a member', () => {
+    const full = { ...door, members: MAX_PARTY_MEMBERS };
+    expect(failureOf(canSignUp(full)).reason).toBe('invite_full');
+    expect(canSignUp({ ...full, member: true }).ok).toBe(true);
   });
 
   it('lets nobody in once the draw is done', () => {
+    expect(failureOf(canSignUp({ ...door, status: 'drawn' })).reason).toBe(
+      'invite_drawn',
+    );
     expect(
-      failureOf(canSignUp({ ...door, status: 'drawn' }, '2026-12-01')).reason,
-    ).toBe('invite_drawn');
-    expect(
-      failureOf(
-        canSignUp({ ...door, status: 'closed', member: true }, '2026-12-01'),
-      ).reason,
+      failureOf(canSignUp({ ...door, status: 'closed', member: true })).reason,
     ).toBe('invite_drawn');
   });
 });
@@ -67,22 +50,6 @@ describe('invitePlace', () => {
     expect(invitePlace('Famille Camille', 'Les adultes')).toBe(
       'Famille Camille (Les adultes)',
     );
-  });
-});
-
-describe('defaultInvitePlaces', () => {
-  it('offers what the party can still take before 30 members', () => {
-    expect(defaultInvitePlaces(8)).toBe(MAX_PARTY_MEMBERS - 8);
-    expect(defaultInvitePlaces(MAX_PARTY_MEMBERS + 5)).toBe(0);
-  });
-});
-
-describe('linkPlaces', () => {
-  it('never offers more than what is left before 30 members', () => {
-    expect(linkPlaces(10, 5)).toBe(10);
-    expect(linkPlaces(10, 25)).toBe(5);
-    expect(linkPlaces(10, MAX_PARTY_MEMBERS)).toBe(0);
-    expect(linkPlaces(null, 5)).toBe(0);
   });
 });
 
@@ -103,13 +70,11 @@ describe('buildInviteMessage', () => {
   const invite = {
     place: 'Famille Démo',
     url: 'https://under-the-tree.party/rejoindre/abcdefghijklmnop',
-    until: '2026-12-20',
   };
 
-  it('names the Secret Santa, says until when, ends on the link alone', () => {
+  it('names the Secret Santa, ends on the link alone', () => {
     const text = buildInviteMessage(invite, 'fr');
     expect(text).toContain('Famille Démo');
-    expect(text).toContain('20 décembre');
     expect(text.split('\n').at(-1)).toBe(invite.url);
   });
 
@@ -123,12 +88,6 @@ describe('buildInviteMessage', () => {
         'fr',
       ),
     ).toContain('« Famille Démo (Les adultes) »');
-  });
-
-  it('leaves the deadline out when there is none', () => {
-    expect(buildInviteMessage({ ...invite, until: null }, 'fr')).not.toContain(
-      'décembre',
-    );
   });
 
   it('has no placeholder left in any language', () => {

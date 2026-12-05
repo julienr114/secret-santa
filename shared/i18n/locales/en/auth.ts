@@ -330,10 +330,6 @@ export default {
     joinGroup: 'Take part',
     signedAs: 'Logged in as {email}',
     notMe: 'Not me',
-    organiserWord: {
-      one: 'The organizer’s word',
-      other: 'The organizers’ word',
-    },
     welcome: 'Welcome to {group}',
     inDraw: 'You take part in {label}.',
     notDrawnYet: {
@@ -354,20 +350,10 @@ export default {
       },
     },
     full: {
-      title: 'No place left with this link',
+      title: 'The event is full',
       body: {
-        one: 'Tell the organizer of {group}: they can open more places or add you themselves.',
-        other:
-          'Tell the organizers of {group}: they can open more places or add you themselves.',
-      },
-    },
-    expired: {
-      title: 'This invitation link is no longer valid',
-      titleSince: 'This invitation link has not been valid since {date}',
-      body: {
-        one: 'Tell the organizer of {group}: they can extend it or add you themselves.',
-        other:
-          'Tell the organizers of {group}: they can extend it or add you themselves.',
+        one: 'Tell the organizer of {group}.',
+        other: 'Tell the organizers of {group}.',
       },
     },
     invalid: {

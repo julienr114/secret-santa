@@ -9,7 +9,6 @@ import {
   type Participant,
 } from '#server/database/editions';
 import { countActiveMembers } from '#server/database/people';
-import { linkPlaces } from '#server/utils/invite';
 import { membersLeft } from '#server/utils/parties';
 import { findAnswers } from '#server/database/answers';
 import { mergeRules } from '#server/utils/rules';
@@ -176,15 +175,10 @@ export default defineEventHandler(async (event) => {
     // Its name when the event has several the same year (« Famille Camille
     // (Les adultes) »).
     santaName,
-    // Its invitation link (ticket 116): the code (null when closed), its
-    // settings, the places it really offers (paused at 30 members), and
-    // what the event can still take.
+    // Its invitation link (ticket 244): there from the creation, and what
+    // the event can still take before 30 members.
     invite: {
       code: edition.inviteCode,
-      until: edition.inviteUntil,
-      places: edition.invitePlaces,
-      message: edition.inviteMessage,
-      placesLeft: linkPlaces(edition.invitePlaces, active),
       room: membersLeft(active),
     },
   };

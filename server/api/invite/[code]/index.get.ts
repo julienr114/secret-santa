@@ -6,8 +6,8 @@ import {
 } from '#server/database/invite';
 import { personalPath } from '#server/database/participations';
 import { optionalAccount } from '#server/http/auth';
-import { dataKeyOf, nowIso } from '#server/http/context';
-import { canSignUp, linkPlaces } from '#server/utils/invite';
+import { dataKeyOf } from '#server/http/context';
+import { canSignUp } from '#server/utils/invite';
 import { countActiveMembers } from '#server/database/people';
 import { requireInvite } from '#server/http/invite';
 import { isIsoDay, mergeRules } from '#server/utils/rules';
@@ -18,7 +18,7 @@ import { organizerCount } from '#server/database/groups';
 // What the link of a Secret Santa shows (ticket 116, V3FeteRejoindre): the
 // event and, when it has several Secret Santa the same year, this one's
 // name; its category, its date, how many signed up; whether the link still
-// lets this visitor in (the draw, the deadline, the places); and, for a
+// lets this visitor in (the draw, the 30 members); and, for a
 // logged-in account, whether it already takes part (then the way to its
 // page) and whether it has a first name.
 export default defineEventHandler(async (event) => {
@@ -47,16 +47,11 @@ export default defineEventHandler(async (event) => {
     rules.ok && isIsoDay(rules.value.eventDate)
       ? rules.value.eventDate
       : (year?.date ?? null);
-  const today = nowIso().slice(0, 10);
-  const open = canSignUp(
-    {
-      status: santa.status,
-      until: santa.inviteUntil,
-      places: linkPlaces(santa.invitePlaces, active),
-      member: Boolean(person?.active),
-    },
-    today,
-  );
+  const open = canSignUp({
+    status: santa.status,
+    members: active,
+    member: Boolean(person?.active),
+  });
   setResponseHeader(event, 'Cache-Control', 'no-store');
   return {
     groupName: group.name,
@@ -68,7 +63,6 @@ export default defineEventHandler(async (event) => {
       iconEmoji: group.iconEmoji,
       date: day,
     },
-    message: santa.inviteMessage,
     // « ton organisateur » or « tes organisateurs ».
     organizers,
     edition: {
@@ -76,9 +70,6 @@ export default defineEventHandler(async (event) => {
       status: santa.status,
       participants,
     },
-    // The last day the link worked, once it has expired.
-    expiredAfter:
-      santa.inviteUntil && santa.inviteUntil < today ? santa.inviteUntil : null,
     // Why the link no longer lets this visitor in, or null.
     closed: open.ok ? null : open.reason,
     account: account

@@ -7,8 +7,8 @@ import { useEditionQuery } from '~/composables/queries/useGroup';
 
 // « Inviter », the second step of a Secret Santa (ticket 243,
 // V3SantaInviter): the stepper at « Inviter », the message to share with
-// the link (opened for the organiser, who has nothing to ask for), a row
-// for the link's settings, then « Ou ajoute-les toi-même »: add people, or
+// the link (there from the creation, with nothing to set), a row for a new
+// link, then « Ou ajoute-les toi-même »: add people, or
 // take those of another event of mine. « Continuer » opens the follow-up;
 // people can be invited until the draw.
 definePageMeta({ middleware: 'admin', layout: 'admin' });
@@ -28,24 +28,13 @@ useHead({
   title: () =>
     `${t('adminEdition.inviteStep.title')} — ${label.value} — ${t('common.appName')}`,
 });
-const { code, message, url, mutation, preparing, open, copy, share } =
+const { code, message, url, mutation, preparing, full, renew, copy, share } =
   useInviteShare(slug, id);
-// The link is closed by default: the organiser here asks for it by being
-// here, once the Secret Santa is known to be prepared.
-watch(
-  () => [preparing.value, edition.data.value?.invite?.code] as const,
-  ([isPreparing, existing]) => {
-    if (
-      edition.data.value &&
-      isPreparing &&
-      !existing &&
-      !mutation.isPending.value
-    ) {
-      open();
-    }
-  },
-  { immediate: true },
-);
+const confirming = ref(false);
+const onRenew = () =>
+  renew(() => {
+    confirming.value = false;
+  });
 // Another event of mine to take people from, when there is one.
 const candidates = usePartyCandidatesQuery();
 const others = computed(() =>
@@ -96,42 +85,83 @@ const steps = computed(() =>
         class="flex flex-col gap-3"
         data-testid="invite-card"
       >
-        <UiMessageBubble
-          v-if="code"
-          :text="message"
-          :link="url"
-          class="max-w-[96%]"
-          data-testid="invite-message"
-        />
-        <USkeleton v-else class="h-24 w-full rounded-2xl bg-skeleton" />
-        <UButton
-          block
-          size="xl"
-          icon="i-lucide-share-2"
-          class="h-12 justify-center font-bold"
-          :ui="{ leadingIcon: 'size-5' }"
-          :disabled="!code"
-          :label="t('adminEdition.invite.shareLink')"
-          @click="share"
-        />
-        <UButton
-          block
-          variant="ghost"
-          icon="i-lucide-copy"
-          class="h-11 justify-center text-[15px] font-semibold text-primary-ink"
-          :disabled="!code"
-          :label="t('adminEdition.invite.copyMessage')"
-          @click="copy"
-        />
+        <p
+          v-if="!preparing"
+          class="text-sm text-toned"
+          data-testid="invite-after-draw"
+        >
+          {{ t('adminEdition.invite.afterDraw') }}
+        </p>
+        <template v-else>
+          <UiMessageBubble
+            v-if="code"
+            :text="message"
+            :link="url"
+            class="max-w-[96%]"
+            data-testid="invite-message"
+          />
+          <USkeleton v-else class="h-24 w-full rounded-2xl bg-skeleton" />
+          <UButton
+            block
+            size="xl"
+            icon="i-lucide-share-2"
+            class="h-12 justify-center font-bold"
+            :ui="{ leadingIcon: 'size-5' }"
+            :disabled="!code"
+            :label="t('adminEdition.invite.shareLink')"
+            @click="share"
+          />
+          <UButton
+            block
+            variant="ghost"
+            icon="i-lucide-copy"
+            class="h-11 justify-center text-[15px] font-semibold text-primary-ink"
+            :disabled="!code"
+            :label="t('adminEdition.invite.copyMessage')"
+            @click="copy"
+          />
+          <p
+            v-if="full"
+            class="text-center text-sm text-toned"
+            data-testid="invite-full"
+          >
+            {{ t('adminEdition.invite.full') }}
+          </p>
+        </template>
       </UiCard>
-      <UiList>
+      <UiList v-if="preparing">
         <UiListItem
-          icon="i-lucide-settings-2"
+          v-if="!confirming"
+          icon="i-lucide-rotate-ccw"
           icon-tone="neutral"
-          :title="t('adminEdition.inviteStep.settings')"
-          :to="`${base}/invitation`"
-          data-testid="invite-settings"
+          :title="t('adminEdition.invite.renew')"
+          :subtitle="t('adminEdition.invite.renewHint')"
+          :on-click="() => (confirming = true)"
+          data-testid="invite-renew"
         />
+        <li
+          v-else
+          class="flex flex-col gap-2 px-4 py-3"
+          data-testid="invite-renew-confirm"
+        >
+          <p class="text-sm">{{ t('adminEdition.invite.renewConfirm') }}</p>
+          <div class="flex gap-2">
+            <UButton
+              class="min-h-11"
+              :loading="mutation.isPending.value"
+              :label="t('adminEdition.invite.renew')"
+              data-testid="invite-renew-ok"
+              @click="onRenew"
+            />
+            <UButton
+              variant="ghost"
+              color="neutral"
+              class="min-h-11"
+              :label="t('common.actions.cancel')"
+              @click="confirming = false"
+            />
+          </div>
+        </li>
       </UiList>
       <UiList :title="t('adminEdition.inviteStep.orAdd')">
         <UiListItem

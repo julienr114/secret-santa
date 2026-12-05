@@ -79,7 +79,7 @@ test.afterAll(async () => {
   await state.api?.dispose();
 });
 
-test('the organiser opens the link of a Secret Santa from its participants', async ({
+test('the link of a Secret Santa is there from its creation, and the organiser can renew it', async ({
   page,
 }) => {
   await loginAsOrganizer(page, SLUG, ORGANIZER);
@@ -91,47 +91,36 @@ test('the organiser opens the link of a Secret Santa from its participants', asy
   await hydrated(page);
   await page.getByRole('link', { name: /^Inviter par lien/ }).click();
   await expect(page).toHaveURL(
-    new RegExp(`/admin/${SLUG}/editions/${state.editionId}/invitation$`),
+    new RegExp(`/admin/${SLUG}/editions/${state.editionId}/inviter$`),
   );
-  // « Famille Invite · Secret Santa 2026 » above the title.
-  await expect(
-    page.getByRole('link', { name: 'Secret Santa 2026' }),
-  ).toBeVisible();
-  await expect(
-    page.getByText(
-      'Ceux qui s’inscrivent participent au Secret Santa et rejoignent « Famille Invite ».',
-    ),
-  ).toBeVisible();
-  await page.getByRole('button', { name: 'Créer le lien' }).click();
-  // The message to share, as the guests will read it: two Secret Santa
-  // this year, so its name between brackets.
+  // The message to share, as the guests will read it, is there at once:
+  // two Secret Santa this year, so its name between brackets. Nothing to
+  // open, close or set.
   const message = page.getByTestId('invite-message');
   await expect(message).toContainText(
     'Je t’invite au Secret Santa « Famille Invite (Les adultes) »',
   );
-  const text = (await message.textContent()) ?? '';
-  state.code = text.trim().split('/').at(-1)!;
-  expect(state.code).toMatch(/^[A-Za-z0-9_-]{16}$/);
-  // The word on the page is written on its own page (README 23.3).
-  await page.getByTestId('invite-word').click();
-  await expect(page).toHaveURL(/\/invitation\/mot$/);
-  await page.getByLabel(/^Ton mot/).fill('Bienvenue dans la famille !');
-  await page.getByRole('button', { name: 'Valider' }).click();
-  await expect(page.getByTestId('invite-word')).toContainText(
-    '« Bienvenue dans la famille ! »',
+  await expect(page.getByTestId('invite-settings')).toHaveCount(0);
+  await expect(page.getByText('Date limite')).toHaveCount(0);
+  const codeOf = async () =>
+    ((await message.textContent()) ?? '').trim().split('/').at(-1)!;
+  const first = await codeOf();
+  expect(first).toMatch(/^[A-Za-z0-9_-]{16}$/);
+  // A new link: asked to confirm, then the old one stops working and the
+  // message holds the new one.
+  await page.getByTestId('invite-renew').click();
+  await expect(page.getByTestId('invite-renew-confirm')).toContainText(
+    'L’ancien lien ne marchera plus.',
   );
-  // Two places are enough here: typed, then one more and one less.
-  await page.getByRole('button', { name: /^Places restantes/ }).click();
-  const places = page.getByRole('spinbutton', { name: 'Places restantes' });
-  await places.fill('2');
-  await page.getByRole('button', { name: 'Une place de plus' }).click();
-  await expect(places).toHaveValue('3');
-  await page.getByRole('button', { name: 'Une place de moins' }).click();
-  await expect(places).toHaveValue('2');
-  await page.getByRole('button', { name: 'Valider' }).click();
-  await expect(
-    page.getByRole('button', { name: /^Places restantes/ }),
-  ).toContainText('2');
+  await page.getByTestId('invite-renew-ok').click();
+  await expect(page.getByTestId('invite-renew')).toBeVisible();
+  await expect.poll(codeOf).not.toBe(first);
+  state.code = await codeOf();
+  expect(state.code).toMatch(/^[A-Za-z0-9_-]{16}$/);
+  expect((await page.request.get(`/api/invite/${first}`)).status()).toBe(404);
+  expect((await page.request.get(`/api/invite/${state.code}`)).status()).toBe(
+    200,
+  );
   // « Retour » goes back to the screen before (ticket 192): the page the
   // link was asked from, not the parent in the tree.
   await page.getByRole('button', { name: 'Retour' }).click();
@@ -139,7 +128,14 @@ test('the organiser opens the link of a Secret Santa from its participants', asy
     new RegExp(`/admin/${SLUG}/editions/${state.editionId}/ajouter$`),
   );
 
-  // The old address of the event's link leads to its members.
+  // The old addresses of the link's settings lead to « Inviter »; that of
+  // the event's link leads to its members.
+  for (const old of ['invitation', 'invitation/date', 'invitation/mot']) {
+    await page.goto(`/admin/${SLUG}/editions/${state.editionId}/${old}`);
+    await expect(page).toHaveURL(
+      new RegExp(`/admin/${SLUG}/editions/${state.editionId}/inviter$`),
+    );
+  }
   await page.goto(`/e/${SLUG}/invitation`);
   await expect(page).toHaveURL(new RegExp(`/e/${SLUG}/membres$`));
 });
@@ -157,9 +153,7 @@ test('someone with the link signs up to that Secret Santa, not to the other', as
   await expect(
     page.getByText('🎄 Noël · le 25 décembre 2026 · 3 inscrits'),
   ).toBeVisible();
-  await expect(page.getByTestId('invite-words')).toHaveText(
-    'Bienvenue dans la famille !',
-  );
+  await expect(page.getByTestId('invite-words')).toHaveCount(0);
   await loginOnScreen(page, 'zoe-invite@example.com');
   // A new address: its first name first (ticket 180), then back on the
   // invitation the link came from.
@@ -213,21 +207,17 @@ test('someone with the link signs up to that Secret Santa, not to the other', as
 test('a member who signs up to the other Secret Santa takes no place', async ({
   page,
 }) => {
-  const opened = await state.api!.post(
-    `${ADMIN}/editions/${state.childrenId}/invite`,
-    { data: { open: true, places: 1 } },
-  );
-  const { inviteCode } = await opened.json();
+  const { invite } = await (
+    await state.api!.get(`${ADMIN}/editions/${state.childrenId}`)
+  ).json();
+  const inviteCode = invite.code;
+  expect(inviteCode).toMatch(/^[A-Za-z0-9_-]{16}$/);
   await apiLogin(page.request, 'zoe-invite@example.com');
   const signed = await page.request.post(`/api/invite/${inviteCode}/join`, {
     data: { firstName: 'Zoé' },
   });
   expect(signed.status()).toBe(201);
   expect(await participantsOf(state.childrenId)).toContain('Zoé');
-  const { invite } = await (
-    await state.api!.get(`${ADMIN}/editions/${state.childrenId}`)
-  ).json();
-  expect(invite.places).toBe(1);
 });
 
 test('a participant keeps a draw opened by its personal link in an account', async ({
@@ -268,47 +258,7 @@ test('a participant keeps a draw opened by its personal link in an account', asy
   await expect(page.getByTestId('home-panel')).toContainText('Famille Invite');
 });
 
-test('the link stops at its places, then at its last day', async ({
-  page,
-  playwright,
-  baseURL,
-}) => {
-  // One place left: a second newcomer takes it, a third is refused.
-  const second = await playwright.request.newContext({ baseURL });
-  await apiLogin(second, 'leo-invite@example.com');
-  const joined = await second.post(`/api/invite/${state.code}/join`, {
-    data: { firstName: 'Léo' },
-  });
-  expect(joined.status()).toBe(201);
-  await apiLogin(page.request, 'late-invite@example.com');
-  const full = await page.request.post(`/api/invite/${state.code}/join`, {
-    data: { firstName: 'Lou' },
-  });
-  expect(full.status()).toBe(409);
-  await page.goto(`/rejoindre/${state.code}`);
-  await hydrated(page);
-  await expect(page.getByText(/plus de place par ce lien/)).toBeVisible();
-
-  // More places, but a last day already past.
-  await state.api!.post(`${ADMIN}/editions/${state.editionId}/invite`, {
-    data: { open: true, places: 5, until: '2020-01-01' },
-  });
-  const late = await page.request.post(`/api/invite/${state.code}/join`, {
-    data: { firstName: 'Lou' },
-  });
-  expect(late.status()).toBe(410);
-  const expired = await (
-    await page.request.get(`/api/invite/${state.code}`)
-  ).json();
-  expect(expired).toMatchObject({
-    closed: 'invite_expired',
-    expiredAfter: '2020-01-01',
-  });
-  await page.goto(`/rejoindre/${state.code}`);
-  await hydrated(page);
-  await expect(page.getByTestId('invite-closed')).toContainText(
-    'Ce lien d’invitation n’est plus valable depuis le 2 janvier',
-  );
+test('an unknown link says it does not work any more', async ({ page }) => {
   const unknown = await page.request.get('/api/invite/AAAAAAAAAAAAAAAA');
   expect(unknown.status()).toBe(404);
   await page.goto('/rejoindre/AAAAAAAAAAAAAAAA');
@@ -316,13 +266,9 @@ test('the link stops at its places, then at its last day', async ({
   await expect(page.getByTestId('invite-closed')).toContainText(
     'Ce lien d’invitation ne marche plus',
   );
-  await second.dispose();
 });
 
 test('after the draw, the link signs nobody up', async ({ page }) => {
-  await state.api!.post(`${ADMIN}/editions/${state.editionId}/invite`, {
-    data: { open: true, places: 5, until: '2099-12-31' },
-  });
   const draw = await state.api!.post(
     `${ADMIN}/editions/${state.editionId}/draw`,
   );
@@ -344,4 +290,18 @@ test('after the draw, the link signs nobody up', async ({ page }) => {
   await expect(closed).toContainText(
     'Préviens l’organisateur de Famille Invite.',
   );
+  // Nothing renews the link any more, and « Inviter » says so, with no
+  // message and no gesture.
+  const renew = await state.api!.post(
+    `${ADMIN}/editions/${state.editionId}/invite`,
+  );
+  expect(renew.status()).toBe(409);
+  await loginAsOrganizer(page, SLUG, ORGANIZER);
+  await page.goto(`/admin/${SLUG}/editions/${state.editionId}/inviter`);
+  await hydrated(page);
+  await expect(page.getByTestId('invite-after-draw')).toContainText(
+    'Le tirage a déjà eu lieu : plus personne ne peut s’inscrire.',
+  );
+  await expect(page.getByTestId('invite-message')).toHaveCount(0);
+  await expect(page.getByTestId('invite-renew')).toHaveCount(0);
 });

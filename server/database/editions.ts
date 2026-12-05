@@ -13,6 +13,7 @@ import { participationsWithHints } from './hints';
 import { recordEntry } from './members';
 import { encrypt, generateToken, hashToken } from '#server/utils/crypto';
 import { participantBadges, type Badge } from '#server/utils/editions';
+import { generateInviteCode } from '#server/utils/invite';
 import { subjectSantaName } from '#server/utils/messages';
 import { publicPerson, type PublicPerson } from '#server/utils/people';
 import { newId } from '#server/http/context';
@@ -273,8 +274,8 @@ export const createSecretSanta = async (
     // A game carried over is on from the creation (« activé moins de
     // trois jours avant la fin », README 22.17).
     guessEnabledAt: game.guessMode === 'none' ? null : createdAt,
-    // A new Secret Santa has no invitation link yet (ticket 116).
-    inviteCode: null,
+    // A new Secret Santa has its invitation link from the start (ticket 244).
+    inviteCode: generateInviteCode(),
     inviteUntil: null,
     invitePlaces: null,
     inviteMessage: null,

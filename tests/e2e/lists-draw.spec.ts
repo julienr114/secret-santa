@@ -6,7 +6,7 @@ import {
   type BrowserContext,
   type Page,
 } from '@playwright/test';
-import { addPeople, apiLogin, hydrated } from './helpers';
+import { addPeople, apiLogin, hydrated, listNameIs } from './helpers';
 
 // What is tied to a Secret Santa is me, in a list (ticket 136, decision of
 // 22 November 2026; maquettes V3ListeSecretNouvelle, V3TirageQuelleListe,
@@ -125,9 +125,7 @@ test('a list made from my Secret Santa has me on it, first', async () => {
   await expect(people.first()).toContainText('Inès');
   await expect(people.first().getByTestId('me-tag')).toHaveText('(moi)');
   // Named for the Secret Santa, not the event (ticket 148).
-  await expect(page.getByTestId('list-title')).toHaveValue(
-    'Idées de cadeaux pour le Secret Santa',
-  );
+  await listNameIs(page, 'Idées de cadeaux pour le Secret Santa');
   // Nothing to take up here: « Repartir d'une liste » is gone (ticket 221).
   await expect(page.getByTestId('resume-from')).toHaveCount(0);
   // The ideas the one who drew her will read: hers, and Léo's after her.

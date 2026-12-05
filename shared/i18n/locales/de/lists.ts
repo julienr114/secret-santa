@@ -230,6 +230,9 @@ export default {
     },
   },
   settings: {
+    name: 'Name',
+    icon: 'Symbol',
+    date: 'Datum',
     title: 'Einstellungen der Wunschliste',
     holders: 'Wer sie führt',
     visibleIn: 'Sie ist sichtbar in',

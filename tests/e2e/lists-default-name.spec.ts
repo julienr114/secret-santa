@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
-import { apiLogin, hydrated } from './helpers';
+import { apiLogin, hydrated, listNameIs } from './helpers';
 
 // The name of a list follows its people until someone writes it by hand
 // (docs/spec/v3/listes.md, « Le nom par défaut d'une liste suit ses
@@ -102,7 +102,7 @@ test('adding a second person says the new name, and « Renommer » leads to it',
   await hydrated(page);
   // I am on it from the start; nothing is said of a rename yet.
   await expect(page.getByTestId('list-person')).toHaveCount(1);
-  await expect(page.getByTestId('list-title')).toHaveValue('Camille');
+  await listNameIs(page, 'Camille');
   await expect(page.getByTestId('list-renamed')).toHaveCount(0);
   await page.getByRole('button', { name: 'Quelqu’un d’autre' }).click();
   await page.getByLabel('Prénom').fill('Léo');
@@ -111,7 +111,8 @@ test('adding a second person says the new name, and « Renommer » leads to it',
     'Léo est sur la liste. Elle s’appelle maintenant « Camille et Léo ».',
   );
   await expect(page.getByTestId('list-title')).toHaveValue('Camille et Léo');
+  // « Renommer » opens the name, in the settings.
   await page.getByTestId('list-rename').click();
-  await expect(page.getByTestId('list-title')).toBeFocused();
+  await expect(page.getByTestId('settings-name-field')).toBeVisible();
   await context.close();
 });

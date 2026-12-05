@@ -65,6 +65,12 @@ test.beforeAll(async ({ browser }) => {
       },
     })
   ).json();
+  // Two people: a list of one has no head of its own to write live.
+  await api.post(`/api/lists/${id}/people`, {
+    data: {
+      newMember: { firstName: 'Ana', avatar: { emoji: '🦄', color: 'pine' } },
+    },
+  });
   await api.post(`/api/lists/${id}/ideas`, {
     data: { listPersonId: person.id, text: 'Circuit de billes' },
   });
@@ -240,9 +246,9 @@ test('what one writes or ticks arrives at the others by itself', async () => {
       },
     })
   ).json();
-  await expect(hugo.getByTestId('list-person')).toHaveCount(2);
+  await expect(hugo.getByTestId('list-person')).toHaveCount(3);
   await state.camille.request.delete(`/api/family/${zoe.memberId}`);
-  await expect(hugo.getByTestId('list-person')).toHaveCount(1);
+  await expect(hugo.getByTestId('list-person')).toHaveCount(2);
   await expect(mamie.locator('body')).not.toContainText('Zoé');
 
   // Camille loses the network: what Hugo does meanwhile is not lost.

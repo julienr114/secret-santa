@@ -23,12 +23,15 @@ export const tourKindOf = (asked: unknown, seen: boolean): TourKind | null =>
 /**
  * The steps of a visit, in order.
  * @param kind - The visit.
+ * @param solo - A list of one person has no head to name (ticket 221): the
+ * step is left out.
  * @returns The steps.
  */
-export const tourSteps = (kind: TourKind): TourStep[] =>
-  kind === 'secret'
-    ? ['me', 'line', 'share', 'name', 'add']
-    : ['name', 'add', 'share'];
+export const tourSteps = (kind: TourKind, solo = false): TourStep[] =>
+  (kind === 'secret'
+    ? (['me', 'line', 'share', 'name', 'add'] as const)
+    : (['name', 'add', 'share'] as const)
+  ).filter((step) => !(solo && step === 'name'));
 
 /**
  * What the account keeps once a visit ends. The one from a Secret Santa

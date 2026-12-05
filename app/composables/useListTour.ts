@@ -77,11 +77,12 @@ export const useListTour = () => {
      * Opens a visit on a list just made.
      * @param kind - The visit.
      * @param listId - The list.
+     * @param solo - A list of one person: no head of its own to name.
      */
-    start: (kind: TourKind, listId: string) => {
+    start: (kind: TourKind, listId: string, solo = false) => {
       state.value = {
         kind,
-        steps: tourSteps(kind),
+        steps: tourSteps(kind, solo),
         at: 0,
         listId,
         firstLineOf: null,

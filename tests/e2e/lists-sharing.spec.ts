@@ -1,5 +1,11 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
-import { apiLogin, heading, hydrated, seedMembers, seedSql } from './helpers';
+import {
+  apiLogin,
+  hydrated,
+  seedMembers,
+  seedSql,
+  openListSettings,
+} from './helpers';
 
 // The sharing of a list in three states (ticket 201, docs/spec/v3/
 // listes.md, « Le partage d'une liste, le plus simple possible »): a list
@@ -315,8 +321,7 @@ test('« Réglages de la liste de cadeaux »: leave an occasion, change the link
   await expect(page.getByTestId('share-bar')).toContainText(
     '4 personnes la voient',
   );
-  await page.getByTestId('list-settings').click();
-  await expect(heading(page)).toHaveText('Réglages de la liste de cadeaux');
+  await openListSettings(page);
   const occasions = page.getByTestId('settings-occasions');
   await expect(occasions).toContainText('Elle est visible dans');
   await expect(occasions).toContainText(FAMILY);

@@ -1,13 +1,18 @@
 <script setup lang="ts">
 import { linkLetsIn } from '#server/utils/listSharing';
+import { LIST_TITLE_MAX } from '#server/utils/lists';
+import { formatEventDate } from '#server/utils/rules';
 import {
   useLeaveOccasionMutation,
   useListQuery,
   useShareListMutation,
+  useUpdateListMutation,
 } from '~/composables/queries/useLists';
 
 // « Réglages de la liste » (docs/spec/v3/listes.md, ticket 201,
-// V3ListeReglages), for those who manage the list: « Ceux qui la tiennent »,
+// V3ListeReglages), for those who manage the list: « Nom », « Icône » and
+// « Date » first (ticket 221: a list of one person has no head to change
+// them from; « Renommer » opens the name, `?nom=1`), « Ceux qui la tiennent »,
 // « Elle est visible dans » (a row per occasion, with « Retirer », which
 // asks first like any narrowing), « Changer de lien », and « Supprimer la
 // liste » in red, which leads to the page that says what is lost. For a
@@ -15,13 +20,14 @@ import {
 definePageMeta({ middleware: 'admin', layout: 'admin' });
 const route = useRoute();
 const id = computed(() => String(route.params.id));
-const { t } = useT();
+const { t, locale } = useT();
 const toast = useMessages();
 const errorMessage = useErrorMessage();
 const query = useListQuery(id);
 const doc = computed(() => query.data.value);
 const leave = useLeaveOccasionMutation(id);
 const renew = useShareListMutation(id);
+const update = useUpdateListMutation(id);
 const narrowing = useNarrowing(() => id.value);
 const back = computed(() => `/listes/${id.value}`);
 useHead({
@@ -32,6 +38,45 @@ const context = computed(() =>
     ? [{ label: doc.value.list.title, to: back.value }]
     : [],
 );
+const list = computed(() => doc.value?.list);
+const dateValue = computed(() =>
+  list.value?.eventDate
+    ? formatEventDate(list.value.eventDate, locale.value)
+    : '',
+);
+
+// The name, in a sheet; the icon, in its own.
+const nameOpen = ref(route.query.nom === '1');
+const name = ref('');
+watch(nameOpen, (now) => {
+  if (now) name.value = list.value?.title ?? '';
+});
+// Opened by the address (« Renommer »), before the list is read.
+watch(
+  () => list.value?.title,
+  (title) => {
+    if (nameOpen.value && !name.value) name.value = title ?? '';
+  },
+  { immediate: true },
+);
+const onName = () =>
+  update.mutate(
+    { title: name.value.replace(/\s+/g, ' ').trim() },
+    {
+      onSuccess: () => (nameOpen.value = false),
+      onError: (error) => toast.failed(errorMessage(error)),
+    },
+  );
+const iconOpen = ref(false);
+const { families, colors } = useListIcons();
+const onIcon = (icon: { emoji: string; color: string }) =>
+  update.mutate(
+    { icon },
+    {
+      onSuccess: () => (iconOpen.value = false),
+      onError: (error) => toast.failed(errorMessage(error)),
+    },
+  );
 const holders = computed(() =>
   (doc.value?.holders ?? [])
     .filter((holder) => holder.level === 'manage')
@@ -93,6 +138,32 @@ const onRenew = () =>
           <UiPageContext :parts="context" :label="t('common.context')" />
           <UiPageTitle>{{ t('lists.settings.title') }}</UiPageTitle>
         </div>
+
+        <UiList v-if="list">
+          <UiListItem
+            :title="t('lists.settings.name')"
+            :value="list.title"
+            :on-click="() => (nameOpen = true)"
+            chevron
+            data-testid="settings-name"
+          />
+          <UiListItem
+            :title="t('lists.settings.icon')"
+            :on-click="() => (iconOpen = true)"
+            chevron
+            data-testid="settings-icon"
+          >
+            <template #trailing>
+              <ListsTile :icon="list.icon" size="sm" flat />
+            </template>
+          </UiListItem>
+          <UiListItem
+            :title="t('lists.settings.date')"
+            :value="dateValue || t('lists.doc.addDate')"
+            :to="`/listes/${id}/date`"
+            data-testid="settings-date"
+          />
+        </UiList>
 
         <UiList>
           <UiListItem
@@ -175,6 +246,43 @@ const onRenew = () =>
       </template>
     </AdminQueryState>
 
+    <UiSheet v-model:open="nameOpen" :title="t('lists.doc.titleLabel')">
+      <form id="list-name-form" class="py-1" @submit.prevent="onName">
+        <UInput
+          v-model="name"
+          size="xl"
+          :maxlength="LIST_TITLE_MAX"
+          autocomplete="off"
+          :placeholder="t('lists.doc.titlePlaceholder')"
+          :aria-label="t('lists.doc.titleLabel')"
+          class="w-full"
+          :ui="{ base: 'h-12 text-base' }"
+          data-testid="settings-name-field"
+        />
+      </form>
+      <template #footer>
+        <UButton
+          type="submit"
+          form="list-name-form"
+          block
+          size="xl"
+          class="h-12 justify-center font-bold"
+          :loading="update.isPending.value"
+          :label="t('common.actions.save')"
+          data-testid="settings-name-save"
+        />
+      </template>
+    </UiSheet>
+    <UiIconSheet
+      v-if="list"
+      v-model:open="iconOpen"
+      :initial="list.icon"
+      :title="t('lists.doc.iconTitle')"
+      :families="families"
+      :colors="colors"
+      shape="square"
+      @validate="onIcon"
+    />
     <ListsConfirmSheet
       v-if="narrowing.question.value"
       v-model:open="narrowing.open.value"

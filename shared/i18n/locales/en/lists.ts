@@ -226,6 +226,9 @@ export default {
     },
   },
   settings: {
+    name: 'Name',
+    icon: 'Icon',
+    date: 'Date',
     title: 'Gift list settings',
     holders: 'Those who hold it',
     visibleIn: 'It is visible in',

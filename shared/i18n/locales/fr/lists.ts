@@ -234,6 +234,9 @@ export default {
     },
   },
   settings: {
+    name: 'Nom',
+    icon: 'Icône',
+    date: 'Date',
     title: 'Réglages de la liste de cadeaux',
     holders: 'Ceux qui la tiennent',
     visibleIn: 'Elle est visible dans',

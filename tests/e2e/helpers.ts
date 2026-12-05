@@ -233,3 +233,48 @@ export const serverAnswers = async (
     })
     .toBe(expected);
 };
+
+/**
+ * Opens « Réglages de la liste de cadeaux » from a list: by the wheel of
+ * its head, or, on a list of one person (ticket 221), whose head is that
+ * person, by the « ⋯ » of their name.
+ * @param page - The page, on a list.
+ */
+export const openListSettings = async (page: Page) => {
+  const wheel = page.getByTestId('list-settings');
+  if ((await wheel.count()) > 0) await wheel.click();
+  else {
+    await page.getByTestId('person-menu').first().click();
+    await page
+      .getByRole('menuitem', { name: 'Réglages de la liste de cadeaux' })
+      .click();
+  }
+  await expect(heading(page)).toHaveText('Réglages de la liste de cadeaux');
+};
+
+/**
+ * The name of a list, read in its settings, then back on the list.
+ * @param page - The page, on a list.
+ * @param name - What the name must be.
+ */
+export const listNameIs = async (page: Page, name: string) => {
+  await openListSettings(page);
+  await expect(page.getByTestId('settings-name')).toContainText(name);
+  await page.getByRole('button', { name: 'Retour' }).click();
+  await hydrated(page);
+};
+
+/**
+ * Changes the name of a list in its settings, then goes back to the list.
+ * @param page - The page, on a list.
+ * @param name - The new name.
+ */
+export const renameList = async (page: Page, name: string) => {
+  await openListSettings(page);
+  await page.getByTestId('settings-name').click();
+  await page.getByTestId('settings-name-field').fill(name);
+  await page.getByTestId('settings-name-save').click();
+  await expect(page.getByTestId('settings-name')).toContainText(name);
+  await page.getByRole('button', { name: 'Retour' }).click();
+  await hydrated(page);
+};

@@ -80,7 +80,7 @@ test.afterAll(async () => {
   await state.admin?.dispose();
 });
 
-test('from a Secret Santa: five steps, once, and no note of the first line', async ({
+test('from a Secret Santa: four steps, once, and no note of the first line', async ({
   browser,
 }) => {
   const context = await login(browser, 'visite-secret@example.com');
@@ -93,12 +93,12 @@ test('from a Secret Santa: five steps, once, and no note of the first line', asy
   await expect(page).toHaveURL(/\/listes\/[^/?]+\?retour=[^&]+&visite=secret$/);
   await hydrated(page);
   const listUrl = page.url().split('?')[0];
-  // No list before: no « Repartir d'une liste », five steps.
+  // No list before: no « Repartir d'une liste ». Alone on it, I am the
+  // title: no step for the name and the date (ticket 221), four steps.
   await walk(page, [
     'Ta partie',
     'Une idée de cadeau par ligne',
     'Qui la voit',
-    'Le nom et la date',
     'Une liste de cadeaux pour plusieurs',
   ]);
   await expect(note(page)).toHaveCount(0);
@@ -124,7 +124,7 @@ test('from a Secret Santa: five steps, once, and no note of the first line', asy
   await context.close();
 });
 
-test('from « Créer »: three steps, then the note of the first line, once', async ({
+test('from « Créer »: two steps, then the note of the first line, once', async ({
   browser,
 }) => {
   const context = await login(browser, 'visite-creer@example.com');
@@ -133,7 +133,6 @@ test('from « Créer »: three steps, then the note of the first line, once', as
   await expect(page).toHaveURL(/\/listes\/[^/?]+/);
   await hydrated(page);
   await walk(page, [
-    'Le nom et la date',
     'Une liste de cadeaux pour plusieurs',
     'Personne ne la voit encore',
   ]);
@@ -160,7 +159,9 @@ test('« Passer », or Échap, stops the visit for good', async ({ browser }) =>
   await page.goto('/listes/nouvelle');
   await expect(page).toHaveURL(/\/listes\/[^/?]+/);
   await hydrated(page);
-  await expect(note(page)).toHaveAccessibleName('Le nom et la date');
+  await expect(note(page)).toHaveAccessibleName(
+    'Une liste de cadeaux pour plusieurs',
+  );
   await page.keyboard.press('Escape');
   await expect(note(page)).toHaveCount(0);
   // Nothing more: neither the note of the first line nor another visit.

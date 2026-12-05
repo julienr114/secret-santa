@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { apiLogin, hydrated } from './helpers';
+import { apiLogin, hydrated, renameList } from './helpers';
 
 // Taking a list up again (lot 27, README 22.20, maquettes
 // ListeNouvelleReprendre, ListeReprise): a new list starts from an old
@@ -157,8 +157,7 @@ test('a new list is taken from an old one', async () => {
   await expect(page.getByTestId('idea-carried')).toHaveCount(2);
 
   // Shared for the first time: every mark goes, and the sentence with it.
-  await page.getByTestId('list-title').fill('Noël 2026');
-  await page.getByTestId('list-title').press('Enter');
+  await renameList(page, 'Noël 2026');
   // The name is saved as it is typed: sharing waits for it.
   await expect
     .poll(

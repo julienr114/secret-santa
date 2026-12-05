@@ -167,7 +167,7 @@ test('the one who holds it sees the band too, leading to their document', async 
   );
   await page.getByTestId('list-past-next').click();
   await expect(page).toHaveURL(new RegExp(`/listes/${state.newId}$`));
-  await expect(page.getByTestId('list-title')).toBeVisible();
+  await expect(page.getByTestId('share-bar')).toBeVisible();
   await expect(page.getByTestId('list-past-band')).toHaveCount(0);
   await page.close();
 });

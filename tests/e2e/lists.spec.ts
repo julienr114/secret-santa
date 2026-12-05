@@ -1,5 +1,14 @@
 import { expect, test } from '@playwright/test';
-import { apiLogin, heading, hydrated, openList, typeDate } from './helpers';
+import {
+  apiLogin,
+  heading,
+  hydrated,
+  openList,
+  typeDate,
+  listNameIs,
+  renameList,
+  openListSettings,
+} from './helpers';
 
 // Gift lists, for the one who holds them (README 22.19, lot 21): a
 // document written in place, the people of my family, sharing. Any
@@ -47,10 +56,9 @@ test('a list is written in its document, and published', async ({ page }) => {
   );
 
   // I am on it already, first (ticket 221): « Camille », not named yet.
-  await expect(page.getByTestId('list-title')).toHaveValue('Camille');
-  // The name, written in place; then someone new.
-  await page.getByTestId('list-title').fill('Noël 2026');
-  await page.getByTestId('list-title').press('Enter');
+  await listNameIs(page, 'Camille');
+  // The name, in the settings (the person is the title); then someone new.
+  await renameList(page, 'Noël 2026');
   await page.getByRole('button', { name: 'Quelqu’un d’autre' }).click();
   await page.getByLabel('Prénom').fill('Léo');
   await page.getByRole('button', { name: 'Ajouter' }).click();
@@ -383,8 +391,7 @@ test('a list is written in its document, and published', async ({ page }) => {
   const first = await read();
   // « Changer de lien », in « Réglages de la liste », confirmed first: the
   // old one stops working.
-  await page.getByTestId('list-settings').click();
-  await expect(heading(page)).toHaveText('Réglages de la liste de cadeaux');
+  await openListSettings(page);
   await page.getByTestId('settings-renew').click();
   await expect(page.getByTestId('share-confirm-text')).toContainText(
     'L’ancien lien ne marchera plus',
@@ -513,8 +520,7 @@ test('a person of my family keeps their details from list to list', async ({
   // A new list: Léo comes back with his idea nobody gave.
   await page.goto('/listes/nouvelle');
   await expect(page).toHaveURL(/nouvelle=1/);
-  await page.getByTestId('list-title').fill('Les 7 ans de Léo');
-  await page.getByTestId('list-title').press('Enter');
+  await renameList(page, 'Les 7 ans de Léo');
   await page
     .getByTestId('add-someone')
     .getByRole('button', { name: 'Léo' })

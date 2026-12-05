@@ -5,13 +5,7 @@ import type { IdeaLine, PersonLine } from '#server/http/lists';
 import { formatEventDate } from '#server/utils/rules';
 import { tourKindOf } from '#shared/utils/listTour';
 import { stripLocale } from '#shared/utils/localizedPath';
-import {
-  LIST_COLORS,
-  LIST_ICON_GROUP_KEYS,
-  LIST_ICON_GROUPS,
-  LIST_TITLE_MAX,
-  isWorthKeeping,
-} from '#server/utils/lists';
+import { LIST_TITLE_MAX, isWorthKeeping } from '#server/utils/lists';
 import {
   useDeleteListMutation,
   useListQuery,
@@ -25,7 +19,6 @@ import {
 } from '~/composables/queries/useLists';
 import { keys } from '~/composables/queries/keys';
 import { LIST_EDITING } from '~/composables/useListEditing';
-import { LIST_SHADES } from '~/utils/listShades';
 import {
   applyOrder,
   moveIdea,
@@ -107,7 +100,7 @@ onMounted(async () => {
   const kind = tourKindOf(asked, current.tours.visit);
   if (!kind || !current.manages) return;
   const listId = list.value.id;
-  tour.start(kind, listId);
+  tour.start(kind, listId, solo.value);
 });
 onBeforeUnmount(() => tour.leave());
 /**
@@ -138,6 +131,28 @@ const onAccountSeen = () => {
   void navigateTo({ query: rest }, { replace: true });
 };
 
+// A list of one person that I manage (ticket 221, V3ListeSeule): the
+// person is the title, « <occasion> · le <date> » under their name, and the
+// settings of the list in their menu. No head of its own.
+const solo = computed(() =>
+  Boolean(doc.value?.manages && !doc.value.single && people.value.length === 1),
+);
+const soloLine = computed(() => {
+  const d = doc.value;
+  if (!d) return '';
+  const occasions = d.sharing.occasions;
+  const occasion = (
+    occasions.find((one) => one.id === d.sharing.madeFor) ?? occasions[0]
+  )?.name;
+  const date = d.list.eventDate
+    ? formatEventDate(d.list.eventDate, locale.value)
+    : '';
+  if (occasion && date) {
+    return t('lists.visitor.occasionOn', { occasion, date });
+  }
+  return occasion ?? (date ? t('lists.home.on', { date }) : '');
+});
+
 // The day, on its page (ticket 160).
 const dateLine = computed(() =>
   list.value?.eventDate
@@ -149,20 +164,7 @@ const dateLine = computed(() =>
 
 // The icon, on its square tile.
 const iconOpen = ref(false);
-const families = computed(() =>
-  LIST_ICON_GROUP_KEYS.map((key) => ({
-    key,
-    label: tk(`lists.icon.groups.${key}`),
-    emojis: LIST_ICON_GROUPS[key],
-  })),
-);
-const colors = computed(() =>
-  LIST_COLORS.map((key) => ({
-    key,
-    label: tk(`lists.icon.colors.${key}`),
-    ...LIST_SHADES[key],
-  })),
-);
+const { families, colors } = useListIcons();
 const onIcon = (icon: { emoji: string; color: string }) => {
   iconOpen.value = false;
   update.mutate({ icon });
@@ -671,7 +673,7 @@ onBeforeRouteLeave(async (to) => {
         </p>
         <ListsPastBand v-if="doc.past" :band="doc.past" />
 
-        <ListsTourStop step="name">
+        <ListsTourStop v-if="!solo" step="name">
           <div class="flex flex-col gap-2">
             <!-- The wheel, opposite the icon, for those who manage the list
                  (« Réglages de la liste », ticket 201). -->
@@ -810,6 +812,8 @@ onBeforeRouteLeave(async (to) => {
               :first="row.index === 0"
               :last="row.index === people.length - 1"
               :single="doc.single"
+              :head-line="solo ? soloLine : undefined"
+              :settings="solo"
               :manages="doc.manages"
               :tour-me="row.person.member.isSelf"
               :tour-line="lineTour(row.person, row.index)"
@@ -833,7 +837,7 @@ onBeforeRouteLeave(async (to) => {
             :single="doc.single"
             :title="list.title"
             :title-edited="list.titleEdited"
-            @rename="titleField?.textareaRef?.focus()"
+            @rename="navigateTo(`/listes/${list.id}/reglages?nom=1`)"
           />
         </ListsTourStop>
       </template>

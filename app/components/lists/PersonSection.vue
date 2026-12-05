@@ -38,6 +38,13 @@ const props = defineProps<{
    * at the edge.
    */
   single?: boolean;
+  /**
+   * The list of one person, seen by who manages it (ticket 221,
+   * V3ListeSeule): the person is its title, « <occasion> · le <date> »
+   * under their name, and the settings of the list in their menu.
+   */
+  headLine?: string;
+  settings?: boolean;
   /** Whether I manage the list. */
   manages?: boolean;
   /** My name and my pill, a step of the visit (ticket 149). */
@@ -272,6 +279,15 @@ const menu = computed(() =>
             icon: 'i-lucide-user',
             to: cardPath.value,
           },
+          ...(props.settings
+            ? [
+                {
+                  label: t('lists.settings.title'),
+                  icon: 'i-lucide-settings',
+                  to: `/listes/${props.listId}/reglages`,
+                },
+              ]
+            : []),
           ...(canEditTastes.value
             ? [
                 {
@@ -421,8 +437,12 @@ const explained = ref<string | null>(null);
               {{ ' ' }}<ListsMeTag />
             </template>
           </h2>
-          <p v-if="details" class="text-sm leading-[1.4] text-toned">
-            {{ details }}
+          <p
+            v-if="headLine || details"
+            class="text-sm leading-[1.4] text-toned"
+            :data-testid="headLine ? 'person-head-line' : undefined"
+          >
+            {{ headLine || details }}
           </p>
         </div>
         <UDropdownMenu

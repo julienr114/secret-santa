@@ -4,7 +4,14 @@ import {
   type APIRequestContext,
   type Page,
 } from '@playwright/test';
-import { addPeople, apiLogin, heading, hydrated, seedSql } from './helpers';
+import {
+  addPeople,
+  apiLogin,
+  heading,
+  hydrated,
+  seedSql,
+  listNameIs,
+} from './helpers';
 
 // The participant's journey through a personal link (README 4.3 and
 // section 18): waiting screen, gift hints, counted reveal, journal, and the
@@ -177,9 +184,7 @@ test('before the draw: waiting screen and gift hints', async ({ page }) => {
   await expect(page.getByTestId('share-stage')).toContainText(
     'Personne ne la voit encore',
   );
-  await expect(page.getByTestId('list-title')).toHaveValue(
-    'Idées de cadeaux pour le Secret Santa',
-  );
+  await listNameIs(page, 'Idées de cadeaux pour le Secret Santa');
   // « Publier » offers « Famille Lutins », whose members, the one who drew
   // her among them, then read it; touching the row publishes.
   await page.getByTestId('share-publish').click();

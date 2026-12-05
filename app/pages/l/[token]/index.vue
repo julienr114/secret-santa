@@ -649,7 +649,10 @@ const writes = (person: PersonLine) =>
           />
           {{ heldBy }}
         </p>
-        <header v-else-if="!doc.single" class="flex items-center gap-2.5">
+        <header
+          v-if="!doc.single && !isHead(person)"
+          class="flex items-center gap-2.5"
+        >
           <UiAvatar :avatar="person.member.avatar" :px="40" class="shrink-0" />
           <div class="flex min-w-0 flex-col gap-0.5">
             <h2 class="font-display text-2xl leading-[1.15] font-bold">

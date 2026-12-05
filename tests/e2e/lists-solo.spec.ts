@@ -79,6 +79,9 @@ test('the person is the title of a list of one person, held by someone else', as
   // Their name in big, no icon and no name of the list over it.
   await expect(page.getByTestId('solo-person')).toHaveText('Léo');
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+  // Their name and their face once: no header of their part under the top.
+  await expect(page.getByRole('heading', { name: 'Léo' })).toHaveCount(1);
+  await expect(page.getByTestId('visitor-person').locator('h2')).toHaveCount(0);
   await expect(page.locator('body')).not.toContainText('Noël de Léo');
   await expect(page.getByTestId('visitor-note')).toHaveCount(0);
   // The day, under the name; the bell on the right.
@@ -103,6 +106,34 @@ test('in anonymous mode the reminder says that no one will know', async () => {
   await expect(page.getByTestId('draw-remind')).toHaveText(
     'Coche ce que tu offres. Personne ne saura que c’est toi.',
   );
+  await page.close();
+});
+
+test('a list held by its own person shows them once', async () => {
+  const mine = await (
+    await camille().post('/api/lists', {
+      data: { icon: { emoji: '🎁', color: 'pine' }, withMe: true },
+    })
+  ).json();
+  await camille().post(`/api/lists/${mine.id}/ideas`, {
+    data: {
+      listPersonId: (
+        await (await camille().get(`/api/lists/${mine.id}`)).json()
+      ).people[0].id,
+      text: 'Un carnet',
+    },
+  });
+  await camille().put(`/api/lists/${mine.id}/sharing`, {
+    data: { stage: 'link' },
+  });
+  const token = (await (await camille().get(`/api/lists/${mine.id}`)).json())
+    .list.shareToken;
+  const page = await state.mamie!.newPage();
+  await page.goto(`/l/${token}`);
+  await hydrated(page);
+  await expect(page.getByTestId('solo-person')).toHaveText('Camille');
+  await expect(page.getByRole('heading', { name: 'Camille' })).toHaveCount(1);
+  await expect(page.getByTestId('visitor-person').locator('h2')).toHaveCount(0);
   await page.close();
 });
 

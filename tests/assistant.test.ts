@@ -617,6 +617,23 @@ describe('« Organiser »: the AI prepares, the account launches (ticket 184)', 
     return { ...world, event: event.data, santa: santa.data };
   };
 
+  it('makes the event itself when a Secret Santa is asked without one', async () => {
+    const { call, sqlite } = await setup(ALL);
+    expect(
+      (await call('create_secret_santa', { budget: '30 €' })).data,
+    ).toMatchObject({ error: 'refused' });
+    const santa = await call('create_secret_santa', {
+      date: `${tomorrowYear}-12-25`,
+      budget: '30 €',
+    });
+    expect(santa.data).toMatchObject({ name: 'Noël 2027', participants: 1 });
+    expect(
+      sqlite
+        .prepare("SELECT count(*) AS n FROM parties WHERE name = 'Noël 2027'")
+        .get(),
+    ).toEqual({ n: 1 });
+  });
+
   it('is not allowed without its permission, and writes nothing', async () => {
     const { call, sqlite } = await setup();
     expect(

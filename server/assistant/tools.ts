@@ -74,7 +74,11 @@ import {
   ageOn,
 } from '#server/utils/lists';
 import { HINT_TEXT_MAX } from '#shared/utils/hints';
-import { PARTY_CATEGORIES, CATEGORY_DEFAULTS } from '#shared/utils/categories';
+import {
+  PARTY_CATEGORIES,
+  CATEGORY_DEFAULTS,
+  type PartyCategory,
+} from '#shared/utils/categories';
 import { instantOf } from '#shared/utils/dates';
 import { translateKey, localeOf } from '#shared/i18n';
 import {
@@ -312,6 +316,68 @@ const santaFields = {
     .boolean()
     .optional()
     .describe('True to avoid giving to the same person as in earlier years.'),
+};
+
+/**
+ * Creates an event the account organises, with the checks of « Pour quelle
+ * occasion ? »: not while sign-ups are paused, never in the past (a day of
+ * margin for the time zones).
+ * @param ctx - The call.
+ * @param event - Its name, category and day.
+ * @returns The event.
+ */
+const createEventFor = async (
+  ctx: Ctx,
+  event: { name: string; category: PartyCategory; date: string },
+) => {
+  await refuseWhileSignupsPaused(ctx.db, ctx.account.isSuperAdmin);
+  if (event.date < isoAfter(ctx.now, -24 * 60 * 60 * 1000).slice(0, 10)) {
+    throw refuse('refused', reasonOf('date_past'));
+  }
+  const slug = await createParty(
+    ctx.db,
+    ctx.account,
+    {
+      category: event.category,
+      name: event.name,
+      date: event.date,
+      recurring: CATEGORY_DEFAULTS[event.category].recurring ?? false,
+    },
+    ctx.now,
+  );
+  const [party] = await ctx.db
+    .select()
+    .from(parties)
+    .where(eq(parties.slug, slug));
+  if (!party) throw refuse('not_found');
+  return party;
+};
+
+/**
+ * The event a Secret Santa made without one comes with: named like the
+ * Secret Santa (or after its category and year), on its day.
+ * @param ctx - The call.
+ * @param args - The name, day and category given.
+ * @returns The event.
+ */
+const newEventForSanta = (
+  ctx: Ctx,
+  args: { name?: string; date?: string; category?: PartyCategory },
+) => {
+  if (!args.date) {
+    throw refuse(
+      'refused',
+      'No event given: give the day of the event in date.',
+    );
+  }
+  const category = args.category ?? 'christmas';
+  return createEventFor(ctx, {
+    name:
+      args.name ??
+      `${translateKey(localeOf(ctx.account.language), `party.category.${category}`)} ${args.date.slice(0, 4)}`,
+    category,
+    date: args.date,
+  });
 };
 
 /** The last year of an event: its number and its date. */
@@ -1039,30 +1105,10 @@ export const TOOL_SPECS = {
       date: isoDaySchema.describe('The day of the event, YYYY-MM-DD.'),
     }),
     run: async (ctx, args) => {
-      // The same checks as « Pour quelle occasion ? »: not while sign-ups
-      // are paused, never in the past (a day of margin for the time zones).
-      await refuseWhileSignupsPaused(ctx.db, ctx.account.isSuperAdmin);
-      if (args.date < isoAfter(ctx.now, -24 * 60 * 60 * 1000).slice(0, 10)) {
-        throw refuse('refused', reasonOf('date_past'));
-      }
-      const slug = await createParty(
-        ctx.db,
-        ctx.account,
-        {
-          category: args.category,
-          name: args.name,
-          date: args.date,
-          recurring: CATEGORY_DEFAULTS[args.category].recurring ?? false,
-        },
-        ctx.now,
-      );
-      const [party] = await ctx.db
-        .select()
-        .from(parties)
-        .where(eq(parties.slug, slug));
+      const party = await createEventFor(ctx, args);
       return {
         data: {
-          eventId: party?.id,
+          eventId: party.id,
           name: clip(args.name, LIST_TITLE_MAX),
           category: args.category,
           date: args.date,
@@ -1074,15 +1120,25 @@ export const TOOL_SPECS = {
 
   create_secret_santa: tool({
     description:
-      'Creates a Secret Santa in an event the account organises, being prepared: what is not given takes the starting value of the form (name from the category and the year, the day of the event, the budget of the previous one). The members of the event, or those of the previous Secret Santa, take part at first. Nothing is sent and nothing is drawn: the account does that in the application.',
+      'Creates a Secret Santa in an event the account organises (or, without eventId, creates the event with it, from date and category), being prepared: what is not given takes the starting value of the form (name from the category and the year, the day of the event, the budget of the previous one). The members of the event, or those of the previous Secret Santa, take part at first. Nothing is sent and nothing is drawn: the account does that in the application.',
     input: z.object({
-      eventId: id.describe(
-        'Id of the event the account organises, from list_my_events.',
-      ),
+      eventId: id
+        .optional()
+        .describe(
+          'Id of the event the account organises, from list_my_events. Left out, the event is created with the Secret Santa (from category and date).',
+        ),
+      category: z
+        .enum(PARTY_CATEGORIES)
+        .optional()
+        .describe(
+          'Without eventId: the kind of the new event, Christmas by default.',
+        ),
       ...santaFields,
     }),
     run: async (ctx, args) => {
-      const group = await organisedEvent(ctx, args.eventId);
+      const group = args.eventId
+        ? await organisedEvent(ctx, args.eventId)
+        : await newEventForSanta(ctx, args);
       const year = await lastYearOf(ctx, group.id);
       const today = todayOf(ctx);
       const date =

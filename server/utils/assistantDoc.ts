@@ -164,10 +164,19 @@ export const TOOL_DOC = {
   },
   create_secret_santa: {
     title: 'Create a Secret Santa',
-    use: 'Use when the person wants a Secret Santa in an event they organise. Nothing is sent and nothing is drawn: tell them the draw is theirs to launch in the application.',
+    use: 'Use when the person wants a Secret Santa, in an event they organise or, without eventId, with a new event made for it (give the day). Nothing is sent and nothing is drawn: tell them the draw is theirs to launch in the application.',
     asks: {
-      required: ['eventId'],
-      optional: ['name', 'date', 'budget', 'note', 'guessWho', 'avoidSame'],
+      required: [],
+      optional: [
+        'eventId',
+        'category',
+        'name',
+        'date',
+        'budget',
+        'note',
+        'guessWho',
+        'avoidSame',
+      ],
     },
     readOnly: false,
     destructive: false,

@@ -37,6 +37,8 @@ export default {
     party_deleted: 'The event was deleted',
     envelope: 'The draw is done: your envelope is waiting',
     hint_request: 'Someone is asking you for gift ideas',
+    hint_requestDraft:
+      'Someone is asking you for gift ideas. Your gift list is a draft: no one can see it. Publish it for whoever drew you.',
     list_invite: '{name} invites you to hold their gift list',
     reminder:
       'The big day is near, and not everyone has found out who they drew',

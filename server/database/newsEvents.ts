@@ -174,7 +174,13 @@ export const tellOrganisers = (
  */
 export const tellAsked = (
   db: Db,
-  input: { participationId: string; secretSantaId: string; partyId: string },
+  input: {
+    participationId: string;
+    secretSantaId: string;
+    partyId: string;
+    /** Their list is a draft: the line says so (ticket 229). */
+    draft?: boolean;
+  },
   now: string,
 ) =>
   quietly(async () => {
@@ -191,6 +197,7 @@ export const tellAsked = (
         kind: 'hint_request',
         targetId: input.secretSantaId,
         partyId: input.partyId,
+        detail: input.draft ? 'draft' : null,
       }),
       now,
     );

@@ -96,7 +96,8 @@ export const emailParticipant = async (
  * @param input.partyId - The event of the draw.
  * @param input.giverParticipationId - Who gives, and reads this.
  * @param input.giverAccountId - Their account, if they are logged in.
- * @returns The list's line, or null.
+ * @returns The list's line and how many ideas of theirs the giver sees on
+ * it, or null.
  */
 export const receiverListOf = async (
   event: H3Event,
@@ -205,12 +206,57 @@ export const receiverListOf = async (
     list.shareToken,
     input.giverParticipationId,
   );
+  // What the giver sees of them on it, as the page of the list does: the
+  // ideas of their part, titles apart (ticket 229).
+  const [seen] = await db
+    .select({ n: count() })
+    .from(giftListIdeas)
+    .innerJoin(
+      giftListPeople,
+      eq(giftListPeople.id, giftListIdeas.listPersonId),
+    )
+    .where(
+      and(
+        eq(giftListIdeas.listId, list.id),
+        eq(giftListIdeas.isTitle, false),
+        part ? eq(giftListPeople.memberId, part) : undefined,
+      ),
+    );
   return {
-    title: list.title,
-    icon: { emoji: list.iconEmoji, color: list.iconColor },
-    path: part ? `${path}&personne=${part}` : path,
-    newIdeas: fresh?.n ?? 0,
+    line: {
+      title: list.title,
+      icon: { emoji: list.iconEmoji, color: list.iconColor },
+      path: part ? `${path}&personne=${part}` : path,
+      newIdeas: fresh?.n ?? 0,
+    },
+    seenIdeas: seen?.n ?? 0,
   };
+};
+
+/**
+ * The list of an account that nobody sees yet (ticket 229): held by it,
+ * neither public nor shared in an event.
+ * @param db - The database.
+ * @param accountId - The account.
+ * @returns The most recently changed one, or null.
+ */
+export const draftListOf = async (db: Db, accountId: string) => {
+  const held = await db
+    .select({ id: giftLists.id, sharedAt: giftLists.sharedAt })
+    .from(giftListHolders)
+    .innerJoin(giftLists, eq(giftLists.id, giftListHolders.listId))
+    .where(eq(giftListHolders.accountId, accountId))
+    .orderBy(desc(giftLists.updatedAt));
+  const drafts = (
+    await Promise.all(
+      held.map(async (one) =>
+        one.sharedAt === null && (await sharedEventsOf(db, one.id)).length === 0
+          ? [one.id]
+          : [],
+      ),
+    )
+  ).flat();
+  return drafts[0] ?? null;
 };
 
 /**
@@ -257,7 +303,13 @@ export const resultHelp = async (
       })
     : null;
   return {
-    list,
+    list: list?.line ?? null,
+    // What the giver sees of them, for « Lui demander des idées » (ticket
+    // 229): ideas on a list they may open, or left before the V3. Their
+    // tastes do not count. Whether their list is a draft, when there is none.
+    ideasSeen: (list?.seenIdeas ?? 0) + help.ideas.length,
+    draft:
+      !list && help.accountId ? await draftListOf(db, help.accountId) : null,
     hints: {
       mode: help.mode,
       portrait: help.portrait,

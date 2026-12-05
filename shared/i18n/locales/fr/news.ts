@@ -41,6 +41,8 @@ export default {
     party_deleted: 'L’événement a été supprimé',
     envelope: 'Le tirage est fait : ton enveloppe t’attend',
     hint_request: 'Quelqu’un te demande des idées de cadeaux',
+    hint_requestDraft:
+      'Quelqu’un te demande des idées de cadeaux. Ta liste de cadeaux est en brouillon : personne ne la voit. Publie-la pour qui te tire.',
     list_invite: '{name} t’invite à tenir sa liste de cadeaux',
     reminder:
       'Le jour J approche, et tout le monde n’a pas découvert son tirage',

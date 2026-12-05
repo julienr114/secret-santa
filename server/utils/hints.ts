@@ -25,22 +25,23 @@ export const canEditHints = (
 
 /**
  * « Lui demander des pistes » (README 22.11): once per draw, after the
- * draw and before the edition is closed, only when the receiver left
- * nothing at all.
+ * draw and before the edition is closed, only while the giver sees no
+ * idea of a gift of the receiver (ticket 229): on a list they may open, or
+ * left before the V3. Their tastes do not count, nor a draft nobody sees.
  * @param state - Status of the edition, the group setting, whether the
- *   receiver left hints, whether the giver already asked.
+ *   giver sees ideas of the receiver, whether the giver already asked.
  * @returns Ok, or why not.
  */
 export const canRequestHints = (state: {
   status: EditionStatus;
   mode: GiftHintsMode;
-  receiverHasHints: boolean;
+  ideasSeen: boolean;
   alreadyRequested: boolean;
 }): Result<true> => {
   if (state.mode === 'none') return fail('gift_hints_disabled');
   if (state.status !== 'drawn') return fail('draw_not_done');
   if (state.alreadyRequested) return fail('hints_already_requested');
-  if (state.receiverHasHints) return fail('hints_already_given');
+  if (state.ideasSeen) return fail('hints_already_given');
   return ok(true);
 };
 
@@ -85,6 +86,8 @@ export const buildHintsRequestEmail = (
     groupName: string;
     santaName?: string | null;
     link: string;
+    /** Their list of gifts is a draft: nobody sees it (ticket 229). */
+    draft?: boolean;
   },
   locale: Locale,
 ): Email => {
@@ -101,7 +104,12 @@ export const buildHintsRequestEmail = (
       { event: data.groupName, santa: data.santaName },
       t('subject'),
     ),
-    before: [t('greeting'), t('body'), t('help')],
+    before: [
+      t('greeting'),
+      t('body'),
+      t('help'),
+      ...(data.draft ? [t('draft')] : []),
+    ],
     cta: t('cta'),
     link: data.link,
     after: [

@@ -194,6 +194,8 @@ export default {
       greeting: 'Hello {name},',
       body: 'The person who gives you a present for {edition} ({group}) doesn’t know what to choose.',
       help: 'Help them: write your gift list, or a few words about what you like.',
+      draft:
+        'Your gift list is a draft: no one can see it. Publish it for whoever drew you.',
       cta: 'Write my gift list',
       anonymous:
         'We won’t tell you who is asking: it’s a Secret Santa. You will only get this message once.',

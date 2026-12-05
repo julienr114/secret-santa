@@ -40,6 +40,8 @@ export default {
     party_deleted: 'Die Veranstaltung wurde gelöscht',
     envelope: 'Die Auslosung ist erfolgt: Dein Umschlag wartet',
     hint_request: 'Jemand bittet dich um Geschenkideen',
+    hint_requestDraft:
+      'Jemand bittet dich um Geschenkideen. Deine Wunschliste ist ein Entwurf: Niemand sieht sie. Veröffentliche sie für die Person, die dich gezogen hat.',
     list_invite: '{name} lädt dich ein, die Wunschliste mitzuführen',
     reminder: 'Der große Tag naht, und noch nicht alle haben ihr Los entdeckt',
     new_ideas: '{name} hat neue Geschenkideen auf die Wunschliste gesetzt',

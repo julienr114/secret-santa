@@ -395,5 +395,9 @@ const baseNewsText = (
   if (line.kind === 'joined' && line.detail) {
     return { key: 'news.kind.joinedIn', params };
   }
+  // « … Ta liste est en brouillon » (ticket 229).
+  if (line.kind === 'hint_request' && line.detail === 'draft') {
+    return { key: 'news.kind.hint_requestDraft', params };
+  }
   return { key: `news.kind.${line.kind}`, params };
 };

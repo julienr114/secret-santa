@@ -1,13 +1,11 @@
-import {
-  findHintRequest,
-  insertHintRequest,
-  participationHasHints,
-} from '#server/database/hints';
+import { eq } from 'drizzle-orm';
+import { participations, persons } from '#server/database/schema';
+import { findHintRequest, insertHintRequest } from '#server/database/hints';
 import { findReceiverParticipationId } from '#server/database/draw';
 import { santaNameForSubject } from '#server/database/editions';
 import { tellAsked } from '#server/database/newsEvents';
 import { requirePersonalLink } from '#server/http/personal';
-import { emailParticipant } from '#server/http/hints';
+import { emailParticipant, resultHelp } from '#server/http/hints';
 import { dataKeyOf, nowIso } from '#server/http/context';
 import { notFound, unwrap } from '#server/http/errors';
 import { buildHintsRequestEmail, canRequestHints } from '#server/utils/hints';
@@ -32,15 +30,29 @@ export default defineEventHandler(async (event) => {
     dataKey,
   );
   if (!receiverParticipationId) throw notFound('result_not_found');
+  // What the page decides on, by the same function: the ideas of theirs
+  // that I see (ticket 229).
+  const [receiver] = await db
+    .select({ email: persons.email })
+    .from(participations)
+    .innerJoin(persons, eq(persons.id, participations.personId))
+    .where(eq(participations.id, receiverParticipationId))
+    .limit(1);
+  const help = await resultHelp(event, db, {
+    receiver: {
+      participationId: receiverParticipationId,
+      email: receiver?.email ?? null,
+    },
+    partyId: group.id,
+    giverParticipationId: participation.id,
+    giverEmail: person.email,
+  });
   unwrap(
     canRequestHints({
       status: edition.status,
       // No setting any more (ticket 107): everything is available.
       mode: 'full',
-      receiverHasHints: await participationHasHints(
-        db,
-        receiverParticipationId,
-      ),
+      ideasSeen: help.ideasSeen > 0,
       alreadyRequested: Boolean(
         await findHintRequest(db, receiverParticipationId),
       ),
@@ -57,6 +69,7 @@ export default defineEventHandler(async (event) => {
       participationId: receiverParticipationId,
       secretSantaId: edition.id,
       partyId: group.id,
+      draft: help.draft !== null,
     },
     nowIso(),
   );
@@ -72,6 +85,7 @@ export default defineEventHandler(async (event) => {
           editionLabel: edition.label,
           groupName: group.name,
           santaName,
+          draft: help.draft !== null,
         },
         locale,
       ),

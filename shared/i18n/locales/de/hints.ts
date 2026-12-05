@@ -197,6 +197,8 @@ export default {
       greeting: 'Hallo {name},',
       body: 'Die Person, die dich zu {edition} ({group}) beschenkt, weiß nicht, was sie wählen soll.',
       help: 'Hilf ihr: Schreib deine Wunschliste, oder ein paar Worte darüber, was du magst.',
+      draft:
+        'Deine Wunschliste ist ein Entwurf: Niemand sieht sie. Veröffentliche sie für die Person, die dich gezogen hat.',
       cta: 'Meine Wunschliste schreiben',
       anonymous:
         'Wir verraten dir nicht, wer fragt: Es ist Wichteln. Du bekommst diese Nachricht nur einmal.',

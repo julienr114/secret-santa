@@ -228,3 +228,15 @@ describe('newsText « others » (ticket 200)', () => {
     );
   });
 });
+
+describe('newsText of a request for ideas (ticket 229)', () => {
+  const base = { count: 1, name: null, kind: 'hint_request' } as const;
+  it('adds the draft sentence only when the list is one', () => {
+    expect(newsText({ ...base, detail: 'draft' }).key).toBe(
+      'news.kind.hint_requestDraft',
+    );
+    expect(newsText({ ...base, detail: null }).key).toBe(
+      'news.kind.hint_request',
+    );
+  });
+});

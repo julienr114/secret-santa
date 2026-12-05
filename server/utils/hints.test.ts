@@ -25,11 +25,11 @@ describe('canRequestHints', () => {
   const base: Parameters<typeof canRequestHints>[0] = {
     status: 'drawn',
     mode: 'full',
-    receiverHasHints: false,
+    ideasSeen: false,
     alreadyRequested: false,
   };
 
-  it('allows one request, after the draw, when the receiver left nothing', () => {
+  it('allows one request, after the draw, while no idea of theirs is seen', () => {
     expect(canRequestHints(base).ok).toBe(true);
     expect(canRequestHints({ ...base, mode: 'portrait' }).ok).toBe(true);
   });
@@ -38,7 +38,7 @@ describe('canRequestHints', () => {
     const reason = (state: Partial<typeof base>) =>
       failureOf(canRequestHints({ ...base, ...state })).reason;
     expect(reason({ alreadyRequested: true })).toBe('hints_already_requested');
-    expect(reason({ receiverHasHints: true })).toBe('hints_already_given');
+    expect(reason({ ideasSeen: true })).toBe('hints_already_given');
     expect(reason({ status: 'preparing' })).toBe('draw_not_done');
     expect(reason({ status: 'closed' })).toBe('draw_not_done');
     expect(reason({ mode: 'none' })).toBe('gift_hints_disabled');
@@ -113,6 +113,15 @@ describe('hint emails', () => {
     expect(email.html).toContain(
       `<a href="${data.link}">Écrire ma liste de cadeaux</a>`,
     );
+  });
+
+  it('says that a draft list is seen by no one, when it is one (ticket 229)', () => {
+    const lines = (draft: boolean) =>
+      buildHintsRequestEmail({ ...data, draft }, 'fr').text.split('\n');
+    const said =
+      'Ta liste de cadeaux est en brouillon : personne ne la voit. Publie-la pour qui te tire.';
+    expect(lines(true)).toContain(said);
+    expect(lines(false)).not.toContain(said);
   });
 
   it('names the Secret Santa in the subject when the event has two', () => {

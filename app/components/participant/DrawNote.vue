@@ -66,7 +66,7 @@ const onRemove = () =>
 <template>
   <div
     v-if="writing"
-    class="flex flex-col gap-1 rounded-[16px] bg-default p-2.5 shadow-line-card"
+    class="ml-10 flex flex-col gap-1 rounded-[16px] bg-default p-2.5 shadow-line-card"
     data-testid="draw-note-writing"
   >
     <input
@@ -82,7 +82,11 @@ const onRemove = () =>
       @blur="commit"
     />
   </div>
-  <div v-else-if="shown" class="flex flex-col" data-testid="draw-note">
+  <div
+    v-else-if="shown"
+    class="flex flex-col pb-2 pl-[50px]"
+    data-testid="draw-note"
+  >
     <p class="text-base leading-[1.45]" data-testid="draw-note-text">
       {{ t('lists.visitor.myOffList', { text: shown }) }}
     </p>
@@ -109,7 +113,7 @@ const onRemove = () =>
   <button
     v-else-if="!onlyWritten"
     type="button"
-    class="flex min-h-11 items-start gap-[19px] py-2.5 text-left"
+    class="ml-[9px] flex min-h-11 items-start gap-[19px] py-2.5 text-left"
     data-testid="draw-note-action"
     @click="start"
   >

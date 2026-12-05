@@ -134,12 +134,12 @@ const ideas = computed(() => hints.value?.ideas ?? []);
             data-testid="ask-ideas"
           />
         </template>
-        <ParticipantDrawNote
-          :token="token"
-          :name="reveal.receiver.name"
-          :note="reveal.note"
-        />
       </div>
+      <ParticipantDrawNote
+        :token="token"
+        :name="reveal.receiver.name"
+        :note="reveal.note"
+      />
     </section>
     <ParticipantAskSheet
       v-if="reveal"

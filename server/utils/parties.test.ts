@@ -7,6 +7,7 @@ import {
   forMemberOf,
   leavingLists,
   partyInputSchema,
+  partyIsEmpty,
   usualDateOf,
 } from './parties';
 
@@ -118,5 +119,15 @@ describe('leavingLists', () => {
         { listId: 'l2', parties: 1 },
       ]),
     ).toEqual({ out: ['l1', 'l2'], alone: ['l2'] });
+  });
+});
+
+describe('partyIsEmpty', () => {
+  it('is empty with no Secret Santa and no list', () => {
+    expect(partyIsEmpty(0, 0)).toBe(true);
+  });
+  it('is not once a Secret Santa or a list is in it', () => {
+    expect(partyIsEmpty(1, 0)).toBe(false);
+    expect(partyIsEmpty(0, 2)).toBe(false);
   });
 });

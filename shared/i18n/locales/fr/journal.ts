@@ -5,6 +5,7 @@ export default {
   unknown: 'Événement inconnu',
   events: {
     edition_created: 'Le Secret Santa {label} a été créé',
+    party_renamed: 'L’événement s’appelle maintenant {label}',
     participant_added: '{name} est de la partie',
     participant_removed: '{name} ne participe plus',
     rules_changed: "L'organisateur a modifié les règles du tirage",

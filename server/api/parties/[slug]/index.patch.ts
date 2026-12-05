@@ -11,16 +11,17 @@ import {
   partyPatchSchema,
   usualDateOf,
 } from '#server/utils/parties';
+import { recordEvent } from '#server/database/audit';
 import { reopensYear, yearIsOver } from '#shared/utils/years';
 
 // The settings of the party itself (V3FeteReglages, ticket 104): its
 // category, its date (the usual day, and the date of its year), whether
 // it comes back each year; for a birthday, « Pour » (ticket 118): one of
-// my people, or nobody; another category is for nobody. Organisers only.
+// my people, or nobody; its name (ticket 241); another category is for nobody. Organisers only.
 // A year over keeps its date (ticket 108): the date given is then that of
 // a new year.
 export default defineEventHandler(async (event) => {
-  const { db, party, account } = await requireParty(event, 'organiser');
+  const { db, party, account, user } = await requireParty(event, 'organiser');
   const { date, forMemberId, ...body } = await validatedBody(
     event,
     partyPatchSchema,
@@ -82,5 +83,14 @@ export default defineEventHandler(async (event) => {
               }),
             ]),
   ]);
+  // A new name is written to the journal of the event (ticket 241).
+  if (body.name !== undefined && body.name !== party.name) {
+    await recordEvent(db, {
+      type: 'party_renamed',
+      groupId: party.id,
+      actor: user.role === 'super_admin' ? 'super_admin' : 'guardian',
+      meta: { label: body.name },
+    });
+  }
   return { ok: true };
 });

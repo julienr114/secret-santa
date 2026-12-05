@@ -123,7 +123,17 @@ const patch = (body: Parameters<typeof update.mutate>[0]) =>
   update.mutate(body, {
     onError: (error) => toast.failed(errorMessage(error)),
   });
+const nameOpen = ref(false);
 const categoryOpen = ref(false);
+/** The new name saved; the sheet closes once it is. */
+const onRename = (name: string) =>
+  update.mutate(
+    { name },
+    {
+      onSuccess: () => (nameOpen.value = false),
+      onError: (error) => toast.failed(errorMessage(error)),
+    },
+  );
 const categoryChoices = computed(() =>
   PARTY_CATEGORIES.map((category) => ({
     value: category,
@@ -306,6 +316,16 @@ const onRemove = (accountId: string) =>
           data-testid="party-settings"
         >
           <UiListItem
+            icon="i-lucide-pencil"
+            icon-tone="neutral"
+            :title="t('party.reglages.name')"
+            :subtitle="data.party.name"
+            :chevron="true"
+            :busy="update.isPending.value"
+            :on-click="() => (nameOpen = true)"
+            data-testid="party-name-row"
+          />
+          <UiListItem
             :title="t('party.reglages.category')"
             :subtitle="tk(`party.category.${data.party.category}`)"
             :chevron="true"
@@ -417,13 +437,20 @@ const onRemove = (accountId: string) =>
         </UiList>
 
         <PartyDelete
-          v-if="isSuper"
+          v-if="isSuper || data.empty"
           :id="data.party.id"
+          :super-admin="isSuper"
           :slug="slug"
           :name="data.party.name"
           :members="data.members.count"
         />
 
+        <PartyNameSheet
+          v-model:open="nameOpen"
+          :name="data.party.name"
+          :loading="update.isPending.value"
+          @save="onRename"
+        />
         <UiChoiceSheet
           v-model:open="categoryOpen"
           :title="t('party.reglages.category')"

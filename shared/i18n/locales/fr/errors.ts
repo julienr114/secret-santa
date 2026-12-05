@@ -7,6 +7,8 @@ export default {
     'Tu es la seule personne à organiser un événement où d’autres participent. Passe l’organisation à quelqu’un d’autre d’abord.',
   unknown: 'Aïe, quelque chose a coincé. Réessaie dans un instant.',
   year_over: 'Cette année est finie : on n’y change plus rien.',
+  party_not_empty:
+    'Cet événement a un Secret Santa ou une liste : il ne se supprime plus.',
   secret_santa_drawn: 'Ce Secret Santa est tiré : il ne se supprime plus.',
   nothing_to_prepare: 'Il n’y a rien à préparer pour l’instant.',
   other: 'Quelque chose a coincé ({reason}).',

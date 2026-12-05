@@ -104,10 +104,14 @@ type Slug = MaybeRefOrGetter<string>;
 const base = (slug: Slug) => `/api/admin/${toValue(slug)}`;
 const groupKeys = (slug: Slug) => [keys.group(toValue(slug))];
 
-export const useDashboardQuery = (slug: Slug) =>
+export const useDashboardQuery = (
+  slug: Slug,
+  enabled: MaybeRefOrGetter<boolean> = true,
+) =>
   useApiQuery<Dashboard>(
     () => keys.dashboard(toValue(slug)),
     () => base(slug),
+    enabled,
   );
 
 export type GroupJournal = {

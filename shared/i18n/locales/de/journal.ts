@@ -6,6 +6,7 @@ export default {
   unknown: 'Unbekanntes Ereignis',
   events: {
     edition_created: 'Das Wichteln {label} wurde erstellt',
+    party_renamed: 'Das Ereignis heißt jetzt {label}',
     participant_added: '{name} ist dabei',
     participant_removed: '{name} macht nicht mehr mit',
     rules_changed: 'Der Organisator hat die Regeln der Auslosung geändert',

@@ -6,6 +6,7 @@ export default {
   unknown: 'Unknown event',
   events: {
     edition_created: 'The Secret Santa {label} was created',
+    party_renamed: 'The event is now called {label}',
     participant_added: '{name} is in',
     participant_removed: '{name} is no longer taking part',
     rules_changed: 'The organizer changed the rules of the draw',

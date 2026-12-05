@@ -176,6 +176,7 @@ describe('describeEvent', () => {
           type.startsWith('answers_') ||
           type.startsWith('guess') ||
           type === 'rules_changed' ||
+          type === 'party_renamed' ||
           type === 'results_revealed'
           ? ''
           : "Quelqu'un",

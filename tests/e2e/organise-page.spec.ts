@@ -101,10 +101,12 @@ test('the organiser reaches it from the yellow box of the home; without a Secret
   await expect(create).toContainText('Créer un Secret Santa');
   await expect(create).toContainText('Chacun tire au sort à qui il offre');
   await expect(page.getByTestId('party-santa')).toHaveCount(0);
-  // The members, the occasion, deleting only for the super-admin.
+  // The members, the occasion, deleting: an empty event may go (ticket 241).
   await expect(page.getByTestId('party-members-row')).toContainText('1 membre');
   await expect(page.getByTestId('party-settings')).toContainText('Noël');
-  await expect(page.getByTestId('party-delete')).toHaveCount(0);
+  await expect(page.getByTestId('party-delete')).toContainText(
+    'Il n’a ni Secret Santa ni liste',
+  );
   await create.click();
   await expect(page).toHaveURL(
     new RegExp(`/admin/${state.empty}/editions/nouvelle$`),

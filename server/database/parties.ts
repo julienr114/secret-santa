@@ -28,6 +28,7 @@ import { freeSlug, slugify } from '#server/utils/auth';
 import {
   forMemberOf,
   leavingLists,
+  partyIsEmpty,
   usualDateOf,
   type PartyInput,
 } from '#server/utils/parties';
@@ -75,6 +76,8 @@ export type PartyPage = {
    * told on the form (ticket 105).
    */
   canAddSecretSanta: boolean;
+  /** Nothing in it, so an organiser may delete it (ticket 241). */
+  empty: boolean;
 };
 
 /**
@@ -95,7 +98,7 @@ export const loadPartyPage = async (
   },
 ): Promise<PartyPage> => {
   const { party, account, me, dataKey } = input;
-  const [years, people, santas] = await Promise.all([
+  const [years, people, santas, lists] = await Promise.all([
     loadYears(db, [party.id]),
     db
       .select()
@@ -114,6 +117,10 @@ export const loadPartyPage = async (
       .innerJoin(partyYears, eq(partyYears.id, secretSantas.yearId))
       .where(eq(secretSantas.partyId, party.id))
       .orderBy(asc(secretSantas.createdAt)),
+    db
+      .select({ id: giftListParties.listId })
+      .from(giftListParties)
+      .where(eq(giftListParties.partyId, party.id)),
   ]);
   // The year the page shows; the years before are « Les années passées ».
   const timeline = timelineOf(party, years);
@@ -243,6 +250,7 @@ export const loadPartyPage = async (
       todayOnServer(),
     ),
     canAddSecretSanta: true,
+    empty: partyIsEmpty(santas.length, lists.length),
   };
 };
 

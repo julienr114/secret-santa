@@ -142,8 +142,10 @@ export default {
     occasion: 'L’occasion',
     delete: 'Supprimer {name}',
     deleteText: 'Réservé au super-admin',
+    deleteEmptyText: 'Il n’a ni Secret Santa ni liste',
   },
   reglages: {
+    name: 'Nom',
     category: 'Catégorie',
     forWhom: 'Pour',
     nobody: 'Personne',
@@ -151,5 +153,17 @@ export default {
     dateValue: 'Le {date} · proposée chaque année',
     dateValueOnce: 'Le {date}',
     recurring: 'Revient chaque année',
+  },
+  // Le nom d'un événement, et sa suppression quand il est vide (ticket 241).
+  rename: {
+    title: 'Le nom',
+    description: 'Ce que les membres voient en haut de l’événement.',
+    label: 'Nom',
+    note: 'Le changement est inscrit au journal de l’événement.',
+  },
+  deleteEmpty: {
+    title: 'Supprimer {name} ?',
+    body: 'L’événement disparaît de l’accueil de ses {count} membres. Il n’a ni Secret Santa ni liste : rien d’autre n’est perdu.',
+    alone: 'L’événement disparaît de ton accueil.',
   },
 };

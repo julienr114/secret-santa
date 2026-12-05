@@ -143,8 +143,10 @@ export default {
     occasion: 'The occasion',
     delete: 'Delete {name}',
     deleteText: 'For the super-admin only',
+    deleteEmptyText: 'It has no Secret Santa and no list',
   },
   reglages: {
+    name: 'Name',
     category: 'Category',
     forWhom: 'For',
     nobody: 'Nobody',
@@ -152,5 +154,16 @@ export default {
     dateValue: '{date} · offered every year',
     dateValueOnce: '{date}',
     recurring: 'Comes back every year',
+  },
+  rename: {
+    title: 'The name',
+    description: 'What members see at the top of the event.',
+    label: 'Name',
+    note: 'The change is written to the event’s journal.',
+  },
+  deleteEmpty: {
+    title: 'Delete {name}?',
+    body: 'The event disappears from the home of its {count} members. It has no Secret Santa and no list: nothing else is lost.',
+    alone: 'The event disappears from your home.',
   },
 } satisfies Dict<typeof fr>;

@@ -9,6 +9,8 @@ export default {
     'You are the only person organising an event with other people in it. Hand the organising over to someone first.',
   unknown: 'Ouch, something got stuck. Try again in a moment.',
   year_over: 'This year is over: nothing changes in it any more.',
+  party_not_empty:
+    'This event has a Secret Santa or a list: it can no longer be deleted.',
   secret_santa_drawn:
     'This Secret Santa is drawn: it can no longer be deleted.',
   nothing_to_prepare: 'There is nothing to prepare yet.',

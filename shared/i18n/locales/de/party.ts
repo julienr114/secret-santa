@@ -143,8 +143,10 @@ export default {
     occasion: 'Der Anlass',
     delete: '{name} löschen',
     deleteText: 'Nur für den Super-Admin',
+    deleteEmptyText: 'Es hat weder ein Wichteln noch eine Liste',
   },
   reglages: {
+    name: 'Name',
     category: 'Kategorie',
     forWhom: 'Für',
     nobody: 'Niemand',
@@ -152,5 +154,16 @@ export default {
     dateValue: 'Am {date} · jedes Jahr vorgeschlagen',
     dateValueOnce: 'Am {date}',
     recurring: 'Jedes Jahr wieder',
+  },
+  rename: {
+    title: 'Der Name',
+    description: 'Das sehen die Mitglieder oben im Ereignis.',
+    label: 'Name',
+    note: 'Die Änderung wird im Journal des Ereignisses festgehalten.',
+  },
+  deleteEmpty: {
+    title: '{name} löschen?',
+    body: 'Das Ereignis verschwindet von der Startseite seiner {count} Mitglieder. Es hat weder ein Wichteln noch eine Liste: Sonst geht nichts verloren.',
+    alone: 'Das Ereignis verschwindet von deiner Startseite.',
   },
 } satisfies Dict<typeof fr>;

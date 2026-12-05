@@ -14,6 +14,8 @@ import {
 
 export const AUDIT_TYPES = [
   'edition_created',
+  // The event renamed (ticket 241): its new name, in `label`.
+  'party_renamed',
   'participant_added',
   'participant_removed',
   'rules_changed',

@@ -38,12 +38,23 @@ export type PartyInput = z.infer<typeof partyInputSchema>;
 /** The settings of the party itself (V3FeteReglages); « Pour », ticket 118. */
 export const partyPatchSchema = z
   .object({
+    name: partyNameSchema,
     category: z.enum(PARTY_CATEGORIES),
     date: isoDaySchema,
     recurring: z.boolean(),
     forMemberId: forMemberSchema,
   })
   .partial();
+
+/**
+ * Whether an organiser may delete a party: only an empty one, with no
+ * Secret Santa of any year and no gift list in it (ticket 241).
+ * @param secretSantas - How many Secret Santas it has, over or not.
+ * @param lists - How many gift lists are in it.
+ * @returns True when nothing would be lost but the party.
+ */
+export const partyIsEmpty = (secretSantas: number, lists: number): boolean =>
+  secretSantas === 0 && lists === 0;
 
 /**
  * Whom an event is for once saved: only a birthday is for someone; its

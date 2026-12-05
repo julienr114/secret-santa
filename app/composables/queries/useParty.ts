@@ -68,6 +68,8 @@ export const useCreatePartyMutation = () => {
 };
 
 export type PartyPatch = Partial<{
+  /** The new name of the event (ticket 241). */
+  name: string;
   category: PartyCategory;
   date: string;
   recurring: boolean;
@@ -80,6 +82,13 @@ export const useUpdatePartyMutation = (slug: MaybeRefOrGetter<string>) =>
   useApiMutation<{ ok: true }, PartyPatch>(
     (body) => api(`/api/parties/${toValue(slug)}`, { method: 'PATCH', body }),
     () => [keys.group(toValue(slug)), keys.home()],
+  );
+
+/** An organiser deletes an event with nothing in it (ticket 241). */
+export const useDeleteEmptyPartyMutation = (slug: MaybeRefOrGetter<string>) =>
+  useApiMutation<{ ok: true }, undefined>(
+    () => api(`/api/parties/${toValue(slug)}/delete`, { method: 'POST' }),
+    () => [keys.home(), keys.partyCandidates()],
   );
 
 /**

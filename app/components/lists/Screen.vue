@@ -113,11 +113,11 @@ useHead({ title: () => t('common.appName') });
           <span
             aria-hidden="true"
             class="flex size-16 items-center justify-center rounded-full bg-line-strong text-[32px]"
-            >🎄</span
-          >
-          <h1 class="mt-2.5 font-display text-[26px] leading-[1.15] font-bold">
+            ><UiEmoji emoji="🎄"
+          /></span>
+          <UiPageTitle size="md" class="mt-2.5">
             {{ t('lists.sharing.closed.over.title') }}
-          </h1>
+          </UiPageTitle>
           <p class="max-w-[300px] text-[15px] leading-[1.45] text-toned">
             {{ t('lists.sharing.closed.over.body') }}
           </p>

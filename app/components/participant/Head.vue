@@ -24,9 +24,9 @@ const open = ref(false);
       t('participant.home.header.eyebrow')
     }}</UiSectionTitle>
     <div class="flex items-baseline justify-between gap-2">
-      <h1 class="font-display text-[30px] leading-[1.1] font-bold break-words">
+      <UiPageTitle size="lg">
         {{ title }}
-      </h1>
+      </UiPageTitle>
       <span
         v-if="countdown"
         class="text-sm font-bold whitespace-nowrap text-primary"

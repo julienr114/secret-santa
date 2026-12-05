@@ -171,9 +171,9 @@ const setDisabled = (disabled: boolean) =>
           />
           <div class="flex min-w-0 flex-col gap-0.5">
             <UiPageTitle v-if="name" class="truncate">{{ name }}</UiPageTitle>
-            <h1 v-else class="font-display text-xl font-bold break-all">
+            <UiPageTitle v-else size="sm" class="break-all">
               {{ account.email }}
-            </h1>
+            </UiPageTitle>
             <p v-if="name" class="truncate text-sm text-toned">
               {{ account.email }}
             </p>

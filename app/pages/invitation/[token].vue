@@ -101,13 +101,13 @@ const onDecline = () =>
       class="flex flex-col gap-2 text-center"
       data-testid="invitation-unknown"
     >
-      <h1 class="font-display text-[22px] leading-[1.2] font-semibold">
+      <UiPageTitle size="sm">
         {{
           unknown
             ? t('lists.invitation.unknown')
             : errorMessage(query.error.value)
         }}
-      </h1>
+      </UiPageTitle>
       <p v-if="unknown" class="text-[15px] text-toned">
         {{ t('lists.invitation.unknownHelp') }}
       </p>
@@ -117,18 +117,18 @@ const onDecline = () =>
       class="text-center"
       data-testid="invitation-expired"
     >
-      <h1 class="font-display text-[22px] leading-[1.2] font-semibold">
+      <UiPageTitle size="sm">
         {{ t('lists.invitation.expired', { by: data.by }) }}
-      </h1>
+      </UiPageTitle>
     </UiCard>
     <UiCard
       v-else-if="data.state === 'declined'"
       class="flex flex-col gap-2 text-center"
       data-testid="invitation-declined"
     >
-      <h1 class="font-display text-[22px] leading-[1.2] font-semibold">
+      <UiPageTitle size="sm">
         {{ t('lists.invitation.declined') }}
-      </h1>
+      </UiPageTitle>
       <p class="text-[15px] text-toned">
         {{ t('lists.invitation.declinedHelp', { by: data.by }) }}
       </p>
@@ -139,9 +139,9 @@ const onDecline = () =>
       data-testid="invitation-accepted"
     >
       <div class="flex flex-col gap-2">
-        <h1 class="font-display text-[22px] leading-[1.2] font-semibold">
+        <UiPageTitle size="sm">
           {{ t('lists.invitation.accepted') }}
-        </h1>
+        </UiPageTitle>
         <p class="text-[15px] text-toned">
           {{ t('lists.invitation.acceptedHelp', { title: data.title }) }}
         </p>
@@ -174,9 +174,9 @@ const onDecline = () =>
         <p v-else class="text-sm text-toned" data-testid="invitation-title">
           {{ t('lists.invitation.title', { by: data.by }) }}
         </p>
-        <h1 class="font-display text-[30px] leading-[1.1] font-bold">
+        <UiPageTitle size="lg">
           {{ t('lists.invitation.list', { title: data.title, by: data.by }) }}
-        </h1>
+        </UiPageTitle>
       </div>
       <ul class="flex flex-col gap-2.5 text-[15px] leading-[1.45]">
         <li

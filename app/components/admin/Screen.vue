@@ -44,9 +44,9 @@ const goBack = useGoBack();
           {{ bar.cancel }}
         </button>
         <div class="flex min-w-0 flex-col items-center gap-px text-center">
-          <h1 class="truncate font-display text-lg leading-[1.15] font-bold">
+          <UiPageTitle size="bar" class="truncate">
             {{ bar.title }}
-          </h1>
+          </UiPageTitle>
           <p class="truncate text-xs leading-[1.2] font-semibold text-toned">
             {{ bar.context }}
           </p>

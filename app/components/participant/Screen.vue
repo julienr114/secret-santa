@@ -103,9 +103,9 @@ const onLanguage = (locale: Locale) => {
         class="flex flex-col items-center gap-3 py-12 text-center"
       >
         <UiEnvelopeLocked />
-        <h1 class="font-display text-2xl font-bold">
+        <UiPageTitle size="md">
           {{ t('participant.invalid.title') }}
-        </h1>
+        </UiPageTitle>
         <p class="text-muted" role="alert">{{ errorMessage(error) }}</p>
       </div>
       <UiSkeleton

@@ -75,9 +75,9 @@ const onConfirm = () =>
       />
       <template v-else-if="failure">
         <div class="flex flex-col gap-1.5">
-          <h1 class="font-display text-[22px] leading-[1.2] font-semibold">
+          <UiPageTitle size="sm">
             {{ t('auth.confirm.invalidTitle') }}
-          </h1>
+          </UiPageTitle>
           <p class="text-[15px] leading-[1.45] text-toned" role="alert">
             {{ used ? t('auth.confirm.invalidBody') : errorMessage(failure) }}
           </p>
@@ -93,9 +93,9 @@ const onConfirm = () =>
       </template>
       <template v-else>
         <div class="flex flex-col gap-1.5">
-          <h1 class="font-display text-[22px] leading-[1.2] font-semibold">
+          <UiPageTitle size="sm">
             {{ t('auth.confirm.question') }}
-          </h1>
+          </UiPageTitle>
           <p
             v-if="email"
             class="text-[15px] leading-[1.45] break-words text-toned"

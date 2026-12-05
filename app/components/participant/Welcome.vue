@@ -41,11 +41,9 @@ const invite = computed(() => {
     <div class="flex items-center gap-3">
       <UiAvatar :avatar="avatar" :px="48" />
       <div class="flex min-w-0 flex-col">
-        <h1
-          class="font-display text-[26px] leading-[1.1] font-bold break-words"
-        >
+        <UiPageTitle size="md">
           {{ t('participant.welcome.hi', { name }) }}
-        </h1>
+        </UiPageTitle>
         <slot name="aside" />
       </div>
     </div>

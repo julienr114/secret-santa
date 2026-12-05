@@ -163,9 +163,9 @@ const onSend = () =>
       <header class="flex items-center gap-2.5">
         <UiAvatar :avatar="me.avatar" :px="40" class="shrink-0" />
         <div class="flex min-w-0 flex-col gap-0.5">
-          <h1 class="font-display text-[26px] leading-[1.1] font-bold">
+          <UiPageTitle size="md">
             {{ t('participant.myList.emptyTitle') }}
-          </h1>
+          </UiPageTitle>
           <p class="text-sm text-toned">
             {{ t('participant.myList.emptyText') }}
           </p>

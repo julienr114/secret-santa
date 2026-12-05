@@ -144,9 +144,9 @@ const closed = computed(() => {
     >
       <div class="flex flex-col items-center gap-2 text-center">
         <UiIllusParcels />
-        <h1 class="font-display text-[30px] leading-[1.1] font-bold">
+        <UiPageTitle size="lg">
           {{ t('auth.invite.welcome', { group: data.groupName }) }}
-        </h1>
+        </UiPageTitle>
         <p class="text-[15px] leading-[1.45] text-toned" role="status">
           {{ welcomeText }}
         </p>
@@ -199,9 +199,9 @@ const closed = computed(() => {
       data-testid="invite-closed"
     >
       <UiEnvelopeLocked />
-      <h1 class="font-display text-[28px] leading-[1.15] font-bold">
+      <UiPageTitle size="md">
         {{ closed.title }}
-      </h1>
+      </UiPageTitle>
       <p class="text-[15px] leading-[1.5] text-toned" role="alert">
         {{ closed.body }}
       </p>

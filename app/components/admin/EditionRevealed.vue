@@ -108,7 +108,7 @@ const closingShown = useBusy(() => props.closing);
     </li>
   </UiList>
   <UButton
-    :to="`/admin/${slug}/editions/nouvelle`"
+    :to="`/secret-santa/nouveau?evenement=${slug}`"
     block
     size="xl"
     variant="outline"

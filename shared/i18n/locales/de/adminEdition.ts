@@ -30,7 +30,18 @@ export default {
     journalPreview: 'Was die Mitglieder im Protokoll lesen werden',
     editionFallback: 'Wichteln',
   },
+  inviteStep: {
+    title: 'Lade die Teilnehmenden ein',
+    description:
+      'Teile den Link: Alle melden sich mit ihrer Adresse an, bis zur Auslosung.',
+    settings: 'Einstellungen des Links',
+    orAdd: 'Oder füge sie selbst hinzu',
+    addHint: 'Ein Vorname, eine Adresse, falls du sie hast',
+    later: 'Du kannst bis zur Auslosung noch einladen.',
+  },
   newEdition: {
+    title: 'Neues Wichteln',
+    later: 'Das Spiel, die Ausschlüsse und der Rest werden danach eingestellt.',
     nameRow: 'Name',
     dateToChoose: 'Noch zu wählen',
     takenOverFrom: {

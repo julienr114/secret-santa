@@ -44,7 +44,7 @@ test('a new account is asked where to start', async ({ page }) => {
   );
   await expect(page.getByTestId('home-panel')).toHaveCount(0);
   await page.getByRole('link', { name: 'Créer un Secret Santa' }).click();
-  await expect(heading(page)).toHaveText('Pour quelle occasion ?');
+  await expect(heading(page)).toHaveText('Nouveau Secret Santa');
 });
 
 test('a panel for Christmas, one for a birthday, « Bientôt » for the people', async ({

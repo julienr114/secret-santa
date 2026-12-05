@@ -50,23 +50,19 @@ test('guardian adds people, an exclusion, and runs an edition to the end', async
   // 117): its organiser alone is taken, people come in by the Secret
   // Santa.
   await page.getByRole('link', { name: 'Créer un Secret Santa' }).click();
-  // Five rows (V3TirageNouveau): the name written on its row (ticket
-  // 162), the four others each opening its page; the day of the party is
-  // already there.
-  await expect(heading(page)).toHaveText(/^Le Secret Santa \d{4}$/);
+  // The first step (V3SantaCreer, ticket 243): the name written on its
+  // row (ticket 162), the three others each opening its page; the day of
+  // the party is already there.
+  await expect(heading(page)).toHaveText('Nouveau Secret Santa');
   await expect(
     page.getByTestId('new-secret-santa').getByRole('link'),
-  ).toHaveCount(4);
+  ).toHaveCount(3);
   await expect(
     page.getByTestId('new-secret-santa-nom').getByRole('textbox'),
   ).not.toHaveValue('');
   // The game is no longer chosen here (ticket 237): it comes on the page
   // Préparer, once four people are there.
   await expect(page.getByTestId('guess-card')).toHaveCount(0);
-  // Alone in the event: the participants come right after (ticket 154).
-  await expect(page.getByTestId('taken-over')).toHaveText(
-    'Il n’y a que toi pour l’instant.Tu ajoutes les participants juste après.',
-  );
   await expect(page.getByTestId('new-secret-santa-date')).toContainText(
     '25 décembre',
   );
@@ -76,7 +72,7 @@ test('guardian adds people, an exclusion, and runs an edition to the end', async
   // Its page of proposals (ticket 164): an idea goes on the line « À ta
   // façon », taken in red; emptied, no budget; a text of one's own.
   await budget.click();
-  await expect(page).toHaveURL(/\/editions\/nouvelle\/budget$/);
+  await expect(page).toHaveURL(/\/secret-santa\/nouveau\/budget\?/);
   await expect(page.getByTestId('budget-tile')).toHaveCount(6);
   const free = page.getByLabel('À ta façon');
   await page.getByRole('button', { name: 'Fait main' }).click();
@@ -98,12 +94,15 @@ test('guardian adds people, an exclusion, and runs an edition to the end', async
   const word = page.getByTestId('new-secret-santa-mot');
   await expect(word).toContainText('Aucun');
   await word.click();
-  await expect(page).toHaveURL(/\/editions\/nouvelle\/mot$/);
+  await expect(page).toHaveURL(/\/secret-santa\/nouveau\/mot\?/);
   await page.getByLabel(/^Petit mot/).fill('Après le dessert !');
   await page.getByRole('button', { name: 'Valider' }).click();
   await expect(word).toContainText('Après le dessert !');
   await expect(budget).toContainText('20 €');
-  await page.getByRole('button', { name: 'Créer le Secret Santa' }).click();
+  await page.getByTestId('new-secret-santa-submit').click();
+  // « Inviter » comes next (ticket 243); « Continuer » opens the follow-up.
+  await expect(heading(page)).toHaveText('Invite les participants');
+  await page.getByTestId('invite-continue').click();
   await expect(page.getByText('Famille E2E · Budget 20 €')).toBeVisible();
   await expect(page.getByTestId('settings-row')).toContainText('Budget 20 €');
   const editionUrl = new URL(page.url()).pathname;
@@ -422,8 +421,11 @@ test('organisers decide who organises with them', async ({
   await page.getByLabel('Son prénom').fill('Pas son prénom');
   await page.getByLabel('Son adresse email').fill(coOrganizer);
   await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
-  await expect(heading(page)).toHaveText(GROUP.name);
-  await expect(section.getByText(coOrganizer)).toBeVisible();
+  // The event has a Secret Santa: its organisers have their page (ticket 243).
+  await expect(heading(page)).toHaveText('Organisateurs');
+  await expect(
+    page.getByTestId('organizers').getByText(coOrganizer),
+  ).toBeVisible();
   const { persons: after } = await (
     await page.request.get(`/api/admin/${GROUP.slug}/persons`)
   ).json();

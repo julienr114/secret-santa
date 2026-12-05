@@ -60,15 +60,13 @@ test('the buttons of the body say what one comes to do, the bar keeps « Se conn
   );
 });
 
-test('« Organiser un Secret Santa », without an account: the account, then « Pour quelle occasion ? »', async ({
+test('« Organiser un Secret Santa », without an account: the account, then the first step', async ({
   page,
 }) => {
   await page.goto('/');
   await hydrated(page);
   await page.getByTestId('landing-organise').click();
-  await expect
-    .poll(() => nextOf(page.url()))
-    .toBe('/e/nouvelle?pour=secret-santa');
+  await expect.poll(() => nextOf(page.url())).toBe('/secret-santa/nouveau');
   await hydrated(page);
   // « Créer un compte » gives the first name at once: no second question.
   await page.getByLabel('Prénom').fill('Mila');
@@ -78,8 +76,8 @@ test('« Organiser un Secret Santa », without an account: the account, then « 
     .click();
   await page.getByRole('link', { name: /Mode développement/ }).click();
   await page.getByRole('button', { name: 'Se connecter' }).click();
-  await expect(page).toHaveURL(/\/e\/nouvelle\?pour=secret-santa$/);
-  await expect(heading(page)).toHaveText('Pour quelle occasion ?');
+  await expect(page).toHaveURL(/\/secret-santa\/nouveau$/);
+  await expect(heading(page)).toHaveText('Nouveau Secret Santa');
 });
 
 test('« Faire ma liste de cadeaux », with an address that already has an account: the creation of a list', async ({
@@ -122,10 +120,10 @@ test('already logged in, the link of a button leads straight to its page', async
 }) => {
   await apiLogin(page.request, 'landing-connecte@example.com', 'Lou');
   await page.goto(
-    `/login?mode=signup&next=${encodeURIComponent('/e/nouvelle?pour=secret-santa')}`,
+    `/login?mode=signup&next=${encodeURIComponent('/secret-santa/nouveau')}`,
   );
-  await expect(page).toHaveURL(/\/e\/nouvelle\?pour=secret-santa$/);
-  await expect(heading(page)).toHaveText('Pour quelle occasion ?');
+  await expect(page).toHaveURL(/\/secret-santa\/nouveau$/);
+  await expect(heading(page)).toHaveText('Nouveau Secret Santa');
   await page.goto(
     `/login?mode=signup&next=${encodeURIComponent('/listes/nouvelle')}`,
   );

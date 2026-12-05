@@ -13,15 +13,17 @@ import {
  * @param slug - The group.
  * @param year - The year of the new edition; the one the group expects
  * by default.
+ * @param enabled - False while there is no group yet (ticket 243).
  * @returns The previous edition (null for a first one), its rules and its
  * « Devine qui », the members taken over, and whether it is still loading.
  */
 export const useTakenOver = (
   slug: MaybeRefOrGetter<string>,
   year?: MaybeRefOrGetter<number | null>,
+  enabled: MaybeRefOrGetter<boolean> = true,
 ) => {
-  const dashboard = useDashboardQuery(slug);
-  const people = usePeopleQuery(slug);
+  const dashboard = useDashboardQuery(slug, enabled);
+  const people = usePeopleQuery(slug, enabled);
   const previous = computed(() => {
     const data = dashboard.data.value;
     return data
@@ -31,13 +33,14 @@ export const useTakenOver = (
   const previousEditionQuery = useEditionQuery(
     slug,
     () => previous.value?.id ?? '',
-    () => Boolean(previous.value),
+    () => toValue(enabled) && Boolean(previous.value),
   );
   const pending = computed(
     () =>
-      dashboard.isPending.value ||
-      people.isPending.value ||
-      (Boolean(previous.value) && previousEditionQuery.isPending.value),
+      toValue(enabled) &&
+      (dashboard.isPending.value ||
+        people.isPending.value ||
+        (Boolean(previous.value) && previousEditionQuery.isPending.value)),
   );
   const members = computed(() =>
     carriedOver(

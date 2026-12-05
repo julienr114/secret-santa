@@ -157,10 +157,14 @@ export const useRemoveOrganizerMutation = (slug: Slug) =>
     () => groupKeys(slug),
   );
 
-export const usePeopleQuery = (slug: Slug) =>
+export const usePeopleQuery = (
+  slug: Slug,
+  enabled: MaybeRefOrGetter<boolean> = true,
+) =>
   useApiQuery<PeoplePayload>(
     () => keys.people(toValue(slug)),
     () => `${base(slug)}/persons`,
+    enabled,
   );
 
 export const useEditionQuery = (

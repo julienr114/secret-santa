@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {
-  CATEGORY_DEFAULTS,
   PARTY_CATEGORIES,
   newPartyDefaults,
   type PartyCategory,
@@ -26,6 +25,11 @@ import { useCreatePartyMutation } from '~/composables/queries/useParty';
 definePageMeta({ middleware: 'admin', layout: 'admin' });
 const { t, tk } = useT();
 const route = useRoute();
+// A Secret Santa is made by its own first step now (ticket 243): an old
+// link or address to this form for one goes there.
+if (route.query.pour === 'secret-santa') {
+  await navigateTo('/secret-santa/nouveau', { replace: true });
+}
 useHead({ title: () => `${t('party.create.title')} — ${t('common.appName')}` });
 const today = new Date().toLocaleDateString('sv-SE');
 const years = partyYears(Number(today.slice(0, 4)));
@@ -104,9 +108,6 @@ const { start, sheet } = useListOccasion();
  * For a list: the new list, made for it.
  */
 const after = async (slug: string) => {
-  if (route.query.pour === 'secret-santa') {
-    return navigateTo(`/admin/${slug}/editions/nouvelle`, { replace: true });
-  }
   return route.query.pour === 'liste'
     ? start(slug)
     : navigateTo(`/e/${slug}`, { replace: true });
@@ -137,32 +138,16 @@ const submit = () => {
     },
   );
 };
-const emojiOf = (category: PartyCategory) => CATEGORY_DEFAULTS[category].emoji;
 </script>
 
 <template>
   <AdminScreen back="/">
     <UiPageTitle>{{ t('party.create.title') }}</UiPageTitle>
-    <div
-      role="radiogroup"
-      :aria-label="t('party.create.title')"
-      class="grid grid-cols-3 gap-2"
-    >
-      <button
-        v-for="category in PARTY_CATEGORIES"
-        :key="category"
-        type="button"
-        role="radio"
-        :aria-checked="form.category === category"
-        class="flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl bg-default text-sm font-semibold ring-1 ring-default"
-        :class="form.category === category ? 'ring-2 ring-primary' : ''"
-        :data-testid="`category-${category}`"
-        @click="fill(category, null)"
-      >
-        <UiEmoji :emoji="emojiOf(category)" class="text-2xl" />
-        {{ tk(`party.category.${category}`) }}
-      </button>
-    </div>
+    <PartyCategoryTiles
+      :model-value="form.category"
+      :label="t('party.create.title')"
+      @update:model-value="(category) => fill(category, null)"
+    />
 
     <template v-if="form.category">
       <div v-if="form.category === 'birthday'" class="flex flex-col gap-2">

@@ -429,7 +429,7 @@ const onSent = () => {
           <AdminEditionRuleRows :slug="slug" :edition-id="id" readonly />
         </UiList>
         <UButton
-          :to="`/admin/${slug}/editions/nouvelle`"
+          :to="`/secret-santa/nouveau?evenement=${slug}`"
           block
           size="xl"
           variant="outline"

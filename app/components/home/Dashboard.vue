@@ -103,7 +103,11 @@ const greeting = computed(() =>
             {{ t(`home.empty.${card}.body`) }}
           </p>
           <UButton
-            :to="`/e/nouvelle?pour=${card === 'list' ? 'liste' : 'secret-santa'}`"
+            :to="
+              card === 'list'
+                ? '/e/nouvelle?pour=liste'
+                : '/secret-santa/nouveau'
+            "
             block
             :color="card === 'list' ? 'neutral' : 'primary'"
             :variant="card === 'list' ? 'outline' : 'solid'"

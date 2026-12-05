@@ -20,13 +20,17 @@ import {
 // none yet, the creation of a party straight away.
 const open = defineModel<boolean>('open', { required: true });
 const { t, tk, locale } = useT();
-const NEW_PARTY = '/e/nouvelle?pour=secret-santa';
+const NEW_PARTY = '/secret-santa/nouveau';
 const OTHER = '';
 
 const step = ref<'what' | 'occasion' | 'list'>('what');
 const choice = ref(OTHER);
 const query = useNewSecretSantaQuery(() => step.value === 'occasion');
-const parties = computed(() => query.data.value?.parties ?? []);
+// An event keeps one Secret Santa a year: another draw is another event
+// (ticket 243), so only those without one this year are offered.
+const parties = computed(() =>
+  (query.data.value?.parties ?? []).filter((party) => !party.hasSecretSanta),
+);
 const NEW_LIST_PARTY = '/e/nouvelle?pour=liste';
 const home = useHomePartiesQuery(() => step.value === 'list');
 const events = computed(() => home.data.value?.parties ?? []);
@@ -95,23 +99,21 @@ watch(
     if (!data) return;
     if (data.paused) await go('/secret-santa/pause');
     else if (data.limitReached) await go('/secret-santa/limite');
-    else if (data.parties.length === 0) await go(NEW_PARTY);
-    else choice.value = data.parties[0]?.slug ?? OTHER;
+    else if (parties.value.length === 0) await go(NEW_PARTY);
+    else choice.value = parties.value[0]?.slug ?? OTHER;
   },
   { immediate: true },
 );
 
 /**
- * The line under a party: its category, its members, and whether its
- * year already has a Secret Santa.
+ * The line under a party: its category and its members.
  * @param party - The party.
- * @returns « Noël · 8 membres · déjà un Secret Santa cette année ».
+ * @returns « Noël · 8 membres ».
  */
 const lineOf = (party: (typeof parties.value)[number]) =>
   [
     tk(`party.category.${party.category}`),
     t('party.members', { count: party.members }),
-    party.hasSecretSanta && t('party.secretSanta.already'),
   ]
     .filter(Boolean)
     .join(' · ');
@@ -121,7 +123,7 @@ const onContinue = () =>
   go(
     choice.value === OTHER
       ? NEW_PARTY
-      : `/admin/${choice.value}/editions/nouvelle`,
+      : `/secret-santa/nouveau?evenement=${choice.value}`,
   );
 </script>
 

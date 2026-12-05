@@ -104,16 +104,25 @@ test('the home offers to prepare the year to come and to take my list again', as
   ).toHaveCount(0);
   await expect(page.getByTestId('home-past')).toContainText('Famille Annees');
 
-  // As many Secret Santa as last year, to prepare, their year moved on.
+  // « Préparer » opens the first step of the Secret Santa, filled from last
+  // year's (ticket 243); « Continuer » makes it and opens « Inviter ».
   await card.getByTestId('home-prepare').click();
+  await expect(page).toHaveURL(
+    new RegExp(`/secret-santa/nouveau\\?evenement=${state.slug}$`),
+  );
+  await expect(heading(page)).toHaveText('Nouveau Secret Santa');
+  await expect(
+    page.getByTestId('new-secret-santa-nom').getByRole('textbox'),
+  ).toHaveValue(`Noël ${year}`);
+  await page.getByTestId('new-secret-santa-submit').click();
+  await expect(page).toHaveURL(
+    new RegExp(`/admin/${state.slug}/editions/[^/]+/inviter$`),
+  );
+  await page.goto('/');
+  await hydrated(page);
   await expect(card.getByTestId('home-prepare')).toHaveCount(0);
-  await expect(card.getByTestId('home-santa')).toHaveCount(2);
-  await expect(card.getByTestId('home-santa').first()).toContainText(
-    `Noël ${year}`,
-  );
-  await expect(card.getByTestId('home-santa').nth(1)).toContainText(
-    'Les enfants',
-  );
+  await expect(card.getByTestId('home-santa')).toHaveCount(1);
+  await expect(card.getByTestId('home-santa')).toContainText('Pas encore fait');
 });
 
 test('the year over is in « Les événements passés », read only', async ({

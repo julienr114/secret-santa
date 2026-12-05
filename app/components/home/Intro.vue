@@ -21,7 +21,7 @@ const LIMITS = {
 };
 /** Where the two buttons lead once the account exists (ticket 196). */
 const AFTER = {
-  organise: '/e/nouvelle?pour=secret-santa',
+  organise: '/secret-santa/nouveau',
   list: '/listes/nouvelle',
 } as const;
 const signupTo = (next: string) => ({

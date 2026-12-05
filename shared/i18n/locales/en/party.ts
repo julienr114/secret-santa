@@ -41,7 +41,6 @@ export default {
     allViewed: 'Everyone has found out who they drew',
     whichParty: 'The event of the Secret Santa',
     otherOccasion: 'Another occasion',
-    already: 'already a Secret Santa this year',
     paused: {
       title: 'New Secret Santas are paused',
       text: 'Those that exist carry on. Come back in a few days.',

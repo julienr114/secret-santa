@@ -41,7 +41,6 @@ export default {
     allViewed: 'Alle haben ihr Los entdeckt',
     whichParty: 'Das Event des Wichtelns',
     otherOccasion: 'Ein anderer Anlass',
-    already: 'dieses Jahr schon ein Wichteln',
     paused: {
       title: 'Neue Wichteln sind pausiert',
       text: 'Die bestehenden laufen weiter. Schau in ein paar Tagen wieder vorbei.',

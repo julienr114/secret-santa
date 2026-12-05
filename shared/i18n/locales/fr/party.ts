@@ -40,7 +40,6 @@ export default {
     allViewed: 'Tout le monde a découvert son tirage',
     whichParty: 'L’événement du Secret Santa',
     otherOccasion: 'Une autre occasion',
-    already: 'déjà un Secret Santa cette année',
     paused: {
       title: 'Les nouveaux Secret Santa sont en pause',
       text: 'Ceux qui existent continuent. Reviens dans quelques jours.',

@@ -9,7 +9,6 @@ import {
 import { useFamilyQuery } from '~/composables/queries/useLists';
 import {
   usePartyQuery,
-  usePrepareYearMutation,
   useUpdatePartyMutation,
 } from '~/composables/queries/useParty';
 
@@ -83,12 +82,9 @@ const when = computed(() => {
 
 // The Secret Santa of the year, or what takes its place.
 const santas = computed(() => data.value?.secretSantas ?? []);
-const newSanta = computed(() => `/admin/${slug.value}/editions/nouvelle`);
-const prepare = usePrepareYearMutation(slug);
-const onPrepare = () =>
-  prepare.mutate(undefined, {
-    onError: (error) => toast.failed(errorMessage(error)),
-  });
+const newSanta = computed(
+  () => `/secret-santa/nouveau?evenement=${slug.value}`,
+);
 const prepareLabel = computed(() =>
   data.value
     ? t('home.prepareYear', {
@@ -211,7 +207,7 @@ const pastYearsText = computed(() =>
           variant="box"
           tone="honey"
           lucide="i-lucide-calendar-plus"
-          :on-press="onPrepare"
+          :to="newSanta"
           :title="prepareLabel"
           data-testid="party-prepare"
         />
@@ -225,15 +221,6 @@ const pastYearsText = computed(() =>
           :text="t('party.organise.createText')"
           data-testid="party-create-santa"
         />
-        <NuxtLink
-          v-else-if="santas.length > 0 && data.canAddSecretSanta"
-          :to="newSanta"
-          class="flex min-h-11 items-center gap-2 px-1.5 text-[15px] font-bold text-primary"
-          data-testid="party-another-santa"
-        >
-          <UIcon name="i-lucide-plus" class="size-4.5" aria-hidden="true" />
-          {{ t('party.secretSanta.another') }}
-        </NuxtLink>
 
         <section class="flex flex-col gap-1.5" data-testid="party-members">
           <UiSectionTitle>{{ t('party.organise.members') }}</UiSectionTitle>

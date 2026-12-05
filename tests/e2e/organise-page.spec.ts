@@ -72,9 +72,8 @@ test('the organiser reaches « Organiser » from the follow-up of a Secret Santa
   await expect(tile).toContainText('Le suivi');
   await expect(tile).toContainText(/0 sur \d+ ont vu/);
   await expect(card.getByTestId('party-tile-game')).toHaveCount(0);
-  await expect(page.getByTestId('party-another-santa')).toContainText(
-    'Un autre Secret Santa',
-  );
+  // One Secret Santa a year in an event: another one is another event.
+  await expect(page.getByTestId('party-another-santa')).toHaveCount(0);
   await tile.click();
   await expect(page).toHaveURL(
     new RegExp(`/admin/${state.slug}/editions/${state.santa}$`),
@@ -109,7 +108,7 @@ test('the organiser reaches it from the yellow box of the home; without a Secret
   );
   await create.click();
   await expect(page).toHaveURL(
-    new RegExp(`/admin/${state.empty}/editions/nouvelle$`),
+    new RegExp(`/secret-santa/nouveau\\?evenement=${state.empty}$`),
   );
 });
 

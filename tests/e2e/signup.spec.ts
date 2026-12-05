@@ -101,8 +101,8 @@ test('they create their group and organise up to 3 Secret Santa', async ({
     });
   expect((await newSecretSanta('Les adultes')).status()).toBe(201);
   // From « Créer », by the screens, with no right of any kind: the party
-  // they organise is offered, already with a Secret Santa this year
-  // (V3TirageQuelleFete); « Continuer » opens the form.
+  // they organise already has its Secret Santa this year, so it is not
+  // offered (one a year in an event, ticket 243): the first step opens.
   await page.goto('/');
   await hydrated(page);
   const createTab = page
@@ -110,26 +110,16 @@ test('they create their group and organise up to 3 Secret Santa', async ({
     .getByRole('button', { name: 'Créer' });
   await createTab.click();
   await page.getByTestId('create-secret-santa').click();
-  const occasion = page.getByTestId('secret-santa-occasion');
-  await expect(occasion).toContainText(GROUP.name);
-  await expect(occasion).toContainText(
-    'Noël · 1 membre · déjà un Secret Santa cette année',
-  );
-  await expect(occasion).toContainText('Une autre occasion');
-  await expect(occasion.getByRole('radio', { name: /Famille/ })).toBeChecked();
-  await occasion.getByRole('button', { name: 'Continuer' }).click();
-  await expect(page).toHaveURL(
-    new RegExp(`/admin/${GROUP.slug}/editions/nouvelle$`),
-  );
-  // The name is written on its row (ticket 162).
+  await expect(page).toHaveURL(/\/secret-santa\/nouveau$/);
+  await expect(heading(page)).toHaveText('Nouveau Secret Santa');
+  // The name is written on its row (ticket 162); the event takes it.
   const name = page.getByTestId('new-secret-santa-nom').getByRole('textbox');
   await name.fill('Les enfants');
   await name.press('Enter');
   await expect(name).toHaveValue('Les enfants');
-  await page.getByRole('button', { name: 'Créer le Secret Santa' }).click();
-  await expect(page).toHaveURL(
-    new RegExp(`/admin/${GROUP.slug}/editions/[^/]+$`),
-  );
+  await page.getByTestId('new-secret-santa-submit').click();
+  await expect(page).toHaveURL(/\/admin\/[^/]+\/editions\/[^/]+\/inviter$/);
+  await expect(heading(page)).toHaveText('Invite les participants');
   expect((await newSecretSanta('Les cousins')).status()).toBe(201);
   const fourth = await newSecretSanta('Un de trop');
   expect(fourth.status()).toBe(403);
@@ -151,7 +141,7 @@ test('they create their group and organise up to 3 Secret Santa', async ({
     page.getByTestId('limit-secret-santas').getByRole('link'),
   ).toHaveText([
     /^Famille Inscrite\s*Les adultes · pas encore tiré/,
-    /^Famille Inscrite\s*Les enfants · pas encore tiré/,
+    /Les enfants · pas encore tiré/,
     /^Famille Inscrite\s*Les cousins · pas encore tiré/,
   ]);
   await page.goto('/');
@@ -320,7 +310,7 @@ test('the super-admin pauses new Secret Santa; lists may still be created', asyn
       ),
     ).toBeVisible();
     // The form of a new one sends there too.
-    await organiser.goto(`/admin/${slug}/editions/nouvelle`);
+    await organiser.goto('/secret-santa/nouveau');
     await expect(organiser).toHaveURL(/\/secret-santa\/pause$/);
     // A list may still be created.
     const list = await organiser.request.post('/api/lists', {

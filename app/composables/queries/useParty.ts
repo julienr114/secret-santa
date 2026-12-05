@@ -128,10 +128,3 @@ export const usePastYearQuery = (
     () => keys.pastYear(toValue(slug), toValue(year)),
     () => `/api/parties/${toValue(slug)}/years/${toValue(year)}`,
   );
-
-/** « Préparer Noël 2027 » (ticket 108): the Secret Santa of last year again. */
-export const usePrepareYearMutation = (slug: MaybeRefOrGetter<string>) =>
-  useApiMutation<{ year: number; secretSantas: { id: string }[] }, undefined>(
-    () => api(`/api/admin/${toValue(slug)}/prepare`, { method: 'POST' }),
-    () => [keys.home(), keys.group(toValue(slug))],
-  );

@@ -29,7 +29,18 @@ export default {
     journalPreview: 'Ce que les membres liront dans le journal',
     editionFallback: 'Secret Santa',
   },
+  inviteStep: {
+    title: 'Invite les participants',
+    description:
+      'Partage le lien : chacun s’inscrit avec son adresse, jusqu’au tirage.',
+    settings: 'Réglages du lien',
+    orAdd: 'Ou ajoute-les toi-même',
+    addHint: 'Un prénom, une adresse si tu l’as',
+    later: 'Tu pourras encore inviter jusqu’au tirage.',
+  },
   newEdition: {
+    title: 'Nouveau Secret Santa',
+    later: 'Le jeu, les exclusions et le reste se règlent ensuite.',
     nameRow: 'Nom',
     dateToChoose: 'À choisir',
     takenOverFrom: {

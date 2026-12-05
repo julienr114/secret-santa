@@ -99,7 +99,7 @@ const creates = computed(() => {
     ? [
         {
           key: 'santa',
-          to: `/admin/${slug.value}/editions/nouvelle`,
+          to: `/secret-santa/nouveau?evenement=${slug.value}`,
           label: t('party.secretSanta.organise'),
         },
       ]

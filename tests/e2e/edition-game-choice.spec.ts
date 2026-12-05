@@ -28,7 +28,7 @@ test('the creation no longer holds the game; the page Préparer shows it from fo
       data: { name: 'Famille Jeu Choisi' },
     }),
   );
-  await page.goto(`/admin/${SLUG}/editions/nouvelle`);
+  await page.goto(`/secret-santa/nouveau?evenement=${SLUG}`);
   await hydrated(page);
   await expect(page.getByTestId('new-secret-santa')).toBeVisible();
   await expect(page.getByTestId('guess-card')).toHaveCount(0);

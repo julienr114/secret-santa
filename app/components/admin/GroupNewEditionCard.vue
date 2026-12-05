@@ -42,7 +42,7 @@ const body = computed(() =>
     <p v-else class="text-sm leading-[1.45] text-toned">{{ body }}</p>
     <template #action>
       <UButton
-        :to="`/admin/${slug}/editions/nouvelle`"
+        :to="`/secret-santa/nouveau?evenement=${slug}`"
         block
         size="xl"
         icon="i-lucide-plus"

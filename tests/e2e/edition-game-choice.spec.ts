@@ -107,3 +107,58 @@ test('« Lancer le tirage ? » offers the game only while there is none, and dra
   await expect(page.getByText('Les jeux sont faits').first()).toBeVisible();
   expect(await guessMode(api)).toBe('all');
 });
+
+test('« Lancer le tirage ? » fits a small phone, game open and someone not in yet (ticket 240)', async ({
+  page,
+}) => {
+  const api = page.request;
+  await apiLogin(api, SUPER);
+  // The people of the first Secret Santa are in the event: in a second one
+  // with other people they are the ones left out.
+  const created = await ok(
+    await api.post(`${ADMIN}/editions`, {
+      data: { label: 'Noël 2027', year: 2027, eventDate: '2099-12-25' },
+    }),
+  );
+  await addPeople(api, ADMIN, created.edition.id, [
+    'Dora',
+    'Eli',
+    'Fred',
+    'Gil',
+  ]);
+  // Someone of the event is left out of this one: the draw sheet says so.
+  const base = `${ADMIN}/editions/${created.edition.id}`;
+  const { participants } = await ok(await api.get(base));
+  const anna = participants.find(
+    (p: { firstName: string }) => p.firstName === 'Anna',
+  );
+  await ok(await api.delete(`${base}/participants/${anna.participationId}`));
+  // No game yet: the row is offered (the new Secret Santa may start from the
+  // game of the one before).
+  await ok(await api.put(`${base}/guess`, { data: { mode: 'none' } }));
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto(`/admin/${SLUG}/editions/${created.edition.id}`);
+  await hydrated(page);
+  await page.getByRole('button', { name: 'Lancer le tirage' }).click();
+  const sheet = page.getByTestId('draw-sheet');
+  // One row for the people and the rules.
+  await expect(sheet).toContainText('7 participants · règles respectées');
+  await expect(sheet).toContainText(
+    'Aucune exclusion · personne ne se tire soi-même',
+  );
+  await expect(sheet).toContainText(
+    'Définitif : la liste se verrouille, et personne ne voit les résultats.',
+  );
+  await page.getByTestId('draw-game-add').click();
+  await expect(sheet).toContainText('ne participe');
+  // The title and the action are in sight without scrolling.
+  await expect(
+    page.getByRole('heading', { name: 'Lancer le tirage ?' }),
+  ).toBeInViewport();
+  await expect(
+    page.getByRole('button', { name: 'Tirer au sort' }),
+  ).toBeInViewport();
+  await expect(
+    page.getByRole('button', { name: 'Pas encore' }),
+  ).toBeInViewport();
+});

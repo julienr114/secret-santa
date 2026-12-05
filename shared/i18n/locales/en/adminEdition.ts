@@ -350,8 +350,10 @@ export default {
       drawing: 'Drawing…',
       title: 'Start the draw?',
       description: 'One last look before drawing.',
-      people: { one: '{count} participant', other: '{count} participants' },
-      rules: 'Every rule is respected',
+      peopleAndRules: {
+        one: '{count} participant · rules respected',
+        other: '{count} participants · rules respected',
+      },
       rulesDetail: {
         one: '{count} exclusion · nobody draws themselves',
         other: '{count} exclusions · nobody draws themselves',
@@ -376,8 +378,7 @@ export default {
         other: '{names} and {count} others',
       },
       seeAndAdd: 'See and add',
-      final:
-        'The draw is final: the list of participants will be locked. Nobody, you included, will see the results.',
+      final: 'Final: the list locks, and nobody sees the results.',
       confirm: 'Draw',
       notYet: 'Not yet',
     },

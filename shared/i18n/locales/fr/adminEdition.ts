@@ -349,8 +349,10 @@ export default {
       drawing: 'Tirage en cours…',
       title: 'Lancer le tirage ?',
       description: "Un dernier coup d'œil avant de tirer au sort.",
-      people: { one: '{count} participant', other: '{count} participants' },
-      rules: 'Toutes les règles sont respectées',
+      peopleAndRules: {
+        one: '{count} participant · règles respectées',
+        other: '{count} participants · règles respectées',
+      },
       rulesDetail: {
         one: '{count} exclusion · personne ne se tire soi-même',
         other: '{count} exclusions · personne ne se tire soi-même',
@@ -375,7 +377,7 @@ export default {
       },
       seeAndAdd: 'Voir et ajouter',
       final:
-        'Le tirage est définitif : la liste des participants sera verrouillée. Personne, toi compris, ne verra les résultats.',
+        'Définitif : la liste se verrouille, et personne ne voit les résultats.',
       confirm: 'Tirer au sort',
       notYet: 'Pas encore',
     },

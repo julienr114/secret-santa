@@ -361,8 +361,10 @@ export default {
       drawing: 'Auslosung läuft…',
       title: 'Auslosung starten?',
       description: 'Ein letzter Blick vor der Auslosung.',
-      people: { one: '{count} Teilnehmer', other: '{count} Teilnehmende' },
-      rules: 'Alle Regeln sind eingehalten',
+      peopleAndRules: {
+        one: '{count} Teilnehmer · Regeln eingehalten',
+        other: '{count} Teilnehmende · Regeln eingehalten',
+      },
       rulesDetail: {
         one: '{count} Ausschluss · niemand zieht sich selbst',
         other: '{count} Ausschlüsse · niemand zieht sich selbst',
@@ -387,7 +389,7 @@ export default {
       },
       seeAndAdd: 'Ansehen und hinzufügen',
       final:
-        'Die Auslosung ist endgültig: Die Teilnehmerliste wird gesperrt. Niemand, auch du nicht, sieht die Ergebnisse.',
+        'Endgültig: Die Liste wird gesperrt, und niemand sieht die Ergebnisse.',
       confirm: 'Auslosen',
       notYet: 'Noch nicht',
     },

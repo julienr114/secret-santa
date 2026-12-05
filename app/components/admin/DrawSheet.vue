@@ -98,14 +98,9 @@ const items = computed<NoticeItem[]>(() => [
   {
     key: 'people',
     state: 'ok',
-    title: t('adminEdition.screen.drawSheet.people', {
+    title: t('adminEdition.screen.drawSheet.peopleAndRules', {
       count: props.avatars.length,
     }),
-  },
-  {
-    key: 'rules',
-    state: 'ok',
-    title: t('adminEdition.screen.drawSheet.rules'),
     detail:
       props.exclusionCount > 0
         ? t('adminEdition.screen.drawSheet.rulesDetail', {

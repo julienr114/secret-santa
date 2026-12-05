@@ -3,6 +3,7 @@ import { fullName } from '#server/utils/people';
 import type { Participant } from '#server/database/editions';
 import { sortParticipants } from '#server/utils/editions';
 import { listView } from '#shared/utils/lists';
+import { gamePossible, type GuessMode } from '#server/utils/guesses';
 import type { DrawCheck } from '~/composables/queries/useEdition';
 
 // Step 1 of an edition, "Préparer": what to do now (check the list, then
@@ -19,12 +20,37 @@ const props = defineProps<{
   /** First names of active people of the group left out of the edition. */
   missing: string[];
   exclusionCount: number;
+  /** The game chosen so far, and the day of the party (ticket 237). */
+  guessMode: GuessMode;
+  eventDate: string;
 }>();
 const emit = defineEmits<{ draw: []; elsewhere: [] }>();
 const { t, tk, locale } = useT();
 const errorMessage = useErrorMessage();
 
 const occasion = useOccasionName(() => props.slug);
+// The game is offered once four people are there, and chosen at once.
+const guessPick = useGuessPick(
+  () => props.slug,
+  () => props.editionId,
+  () => props.eventDate,
+);
+const gameOffered = computed(
+  () => gamePossible(props.participants.length) && props.eventDate !== '',
+);
+/** What the card shows: the choice just made, until the page says it too. */
+const chosen = ref<GuessMode | null>(null);
+const shownMode = computed(() => chosen.value ?? props.guessMode);
+const onGuess = (mode: GuessMode) => {
+  chosen.value = mode;
+  guessPick.pick(mode);
+};
+watch(
+  () => props.guessMode,
+  () => {
+    chosen.value = null;
+  },
+);
 const base = computed(() => `/admin/${props.slug}/editions/${props.editionId}`);
 const sorted = computed(() =>
   sortParticipants(props.participants, 'preparing'),
@@ -233,6 +259,12 @@ const missingText = computed(() =>
       </button>
     </template>
   </UiActionCard>
+
+  <AdminGuessChoice
+    v-if="gameOffered"
+    :model-value="shownMode"
+    @update:model-value="onGuess"
+  />
 
   <section class="flex flex-col gap-1.5" data-testid="participants">
     <UiSectionTitle>{{

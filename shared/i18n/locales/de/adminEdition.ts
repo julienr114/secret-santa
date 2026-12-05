@@ -676,8 +676,8 @@ export default {
       all: 'Wer wichtelt für wen?',
     },
     needsFour: 'Ab vier Teilnehmenden.',
-    needsFourLater:
-      'Das Spiel öffnet ab vier Teilnehmenden. Du kannst es in den Einstellungen wählen.',
+    without: 'Ohne Spiel',
+    add: 'Hinzufügen',
     needsFourWhy:
       'Zu dritt weiß jeder schon, wer ihn beschenkt: Es gibt nichts zu erraten.',
     autoReminder: 'Automatische Erinnerung',

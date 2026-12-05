@@ -1,28 +1,12 @@
 <script setup lang="ts">
 import type { GuessMode } from '#server/utils/guesses';
 
-// « Devine qui », put forward in the form of a new Secret Santa
-// (docs/spec/v3/secret-santa.md, ticket 150; V3TirageNouveau,
-// V3TirageNouveauQui, V3TirageNouveauSans): the light green card of the
-// game, the loupe, three choices on the card itself, and a sentence that
-// changes with the choice. Under four participants, the game does not
-// open: the card says so instead.
-const props = defineProps<{ possible: boolean }>();
-const stored = defineModel<GuessMode>({ required: true });
-/** Under four participants only « Sans » stands (ticket 226). */
-const mode = computed({
-  get: () => (props.possible ? stored.value : 'none'),
-  set: (value: GuessMode) => {
-    if (props.possible) stored.value = value;
-  },
-});
+// « Devine qui », the card of the page Préparer once four people are there
+// (docs/spec/v3/secret-santa.md, ticket 237; V3TirageNouveauQui,
+// V3TirageNouveauSans): the light green card of the game, the loupe, three
+// choices on the card itself, and a sentence that changes with the choice.
+const mode = defineModel<GuessMode>({ required: true });
 const { t } = useT();
-const items = computed(() =>
-  (['none', 'santa', 'all'] as const).map((value) => ({
-    value,
-    label: t(`adminEdition.guess.choice.${value}`),
-  })),
-);
 </script>
 
 <template>
@@ -46,24 +30,6 @@ const items = computed(() =>
         </p>
       </div>
     </div>
-    <UiSegmented
-      v-model="mode"
-      tone="game"
-      :items="items"
-      :locked="possible ? [] : ['santa', 'all']"
-      :label="t('adminEdition.guess.title')"
-      class="grid-cols-[0.7fr_1fr_1.25fr]"
-      data-testid="guess-choice"
-    />
-    <p
-      class="px-0.5 text-[13px] leading-[1.4] text-game-ink"
-      data-testid="guess-pitch"
-    >
-      {{
-        possible
-          ? t(`adminEdition.guess.pitch.${mode}`)
-          : t('adminEdition.guess.needsFourLater')
-      }}
-    </p>
+    <AdminGuessPicker v-model="mode" />
   </section>
 </template>

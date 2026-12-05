@@ -45,7 +45,7 @@ flowchart LR
     leGroupe --> dateGroupe["Date<br/><small>/e/[fête]/reglages/date</small>"]
     leGroupe --> organisateurGroupe["Nouvel organisateur<br/><small>/e/[fête]/reglages/organisateur</small>"]
     leGroupe --> nouvelleEdition["Le Secret Santa 2027<br/><small>nouveau</small>"]
-    nouvelleEdition --> ligneNouvelle["Une ligne<br/><small>nom, date, budget, Devine qui, petit mot, mot ajouté</small>"]
+    nouvelleEdition --> ligneNouvelle["Une ligne<br/><small>nom, date, budget, petit mot, mot ajouté</small>"]
   end
   accueil --> nouvelleFete["Pour quelle occasion ?<br/><small>/e/nouvelle</small>"]
   accueil -->|"organisateur seul : la boîte jaune"| leGroupe

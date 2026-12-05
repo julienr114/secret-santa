@@ -667,8 +667,8 @@ export default {
       all: 'Qui offre à qui ?',
     },
     needsFour: 'À partir de quatre participants.',
-    needsFourLater:
-      'Le jeu s’ouvre à partir de quatre participants. Tu pourras le choisir dans les réglages.',
+    without: 'Sans jeu',
+    add: 'Ajouter',
     needsFourWhy:
       'À trois, chacun sait déjà qui lui offre : il n’y a rien à deviner.',
     autoReminder: 'Rappel automatique',

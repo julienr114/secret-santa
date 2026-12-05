@@ -13,8 +13,9 @@ import { usePartyQuery } from '~/composables/queries/useParty';
 // A new Secret Santa (docs/spec/v3/secret-santa.md, « Le créer »,
 // V3TirageNouveau): five rows of the same shape, the value on the right;
 // the name written on its row (ticket 162), the others each opening its
-// page (regles-d-ecran.md, « Des lignes, pas des champs »), then the card of « Devine qui », chosen in place (ticket
-// 150). The values start from the party and from the previous Secret
+// page (regles-d-ecran.md, « Des lignes, pas des champs »). The game is no
+// longer chosen here (ticket 237): it is put forward on the page Préparer
+// once four people are there. The values start from the party and from the previous Secret
 // Santa; a first one plays every pair. Below, who is taken over, then « Créer le Secret Santa »;
 // the participants are adjusted on the next screen. An account at its
 // limit is sent to the screen of the limit, anyone to the screen of the
@@ -231,11 +232,6 @@ const onCreate = async () => {
           :data-testid="`new-secret-santa-${row.key}`"
         />
       </UiList>
-      <AdminGuessChoice
-        v-if="draft"
-        v-model="draft.guessMode"
-        :possible="members.length >= 4"
-      />
       <UiCard
         padding="md"
         class="flex items-center gap-3"

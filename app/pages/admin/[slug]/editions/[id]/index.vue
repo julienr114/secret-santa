@@ -320,6 +320,8 @@ const onSent = () => {
         :check="check.data.value"
         :missing="missing"
         :exclusion-count="exclusionCount"
+        :guess-mode="edition.data.value?.guess.mode ?? 'none'"
+        :event-date="eventDate"
         @draw="drawOpen = true"
         @elsewhere="startOpen = true"
       />
@@ -447,6 +449,8 @@ const onSent = () => {
       :missing="missing"
       :unreached="unreached"
       :game-off="gameOff"
+      :guess-mode="edition.data.value?.guess.mode ?? 'none'"
+      :event-date="eventDate"
       :loading="drawMutation.isPending.value"
       @confirm="runDraw"
     />

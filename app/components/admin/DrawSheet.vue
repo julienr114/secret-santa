@@ -2,11 +2,14 @@
 import type { Avatar } from '#server/utils/avatars';
 import type { NoticeItem } from '~/components/ui/Notice.vue';
 import { stackOf } from '#shared/utils/lists';
+import { gamePossible, type GuessMode } from '#server/utils/guesses';
 
 // "Lancer le tirage ?": what is about to be drawn (the participants, the
 // rules, that everyone gets their link by email, who of the group is
 // left out) and that it is final, then
-// "Tirer au sort" or "Pas encore".
+// "Tirer au sort" or "Pas encore". With four people and no game, a row
+// « Le jeu » offers it a last time (ticket 237): « Ajouter » opens the three
+// choices on the spot, and the choice is saved at the touch.
 const props = defineProps<{
   slug: string;
   editionId: string;
@@ -18,9 +21,42 @@ const props = defineProps<{
   unreached: string[];
   /** « Devine qui » is on, and a draw of three turns it off. */
   gameOff?: boolean;
+  /** The game chosen so far, and the day of the party (ticket 237). */
+  guessMode: GuessMode;
+  eventDate: string;
   loading: boolean;
 }>();
 const open = defineModel<boolean>('open', { required: true });
+const guessPick = useGuessPick(
+  () => props.slug,
+  () => props.editionId,
+  () => props.eventDate,
+);
+/** « Ajouter » touched: the row is open, and stays so whatever is chosen. */
+const adding = ref(false);
+const chosen = ref<GuessMode | null>(null);
+const shownMode = computed(() => chosen.value ?? props.guessMode);
+const onGuess = (mode: GuessMode) => {
+  chosen.value = mode;
+  guessPick.pick(mode);
+};
+watch(open, (isOpen) => {
+  if (isOpen) return;
+  adding.value = false;
+  chosen.value = null;
+});
+watch(
+  () => props.guessMode,
+  () => {
+    chosen.value = null;
+  },
+);
+const gameRow = computed(
+  () =>
+    props.eventDate !== '' &&
+    gamePossible(props.avatars.length) &&
+    (adding.value || props.guessMode === 'none'),
+);
 const emit = defineEmits<{ confirm: [] }>();
 const { t, locale } = useT();
 const busy = useBusy(() => props.loading);
@@ -77,6 +113,17 @@ const items = computed<NoticeItem[]>(() => [
           })
         : t('adminEdition.screen.drawSheet.rulesDetailNone'),
   },
+  ...(gameRow.value
+    ? [
+        {
+          key: 'game',
+          state: 'game' as const,
+          open: adding.value,
+          title: t('adminEdition.guess.title'),
+          ...(adding.value ? {} : { detail: t('adminEdition.guess.without') }),
+        },
+      ]
+    : []),
   {
     key: 'emails',
     state: 'ok',
@@ -118,12 +165,34 @@ const items = computed<NoticeItem[]>(() => [
     <div class="flex flex-col gap-4 py-2" data-testid="draw-sheet">
       <UiNotice variant="checklist" :items="items">
         <template #trailing="{ item }">
+          <button
+            v-if="item.key === 'game' && !adding"
+            type="button"
+            class="flex min-h-11 shrink-0 items-center gap-0.5 pl-2 text-[15px] font-bold text-game-ink"
+            data-testid="draw-game-add"
+            @click="adding = true"
+          >
+            {{ t('adminEdition.guess.add') }}
+            <UIcon
+              name="i-lucide-chevron-right"
+              class="size-4"
+              aria-hidden="true"
+            />
+          </button>
           <UiAvatarStack
-            v-if="item.key === 'people'"
+            v-else-if="item.key === 'people'"
             :avatars="avatars"
             :label="item.title"
             class="shrink-0"
           />
+        </template>
+        <template #below="{ item }">
+          <template v-if="item.key === 'game' && adding">
+            <AdminGuessPicker
+              :model-value="shownMode"
+              @update:model-value="onGuess"
+            />
+          </template>
         </template>
         <template #detail="{ item }">
           <NuxtLink

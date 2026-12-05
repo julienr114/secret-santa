@@ -666,8 +666,8 @@ export default {
       all: 'Who gives to whom?',
     },
     needsFour: 'From four participants.',
-    needsFourLater:
-      'The game opens from four participants. You can choose it in the settings.',
+    without: 'No game',
+    add: 'Add',
     needsFourWhy:
       'With three, everyone already knows who gives to them: there is nothing to guess.',
     autoReminder: 'Automatic reminder',

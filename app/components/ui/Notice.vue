@@ -4,12 +4,16 @@
 // frame; `warning`, a framed card with a title; `danger`, the same in red
 // with its icon and a thicker frame, for what cannot be undone;
 // `checklist`, rows each checked or needing attention, with room on the
-// right (`trailing`) and below (`detail`) of each.
+// right (`trailing`) and below (`detail`) of each; a `game` row (ticket
+// 237) has the mint loupe, and once `open` its mint ground and, across the
+// whole row, what the `below` slot holds.
 
 /** A row of a checklist. */
 export type NoticeItem = {
   key: string;
-  state: 'ok' | 'warning';
+  state: 'ok' | 'warning' | 'game';
+  /** A `game` row opened in place: mint ground, its `below` slot shown. */
+  open?: boolean;
   title: string;
   detail?: string;
   /** Another icon than the check, for a row that only tells. */
@@ -80,43 +84,69 @@ withDefaults(
     v-else
     class="divide-y divide-divider overflow-hidden rounded-xl ring-1 ring-default"
   >
-    <li
-      v-for="item in items"
-      :key="item.key"
-      class="flex items-start gap-3 px-3.5 py-3"
-      :class="
-        item.state === 'warning' ? 'bg-warning-tint text-warning-ink' : ''
-      "
-    >
-      <span
-        class="flex size-7 shrink-0 items-center justify-center rounded-full"
-        :class="
-          item.state === 'ok'
-            ? 'bg-success-soft text-success-ink'
-            : 'bg-warning-soft text-warning-ink'
-        "
-        aria-hidden="true"
+    <template v-for="item in items" :key="item.key">
+      <li
+        v-if="item.state === 'game'"
+        class="flex flex-col gap-2.5 px-3.5 py-3"
+        :class="item.open ? 'bg-game-tint' : ''"
+        :data-testid="`notice-${item.key}`"
       >
-        <UIcon
-          :name="
-            item.icon ??
-            (item.state === 'ok' ? 'i-lucide-check' : 'i-lucide-alert-triangle')
+        <div class="flex items-center gap-3">
+          <span
+            class="flex size-7 shrink-0 items-center justify-center rounded-full bg-mint-500 text-white"
+            aria-hidden="true"
+          >
+            <UIcon name="i-lucide-search" class="size-4" />
+          </span>
+          <div class="flex min-w-0 grow flex-col gap-0.5">
+            <p class="text-[15px] font-semibold">{{ item.title }}</p>
+            <p v-if="item.detail" class="text-[13px] text-muted">
+              {{ item.detail }}
+            </p>
+          </div>
+          <slot name="trailing" :item="item" />
+        </div>
+        <slot name="below" :item="item" />
+      </li>
+      <li
+        v-else
+        class="flex items-start gap-3 px-3.5 py-3"
+        :class="
+          item.state === 'warning' ? 'bg-warning-tint text-warning-ink' : ''
+        "
+      >
+        <span
+          class="flex size-7 shrink-0 items-center justify-center rounded-full"
+          :class="
+            item.state === 'ok'
+              ? 'bg-success-soft text-success-ink'
+              : 'bg-warning-soft text-warning-ink'
           "
-          class="size-4"
-        />
-      </span>
-      <div class="flex min-w-0 grow flex-col gap-0.5">
-        <p class="text-[15px] font-semibold">{{ item.title }}</p>
-        <p
-          v-if="item.detail"
-          class="text-[13px]"
-          :class="item.state === 'ok' ? 'text-muted' : ''"
+          aria-hidden="true"
         >
-          {{ item.detail }}
-        </p>
-        <slot name="detail" :item="item" />
-      </div>
-      <slot name="trailing" :item="item" />
-    </li>
+          <UIcon
+            :name="
+              item.icon ??
+              (item.state === 'ok'
+                ? 'i-lucide-check'
+                : 'i-lucide-alert-triangle')
+            "
+            class="size-4"
+          />
+        </span>
+        <div class="flex min-w-0 grow flex-col gap-0.5">
+          <p class="text-[15px] font-semibold">{{ item.title }}</p>
+          <p
+            v-if="item.detail"
+            class="text-[13px]"
+            :class="item.state === 'ok' ? 'text-muted' : ''"
+          >
+            {{ item.detail }}
+          </p>
+          <slot name="detail" :item="item" />
+        </div>
+        <slot name="trailing" :item="item" />
+      </li>
+    </template>
   </ul>
 </template>

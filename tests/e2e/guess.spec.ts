@@ -148,7 +148,7 @@ test('a participant guesses, and a person named twice moves', async ({
   await expect(page.getByTestId('guess-rows').locator('li')).toHaveCount(5);
   await page.getByRole('button', { name: '+ Choisir' }).first().click();
   // Her own Santa first: everyone but herself.
-  const options = page.getByTestId('guess-options').getByRole('option');
+  const options = page.getByTestId('guess-options').locator('label');
   await expect(options).toHaveCount(4);
   await expect(options.filter({ hasText: 'Moi' })).toHaveCount(0);
   await options.first().click();

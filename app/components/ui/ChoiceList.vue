@@ -1,4 +1,6 @@
 <script setup lang="ts" generic="T extends string | number">
+import type { Avatar } from '#server/utils/avatars';
+
 // One value among a few, each on its row with a radio and, when it needs
 // one, a word of help, on a white card; the row chosen is tinted (not
 // when `plain`). A title above names the
@@ -16,6 +18,8 @@ export type Choice<V> = {
   icon?: string;
   /** An icon at the start of the row (the sheets of who sees a list). */
   lead?: string;
+  /** A person's face at the start of the row (the sheets that name someone). */
+  avatar?: Avatar;
   /** « En anonyme » (Correction 30): tinted aubergine once chosen. */
   incognito?: boolean;
 };
@@ -69,6 +73,7 @@ const name = useId();
               : 'accent-(--ui-primary)',
           ]"
         />
+        <UiAvatar v-if="choice.avatar" :avatar="choice.avatar" />
         <span class="flex min-w-0 grow flex-col">
           <span :class="plain ? 'font-bold' : 'font-semibold'">{{
             choice.label

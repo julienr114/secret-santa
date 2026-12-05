@@ -86,21 +86,15 @@ const greeting = computed(() =>
         >
           <div class="flex items-center gap-3">
             <span
-              class="flex size-9 shrink-0 items-center justify-center rounded-2xl"
+              class="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-linear-150/srgb text-[22px] shadow-[0_3px_8px_rgb(90_40_60/0.18)]"
               :class="
                 card === 'list'
-                  ? 'bg-lilac-100 text-lilac-800'
-                  : 'bg-muted text-toned'
+                  ? 'from-disc-lilac-from to-disc-lilac-to'
+                  : 'from-disc-coral-from to-disc-coral-to'
               "
               aria-hidden="true"
-            >
-              <UIcon
-                :name="
-                  card === 'list' ? 'i-lucide-list-checks' : 'i-lucide-mail'
-                "
-                class="size-4.5"
-              />
-            </span>
+              ><UiEmoji :emoji="card === 'list' ? '📝' : '✉️'"
+            /></span>
             <h2 class="font-display text-[22px] leading-tight font-bold">
               {{ t(`home.empty.${card}.title`) }}
             </h2>

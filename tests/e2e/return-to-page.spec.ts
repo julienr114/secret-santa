@@ -23,6 +23,8 @@ const logIn = async (page: Page, email: string) => {
   await page.getByLabel('Adresse email').fill(email);
   await page.getByRole('button', { name: 'Recevoir mon lien' }).click();
   await page.getByRole('link', { name: /Mode développement/ }).click();
+  // The page of the link must be alive before the button is touched.
+  await hydrated(page);
   await page.getByRole('button', { name: 'Se connecter' }).click();
 };
 

@@ -449,7 +449,7 @@ describe('sectionBody', () => {
       body.cards.map((one) => (one.who?.me as { again?: boolean })?.again),
     ).toEqual([false, true]);
     expect(body.boxes).toEqual([]);
-    expect(body.writes).toEqual([]);
+    expect(body.resumes).toEqual([]);
   });
 
   it('keeps my list in the box of an occasion without a Secret Santa, even when it is in a card above', () => {
@@ -459,7 +459,7 @@ describe('sectionBody', () => {
     ]);
     expect(meOf(body, 0)).toBe('mine:l1');
     expect(body.boxes.map((box) => box.mine.id)).toEqual(['l1']);
-    expect(body.writes).toEqual([]);
+    expect(body.resumes).toEqual([]);
     expect(body.ground).toBeNull();
   });
 
@@ -498,7 +498,7 @@ describe('sectionBody', () => {
       null,
       'write:b',
     ]);
-    expect(body.writes).toEqual([]);
+    expect(body.resumes).toEqual([]);
   });
 
   it('offers it in the occasion without a list even when I hold one in another occasion of the panel', () => {
@@ -511,7 +511,8 @@ describe('sectionBody', () => {
       'mine:l1',
       'write:b',
     ]);
-    expect(body.writes.map((one) => one.slug)).toEqual(['c']);
+    // Writing my list is no box of its own (ticket 230).
+    expect(body.resumes).toEqual([]);
   });
 
   it('offers it also to one who only organises the Secret Santa', () => {
@@ -547,7 +548,7 @@ describe('sectionBody', () => {
     expect(body.ground?.me?.kind).toBe('mine');
     expect(body.ground?.heads.map((one) => one.id)).toEqual(['y', 'x']);
     expect(body.boxes).toEqual([]);
-    expect(body.writes).toEqual([]);
+    expect(body.resumes).toEqual([]);
   });
 
   it('puts the offer to write at the head of the carousel of the ground when there are lists to show', () => {
@@ -555,14 +556,18 @@ describe('sectionBody', () => {
       party('a', { others: [other('x'), other('y')] }),
     ]);
     expect(body.ground?.me).toMatchObject({ kind: 'write' });
-    expect(body.writes).toEqual([]);
+    expect(body.resumes).toEqual([]);
   });
 
-  it('asks in a box when the occasion has no list of others to carry it', () => {
-    expect(sectionBody([party('a')]).writes.map((one) => one.slug)).toEqual([
-      'a',
-    ]);
-    expect(sectionBody([party('a')]).ground).toBeNull();
+  it('has no box to write my list when nothing carries it (ticket 230)', () => {
+    const body = sectionBody([party('a')]);
+    expect(body.resumes).toEqual([]);
+    expect(body.ground).toBeNull();
+  });
+
+  it('keeps the box that takes up last year’s list', () => {
+    const body = sectionBody([party('a', { resume: 'old' })]);
+    expect(body.resumes.map((one) => one.slug)).toEqual(['a']);
   });
 
   it('keeps the box of my list and the offer of each other occasion, one entry per occasion', () => {
@@ -587,7 +592,7 @@ describe('sectionBody', () => {
     const body = sectionBody([party('a', { others: [other('x')] })]);
     expect(body.single?.id).toBe('x');
     expect(body.ground).toBeNull();
-    expect(body.writes).toEqual([]);
+    expect(body.resumes).toEqual([]);
   });
 
   it('keeps a carousel when there is something else in the panel than the single list', () => {

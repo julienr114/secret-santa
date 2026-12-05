@@ -108,19 +108,6 @@ const expectOffered = async (page: Page) => {
   await expect(sheetIn(page)).not.toContainText('Brouillon');
 };
 
-test('the home: the box of an occasion without my list opens the panel in place', async ({
-  page,
-}) => {
-  await world(page, 'home');
-  await page.goto('/');
-  await hydrated(page);
-  const box = page.getByTestId('home-write');
-  await expect(box).toHaveCount(1);
-  await box.click();
-  await expectOffered(page);
-  await expect(page).toHaveURL(/\/$/);
-});
-
 test('« Créer » > « Une liste de cadeaux »: the panel opens over the page for the occasion chosen', async ({
   page,
 }) => {

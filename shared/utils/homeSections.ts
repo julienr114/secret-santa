@@ -329,8 +329,12 @@ export type SectionBody<P extends PartyLike> = {
   organised: P[];
   /** My list of an occasion without a carousel for it: a violet box. */
   boxes: { party: P; mine: NonNullable<P['mine']> }[];
-  /** « Écrire ma liste de cadeaux » or « Reprendre … », in a violet box. */
-  writes: P[];
+  /**
+   * « Reprendre ma liste de l'an dernier », in a violet box. Writing my list
+   * is no box on its own any more (ticket 230): it is the first line of the
+   * carousel of an occasion, « Ma liste · À écrire ».
+   */
+  resumes: P[];
   /** « Préparer Noël 2027 », for the organiser of the occasion. */
   prepares: P[];
   /** The only list of the panel, shown in a card instead of the heads. */
@@ -421,7 +425,7 @@ export const sectionBody = <P extends PartyLike>(
       ground: null,
       organised,
       boxes: [],
-      writes: [],
+      resumes: [],
       prepares,
       single,
     };
@@ -437,8 +441,10 @@ export const sectionBody = <P extends PartyLike>(
     boxes: rest.flatMap((entry) =>
       entry.kind === 'mine' ? [{ party: entry.party, mine: entry.mine }] : [],
     ),
-    writes: rest.flatMap((entry) =>
-      entry.kind === 'write' ? [entry.party] : [],
+    resumes: rest.flatMap((entry) =>
+      entry.kind === 'write' && entry.party.resume !== null
+        ? [entry.party]
+        : [],
     ),
     prepares,
     single: null,

@@ -167,9 +167,9 @@ const members = (party: HomeParty) =>
           <HomeListIcon :icon="box.mine.icon" :size="40" />
         </template>
       </UiToneTile>
-      <HomeWriteBox
-        v-for="party in body.writes"
-        :key="`write-${party.slug}`"
+      <HomeResumeBox
+        v-for="party in body.resumes"
+        :key="`resume-${party.slug}`"
         :party="party"
       />
       <HomePrepare

@@ -71,7 +71,7 @@ const goBack = useGoBack();
         <NuxtLink
           :to="HOME"
           class="truncate font-display text-lg font-bold text-primary"
-          >✦ {{ t('common.appName') }}</NuxtLink
+          ><UiLogoMark class="mr-1.5" />{{ t('common.appName') }}</NuxtLink
         >
         <AppMenu class="-mr-2 justify-self-end" />
       </UContainer>

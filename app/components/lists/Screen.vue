@@ -81,7 +81,7 @@ useHead({ title: () => t('common.appName') });
           :to="loggedIn ? HOME : undefined"
           class="truncate font-display text-lg font-bold text-primary"
           :class="signIn && !loggedIn ? 'justify-self-start' : ''"
-          >✦ {{ t('common.appName') }}</component
+          ><UiLogoMark class="mr-1.5" />{{ t('common.appName') }}</component
         >
         <AppMenu v-if="loggedIn" class="-mr-2 justify-self-end" />
         <UiSignInLink v-else-if="signIn" :next="route.fullPath" />

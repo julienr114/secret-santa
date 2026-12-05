@@ -1,9 +1,9 @@
 <script setup lang="ts">
-// The tree and its parcels: a fir under its star, a sealed parcel and a
-// small one. In place of the logo on the screens before logging in
-// (README 23.5), where it carries the name of the application.
-// Drawn from docs/refonte/sorbet/illus2.py, in the manner of the
-// envelopes; the colours by their tokens. Decorative without a label.
+// The tree and its parcels: the masked fir (a coral fir wearing a purple band),
+// a golden parcel and a purple one. In place of the logo on the screens
+// before logging in (README 23.5), where it carries the name of the
+// application. Drawn in the manner of the app icon (ticket 235): gradients,
+// soft edges, no outline. Decorative without a label.
 defineProps<{
   /** Its name for screen readers, when it stands for the logo. */
   label?: string;
@@ -13,7 +13,7 @@ const uid = useId();
 
 <template>
   <svg
-    viewBox="0 0 184 128"
+    viewBox="0 0 220 150"
     fill="none"
     class="h-auto w-50 shrink-0"
     :role="label ? 'img' : undefined"
@@ -22,187 +22,153 @@ const uid = useId();
     focusable="false"
   >
     <defs>
-      <linearGradient
-        :id="`${uid}-paper`"
-        x1="0"
-        y1="14"
-        x2="0"
-        y2="120"
-        gradientUnits="userSpaceOnUse"
-      >
-        <stop style="stop-color: var(--color-envelope)" />
-        <stop offset="1" style="stop-color: var(--color-envelope-fold)" />
+      <linearGradient :id="`${uid}-tc`" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ffa08f" />
+        <stop offset="1" stop-color="#ff5a7a" />
       </linearGradient>
+      <linearGradient :id="`${uid}-gc`" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#cdb6ff" />
+        <stop offset="1" stop-color="#8a68ef" />
+      </linearGradient>
+      <linearGradient :id="`${uid}-oc`" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ffd76a" />
+        <stop offset="1" stop-color="#ff963a" />
+      </linearGradient>
+      <linearGradient :id="`${uid}-mc`" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#6fe8b8" />
+        <stop offset="1" stop-color="#16a59c" />
+      </linearGradient>
+      <linearGradient :id="`${uid}-ec`" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fffdf9" />
+        <stop offset="1" stop-color="#ffe0d6" />
+      </linearGradient>
+      <linearGradient :id="`${uid}-fc`" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffe9e1" />
+        <stop offset="1" stop-color="#ffcfc2" />
+      </linearGradient>
+      <radialGradient :id="`${uid}-dc`" cx=".5" cy=".45" r=".55">
+        <stop offset="0" stop-color="#ffe6dc" />
+        <stop offset="1" stop-color="#fff1ea" stop-opacity="0" />
+      </radialGradient>
+      <filter :id="`${uid}-sc`" x="-20%" y="-20%" width="140%" height="160%">
+        <feDropShadow
+          dx="0"
+          dy="3"
+          stdDeviation="3"
+          flood-color="#c2335a"
+          flood-opacity=".18"
+        />
+      </filter>
     </defs>
-    <ellipse cx="92" cy="123" rx="82" ry="4" opacity="0.1" class="fill-shade" />
+    <circle cx="110" cy="76" r="70" :fill="`url(#${uid}-dc)`" />
+    <ellipse cx="110" cy="132" rx="80" ry="7" fill="#ffd9cc" opacity=".55" />
     <path
-      d="M160 24l1.4 4.6 4.6 1.4-4.6 1.4-1.4 4.6-1.4-4.6-4.6-1.4 4.6-1.4z"
-      class="fill-star"
-    />
-    <path
-      d="M20 39.5l1.0 3.5 3.5 1.0-3.5 1.0-1.0 3.5-1.0-3.5-3.5-1.0 3.5-1.0z"
-      class="fill-star"
-    />
-    <circle cx="146" cy="14" r="1.800" class="fill-primary" />
-    <rect x="79" y="106" width="10" height="14" rx="2" class="fill-wood" />
-    <polygon
-      points="48,108 120,108 84,58"
-      stroke-width="5"
-      stroke-linejoin="round"
-      class="fill-success stroke-success"
-    />
-    <polygon
-      points="56,89 112,89 84,47"
-      stroke-width="5"
-      stroke-linejoin="round"
-      class="fill-success-deep stroke-success-deep"
-    />
-    <polygon
-      points="56,84 112,84 84,42"
-      stroke-width="5"
-      stroke-linejoin="round"
-      class="fill-success stroke-success"
-    />
-    <polygon
-      points="64,65 104,65 84,31"
-      stroke-width="5"
-      stroke-linejoin="round"
-      class="fill-success-deep stroke-success-deep"
-    />
-    <polygon
-      points="64,60 104,60 84,26"
-      stroke-width="5"
-      stroke-linejoin="round"
-      class="fill-success stroke-success"
+      d="M184 26Q184 34 192 34Q184 34 184 42Q184 34 176 34Q184 34 184 26Z"
+      fill="#cdb6ff"
     />
     <path
-      d="M72 46q5-10 11-16"
-      stroke-width="2"
-      stroke-linecap="round"
-      opacity="0.28"
-      class="stroke-white"
+      d="M36 38Q36 44 42 44Q36 44 36 50Q36 44 30 44Q36 44 36 38Z"
+      fill="#ffd76a"
     />
     <path
-      d="M60 97q24 10 48-3M67 73q17 8 34-3"
-      stroke-width="1.500"
-      stroke-linecap="round"
-      stroke-dasharray="4 5"
-      opacity="0.85"
-      class="stroke-star-soft"
+      d="M196 85.5Q196 90 200.5 90Q196 90 196 94.5Q196 90 191.5 90Q196 90 196 85.5Z"
+      fill="#ffa08f"
     />
-    <circle cx="70" cy="101" r="4" class="fill-star" />
-    <circle cx="68.8" cy="99.8" r="1.1" opacity="0.6" class="fill-white" />
-    <circle cx="100" cy="99" r="3.4" class="fill-primary" />
-    <circle cx="99.0" cy="98.0" r="1.0" opacity="0.6" class="fill-white" />
-    <circle cx="94" cy="77" r="3.6" class="fill-star" />
-    <circle cx="92.9" cy="75.9" r="1.0" opacity="0.6" class="fill-white" />
-    <circle cx="76" cy="54" r="3" class="fill-primary" />
-    <circle cx="75.1" cy="53.1" r="0.8" opacity="0.6" class="fill-white" />
-    <path
-      d="M84 8l2.1 6.9 6.9 2.1-6.9 2.1-2.1 6.9-2.1-6.9-6.9-2.1 6.9-2.1z"
-      class="fill-star"
-    />
-    <rect
-      x="122"
-      y="78.5"
-      width="44"
-      height="42"
-      rx="5"
-      opacity="0.1"
-      class="fill-shade"
-    />
-    <rect
-      x="122"
-      y="76"
-      width="44"
-      height="42"
-      rx="5"
-      :fill="`url(#${uid}-paper)`"
-      stroke-width="2"
-      class="stroke-envelope-line"
-    />
-    <path
-      d="M125 83h38"
-      stroke-width="3"
-      stroke-linecap="round"
-      opacity="0.7"
-      class="stroke-white"
-    />
-    <path
-      d="M144.0 77v40M123 95.32h42"
-      stroke-width="2"
-      stroke-linecap="round"
-      class="stroke-primary"
-    />
-    <path
-      d="M152.6 95.3L152.5 95.8L152.2 96.2L151.9 96.6L151.6 96.9L151.3 97.3L151.1 97.6L151.0 98.0L151.1 98.5L151.1 99.0L151.2 99.5L151.1 99.9L150.9 100.4L150.6 100.7L150.2 100.9L149.7 101.0L149.2 101.1L148.7 101.2L148.4 101.3L148.1 101.6L147.9 102.0L147.6 102.4L147.4 102.9L147.0 103.2L146.6 103.5L146.2 103.5L145.7 103.4L145.3 103.2L144.8 103.0L144.4 102.8L144.0 102.8L143.6 102.8L143.2 103.0L142.7 103.2L142.3 103.4L141.8 103.5L141.4 103.5L141.0 103.2L140.6 102.9L140.4 102.4L140.1 102.0L139.9 101.6L139.6 101.3L139.3 101.2L138.8 101.1L138.3 101.0L137.8 100.9L137.4 100.7L137.1 100.4L136.9 99.9L136.8 99.5L136.9 99.0L136.9 98.5L137.0 98.0L136.9 97.6L136.7 97.3L136.4 96.9L136.1 96.6L135.8 96.2L135.5 95.8L135.4 95.3L135.5 94.9L135.8 94.5L136.1 94.1L136.4 93.7L136.7 93.4L136.9 93.0L137.0 92.6L136.9 92.2L136.9 91.7L136.8 91.2L136.9 90.7L137.1 90.3L137.4 90.0L137.8 89.8L138.3 89.7L138.8 89.6L139.3 89.5L139.6 89.3L139.9 89.0L140.1 88.6L140.4 88.2L140.6 87.8L141.0 87.4L141.4 87.2L141.8 87.1L142.3 87.2L142.7 87.4L143.2 87.6L143.6 87.8L144.0 87.9L144.4 87.8L144.8 87.6L145.3 87.4L145.7 87.2L146.2 87.1L146.6 87.2L147.0 87.4L147.4 87.8L147.6 88.2L147.9 88.6L148.1 89.0L148.4 89.3L148.7 89.5L149.2 89.6L149.7 89.7L150.2 89.8L150.6 90.0L150.9 90.3L151.1 90.7L151.2 91.2L151.1 91.7L151.1 92.2L151.0 92.6L151.1 93.0L151.3 93.4L151.6 93.7L151.9 94.1L152.2 94.5L152.5 94.9z"
-      opacity="0.16"
-      transform="translate(0 2.500)"
-      class="fill-shade"
-    />
-    <path
-      d="M152.6 95.3L152.5 95.8L152.2 96.2L151.9 96.6L151.6 96.9L151.3 97.3L151.1 97.6L151.0 98.0L151.1 98.5L151.1 99.0L151.2 99.5L151.1 99.9L150.9 100.4L150.6 100.7L150.2 100.9L149.7 101.0L149.2 101.1L148.7 101.2L148.4 101.3L148.1 101.6L147.9 102.0L147.6 102.4L147.4 102.9L147.0 103.2L146.6 103.5L146.2 103.5L145.7 103.4L145.3 103.2L144.8 103.0L144.4 102.8L144.0 102.8L143.6 102.8L143.2 103.0L142.7 103.2L142.3 103.4L141.8 103.5L141.4 103.5L141.0 103.2L140.6 102.9L140.4 102.4L140.1 102.0L139.9 101.6L139.6 101.3L139.3 101.2L138.8 101.1L138.3 101.0L137.8 100.9L137.4 100.7L137.1 100.4L136.9 99.9L136.8 99.5L136.9 99.0L136.9 98.5L137.0 98.0L136.9 97.6L136.7 97.3L136.4 96.9L136.1 96.6L135.8 96.2L135.5 95.8L135.4 95.3L135.5 94.9L135.8 94.5L136.1 94.1L136.4 93.7L136.7 93.4L136.9 93.0L137.0 92.6L136.9 92.2L136.9 91.7L136.8 91.2L136.9 90.7L137.1 90.3L137.4 90.0L137.8 89.8L138.3 89.7L138.8 89.6L139.3 89.5L139.6 89.3L139.9 89.0L140.1 88.6L140.4 88.2L140.6 87.8L141.0 87.4L141.4 87.2L141.8 87.1L142.3 87.2L142.7 87.4L143.2 87.6L143.6 87.8L144.0 87.9L144.4 87.8L144.8 87.6L145.3 87.4L145.7 87.2L146.2 87.1L146.6 87.2L147.0 87.4L147.4 87.8L147.6 88.2L147.9 88.6L148.1 89.0L148.4 89.3L148.7 89.5L149.2 89.6L149.7 89.7L150.2 89.8L150.6 90.0L150.9 90.3L151.1 90.7L151.2 91.2L151.1 91.7L151.1 92.2L151.0 92.6L151.1 93.0L151.3 93.4L151.6 93.7L151.9 94.1L152.2 94.5L152.5 94.9z"
-      class="fill-primary"
-    />
-    <circle
-      cx="144.0"
-      cy="95.32"
-      r="5.6"
-      stroke-width="1.200"
-      class="fill-primary stroke-primary-deep"
-    />
-    <path
-      d="M137.8 92.4a6.9 6.9 0 0 1 4.0-3.6"
-      stroke-width="2"
-      stroke-linecap="round"
-      opacity="0.28"
-      class="stroke-white"
-    />
-    <path
-      d="M144.0 91.32l0.9 3.1 3.1 0.9-3.1 0.9-0.9 3.1-0.9-3.1-3.1-0.9 3.1-0.9z"
-      class="fill-star-soft"
-    />
-    <rect
-      x="18"
-      y="94.5"
-      width="32"
-      height="26"
-      rx="5"
-      opacity="0.1"
-      class="fill-shade"
-    />
-    <rect
-      x="18"
-      y="92"
-      width="32"
-      height="26"
-      rx="5"
-      :fill="`url(#${uid}-paper)`"
-      stroke-width="2"
-      class="stroke-envelope-line"
-    />
-    <path
-      d="M21 99h26"
-      stroke-width="3"
-      stroke-linecap="round"
-      opacity="0.7"
-      class="stroke-white"
-    />
-    <path
-      d="M34.0 93v24M19 103.96000000000001h30"
-      stroke-width="2"
-      stroke-linecap="round"
-      class="stroke-success"
-    />
-    <circle cx="34.0" cy="103.96000000000001" r="4" class="fill-star" />
-    <circle cx="32.8" cy="102.8" r="1.1" opacity="0.6" class="fill-white" />
-    <path
-      d="M132.0 76.0L150.0 58.0M137.5 70.5L143.4 71.4M137.5 70.5L136.6 64.6M142.9 65.1L148.8 65.9M142.9 65.1L142.1 59.2"
-      stroke-width="2.2"
-      stroke-linecap="round"
-      class="stroke-success"
-    />
-    <circle cx="136" cy="70" r="3.4" class="fill-star" />
-    <circle cx="135.0" cy="69.0" r="1.0" opacity="0.6" class="fill-white" />
+    <circle cx="28" cy="96" r="3" fill="#cdb6ff" />
+    <circle cx="166" cy="16" r="2.5" fill="#ffa08f" />
+    <g
+      :filter="`url(#${uid}-sc)`"
+      transform="translate(104 134) scale(2.3) translate(-32 -52)"
+    >
+      <rect x="29.5" y="47" width="5" height="5" rx="1.8" fill="#e0455f" />
+      <g transform="translate(32 29) scale(1.15) translate(-32 -33)">
+        <path
+          d="M32 17 Q38 24 41 28 Q39 29.5 36.6 29.3 Q40.5 33 44 37 Q41.5 38.6 38.6 38.6 Q43 42.5 47 46 Q40 48.6 32 48.6 Q24 48.6 17 46 Q21 42.5 25.4 38.6 Q22.5 38.6 20 37 Q23.5 33 27.4 29.3 Q25 29.5 23 28 Q26 24 32 17Z"
+          :fill="`url(#${uid}-tc)`"
+          :stroke="`url(#${uid}-tc)`"
+          stroke-width="1.5"
+          stroke-linejoin="round"
+        />
+      </g>
+      <g>
+        <path d="M43 26.5 q5 -2 9 1 q-3 2 -2 6 q-4 -2 -7 -4 Z" fill="#7a4fc4" />
+        <path d="M43 28.5 q4 3 6 9 q-3 -1 -5 1 q0 -5 -3 -8 Z" fill="#7a4fc4" />
+        <circle cx="44" cy="27.5" r="2.2" fill="#7a4fc4" />
+        <path
+          d="M21 25 Q32 23.5 43 25 L43 30 Q32 31.5 21 30 Z"
+          fill="#7a4fc4"
+        />
+        <ellipse cx="28" cy="27.5" rx="2.6" ry="1.9" fill="#ffb3b8" />
+        <ellipse cx="36" cy="27.5" rx="2.6" ry="1.9" fill="#ffb3b8" />
+      </g>
+    </g>
+    <g :filter="`url(#${uid}-sc)`">
+      <rect
+        x="140"
+        y="104"
+        width="34"
+        height="28"
+        rx="6.12"
+        :fill="`url(#${uid}-gc)`"
+      />
+      <rect
+        x="154.62"
+        y="104"
+        width="4.760000000000001"
+        height="28"
+        fill="#fff"
+        opacity=".75"
+      />
+      <rect
+        x="140"
+        y="112.96000000000001"
+        width="34"
+        height="4.08"
+        fill="#fff"
+        opacity=".75"
+      />
+      <path
+        d="M157.0 104 q-9.520000000000001 -10.2 -12.24 -2.04 q1.36 5.44 12.24 2.04 q9.520000000000001 -10.2 12.24 -2.04 q-1.36 5.44 -12.24 2.04"
+        fill="none"
+        :stroke="`url(#${uid}-gc)`"
+        stroke-width="2.72"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+      />
+    </g>
+    <g :filter="`url(#${uid}-sc)`">
+      <rect
+        x="40"
+        y="112"
+        width="26"
+        height="20"
+        rx="4.68"
+        :fill="`url(#${uid}-oc)`"
+      />
+      <rect
+        x="51.18"
+        y="112"
+        width="3.6400000000000006"
+        height="20"
+        fill="#fff"
+        opacity=".75"
+      />
+      <rect
+        x="40"
+        y="118.4"
+        width="26"
+        height="3.12"
+        fill="#fff"
+        opacity=".75"
+      />
+      <path
+        d="M53.0 112 q-7.280000000000001 -7.8 -9.36 -1.56 q1.04 4.16 9.36 1.56 q7.280000000000001 -7.8 9.36 -1.56 q-1.04 4.16 -9.36 1.56"
+        fill="none"
+        :stroke="`url(#${uid}-oc)`"
+        stroke-width="2.5"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+      />
+    </g>
   </svg>
 </template>

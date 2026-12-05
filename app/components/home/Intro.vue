@@ -139,7 +139,7 @@ onMounted(() => {
         <p
           class="flex items-center gap-1.5 font-display text-lg font-bold text-primary lg:text-[22px]"
         >
-          ✦ {{ t('common.appName') }}
+          <UiLogoMark />{{ t('common.appName') }}
         </p>
         <nav
           class="flex items-center gap-1 lg:gap-5"

@@ -35,7 +35,7 @@ useHead({ title: () => t('common.appName') });
         class="flex min-h-11 items-center font-display text-lg font-bold text-primary"
         data-testid="auth-home"
       >
-        ✦ {{ t('common.appName') }}
+        <UiLogoMark class="mr-1.5" />{{ t('common.appName') }}
       </NuxtLink>
       <AppMenu v-if="loggedIn" class="justify-self-end" />
       <LanguageSwitch v-else class="justify-self-end" @change="setLocale" />

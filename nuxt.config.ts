@@ -257,8 +257,9 @@ export default defineNuxtConfig({
         { name: 'robots', content: 'noindex' },
         { name: 'theme-color', content: '#fff6f1' },
       ],
-      // The tab icon: a tree under its star. SVG first, PNG for browsers
-      // that do not take SVG icons, and a larger one for phone home screens.
+      // The tab icon: a coral tree wearing a purple mask band (ticket 234).
+      // SVG first, PNG for browsers that do not take SVG icons, and a larger
+      // one for phone home screens.
       link: [
         // Installable on the phone (ticket 124).
         { rel: 'manifest', href: '/manifest.webmanifest' },

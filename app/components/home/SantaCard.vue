@@ -72,10 +72,7 @@ const dotOf = (tile: SantaTile) => (tile.dot ? t('lines.dot') : undefined);
   >
     <div class="flex items-center justify-between gap-2 px-1 pb-2">
       <span class="flex min-w-0 flex-col gap-px">
-        <span
-          class="text-[11.5px] font-extrabold tracking-[0.06em] text-toned uppercase"
-          >{{ t('home.santa') }}</span
-        >
+        <UiSectionTitle as="span" bare>{{ t('home.santa') }}</UiSectionTitle>
         <span class="font-display text-[17px] leading-tight font-bold">{{
           title
         }}</span>

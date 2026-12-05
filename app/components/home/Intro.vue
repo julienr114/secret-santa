@@ -268,11 +268,9 @@ onMounted(() => {
           >
             <HomeTile :emoji="block.emoji" :shade="block.shade" large />
             <div class="flex min-w-0 flex-col gap-1 lg:gap-1.5">
-              <p
-                class="text-xs font-bold tracking-[0.04em] text-primary uppercase"
-              >
+              <UiSectionTitle as="p" bare tone="primary">
                 {{ tk(`landing.${block.key}.kicker`) }}
-              </p>
+              </UiSectionTitle>
               <h2
                 class="font-display text-[22px] leading-[1.2] font-semibold lg:text-[34px] lg:leading-[1.15] lg:font-bold"
               >
@@ -329,11 +327,9 @@ onMounted(() => {
           >
             <HomeTile emoji="💬" shade="lilac" large />
             <div class="flex min-w-0 flex-col gap-1 lg:gap-1.5">
-              <p
-                class="text-xs font-bold tracking-[0.04em] text-primary uppercase"
-              >
+              <UiSectionTitle as="p" bare tone="primary">
                 {{ t('landing.ai.kicker') }}
-              </p>
+              </UiSectionTitle>
               <h2
                 class="font-display text-[22px] leading-[1.2] font-semibold lg:text-[34px] lg:leading-[1.15] lg:font-bold"
               >
@@ -394,11 +390,9 @@ onMounted(() => {
           >
             <HomeTile emoji="🔒" shade="amber" large />
             <div class="flex min-w-0 flex-col gap-1 lg:gap-1.5">
-              <p
-                class="text-xs font-bold tracking-[0.04em] text-primary uppercase"
-              >
+              <UiSectionTitle as="p" bare tone="primary">
                 {{ t('landing.data.kicker') }}
-              </p>
+              </UiSectionTitle>
               <h2
                 class="font-display text-[22px] leading-[1.2] font-semibold lg:text-[34px] lg:leading-[1.15] lg:font-bold"
               >
@@ -457,11 +451,11 @@ onMounted(() => {
       </section>
 
       <section class="flex flex-col gap-5 lg:gap-5" data-testid="landing-also">
-        <h2
-          class="mt-3 px-1 text-xs font-bold tracking-[0.04em] text-toned uppercase lg:mt-0 lg:text-center lg:font-display lg:text-[34px] lg:leading-[1.15] lg:tracking-normal lg:text-default lg:normal-case"
+        <UiSectionTitle
+          class="mt-3 lg:mt-0 lg:text-center lg:font-display lg:text-[34px] lg:leading-[1.15] lg:tracking-normal lg:text-default lg:normal-case"
         >
           {{ t('landing.also.title') }}
-        </h2>
+        </UiSectionTitle>
         <ul
           class="-mx-4 flex flex-col border-y border-divider bg-default lg:mx-0 lg:flex-row lg:flex-wrap lg:justify-center lg:gap-4 lg:border-0 lg:bg-transparent"
         >

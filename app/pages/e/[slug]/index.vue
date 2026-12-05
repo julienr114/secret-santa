@@ -198,10 +198,9 @@ const onRemove = (accountId: string) =>
     >
       <template v-if="data">
         <div class="flex flex-col gap-0.5 px-1">
-          <span
-            class="text-xs font-extrabold tracking-[0.06em] text-toned uppercase"
-            >{{ t('party.organise.title') }}</span
-          >
+          <UiSectionTitle as="span" bare>{{
+            t('party.organise.title')
+          }}</UiSectionTitle>
           <UiPageTitle>{{ data.party.name }}</UiPageTitle>
           <p
             v-if="when"

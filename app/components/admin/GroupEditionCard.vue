@@ -60,9 +60,9 @@ const progressLine = computed(() =>
     data-testid="current-edition"
   >
     <div class="flex flex-col gap-1">
-      <p class="text-xs font-bold tracking-[0.04em] text-primary-ink uppercase">
+      <UiSectionTitle as="p" bare tone="ink">
         {{ t('adminGroup.dashboard.current') }}
-      </p>
+      </UiSectionTitle>
       <h2 class="font-display text-[22px] leading-[1.2] font-semibold">
         {{ edition.label }}
       </h2>

@@ -88,11 +88,9 @@ onBeforeUnmount(() =>
   >
     <template v-if="!title && !gift">
       <div class="flex flex-col px-2.5 pt-1.5 pb-0.5">
-        <span
-          class="text-xs font-bold tracking-[0.04em] text-toned uppercase"
-          aria-hidden="true"
-          >{{ t('lists.line.wish') }}</span
-        >
+        <UiSectionTitle as="span" bare aria-hidden="true">{{
+          t('lists.line.wish')
+        }}</UiSectionTitle>
         <div
           class="-ml-2 flex items-center"
           role="group"

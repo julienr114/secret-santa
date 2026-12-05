@@ -65,10 +65,9 @@ const dayLabel = (day: string) =>
             class="size-2.5 rounded-full bg-primary shadow-[0_0_0_4px_var(--color-page)]"
           />
         </span>
-        <span
-          class="pl-3 text-xs font-bold tracking-[0.06em] text-toned uppercase"
-          >{{ dayLabel(day.day) }}</span
-        >
+        <UiSectionTitle as="span" bare class="pl-3">{{
+          dayLabel(day.day)
+        }}</UiSectionTitle>
       </h2>
       <ol class="flex flex-col gap-4.5">
         <li

@@ -40,11 +40,9 @@ const pick = (run: () => void) => {
       class="-mx-4 flex flex-col pb-2"
       data-testid="reuse-sheet"
     >
-      <p
-        class="px-5 pt-3 pb-1.5 text-xs font-bold tracking-[0.04em] text-toned uppercase"
-      >
+      <UiSectionTitle as="p" bare class="px-5 pt-3 pb-1.5">
         {{ t('lists.reuse.take') }}
-      </p>
+      </UiSectionTitle>
       <button
         v-for="list in lists"
         :key="list.id"

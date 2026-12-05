@@ -43,12 +43,9 @@ const asked = (name: keyof typeof TOOL_DOC) => {
   <AuthScreen>
     <div class="flex flex-col gap-9">
       <div class="flex flex-col gap-3">
-        <p
-          class="px-1 font-sans text-xs font-bold tracking-[0.04em] text-toned uppercase"
-          data-testid="ia-eyebrow"
-        >
+        <UiSectionTitle data-testid="ia-eyebrow" as="p">
           {{ t('ia.outils.eyebrow') }}
-        </p>
+        </UiSectionTitle>
         <UiPageTitle>{{ t('ia.outils.title') }}</UiPageTitle>
         <p class="text-base leading-[1.5]">{{ t('ia.outils.intro') }}</p>
         <p class="text-base leading-[1.5]">{{ t('ia.outils.intro2') }}</p>

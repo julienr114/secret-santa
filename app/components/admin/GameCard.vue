@@ -82,9 +82,9 @@ const canAct = computed(
       <UIcon name="i-lucide-search" class="size-5" />
     </span>
     <div class="flex min-w-0 grow flex-col gap-0.5">
-      <p class="text-xs font-bold tracking-[0.04em] text-primary-ink uppercase">
+      <UiSectionTitle as="p" bare tone="ink">
         {{ t('adminEdition.game.eyebrow') }}
-      </p>
+      </UiSectionTitle>
       <h2 class="font-display text-xl leading-[1.2] font-bold">
         <!-- The game's setting opens at once (asked by Julien on 18
              November 2026); once revealed, it no longer changes, and the

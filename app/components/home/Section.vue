@@ -79,10 +79,8 @@ const members = (party: HomeParty) =>
     data-testid="home-panel"
   >
     <div class="flex flex-col gap-0.5 px-1">
-      <span
-        class="text-[11.5px] font-extrabold tracking-[0.06em] text-toned uppercase"
-        data-testid="panel-label"
-        ><UiEmoji :emoji="label.emoji" /> {{ tk(label.key) }}</span
+      <UiSectionTitle as="span" bare data-testid="panel-label"
+        ><UiEmoji :emoji="label.emoji" /> {{ tk(label.key) }}</UiSectionTitle
       >
       <div class="flex items-baseline justify-between gap-2">
         <h2 class="font-display text-[22px] leading-[1.15] font-bold">

@@ -162,11 +162,9 @@ const CARD =
           {{ t('ia.examples.title') }}
         </h2>
         <template v-for="group in EXAMPLES" :key="group.key">
-          <p
-            class="mt-1.5 text-xs font-bold tracking-[0.04em] text-primary uppercase"
-          >
+          <UiSectionTitle as="p" bare tone="primary" class="mt-1.5">
             {{ t(`ia.examples.${group.key}`) }}
-          </p>
+          </UiSectionTitle>
           <span
             v-for="bubble in group.bubbles"
             :key="bubble"

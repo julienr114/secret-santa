@@ -6,12 +6,9 @@ defineProps<{ title?: string }>();
 
 <template>
   <section class="flex flex-col gap-2.5">
-    <h2
-      v-if="title"
-      class="flex min-h-[34px] items-center px-1 text-[11.5px] font-extrabold tracking-[0.06em] text-toned uppercase"
-    >
+    <UiSectionTitle v-if="title" class="flex min-h-[34px] items-center">
       {{ title }}
-    </h2>
+    </UiSectionTitle>
     <slot />
   </section>
 </template>

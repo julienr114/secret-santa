@@ -34,11 +34,9 @@ const publishTo = computed(() => {
     :class="inCard ? 'mt-2 border-t border-home-rule pt-3.5' : 'mb-1'"
     data-testid="home-heads"
   >
-    <h3
-      class="mx-1 mb-3 text-xs font-bold tracking-[0.04em] text-toned uppercase"
-    >
+    <UiSectionTitle as="h3" bare class="mx-1 mb-3">
       {{ t('home.heads.title') }}
-    </h3>
+    </UiSectionTitle>
     <UiCarousel :label="t('home.heads.title')" :bleed="inCard ? 14 : 16">
       <HomeMineHead
         v-if="who.me"

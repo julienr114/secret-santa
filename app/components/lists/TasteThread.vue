@@ -65,12 +65,15 @@ const row = computed(() => (props.airy ? 'py-[11px]' : 'py-2'));
     class="m-0 flex list-none flex-col p-0 pl-[9px]"
     data-testid="taste-thread"
   >
-    <li
-      class="pt-[22px] pb-0.5 pl-[41px] text-[11.5px] font-extrabold tracking-[0.06em] text-ink-pink uppercase"
+    <UiSectionTitle
+      as="li"
+      bare
+      tone="pink"
+      class="pt-[22px] pb-0.5 pl-[41px]"
       data-testid="taste-title"
     >
       {{ mine ? t('lists.thread.mine') : t('lists.thread.theirs') }}
-    </li>
+    </UiSectionTitle>
     <li
       v-for="line in tastes.lines"
       :key="line.question"
@@ -93,10 +96,9 @@ const row = computed(() => (props.airy ? 'py-[11px]' : 'py-2'));
       data-testid="taste-text"
     >
       <span class="flex flex-col gap-px">
-        <span
-          class="text-[11.5px] font-extrabold tracking-[0.06em] text-ink-pink uppercase"
-          >{{ heading(text.key) }}</span
-        >
+        <UiSectionTitle as="span" bare tone="pink">{{
+          heading(text.key)
+        }}</UiSectionTitle>
         <span class="mt-[3px] break-words whitespace-pre-line">{{
           text.text
         }}</span>
@@ -108,12 +110,15 @@ const row = computed(() => (props.airy ? 'py-[11px]' : 'py-2'));
     class="m-0 flex list-none flex-col p-0 pl-[9px]"
     data-testid="taste-thread"
   >
-    <li
-      class="pt-[22px] pb-0.5 pl-[41px] text-[11.5px] font-extrabold tracking-[0.06em] text-ink-pink uppercase"
+    <UiSectionTitle
+      as="li"
+      bare
+      tone="pink"
+      class="pt-[22px] pb-0.5 pl-[41px]"
       data-testid="taste-title"
     >
       {{ mine ? t('lists.thread.mine') : t('lists.thread.theirs') }}
-    </li>
+    </UiSectionTitle>
     <li
       class="pl-[41px] text-[15px] leading-[1.4] text-toned"
       :class="row"

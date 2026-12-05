@@ -249,10 +249,9 @@ const onValidate = () => {
 
       <section class="flex flex-col gap-1.5">
         <label for="customize-word" class="px-1"
-          ><span
-            class="text-xs font-bold tracking-[0.04em] text-toned uppercase"
-            >{{ t('adminEdition.customize.word') }}</span
-          >
+          ><UiSectionTitle as="span" bare>{{
+            t('adminEdition.customize.word')
+          }}</UiSectionTitle>
           <span class="ml-1 text-xs font-semibold text-toned">
             {{ t('adminEdition.newEdition.optional') }}</span
           ></label

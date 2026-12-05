@@ -21,11 +21,14 @@ defineProps<{ title: string; big?: boolean }>();
       title
     }}</span>
   </p>
-  <p
+  <UiSectionTitle
     v-else
-    class="pt-3.5 pb-0.5 pl-[50px] text-[11.5px] font-extrabold tracking-[0.06em] text-ink-pink uppercase"
     data-testid="ideas-title"
+    as="p"
+    bare
+    tone="pink"
+    class="pt-3.5 pb-0.5 pl-[50px]"
   >
     {{ title }}
-  </p>
+  </UiSectionTitle>
 </template>

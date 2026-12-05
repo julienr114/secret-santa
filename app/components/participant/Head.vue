@@ -20,10 +20,9 @@ const open = ref(false);
 
 <template>
   <header class="flex flex-col gap-0.5 px-1">
-    <span
-      class="mt-1 text-[11.5px] font-extrabold tracking-[0.06em] text-toned uppercase"
-      >{{ t('participant.home.header.eyebrow') }}</span
-    >
+    <UiSectionTitle as="span" bare class="mt-1">{{
+      t('participant.home.header.eyebrow')
+    }}</UiSectionTitle>
     <div class="flex items-baseline justify-between gap-2">
       <h1 class="font-display text-[30px] leading-[1.1] font-bold break-words">
         {{ title }}

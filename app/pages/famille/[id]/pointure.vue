@@ -52,11 +52,9 @@ const groups = computed(() => [
         :key="group.label"
         class="flex flex-col gap-2"
       >
-        <h2
-          class="px-1 text-xs font-bold tracking-[0.04em] text-toned uppercase"
-        >
+        <UiSectionTitle>
           {{ group.label }}
-        </h2>
+        </UiSectionTitle>
         <div class="grid grid-cols-6 gap-2">
           <button
             v-for="size in group.sizes"

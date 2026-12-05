@@ -1,14 +1,28 @@
 <script setup lang="ts">
-// The label above a group of fields or a list: small capitals by
-// default, a real heading (`size="lg"`) for the main sections of a page.
+// The label above a group of fields or a list: small capitals by default
+// (11.5 px, extra bold, spaced out: the style of the V3 screens, ticket
+// 239), a real heading (`size="lg"`) for the main sections of a page.
+// `tone` is its colour (grey, the primary colour, its ink for a card, the
+// pink of the thread of a person), `as` its tag when it is not a heading
+// (a line of a list, a word above a title), and `bare` leaves it without
+// its side padding for the places that set their own.
 withDefaults(
   defineProps<{
     size?: 'sm' | 'lg';
     /** A Lucide icon before the words. */
     icon?: string;
+    tone?: 'toned' | 'primary' | 'ink' | 'pink';
+    as?: string;
+    bare?: boolean;
   }>(),
-  { size: 'sm', icon: undefined },
+  { size: 'sm', icon: undefined, tone: 'toned', as: 'h2', bare: false },
 );
+const TONES = {
+  toned: 'text-toned',
+  primary: 'text-primary',
+  ink: 'text-primary-ink',
+  pink: 'text-ink-pink',
+} as const;
 </script>
 
 <template>
@@ -25,10 +39,15 @@ withDefaults(
     />
     <slot />
   </h2>
-  <h2
+  <component
+    :is="as"
     v-else
-    class="px-1 font-sans text-xs font-bold tracking-[0.04em] text-toned uppercase"
-    :class="icon ? 'flex items-center gap-1.5' : ''"
+    class="font-sans text-[11.5px] font-extrabold tracking-[0.06em] uppercase"
+    :class="[
+      TONES[tone],
+      bare ? '' : 'px-1',
+      icon ? 'flex items-center gap-1.5' : '',
+    ]"
   >
     <UIcon
       v-if="icon"
@@ -37,5 +56,5 @@ withDefaults(
       aria-hidden="true"
     />
     <slot />
-  </h2>
+  </component>
 </template>

@@ -171,11 +171,14 @@ const onSend = () =>
           </p>
         </div>
       </header>
-      <p
-        class="pt-[22px] pb-0.5 pl-[50px] text-[11.5px] font-extrabold tracking-[0.06em] text-ink-pink uppercase"
+      <UiSectionTitle
+        as="p"
+        bare
+        tone="pink"
+        class="pt-[22px] pb-0.5 pl-[50px]"
       >
         {{ t('lists.thread.mine') }}
-      </p>
+      </UiSectionTitle>
       <NuxtLink
         :to="empty.self ? `/famille/${empty.self}` : '/famille'"
         class="relative z-1 mt-2.5 mb-0.5 ml-3 flex items-center gap-2.5 rounded-[14px] bg-taste-box py-2 pr-3 text-left active:bg-box-pressed"

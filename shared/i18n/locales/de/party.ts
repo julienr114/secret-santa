@@ -146,6 +146,14 @@ export default {
     deleteEmptyText: 'Es hat weder ein Wichteln noch eine Liste',
   },
   reglages: {
+    eventSection: 'Das Ereignis',
+    eventName: 'Name des Ereignisses',
+    organisers: 'Organisatoren',
+    organisersAlone: 'Du',
+    organisersMore: {
+      one: 'Du und {count} weitere Person',
+      other: 'Du und {count} weitere Personen',
+    },
     name: 'Name',
     category: 'Kategorie',
     forWhom: 'Für',

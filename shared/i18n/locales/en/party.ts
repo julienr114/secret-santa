@@ -146,6 +146,14 @@ export default {
     deleteEmptyText: 'It has no Secret Santa and no list',
   },
   reglages: {
+    eventSection: 'The event',
+    eventName: 'Event name',
+    organisers: 'Organisers',
+    organisersAlone: 'You',
+    organisersMore: {
+      one: 'You and {count} other',
+      other: 'You and {count} others',
+    },
     name: 'Name',
     category: 'Category',
     forWhom: 'For',

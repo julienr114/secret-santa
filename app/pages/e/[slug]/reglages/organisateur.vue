@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import type { FormSubmitEvent } from '@nuxt/ui';
 import { useAddOrganizerMutation } from '~/composables/queries/useGroup';
+import { usePartyQuery } from '~/composables/queries/useParty';
 
 // « Nouvel organisateur » (docs/spec/v3/fete.md, « Les réglages de
 // l'événement », ticket 161, V3FeteOrganisateurNouveau): a page, not a
@@ -13,7 +14,13 @@ definePageMeta({ middleware: 'admin', layout: 'admin' });
 const { t } = useT();
 const route = useRoute();
 const slug = computed(() => String(route.params.slug));
-const organise = computed(() => `/e/${slug.value}`);
+const party = usePartyQuery(slug);
+// Back to where the organisers are: their page once a Secret Santa is there.
+const organise = computed(() =>
+  party.data.value?.hasSecretSanta
+    ? `/e/${slug.value}/organisateurs`
+    : `/e/${slug.value}`,
+);
 const context = useScreenContext(slug);
 useHead({
   title: () => context.titleOf(t('adminGroup.organizers.addTitle')),

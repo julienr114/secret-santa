@@ -62,7 +62,8 @@ test('an organiser added from the settings reads « Organise »', async ({
   // With it: her new account takes it; back to the settings, she is there.
   await page.getByLabel('Son prénom').fill('Inès');
   await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
-  await expect(heading(page)).toHaveText('Noël Organise');
+  // The event has a Secret Santa: back to its organisers (ticket 243).
+  await expect(heading(page)).toHaveText('Organisateurs');
   await expect(page.getByTestId('organizers').getByText(INES)).toBeVisible();
   await expect(
     page.getByText('Inès organise maintenant l’événement').first(),

@@ -78,6 +78,8 @@ export type PartyPage = {
   canAddSecretSanta: boolean;
   /** Nothing in it, so an organiser may delete it (ticket 241). */
   empty: boolean;
+  /** A Secret Santa of any year: the follow-up is its page (ticket 243). */
+  hasSecretSanta: boolean;
 };
 
 /**
@@ -251,6 +253,7 @@ export const loadPartyPage = async (
     ),
     canAddSecretSanta: true,
     empty: partyIsEmpty(santas.length, lists.length),
+    hasSecretSanta: santas.length > 0,
   };
 };
 

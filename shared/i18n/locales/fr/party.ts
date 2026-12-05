@@ -145,6 +145,14 @@ export default {
     deleteEmptyText: 'Il n’a ni Secret Santa ni liste',
   },
   reglages: {
+    eventSection: 'L’événement',
+    eventName: 'Nom de l’événement',
+    organisers: 'Organisateurs',
+    organisersAlone: 'Toi',
+    organisersMore: {
+      one: 'Toi et {count} autre',
+      other: 'Toi et {count} autres',
+    },
     name: 'Nom',
     category: 'Catégorie',
     forWhom: 'Pour',

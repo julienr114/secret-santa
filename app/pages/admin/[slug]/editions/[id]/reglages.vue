@@ -1,8 +1,19 @@
 <script setup lang="ts">
 // The date in full, its year with it (Julien, 25 November 2026).
 import { fullDate } from '#shared/utils/dateField';
-import { usePartyQuery } from '~/composables/queries/useParty';
-import { useUpdateEditionMutation } from '~/composables/queries/useGroup';
+import {
+  usePartyQuery,
+  useUpdatePartyMutation,
+} from '~/composables/queries/useParty';
+import {
+  CATEGORY_DEFAULTS,
+  PARTY_CATEGORIES,
+  type PartyCategory,
+} from '#shared/utils/categories';
+import {
+  useOrganizersQuery,
+  useUpdateEditionMutation,
+} from '~/composables/queries/useGroup';
 
 // The settings of a Secret Santa (docs/spec/v3/secret-santa.md, « Ses
 // réglages », V3TirageReglages), its own and no longer the party's: first
@@ -18,7 +29,7 @@ definePageMeta({ middleware: 'admin', layout: 'admin' });
 const route = useRoute();
 const slug = computed(() => String(route.params.slug));
 const id = computed(() => String(route.params.id));
-const { t, locale } = useT();
+const { t, tk, locale } = useT();
 const party = usePartyQuery(slug);
 const { edition, shown, save, saving } = useEditionRuleSaver(slug, id);
 const closed = computed(() => edition.data.value?.edition.status === 'closed');
@@ -44,6 +55,47 @@ const screen = computed(() => ({
 }));
 
 const eventDate = computed(() => edition.data.value?.rules.eventDate ?? '');
+
+// « L'événement » (ticket 243): what the page « Organiser » held, with the
+// same routes: its name, its category, « Revient chaque année », its
+// organisers, its years over.
+const toast = useMessages();
+const errorMessage = useErrorMessage();
+const updateParty = useUpdatePartyMutation(slug);
+const partyData = computed(() => party.data.value);
+const organizers = useOrganizersQuery(slug);
+const patchParty = (body: Parameters<typeof updateParty.mutate>[0]) =>
+  updateParty.mutate(body, {
+    onError: (error) => toast.failed(errorMessage(error)),
+  });
+const eventNameOpen = ref(false);
+const onEventName = (next: string) =>
+  updateParty.mutate(
+    { name: next },
+    {
+      onSuccess: () => (eventNameOpen.value = false),
+      onError: (error) => toast.failed(errorMessage(error)),
+    },
+  );
+const categoryOpen = ref(false);
+const categoryChoices = computed(() =>
+  PARTY_CATEGORIES.map((category) => ({
+    value: category,
+    label: `${CATEGORY_DEFAULTS[category].emoji} ${tk(`party.category.${category}`)}`,
+  })),
+);
+/** « Toi », or « Toi et 2 autres » when others organise too. */
+const organisersValue = computed(() => {
+  const others = (organizers.data.value?.organizers ?? []).filter(
+    (organizer) => !organizer.me,
+  ).length;
+  return others === 0
+    ? t('party.reglages.organisersAlone')
+    : t('party.reglages.organisersMore', { count: others });
+});
+const pastYearsValue = computed(() =>
+  (partyData.value?.pastYears ?? []).map((past) => past.year).join(', '),
+);
 
 const rename = useUpdateEditionMutation(slug);
 const name = computed(() => edition.data.value?.edition.label ?? '');
@@ -152,6 +204,45 @@ const noteValue = computed(() =>
         />
       </UiList>
 
+      <UiList
+        v-if="partyData"
+        :title="t('party.reglages.eventSection')"
+        data-testid="event-settings"
+      >
+        <UiListItem
+          :title="t('party.reglages.eventName')"
+          :value="partyData.party.name"
+          :chevron="true"
+          :on-click="() => (eventNameOpen = true)"
+          data-testid="setting-event-name"
+        />
+        <UiListItem
+          :title="t('party.reglages.category')"
+          :value="tk(`party.category.${partyData.party.category}`)"
+          :chevron="true"
+          :on-click="() => (categoryOpen = true)"
+          data-testid="setting-event-category"
+        />
+        <UiListItem
+          :checked="partyData.party.recurring"
+          :title="t('party.reglages.recurring')"
+          @update:checked="(on) => patchParty({ recurring: on })"
+        />
+        <UiListItem
+          :title="t('party.reglages.organisers')"
+          :value="organisersValue"
+          :to="`/e/${slug}/organisateurs`"
+          data-testid="setting-event-organisers"
+        />
+        <UiListItem
+          v-if="pastYearsValue"
+          :title="t('party.past.years')"
+          :value="pastYearsValue"
+          :to="`/e/${slug}/annees/${partyData.pastYears[0]!.year}?depuis=evenement`"
+          data-testid="setting-event-past-years"
+        />
+      </UiList>
+
       <UiList :title="t('party.secretSanta.drawSection')">
         <UiListItem
           :title="t('adminGroup.rules.excludePreviousYearsShort')"
@@ -231,6 +322,26 @@ const noteValue = computed(() =>
         (years) => {
           editing = null;
           save({ excludePreviousYears: years });
+        }
+      "
+    />
+    <PartyNameSheet
+      v-if="partyData"
+      v-model:open="eventNameOpen"
+      :name="partyData.party.name"
+      :loading="updateParty.isPending.value"
+      @save="onEventName"
+    />
+    <UiChoiceSheet
+      v-if="partyData"
+      v-model:open="categoryOpen"
+      :title="t('party.reglages.category')"
+      :choices="categoryChoices"
+      :value="partyData.party.category"
+      @choose="
+        (category: PartyCategory) => {
+          categoryOpen = false;
+          patchParty({ category });
         }
       "
     />

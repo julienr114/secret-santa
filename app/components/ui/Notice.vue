@@ -1,7 +1,9 @@
 <script setup lang="ts">
-// Something to know, in six strengths: `info`, a quiet line with its
+// Something to know, in seven strengths: `info`, a quiet line with its
 // icon; `positive`, a green band; `caution`, the same in lilac with a
-// frame; `warning`, a framed card with a title; `danger`, the same in red
+// frame; `note`, a lilac box with no frame and no icon, whose padding and
+// layout the caller sets (a word with its close button, a word with its
+// action); `warning`, a framed card with a title; `danger`, the same in red
 // with its icon and a thicker frame, for what cannot be undone;
 // `checklist`, rows each checked or needing attention, with room on the
 // right (`trailing`) and below (`detail`) of each; a `game` row (ticket
@@ -22,7 +24,13 @@ export type NoticeItem = {
 withDefaults(
   defineProps<{
     variant:
-      'info' | 'positive' | 'caution' | 'warning' | 'danger' | 'checklist';
+      | 'info'
+      | 'positive'
+      | 'caution'
+      | 'note'
+      | 'warning'
+      | 'danger'
+      | 'checklist';
     icon?: string;
     title?: string;
     items?: NoticeItem[];
@@ -53,6 +61,12 @@ withDefaults(
   >
     <UIcon v-if="icon" :name="icon" class="mt-0.5 size-4.5 shrink-0" />
     <span><slot /></span>
+  </div>
+  <div
+    v-else-if="variant === 'note'"
+    class="rounded-2xl bg-lilac-100 text-[15px] text-lilac-800"
+  >
+    <slot />
   </div>
   <section
     v-else-if="variant === 'warning'"

@@ -143,9 +143,10 @@ const clear = async (which: { ids: string[] } | { all: true }) => {
         </NuxtLink>
       </div>
 
-      <div
+      <UiNotice
         v-if="note"
-        class="flex items-start gap-3 rounded-2xl bg-lilac-100 py-3 pr-1.5 pl-4 text-[15px] text-lilac-800"
+        variant="note"
+        class="flex items-start gap-3 py-3 pr-1.5 pl-4"
         data-testid="news-note"
       >
         <p class="grow pt-1.5">{{ tk(note.key) }}</p>
@@ -158,7 +159,7 @@ const clear = async (which: { ids: string[] } | { all: true }) => {
           :loading="closing"
           @click="closeNote"
         />
-      </div>
+      </UiNotice>
 
       <p v-if="lines.length === 0" class="px-1 text-[15px] text-toned">
         {{ t('news.empty') }}

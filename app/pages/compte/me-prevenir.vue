@@ -157,9 +157,10 @@ const mode = computed({
         data-testid="notify-email"
       />
       <!-- Ticket 130: refused by the link; only the person lifts it. -->
-      <div
+      <UiNotice
         v-if="account.data.value?.emailBlocked"
-        class="flex flex-col gap-3 rounded-2xl bg-lilac-100 p-3.5 text-[15px] leading-[1.45] text-lilac-700"
+        variant="note"
+        class="flex flex-col gap-3 p-3.5 leading-[1.45]"
         data-testid="email-blocked"
       >
         <p>{{ t('news.settings.blocked') }}</p>
@@ -172,7 +173,7 @@ const mode = computed({
           data-testid="email-unblock"
           @click="onUnblock"
         />
-      </div>
+      </UiNotice>
       <p
         v-else-if="mode === 'none'"
         class="px-1 text-sm text-toned"

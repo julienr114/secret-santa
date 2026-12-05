@@ -281,12 +281,6 @@ const noteValue = computed(() =>
         data-testid="notifications"
       >
         <UiListItem
-          :checked="shown.notifyJoined ?? true"
-          :title="t('party.secretSanta.joined')"
-          :busy="saving('notifyJoined')"
-          @update:checked="(on) => save({ notifyJoined: on })"
-        />
-        <UiListItem
           :checked="shown.notifyAllViewed ?? true"
           :title="t('party.secretSanta.allViewed')"
           :busy="saving('notifyAllViewed')"

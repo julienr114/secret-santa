@@ -41,36 +41,37 @@ test.afterAll(async () => {
   await state.api?.dispose();
 });
 
-test('the three emails are on by default and can be turned off', async ({
+test('the emails are on by default and can be turned off; « Me prévenir » decides who signs up', async ({
   page,
 }) => {
   await loginAsSuper(page, SUPER);
-  // All three are settings of the Secret Santa (ticket 116): « Quelqu'un
-  // s'inscrit par le lien » first, the event keeps none.
+  // They are settings of the Secret Santa (ticket 116). « Quelqu'un
+  // s'inscrit par le lien » is not one of them any more: « Me prévenir »,
+  // of the account, decides (ticket 243).
   await page.goto(`/admin/${SLUG}/editions/${state.editionId}/reglages`);
   await hydrated(page);
   const section = page.getByTestId('notifications');
-  await expect(
-    section.getByRole('switch', { name: 'Rappel 3 jours avant le jour J' }),
-  ).toBeChecked();
-  const joined = section.getByRole('switch', {
-    name: 'Quelqu’un s’inscrit par le lien',
+  const reminder = section.getByRole('switch', {
+    name: 'Rappel 3 jours avant le jour J',
   });
-  await expect(joined).toBeChecked();
+  await expect(reminder).toBeChecked();
+  await expect(
+    section.getByRole('switch', { name: 'Quelqu’un s’inscrit par le lien' }),
+  ).toHaveCount(0);
   // A switch saves as soon as it is turned: no « Enregistrer ».
   const saved = page.waitForResponse(
     (r) =>
       r.url().endsWith(`/editions/${state.editionId}`) &&
       r.request().method() === 'PATCH',
   );
-  await joined.click();
+  await reminder.click();
   await saved;
-  await expect(joined).not.toBeChecked();
+  await expect(reminder).not.toBeChecked();
   const { rules } = await (
     await page.request.get(`${ADMIN}/editions/${state.editionId}`)
   ).json();
-  expect(rules.notifyJoined).toBe(false);
-  expect(rules.notifyReminder).toBe(true);
+  expect(rules.notifyReminder).toBe(false);
+  expect(rules.notifyJoined).toBe(true);
   await page.goto(`/e/${SLUG}/reglages`);
   await hydrated(page);
   await expect(page.getByText('Quelqu’un s’inscrit par le lien')).toHaveCount(

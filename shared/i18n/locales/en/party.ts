@@ -37,7 +37,6 @@ export default {
     drawSection: 'The draw',
     guessRow: 'Guesses',
     messagesSection: 'The messages',
-    joined: 'Someone signs up with the link',
     allViewed: 'Everyone has found out who they drew',
     whichParty: 'The event of the Secret Santa',
     otherOccasion: 'Another occasion',

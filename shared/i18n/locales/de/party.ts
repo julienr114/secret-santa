@@ -37,7 +37,6 @@ export default {
     drawSection: 'Die Auslosung',
     guessRow: 'Tipps',
     messagesSection: 'Die Nachrichten',
-    joined: 'Jemand meldet sich über den Link an',
     allViewed: 'Alle haben ihr Los entdeckt',
     whichParty: 'Das Event des Wichtelns',
     otherOccasion: 'Ein anderer Anlass',

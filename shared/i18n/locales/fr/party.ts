@@ -36,7 +36,6 @@ export default {
     drawSection: 'Le tirage au sort',
     guessRow: 'Pronostics',
     messagesSection: 'Les messages',
-    joined: 'Quelqu’un s’inscrit par le lien',
     allViewed: 'Tout le monde a découvert son tirage',
     whichParty: 'L’événement du Secret Santa',
     otherOccasion: 'Une autre occasion',

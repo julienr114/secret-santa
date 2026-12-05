@@ -44,37 +44,17 @@ export default {
     later: 'Das Spiel, die Ausschlüsse und der Rest werden danach eingestellt.',
     nameRow: 'Name',
     dateToChoose: 'Noch zu wählen',
-    takenOverFrom: {
-      one: '{count} Mitglied aus dem Wichteln {year} übernommen.',
-      other: '{count} Mitglieder aus dem Wichteln {year} übernommen.',
-    },
-    partyMembers: {
-      one: '{count} Person in „{name}“.',
-      other: '{count} Personen in „{name}“.',
-    },
-    /** Ticket 154: alone in the event, then what comes after. */
-    alone: 'Bisher bist nur du dabei.',
-    aloneNext: 'Die Teilnehmenden fügst du gleich danach hinzu.',
-    othersNext: 'Du kannst gleich danach welche hinzufügen oder entfernen.',
     dateLabel: 'Datum',
     budgetLabel: 'Budget',
     optional: '(optional)',
     messageLabel: 'Ein Wort an die Teilnehmer',
     messagePlaceholder: 'Die Geschenke öffnen wir nach dem Dessert!',
     messageNone: 'Keins',
-    takenOver: {
-      one: '{count} Teilnehmer übernommen.',
-      other: '{count} Teilnehmer übernommen.',
-    },
     submit: 'Wichteln erstellen',
     creating: 'Wird angelegt…',
   },
   cockpit: {
     startDraw: 'Auslosung starten',
-    missing: {
-      one: '{names} nimmt noch nicht teil',
-      other: '{names} nehmen noch nicht teil',
-    },
     drawDone: 'Die Lose sind gezogen',
     email: {
       sent: {

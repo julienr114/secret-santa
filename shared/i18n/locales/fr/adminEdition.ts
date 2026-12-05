@@ -43,37 +43,17 @@ export default {
     later: 'Le jeu, les exclusions et le reste se règlent ensuite.',
     nameRow: 'Nom',
     dateToChoose: 'À choisir',
-    takenOverFrom: {
-      one: '{count} membre repris du Secret Santa {year}.',
-      other: '{count} membres repris du Secret Santa {year}.',
-    },
-    partyMembers: {
-      one: '{count} personne de « {name} ».',
-      other: '{count} personnes de « {name} ».',
-    },
-    /** Ticket 154: alone in the event, then what comes after. */
-    alone: 'Il n’y a que toi pour l’instant.',
-    aloneNext: 'Tu ajoutes les participants juste après.',
-    othersNext: 'Tu en ajoutes ou en retires juste après.',
     dateLabel: 'Date',
     budgetLabel: 'Budget',
     optional: '(facultatif)',
     messageLabel: 'Petit mot pour les participants',
     messagePlaceholder: 'On ouvre les cadeaux après le dessert !',
     messageNone: 'Aucun',
-    takenOver: {
-      one: '{count} participant repris.',
-      other: '{count} participants repris.',
-    },
     submit: 'Créer le Secret Santa',
     creating: 'Création en cours…',
   },
   cockpit: {
     startDraw: 'Lancer le tirage',
-    missing: {
-      one: '{names} ne participe pas encore',
-      other: '{names} ne participent pas encore',
-    },
     drawDone: 'Les jeux sont faits',
     email: {
       sent: {

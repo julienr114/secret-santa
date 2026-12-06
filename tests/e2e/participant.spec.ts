@@ -176,6 +176,17 @@ test('before the draw: waiting screen and gift hints', async ({ page }) => {
   await apiLogin(page.request, 'alice-lutins@example.com');
   await open(page, `/p/${tokenOf('Alice')}/liste`);
   await expect(page.getByTestId('my-list-empty')).toBeVisible();
+  // The round of « Ajouter des goûts » sits on the thread, its text on the
+  // edge of the name.
+  const thread = (await page.getByTestId('person-thread').boundingBox())!;
+  const round = (await page
+    .getByTestId('say-tastes')
+    .locator('span')
+    .first()
+    .boundingBox())!;
+  expect(
+    Math.abs(round.x + round.width / 2 - (thread.x + thread.width / 2)),
+  ).toBeLessThanOrEqual(1);
   await page.locator('#my-first-idea').fill('Un livre de cuisine');
   await page.locator('#my-first-idea').press('Enter');
   await expect(page).toHaveURL(/\/listes\/[^/?]+(\?.*)?$/);

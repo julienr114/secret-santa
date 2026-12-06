@@ -116,7 +116,6 @@ const choose = (id: string, on: boolean) => {
   >
     {{ t('party.take.none') }}
   </p>
-  <slot />
   <UiStickyFooter>
     <UButton
       block

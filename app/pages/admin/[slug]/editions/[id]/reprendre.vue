@@ -8,8 +8,7 @@ import {
 // « Reprendre ceux d'un autre événement », from « Choisir les
 // participants » (V3FeteMembresReprendre, ticket 117): those ticked in my
 // other events become participants of this Secret Santa, and so members
-// of its event; then back to « Choisir les participants ». « Inviter par
-// lien » is under the people, as on the screen before.
+// of its event; then back to « Choisir les participants ».
 definePageMeta({ middleware: 'admin', layout: 'admin' });
 const { t } = useT();
 const route = useRoute();
@@ -62,16 +61,7 @@ const onTake = (personIds: string[]) =>
         :in-already="taking"
         :busy="take.isPending.value"
         @take="onTake"
-      >
-        <UiList>
-          <UiListItem
-            :to="`/admin/${slug}/editions/${id}/inviter`"
-            icon="i-lucide-link"
-            :title="t('adminEdition.screen.empty.invite')"
-            :subtitle="t('adminEdition.addParticipants.inviteHint')"
-          />
-        </UiList>
-      </TakeFromEvents>
+      />
     </AdminQueryState>
   </AdminScreen>
 </template>

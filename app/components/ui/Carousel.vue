@@ -7,7 +7,10 @@ import { CAROUSEL_MIN, fitCut } from '#shared/utils/carousel';
 // items (64 px wide at least, 12 px apart); it goes to the edge of its card
 // or of the screen (`bleed`, the padding it leaves), so the last item shown
 // is cut at the edge, and a gradient wipes the last 16 % while there is more
-// to scroll to, and the first 16 % once scrolled (`mask-image`). Their width is widened a little for all, when
+// to scroll to, and the first 16 % once scrolled (`mask-image`). It goes to
+// the edge on both sides: scrolled, what leaves is cut at the edge of the
+// card, as on the right (`scroll-padding` keeps the first one at rest where
+// it was). Their width is widened a little for all, when
 // it takes, so that the last one shown is cut about half whatever the width
 // of the phone and of the names (`fitCut`, variable `--carousel-min`). Each
 // item catches at the start edge
@@ -103,7 +106,11 @@ const style = computed(() => ({
     role="group"
     :aria-label="label"
     class="-mt-1.5 -mb-3 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pt-1.5 pb-3 [scrollbar-width:none] *:shrink-0 *:snap-start [&::-webkit-scrollbar]:hidden"
-    :class="props.bleed === 16 ? '-mr-4 pr-4' : '-mr-3.5 pr-3.5'"
+    :class="
+      props.bleed === 16
+        ? '-mx-4 scroll-ps-4 px-4'
+        : '-mx-3.5 scroll-ps-3.5 px-3.5'
+    "
     :style="style"
     :data-fading="fading"
     @keydown="onKey"

@@ -807,6 +807,21 @@ const expectScrolls = async (
   await expect
     .poll(() => row.evaluate((el) => getComputedStyle(el).maskImage), label)
     .not.toContain('84%');
+  // And what has left is cut at the edge, where the row begins, as on the
+  // right.
+  await expect
+    .poll(
+      () =>
+        row.evaluate((el) => {
+          const edge = el.getBoundingClientRect().left;
+          return Array.from(el.children).filter((child) => {
+            const box = child.getBoundingClientRect();
+            return box.left < edge - 1 && box.right > edge + 1;
+          }).length;
+        }),
+      `${label}: one is cut at the left edge`,
+    )
+    .toBe(1);
   await row.evaluate((el) => el.scrollTo({ left: 0 }));
 };
 

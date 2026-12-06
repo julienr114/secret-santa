@@ -12,7 +12,6 @@ import {
   giftListPeople,
   giftListVisits,
   giftLists,
-  giftOffList,
   guesses,
   participations,
   parties,
@@ -21,6 +20,8 @@ import {
 import { unseenNews, type UnseenNews } from './news';
 import { guessesOpen } from '#server/utils/guesses';
 import { listStage } from '#server/utils/listSharing';
+import { seesLine } from '#server/utils/suggestions';
+import { claimedIdeas } from './lists';
 import {
   gameLine,
   gameState,
@@ -276,116 +277,123 @@ const listLines = async (
 ): Promise<Lines['lists']> => {
   const ids = [...new Set(asked.map((list) => list.id))];
   if (ids.length === 0) return new Map();
-  const [
-    rows,
-    people,
-    holders,
-    ideas,
-    visits,
-    claims,
-    offList,
-    events,
-    follows,
-  ] = await Promise.all([
-    db
-      .select({
-        id: giftLists.id,
-        sharedAt: giftLists.sharedAt,
-        title: giftLists.title,
-      })
-      .from(giftLists)
-      .where(inArray(giftLists.id, ids)),
-    db
-      .select({
-        listId: giftListPeople.listId,
-        position: giftListPeople.position,
-        memberId: familyMembers.id,
-        avatarEmoji: familyMembers.avatarEmoji,
-        avatarColor: familyMembers.avatarColor,
-        firstName: familyMembers.firstName,
-        isSelf: familyMembers.isSelf,
-        ownerId: familyMembers.accountId,
-        linkedAccountId: familyMembers.linkedAccountId,
-        placeholder: familyMembers.placeholder,
-      })
-      .from(giftListPeople)
-      .innerJoin(familyMembers, eq(familyMembers.id, giftListPeople.memberId))
-      .where(inArray(giftListPeople.listId, ids)),
-    db
-      .select({
-        listId: giftListHolders.listId,
-        accountId: giftListHolders.accountId,
-        firstName: accounts.firstName,
-        avatarEmoji: accounts.avatarEmoji,
-        avatarColor: accounts.avatarColor,
-        createdAt: giftListHolders.createdAt,
-      })
-      .from(giftListHolders)
-      .innerJoin(accounts, eq(accounts.id, giftListHolders.accountId))
-      .where(inArray(giftListHolders.listId, ids)),
-    db
-      .select({
-        listId: giftListIdeas.listId,
-        createdAt: giftListIdeas.createdAt,
-      })
-      .from(giftListIdeas)
-      // A title is not an idea (ticket 152).
-      .where(
-        and(
-          inArray(giftListIdeas.listId, ids),
-          eq(giftListIdeas.isTitle, false),
+  const [rows, people, holders, ideas, visits, claims, events, follows] =
+    await Promise.all([
+      db
+        .select({
+          id: giftLists.id,
+          sharedAt: giftLists.sharedAt,
+          title: giftLists.title,
+        })
+        .from(giftLists)
+        .where(inArray(giftLists.id, ids)),
+      db
+        .select({
+          listId: giftListPeople.listId,
+          personId: giftListPeople.id,
+          position: giftListPeople.position,
+          memberId: familyMembers.id,
+          avatarEmoji: familyMembers.avatarEmoji,
+          avatarColor: familyMembers.avatarColor,
+          firstName: familyMembers.firstName,
+          isSelf: familyMembers.isSelf,
+          ownerId: familyMembers.accountId,
+          linkedAccountId: familyMembers.linkedAccountId,
+          placeholder: familyMembers.placeholder,
+        })
+        .from(giftListPeople)
+        .innerJoin(familyMembers, eq(familyMembers.id, giftListPeople.memberId))
+        .where(inArray(giftListPeople.listId, ids)),
+      db
+        .select({
+          listId: giftListHolders.listId,
+          accountId: giftListHolders.accountId,
+          firstName: accounts.firstName,
+          avatarEmoji: accounts.avatarEmoji,
+          avatarColor: accounts.avatarColor,
+          createdAt: giftListHolders.createdAt,
+        })
+        .from(giftListHolders)
+        .innerJoin(accounts, eq(accounts.id, giftListHolders.accountId))
+        .where(inArray(giftListHolders.listId, ids)),
+      db
+        .select({
+          id: giftListIdeas.id,
+          listId: giftListIdeas.listId,
+          listPersonId: giftListIdeas.listPersonId,
+          suggestedBy: giftListIdeas.suggestedBy,
+          createdAt: giftListIdeas.createdAt,
+        })
+        .from(giftListIdeas)
+        // A title is not an idea (ticket 152).
+        .where(
+          and(
+            inArray(giftListIdeas.listId, ids),
+            eq(giftListIdeas.isTitle, false),
+          ),
         ),
-      ),
-    db
-      .select({
-        listId: giftListVisits.listId,
-        lastSeenAt: giftListVisits.lastSeenAt,
-      })
-      .from(giftListVisits)
-      .where(
-        and(
-          inArray(giftListVisits.listId, ids),
-          eq(giftListVisits.accountId, accountId),
+      db
+        .select({
+          listId: giftListVisits.listId,
+          lastSeenAt: giftListVisits.lastSeenAt,
+        })
+        .from(giftListVisits)
+        .where(
+          and(
+            inArray(giftListVisits.listId, ids),
+            eq(giftListVisits.accountId, accountId),
+          ),
         ),
-      ),
-    db
-      .select({ listId: giftClaims.listId })
-      .from(giftClaims)
-      .where(
-        and(
-          inArray(giftClaims.listId, ids),
-          eq(giftClaims.accountId, accountId),
+      db
+        .select({ listId: giftClaims.listId })
+        .from(giftClaims)
+        .where(
+          and(
+            inArray(giftClaims.listId, ids),
+            eq(giftClaims.accountId, accountId),
+          ),
         ),
-      ),
-    db
-      .select({ listId: giftOffList.listId })
-      .from(giftOffList)
-      .where(
-        and(
-          inArray(giftOffList.listId, ids),
-          eq(giftOffList.accountId, accountId),
+      db
+        .select({
+          listId: giftListParties.listId,
+          partyId: giftListParties.partyId,
+          name: parties.name,
+          fromList: parties.fromList,
+        })
+        .from(giftListParties)
+        .innerJoin(parties, eq(parties.id, giftListParties.partyId))
+        .where(inArray(giftListParties.listId, ids)),
+      db
+        .select({ listId: giftListFollows.listId })
+        .from(giftListFollows)
+        .where(
+          and(
+            inArray(giftListFollows.listId, ids),
+            eq(giftListFollows.accountId, accountId),
+          ),
         ),
-      ),
-    db
-      .select({
-        listId: giftListParties.listId,
-        partyId: giftListParties.partyId,
-        name: parties.name,
-        fromList: parties.fromList,
-      })
-      .from(giftListParties)
-      .innerJoin(parties, eq(parties.id, giftListParties.partyId))
-      .where(inArray(giftListParties.listId, ids)),
-    db
-      .select({ listId: giftListFollows.listId })
-      .from(giftListFollows)
-      .where(
-        and(
-          inArray(giftListFollows.listId, ids),
-          eq(giftListFollows.accountId, accountId),
-        ),
-      ),
-  ]);
+    ]);
+  // The ideas the one looking reads (ticket 249): a suggestion is not the
+  // person's to read, nor counted for them, until someone offers it.
+  const offered = await claimedIdeas(
+    db,
+    ideas.filter((one) => one.suggestedBy !== null).map((one) => one.id),
+  );
+  const mineAsPerson = new Set(
+    people
+      .filter(
+        (one) =>
+          (one.isSelf && one.ownerId === accountId) ||
+          one.linkedAccountId === accountId,
+      )
+      .map((one) => one.personId),
+  );
+  const readIdeas = ideas.filter((one) =>
+    seesLine(
+      { accountId, isPerson: mineAsPerson.has(one.listPersonId) },
+      { suggestion: one.suggestedBy !== null, offered: offered.has(one.id) },
+    ),
+  );
   return new Map(
     asked.map((list) => {
       const row = rows.find((one) => one.id === list.id);
@@ -395,7 +403,7 @@ const listLines = async (
       const lastSeenAt = visits.find(
         (one) => one.listId === list.id,
       )?.lastSeenAt;
-      const listIdeas = ideas.filter((one) => one.listId === list.id);
+      const listIdeas = readIdeas.filter((one) => one.listId === list.id);
       const facts: ListFacts = {
         holder,
         people: people
@@ -423,9 +431,7 @@ const listLines = async (
         elsewhere: inEvents
           .filter((one) => one.partyId !== list.partyId && !one.fromList)
           .map((one) => one.name),
-        offered:
-          claims.filter((one) => one.listId === list.id).length +
-          offList.filter((one) => one.listId === list.id).length,
+        offered: claims.filter((one) => one.listId === list.id).length,
         newIdeas: listIdeas.filter(
           (one) => !lastSeenAt || one.createdAt > lastSeenAt,
         ).length,

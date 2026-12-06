@@ -1,4 +1,4 @@
-import { and, eq, inArray, ne, or, sql } from 'drizzle-orm';
+import { and, eq, exists, inArray, ne, or, sql } from 'drizzle-orm';
 import type { Db } from './client';
 import {
   accounts,
@@ -10,10 +10,8 @@ import {
   giftListHolders,
   giftListIdeas,
   giftListInvites,
-  giftListPeople,
   giftListVisits,
   giftLists,
-  giftOffList,
   giftPortraits,
   loginCodes,
   loginLinks,
@@ -30,7 +28,8 @@ import {
   wishes,
   emailReports,
 } from './schema';
-import { deleteList } from './lists';
+import { deleteList, peopleOfLists } from './lists';
+import type { ListPerson } from './lists';
 import { blockingParties } from '#server/utils/personalData';
 
 // « Mes données » (ticket 131, README 22.26): the file of what the
@@ -57,7 +56,7 @@ export const exportOfAccount = async (db: Db, accountId: string) => {
     .where(eq(accounts.id, accountId))
     .limit(1);
   if (!account) return null;
-  const [people, lists, claims, offList, follows, organised, places] =
+  const [people, lists, claims, suggestions, follows, organised, places] =
     await Promise.all([
       db
         .select()
@@ -86,16 +85,30 @@ export const exportOfAccount = async (db: Db, accountId: string) => {
         .innerJoin(giftListIdeas, eq(giftListIdeas.id, giftClaims.ideaId))
         .innerJoin(giftLists, eq(giftLists.id, giftClaims.listId))
         .where(eq(giftClaims.accountId, accountId)),
+      // What I wrote on the lists of others, to be offered or not (ticket
+      // 249), and whether I offer it myself.
       db
         .select({
-          text: giftOffList.text,
+          text: giftListIdeas.text,
+          url: giftListIdeas.url,
           list: giftLists.title,
-          anonymous: giftOffList.anonymous,
-          createdAt: giftOffList.createdAt,
+          anonymous: giftListIdeas.suggestionAnonymous,
+          createdAt: giftListIdeas.createdAt,
+          offeredByMe: exists(
+            db
+              .select({ id: giftClaims.id })
+              .from(giftClaims)
+              .where(
+                and(
+                  eq(giftClaims.ideaId, giftListIdeas.id),
+                  eq(giftClaims.accountId, accountId),
+                ),
+              ),
+          ),
         })
-        .from(giftOffList)
-        .innerJoin(giftLists, eq(giftLists.id, giftOffList.listId))
-        .where(eq(giftOffList.accountId, accountId)),
+        .from(giftListIdeas)
+        .innerJoin(giftLists, eq(giftLists.id, giftListIdeas.listId))
+        .where(eq(giftListIdeas.suggestedBy, accountId)),
       db
         .select({ list: giftLists.title, createdAt: giftListFollows.createdAt })
         .from(giftListFollows)
@@ -127,26 +140,11 @@ export const exportOfAccount = async (db: Db, accountId: string) => {
       .where(eq(assistantCalls.accountId, accountId)),
   ]);
   const listIds = [...new Set(lists.map((row) => row.list.id))];
-  const [listPeople, ideas] = listIds.length
-    ? await Promise.all([
-        db
-          .select({
-            listId: giftListPeople.listId,
-            id: giftListPeople.id,
-            firstName: familyMembers.firstName,
-          })
-          .from(giftListPeople)
-          .innerJoin(
-            familyMembers,
-            eq(familyMembers.id, giftListPeople.memberId),
-          )
-          .where(inArray(giftListPeople.listId, listIds)),
-        db
-          .select()
-          .from(giftListIdeas)
-          .where(inArray(giftListIdeas.listId, listIds)),
-      ])
-    : [[], []];
+  // The lists I hold, as I read them: what a suggestion for me keeps from
+  // me is not in my data either, and a surprise says only that it is one.
+  const listPeople = listIds.length
+    ? await peopleOfLists(db, listIds, { accountId })
+    : new Map<string, ListPerson[]>();
   const participationIds = places.flatMap((row) =>
     row.participationId ? [row.participationId] : [],
   );
@@ -206,24 +204,18 @@ export const exportOfAccount = async (db: Db, accountId: string) => {
       date: list.eventDate,
       note: list.note,
       createdAt: list.createdAt,
-      people: listPeople
-        .filter((person) => person.listId === list.id)
-        .map((person) => ({
-          firstName: person.firstName,
-          ideas: ideas
-            .filter(
-              (idea) =>
-                idea.listId === list.id && idea.listPersonId === person.id,
-            )
-            .map((idea) => ({
-              text: idea.text,
-              url: idea.url,
-              stars: idea.stars,
-            })),
+      people: (listPeople.get(list.id) ?? []).map((person) => ({
+        firstName: person.member.firstName,
+        ideas: person.ideas.map((idea) => ({
+          text: idea.text,
+          url: idea.url,
+          stars: idea.stars,
+          ...(idea.seen ? { offeredAs: idea.seen.kind } : {}),
         })),
+      })),
     })),
     whatIGive: claims,
-    giftsNotOnAList: offList,
+    suggestionsIWrote: suggestions,
     listsIFollow: follows,
     myAssistants: pluggedAssistants.map((assistant) => ({
       name: assistant.name,
@@ -313,6 +305,50 @@ export const deleteAccount = async (
     .from(giftLists)
     .where(eq(giftLists.accountId, me));
   for (const list of owned) await deleteList(db, list.id, me);
+  // What I wrote on the lists of others (ticket 249): gone when nobody else
+  // offers it, otherwise it stays, from « quelqu'un ».
+  const written = await db
+    .select({ id: giftListIdeas.id })
+    .from(giftListIdeas)
+    .where(eq(giftListIdeas.suggestedBy, me));
+  const kept = new Set<string>();
+  if (written.length > 0) {
+    const ids = written.map((row) => row.id);
+    const [byOthers, byOtherGivers] = await Promise.all([
+      db
+        .select({ id: giftClaims.ideaId })
+        .from(giftClaims)
+        .where(
+          and(inArray(giftClaims.ideaId, ids), ne(giftClaims.accountId, me)),
+        ),
+      db
+        .select({ id: giftGiverClaims.ideaId })
+        .from(giftGiverClaims)
+        .where(
+          and(
+            inArray(giftGiverClaims.ideaId, ids),
+            ne(giftGiverClaims.notedBy, me),
+          ),
+        ),
+    ]);
+    for (const row of [...byOthers, ...byOtherGivers]) kept.add(row.id);
+    const dropped = ids.filter((id) => !kept.has(id));
+    if (dropped.length > 0) {
+      await db.batch([
+        db.delete(giftClaims).where(inArray(giftClaims.ideaId, dropped)),
+        db
+          .delete(giftGiverClaims)
+          .where(inArray(giftGiverClaims.ideaId, dropped)),
+        db.delete(giftListIdeas).where(inArray(giftListIdeas.id, dropped)),
+      ]);
+    }
+    if (kept.size > 0) {
+      await db
+        .update(giftListIdeas)
+        .set({ suggestedBy: 'gone' })
+        .where(inArray(giftListIdeas.id, [...kept]));
+    }
+  }
   const myGivers = db
     .select({ id: giftListGivers.id })
     .from(giftListGivers)
@@ -345,7 +381,6 @@ export const deleteAccount = async (
       .delete(giftGiverClaims)
       .where(inArray(giftGiverClaims.giverId, myGivers)),
     db.delete(giftListGivers).where(eq(giftListGivers.addedBy, me)),
-    db.delete(giftOffList).where(eq(giftOffList.accountId, me)),
     db.delete(giftListVisits).where(eq(giftListVisits.accountId, me)),
     db.delete(giftListFollows).where(eq(giftListFollows.accountId, me)),
     db

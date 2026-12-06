@@ -300,9 +300,8 @@ export const mergeLines = (
     .map((line) => line.id);
 
 /**
- * The lines of each person as an order wants them, their ideas and the
- * gifts not on the list mixed (Julien, 24 November 2026); what the order
- * does not name keeps its place after, as it came.
+ * The lines of each person as an order wants them; what the order does
+ * not name keeps its place after, as it came.
  * @param sections - The people, their ideas already in the order.
  * @param order - The order wanted, or null for the lines as they came.
  * @returns The people, each with their lines.
@@ -311,7 +310,6 @@ export const withLines = <
   S extends {
     id: string;
     ideas: readonly { id: string }[];
-    offList: readonly { id: string }[];
     lines: readonly string[];
   },
 >(
@@ -319,10 +317,7 @@ export const withLines = <
   order: ListOrder | null,
 ): S[] =>
   sections.map((section) => {
-    const known = new Set([
-      ...section.ideas.map((idea) => idea.id),
-      ...section.offList.map((gift) => gift.id),
-    ]);
+    const known = new Set(section.ideas.map((idea) => idea.id));
     const wanted = (
       order?.find((s) => s.id === section.id)?.ideas ?? []
     ).filter((id) => known.has(id));
@@ -349,3 +344,43 @@ export const orderWithIds = (
   idOf: (id: string) => string,
 ): ListOrder =>
   order.map((section) => ({ ...section, ideas: section.ideas.map(idOf) }));
+
+/**
+ * The ids a screen sent for a person, with the lines it never showed put
+ * back (ticket 249: a suggestion not yet offered is hidden from the person
+ * it is for): each stays under the line it followed, or leads the part
+ * when it had none; one whose line went elsewhere stays at the end.
+ * @param full - Every line of the part as it stands, hidden ones included.
+ * @param hidden - The lines the screen never showed.
+ * @param shown - The lines in the order the screen sent.
+ * @returns The whole part, in order.
+ */
+export const withHidden = (
+  full: readonly string[],
+  hidden: ReadonlySet<string>,
+  shown: readonly string[],
+): string[] => {
+  // Each hidden line is glued under the visible line it followed.
+  const { after } = full.reduce<{
+    last: string | null;
+    after: ReadonlyMap<string | null, readonly string[]>;
+  }>(
+    (acc, id) =>
+      hidden.has(id)
+        ? {
+            ...acc,
+            after: new Map([
+              ...acc.after,
+              [acc.last, [...(acc.after.get(acc.last) ?? []), id]],
+            ]),
+          }
+        : { ...acc, last: id },
+    { last: null, after: new Map() },
+  );
+  const placed = [
+    ...(after.get(null) ?? []),
+    ...shown.flatMap((id) => [id, ...(after.get(id) ?? [])]),
+  ];
+  const seen = new Set(placed);
+  return [...placed, ...full.filter((id) => hidden.has(id) && !seen.has(id))];
+};

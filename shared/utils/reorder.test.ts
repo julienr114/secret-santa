@@ -3,6 +3,7 @@ import {
   applyOrder,
   ideasChangingPerson,
   mergeLines,
+  withHidden,
   moveIdea,
   movePerson,
   orderWithIds,
@@ -209,11 +210,10 @@ describe('the order of a list', () => {
   it('lays the lines of each person as an order wants them', () => {
     const leo = {
       id: 'leo',
-      ideas: [{ id: 'a' }, { id: 'b' }],
-      offList: [{ id: 'x' }],
+      ideas: [{ id: 'a' }, { id: 'b' }, { id: 'x' }],
       lines: ['a', 'b', 'x'],
     };
-    const zoe = { id: 'zoe', ideas: [{ id: 'c' }], offList: [], lines: [] };
+    const zoe = { id: 'zoe', ideas: [{ id: 'c' }], lines: [] };
     expect(withLines([leo], null)[0]?.lines).toEqual(['a', 'b', 'x']);
     expect(
       withLines([leo], [{ id: 'leo', ideas: ['x', 'a', 'b'] }])[0]?.lines,
@@ -231,5 +231,43 @@ describe('the order of a list', () => {
     expect(
       orderWithIds(order, (id) => (id === 'b' ? 'b-server' : id))[0]?.ideas,
     ).toEqual(['a', 'b-server', 'c']);
+  });
+});
+
+describe('withHidden (ticket 249)', () => {
+  const hidden = new Set(['h1', 'h2']);
+
+  it('keeps a hidden line under the one it followed when the others move', () => {
+    expect(withHidden(['a', 'h1', 'b', 'c'], hidden, ['c', 'a', 'b'])).toEqual([
+      'c',
+      'a',
+      'h1',
+      'b',
+    ]);
+  });
+
+  it('keeps one that led the part at the start', () => {
+    expect(withHidden(['h1', 'a', 'b'], hidden, ['b', 'a'])).toEqual([
+      'h1',
+      'b',
+      'a',
+    ]);
+  });
+
+  it('keeps several in a row together, in their order', () => {
+    expect(withHidden(['a', 'h1', 'h2', 'b'], hidden, ['b', 'a'])).toEqual([
+      'b',
+      'a',
+      'h1',
+      'h2',
+    ]);
+  });
+
+  it('keeps one in the part when its line went to another part', () => {
+    expect(withHidden(['a', 'h1', 'b'], hidden, ['b'])).toEqual(['b', 'h1']);
+  });
+
+  it('changes nothing when nothing is hidden', () => {
+    expect(withHidden(['a', 'b'], new Set(), ['b', 'a'])).toEqual(['b', 'a']);
   });
 });

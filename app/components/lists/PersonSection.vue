@@ -63,41 +63,29 @@ const liftedHere = computed(
     drag.lifted.value.id === props.person.id,
 );
 type Person = ListDocument['people'][number];
-type Line =
-  | {
-      kind: 'idea';
-      idea: Person['ideas'][number];
-      /** Its place among the ideas. */
-      index: number;
-      /** Its place among the lines. */
-      at: number;
-    }
-  | { kind: 'gift'; gift: Person['offList'][number]; at: number };
+type Line = {
+  idea: Person['ideas'][number];
+  /** Its place among the ideas. */
+  index: number;
+  /** Its place among the lines. */
+  at: number;
+};
 type Row = Line | { kind: 'drop' };
-/**
- * The lines in order: the ideas, and the gifts not on the list placed
- * among them (Julien, 24 November 2026).
- */
+/** The lines in order (the suggestions are ideas among the others). */
 const lines = computed<Line[]>(() => {
   const ideas = new Map(
     props.person.ideas.map((idea, index) => [idea.id, { idea, index }]),
   );
-  const gifts = new Map(props.person.offList.map((gift) => [gift.id, gift]));
   // What the lines do not name yet comes after, never lost.
-  const ids = [
-    ...new Set([...props.person.lines, ...ideas.keys(), ...gifts.keys()]),
-  ];
+  const ids = [...new Set([...props.person.lines, ...ideas.keys()])];
   return ids
-    .flatMap((id): Line[] => {
-      const idea = ideas.get(id);
-      if (idea) return [{ kind: 'idea', ...idea, at: 0 }];
-      const gift = gifts.get(id);
-      return gift ? [{ kind: 'gift', gift, at: 0 }] : [];
+    .flatMap((id): Omit<Line, 'at'>[] => {
+      const found = ideas.get(id);
+      return found ? [found] : [];
     })
     .map((line, at) => ({ ...line, at }));
 });
-const lineId = (line: Line) =>
-  line.kind === 'idea' ? line.idea.id : line.gift.id;
+const lineId = (line: Line) => line.idea.id;
 /**
  * The lines, with the red line where the one lifted would fall: its
  * place is counted among the others, the one lifted left out.
@@ -127,34 +115,6 @@ const rows = computed<Row[]>(() => {
   );
   return at === laid.others ? [...laid.rows, { kind: 'drop' }] : laid.rows;
 });
-/**
- * The menu of a gift not on the list (Julien, 24 November 2026): its
- * handle, shown once the line is touched or under a mouse; « Monter »
- * and « Descendre » in it.
- */
-const giftMenu = ref<{ id: string; above: boolean } | null>(null);
-const onGiftHandle = (event: MouseEvent, id: string) => {
-  if (giftMenu.value?.id === id) {
-    giftMenu.value = null;
-    return;
-  }
-  const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
-  giftMenu.value = {
-    id,
-    above: box.bottom + 160 > window.innerHeight && box.top > 160,
-  };
-};
-const onGiftStep = (id: string, step: -1 | 1) => {
-  giftMenu.value = null;
-  drag?.step({ kind: 'idea', id }, step);
-};
-/** Moves a gift not on the list one step with `Alt` + an arrow. */
-const onGiftKey = (event: KeyboardEvent, id: string) => {
-  if (!drag || !event.altKey) return;
-  if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
-  event.preventDefault();
-  drag.step({ kind: 'idea', id }, event.key === 'ArrowUp' ? -1 : 1);
-};
 const toast = useMessages();
 const errorMessage = useErrorMessage();
 const update = useUpdateMemberMutation(() => props.person.member.id);
@@ -236,9 +196,7 @@ const details = computed(() => {
 });
 /** The gifts already planned for them, lost if they leave the list. */
 const planned = computed(
-  () =>
-    props.person.ideas.filter((idea) => idea.view.kind !== 'free').length +
-    props.person.offList.length,
+  () => props.person.ideas.filter((idea) => idea.view.kind !== 'free').length,
 );
 /** Their card, where the tastes are written, and back to this place. */
 const cardPath = computed(
@@ -358,10 +316,6 @@ const ghost = computed(
 const ghostShade = computed(() =>
   ghost.value?.avatar ? AVATAR_SHADES[ghost.value.avatar.color] : null,
 );
-// A gift not on the list cannot be unticked from here (Julien, 19
-// November 2026): touching it says why, under the line, instead of
-// doing nothing.
-const explained = ref<string | null>(null);
 </script>
 
 <template>
@@ -492,16 +446,16 @@ const explained = ref<string | null>(null);
     >
       <template
         v-for="row in rows"
-        :key="row.kind === 'drop' ? 'drop' : lineKey(lineId(row))"
+        :key="'kind' in row ? 'drop' : lineKey(lineId(row))"
       >
         <li
-          v-if="row.kind === 'drop'"
+          v-if="'kind' in row"
           class="my-0.5 h-1 rounded-full bg-peach-300"
           aria-hidden="true"
           data-testid="drop-line"
         />
         <ListsIdeaLine
-          v-else-if="row.kind === 'idea'"
+          v-else
           :via="via"
           :list-person-id="person.id"
           :for-name="single ? '' : member.firstName"
@@ -510,100 +464,6 @@ const explained = ref<string | null>(null);
           :first="row.at === 0"
           :last="row.at === lines.length - 1"
         />
-        <!-- A gift not on the list: lifted and dropped among the ideas of
-             its person, never at another (Julien, 24 November 2026). -->
-        <li
-          v-else
-          class="list-line group relative flex flex-col"
-          :class="
-            drag?.lifted.value?.kind === 'idea' &&
-            drag.lifted.value.id === row.gift.id
-              ? 'opacity-30'
-              : ''
-          "
-          :data-drag="drag ? 'idea' : undefined"
-          :data-drag-id="drag ? row.gift.id : undefined"
-          :data-drag-stay="drag ? '' : undefined"
-          data-testid="holder-off-list"
-          @mousedown="drag?.grab($event, { kind: 'idea', id: row.gift.id })"
-          @keydown="onGiftKey($event, row.gift.id)"
-        >
-          <button
-            type="button"
-            class="flex items-start gap-[var(--line-gap,12px)] text-left"
-            :class="drag ? 'pr-9' : ''"
-            :aria-expanded="explained === row.gift.id"
-            @click="explained = explained === row.gift.id ? null : row.gift.id"
-          >
-            <span
-              class="mt-0.5 flex size-[22px] shrink-0 items-center justify-center rounded-sm bg-line-strong text-highlighted"
-              aria-hidden="true"
-            >
-              <UIcon name="i-lucide-check" class="size-3.5" />
-            </span>
-            <span class="flex flex-col items-start text-base/[22px]">
-              <span class="text-toned line-through">{{
-                t('lists.doc.offList', {
-                  text: row.gift.kind === 'surprise' ? '' : row.gift.text,
-                })
-              }}</span>
-              <UiChip v-if="row.gift.kind === 'holder'" class="mt-1.5">{{
-                row.gift.by ?? t('lists.doc.anonymous')
-              }}</UiChip>
-            </span>
-          </button>
-          <div
-            v-if="drag && lines.length > 1"
-            class="absolute top-2 right-0"
-            :class="
-              explained === row.gift.id || giftMenu?.id === row.gift.id
-                ? 'flex'
-                : 'hidden [@media(hover:hover)]:group-hover:flex'
-            "
-          >
-            <button
-              type="button"
-              class="flex size-8 cursor-grab items-center justify-center rounded-[10px] text-dimmed"
-              :class="
-                giftMenu?.id === row.gift.id ? 'bg-peach-100' : 'bg-default'
-              "
-              :aria-label="t('lists.line.handle')"
-              aria-haspopup="menu"
-              :aria-expanded="giftMenu?.id === row.gift.id"
-              data-line-handle
-              data-testid="line-handle"
-              @click="onGiftHandle($event, row.gift.id)"
-            >
-              <UIcon name="i-lucide-grip-vertical" class="size-4" />
-            </button>
-            <ListsLineMenu
-              v-if="giftMenu?.id === row.gift.id"
-              gift
-              :stars="0"
-              :title="false"
-              :can-title="false"
-              :can-up="row.at > 0"
-              :can-down="row.at < lines.length - 1"
-              :can-move="false"
-              :above="giftMenu.above"
-              @up="onGiftStep(row.gift.id, -1)"
-              @down="onGiftStep(row.gift.id, 1)"
-              @close="giftMenu = null"
-            />
-          </div>
-          <p
-            v-if="explained === row.gift.id"
-            class="mt-1.5 ml-[calc(22px_+_var(--line-gap,12px))] rounded-[18px] bg-muted px-3 py-2 text-sm leading-[1.35] text-toned"
-            role="status"
-            data-testid="off-list-notice"
-          >
-            {{
-              row.gift.kind === 'holder' && row.gift.by
-                ? t('lists.doc.offListNotice', { name: row.gift.by })
-                : t('lists.doc.offListNoticeAnonymous')
-            }}
-          </p>
-        </li>
       </template>
       <li
         v-if="ghost"

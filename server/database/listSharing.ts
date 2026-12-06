@@ -19,7 +19,6 @@ import {
   giftListParties,
   giftListPeople,
   giftLists,
-  giftOffList,
   parties,
   partyOrganisers,
   partyYears,
@@ -39,6 +38,7 @@ import {
 } from '#shared/utils/samePerson';
 import { listYear } from '#shared/utils/years';
 import { loadYears, timelineOf } from './years';
+import { peopleOfLists } from './lists';
 
 // The sharing of a list, in three states (docs/spec/v3/listes.md, tickets
 // 106 and 201): a draft, the members of the occasions the list is in,
@@ -267,7 +267,8 @@ export const audienceOf = async (
 };
 
 /**
- * Those who ticked or offered something on a list.
+ * Those who ticked something on a list (a suggestion offered from the start
+ * is a tick).
  * @param db - The database.
  * @param listId - The list.
  * @returns Their accounts, once each.
@@ -277,29 +278,16 @@ export const claimersOf = async (db: Db, listId: string) => {
     .selectDistinct({ id: accounts.id, email: accounts.email })
     .from(accounts)
     .where(
-      or(
-        exists(
-          db
-            .select({ id: giftClaims.id })
-            .from(giftClaims)
-            .where(
-              and(
-                eq(giftClaims.listId, listId),
-                eq(giftClaims.accountId, accounts.id),
-              ),
+      exists(
+        db
+          .select({ id: giftClaims.id })
+          .from(giftClaims)
+          .where(
+            and(
+              eq(giftClaims.listId, listId),
+              eq(giftClaims.accountId, accounts.id),
             ),
-        ),
-        exists(
-          db
-            .select({ id: giftOffList.id })
-            .from(giftOffList)
-            .where(
-              and(
-                eq(giftOffList.listId, listId),
-                eq(giftOffList.accountId, accounts.id),
-              ),
-            ),
-        ),
+          ),
       ),
     );
   return rows;
@@ -584,30 +572,15 @@ export const elsewhereOf = async (
   db: Db,
   account: { id: string; email: string },
 ): Promise<ElsewhereList[]> => {
-  const [claimed, offered] = await Promise.all([
-    db
-      .select({ list: giftLists, text: giftListIdeas.text })
-      .from(giftClaims)
-      .innerJoin(giftLists, eq(giftLists.id, giftClaims.listId))
-      .innerJoin(giftListIdeas, eq(giftListIdeas.id, giftClaims.ideaId))
-      .where(
-        and(
-          eq(giftClaims.accountId, account.id),
-          isNotNull(giftLists.sharedAt),
-        ),
-      ),
-    db
-      .select({ list: giftLists, text: giftOffList.text })
-      .from(giftOffList)
-      .innerJoin(giftLists, eq(giftLists.id, giftOffList.listId))
-      .where(
-        and(
-          eq(giftOffList.accountId, account.id),
-          isNotNull(giftLists.sharedAt),
-        ),
-      ),
-  ]);
-  const byList = [...claimed, ...offered].reduce<
+  const claimed = await db
+    .select({ list: giftLists, text: giftListIdeas.text })
+    .from(giftClaims)
+    .innerJoin(giftLists, eq(giftLists.id, giftClaims.listId))
+    .innerJoin(giftListIdeas, eq(giftListIdeas.id, giftClaims.ideaId))
+    .where(
+      and(eq(giftClaims.accountId, account.id), isNotNull(giftLists.sharedAt)),
+    );
+  const byList = claimed.reduce<
     Map<string, { list: typeof giftLists.$inferSelect; gifts: string[] }>
   >((acc, row) => {
     const entry = acc.get(row.list.id) ?? { list: row.list, gifts: [] };
@@ -805,13 +778,13 @@ export const myListIdeaCount = async (
 ): Promise<number | null> => {
   const list = await findMyListFor(db, accountId, partyId);
   if (!list) return null;
-  const [row] = await db
-    .select({ n: count() })
-    .from(giftListIdeas)
-    .where(
-      and(eq(giftListIdeas.listId, list.id), eq(giftListIdeas.isTitle, false)),
-    );
-  return row?.n ?? 0;
+  // As I read it (ticket 249): not a suggestion for me that nobody offers.
+  const people =
+    (await peopleOfLists(db, [list.id], { accountId })).get(list.id) ?? [];
+  return people.reduce(
+    (sum, person) => sum + person.ideas.filter((idea) => !idea.title).length,
+    0,
+  );
 };
 
 /**

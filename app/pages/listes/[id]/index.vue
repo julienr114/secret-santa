@@ -344,7 +344,7 @@ const people = computed(() => {
       )
     : there;
 });
-/** The order: each person with their lines, ideas and gifts not on the list. */
+/** The order: each person with their lines. */
 const orderNow = (): ListOrder =>
   people.value.map((person) => ({ id: person.id, ideas: [...person.lines] }));
 // The order shown stays until the list read again says the same: letting
@@ -360,20 +360,10 @@ watch(doc, (fresh) => {
 });
 /** What was just moved, said to screen readers. */
 const announced = ref('');
-/** What a gift not on the list is called, empty for an idea. */
-const giftName = (id: string) => {
-  const gift = people.value.flatMap((p) => p.offList).find((g) => g.id === id);
-  return gift
-    ? t('lists.doc.offList', {
-        text: gift.kind === 'surprise' ? '' : gift.text,
-      })
-    : '';
-};
 const nameOf = (what: Lifted) =>
   what.kind === 'person'
     ? (people.value.find((p) => p.id === what.id)?.member.firstName ?? '')
-    : giftName(what.id) ||
-      ideaName(
+    : ideaName(
         people.value.flatMap((p) => p.ideas).find((i) => i.id === what.id) ?? {
           text: '',
         },
@@ -414,17 +404,18 @@ const saveOrder = (next: ListOrder, what: Lifted) => {
 };
 const board = ref<HTMLElement | null>(null);
 /**
- * The ideas someone gives, and the gifts not on the list: they stay with
- * their person (Julien).
+ * The ideas someone gives, and the suggestions (ticket 249, « Déplacer
+ * vers… » is not for them): they stay with their person (Julien).
  */
 const given = computed(
   () =>
     new Set(
       people.value.flatMap((person) => [
         ...person.ideas.flatMap((idea) =>
-          idea.view.kind === 'free' ? [] : [idea.id],
+          idea.view.kind === 'free' && !idea.suggestion && !idea.seen
+            ? []
+            : [idea.id],
         ),
-        ...person.offList.map((gift) => gift.id),
       ]),
     ),
 );

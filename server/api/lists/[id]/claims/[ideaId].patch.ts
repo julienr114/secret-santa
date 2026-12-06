@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { changeIdeaClaim } from '#server/http/claims';
 import { requireHeldList } from '#server/http/lists';
 import { validatedBody } from '#server/http/validate';
+import { WHAT_THEY_SEE } from '#server/utils/suggestions';
 import { LIST_NOTE_MAX } from '#server/utils/lists';
 
 // « Changer », for the one who holds the list, in its document, a draft
@@ -13,6 +14,7 @@ const bodySchema = z
     mode: z.enum(['alone', 'group']),
     note: z.string().trim().max(LIST_NOTE_MAX).nullable(),
     closed: z.boolean(),
+    whatTheySee: z.enum(WHAT_THEY_SEE),
   })
   .partial()
   .refine((body) => Object.keys(body).length > 0, 'nothing to update');

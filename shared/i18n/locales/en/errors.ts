@@ -29,8 +29,6 @@ export default {
     'This gift list already has a lot of people: no more can be added.',
   limit_ideas:
     'This gift list already has a lot of gift ideas: no more can be added.',
-  limit_off_list:
-    'You already announced a lot of gifts off the gift list here. Remove one to add another.',
   limit_family: 'You already have a lot of people. Delete one to add another.',
   limit_assistants:
     'You already have many AIs plugged in. Unplug one to add another.',

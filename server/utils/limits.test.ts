@@ -14,7 +14,7 @@ describe('the caps on what is written', () => {
     expect(capRefusal('lists', 0)).toBeNull();
     expect(capRefusal('lists', CAPS.lists - 1)).toBeNull();
     expect(capRefusal('lists', CAPS.lists)).toBe('limit_lists');
-    expect(capRefusal('off_list', CAPS.off_list + 5)).toBe('limit_off_list');
+    expect(capRefusal('ideas', CAPS.ideas + 5)).toBe('limit_ideas');
   });
 
   it('closes the sessions seen longest ago so that a new one fits', () => {

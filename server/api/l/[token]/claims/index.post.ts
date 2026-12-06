@@ -6,6 +6,7 @@ import { requireAccount } from '#server/http/auth';
 import { ticksAnonymous } from '#server/http/anonymous';
 import { anonymousRefusal } from '#server/utils/anonymous';
 import { tickIdea } from '#server/http/claims';
+import { findIdea, personAccountOf } from '#server/database/lists';
 import { listOfLink, requireReach } from '#server/http/listLink';
 import { roleOnList } from '#server/http/lists';
 import { validatedBody } from '#server/http/validate';
@@ -49,7 +50,17 @@ export default defineEventHandler(async (event) => {
       nowIso(),
     );
   } else if (role !== 'holder') {
-    await tellTicked(db, { listId: list.id, by: user.accountId }, nowIso());
+    // A suggestion offered: its person is told nothing (ticket 249).
+    const idea = await findIdea(db, list.id, body.ideaId);
+    const hideFrom =
+      idea?.suggestedBy !== null && idea?.suggestedBy !== undefined
+        ? await personAccountOf(db, list.id, idea.listPersonId)
+        : null;
+    await tellTicked(
+      db,
+      { listId: list.id, by: user.accountId, hideFrom },
+      nowIso(),
+    );
   }
   setResponseStatus(event, 201);
   return { ok: true, joined };

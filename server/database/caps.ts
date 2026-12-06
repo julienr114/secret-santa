@@ -6,7 +6,6 @@ import {
   giftListHolders,
   giftListIdeas,
   giftListPeople,
-  giftOffList,
 } from './schema';
 
 // How many rows there are already, for the caps of lot 38 A
@@ -34,20 +33,6 @@ export const countPeople = (db: Db, listId: string) =>
 /** The ideas of a list, everyone together. */
 export const countIdeas = (db: Db, listId: string) =>
   one(db.select(n).from(giftListIdeas).where(eq(giftListIdeas.listId, listId)));
-
-/** The gifts not on the list an account said, on one list. */
-export const countOffList = (db: Db, listId: string, accountId: string) =>
-  one(
-    db
-      .select(n)
-      .from(giftOffList)
-      .where(
-        and(
-          eq(giftOffList.listId, listId),
-          eq(giftOffList.accountId, accountId),
-        ),
-      ),
-  );
 
 /** « Mes proches » of an account. */
 export const countFamily = (db: Db, accountId: string) =>

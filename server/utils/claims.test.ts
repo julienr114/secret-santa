@@ -15,7 +15,6 @@ import {
   canTick,
   leaderAfterLeaving,
   newIdeasSince,
-  offListView,
   type ClaimRow,
 } from './claims';
 
@@ -82,33 +81,6 @@ describe('claims', () => {
     ];
     expect(leaderAfterLeaving(group, 'a')).toBe('b');
     expect(leaderAfterLeaving([row({})], 'a')).toBeNull();
-  });
-
-  it('shows a gift off the list to the holder, a surprise to the others', () => {
-    const gift = {
-      accountId: 'a',
-      text: 'un jeu de société',
-      anonymous: false,
-      name: 'Tonton',
-    };
-    expect(offListView(gift, { accountId: 'a', holds: false })).toEqual({
-      kind: 'mine',
-      text: 'un jeu de société',
-    });
-    expect(offListView(gift, { accountId: 'h', holds: true })).toEqual({
-      kind: 'holder',
-      text: 'un jeu de société',
-      by: 'Tonton',
-    });
-    expect(
-      offListView(
-        { ...gift, anonymous: true },
-        { accountId: 'h', holds: true },
-      ),
-    ).toMatchObject({ by: null });
-    expect(offListView(gift, { accountId: null, holds: false })).toEqual({
-      kind: 'surprise',
-    });
   });
 
   it('counts the ideas written since the last visit', () => {

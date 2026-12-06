@@ -124,7 +124,7 @@ test('its year over is « Ses 3 ans », with the gifts given to Zoé', async ({
 }) => {
   const api = page.request;
   await apiLogin(api, CAMILLE);
-  // Her list for the event, with two gifts given last year.
+  // Her list for the event, with two gifts given last year (suggestions offered).
   const { id: listId } = await ok(
     await api.post('/api/lists', {
       data: { icon: { emoji: '🎄', color: 'pine' }, party: state.slug },
@@ -139,11 +139,15 @@ test('its year over is « Ses 3 ans », with the gifts given to Zoé', async ({
 UPDATE party_years SET year = ${year - 1}, date = '${lastYear}'
   WHERE party_id = (SELECT id FROM parties WHERE slug = '${state.slug}');
 UPDATE gift_lists SET event_date = '${lastYear}' WHERE id = '${listId}';
-INSERT INTO gift_off_list (id, list_id, list_person_id, account_id, text, anonymous, created_at)
-  SELECT 'off-' || n.k, p.list_id, p.id, l.account_id, 'Un livre', 0, '${lastYear}T10:00:00.000Z'
+INSERT INTO gift_list_ideas (id, list_id, list_person_id, text, position, suggested_by, suggestion_anonymous, created_at)
+  SELECT 'off-' || n.k, p.list_id, p.id, 'Un livre', 0, l.account_id, 0, '${lastYear}T10:00:00.000Z'
   FROM gift_list_people p JOIN gift_lists l ON l.id = p.list_id,
     (SELECT 'a' AS k UNION SELECT 'b') n
   WHERE p.list_id = '${listId}';
+INSERT INTO gift_claims (id, list_id, idea_id, account_id, mode, anonymous, created_at)
+  SELECT 'offc-' || n.k, l.id, 'off-' || n.k, l.account_id, 'alone', 0, '${lastYear}T10:00:00.000Z'
+  FROM gift_lists l, (SELECT 'a' AS k UNION SELECT 'b') n
+  WHERE l.id = '${listId}';
 `);
 
   await page.goto(`/e/${state.slug}`);

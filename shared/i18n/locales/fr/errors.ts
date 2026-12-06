@@ -26,8 +26,6 @@ export default {
     'Cette liste de cadeaux a déjà beaucoup de monde : on ne peut plus en ajouter.',
   limit_ideas:
     'Cette liste de cadeaux a déjà beaucoup d’idées de cadeaux : on ne peut plus en ajouter.',
-  limit_off_list:
-    'Tu as déjà annoncé beaucoup de cadeaux hors liste de cadeaux ici. Retires-en un pour en ajouter un autre.',
   limit_family:
     'Tu as déjà beaucoup de proches. Supprimes-en un pour en ajouter un autre.',
   limit_assistants:

@@ -30,8 +30,6 @@ export default {
     'Auf dieser Wunschliste stehen schon sehr viele Personen: Es können keine weiteren dazu.',
   limit_ideas:
     'Diese Wunschliste hat schon sehr viele Geschenkideen: Es können keine weiteren dazu.',
-  limit_off_list:
-    'Du hast hier schon sehr viele Geschenke außerhalb der Wunschliste angekündigt. Entferne eines, um ein weiteres hinzuzufügen.',
   limit_family:
     'Du hast schon sehr viele Personen. Lösche eine, um eine weitere hinzuzufügen.',
   limit_assistants:

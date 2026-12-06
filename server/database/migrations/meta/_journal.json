@@ -484,6 +484,13 @@
       "when": 1796489339996,
       "tag": "0068_v3_participation_joined_by",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "6",
+      "when": 1796584588758,
+      "tag": "0069_v3_suggestions",
+      "breakpoints": true
     }
   ]
 }

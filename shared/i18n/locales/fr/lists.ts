@@ -65,11 +65,6 @@ export default {
     untickForAnonymous: 'Décocher : coché en anonyme',
     unticked: 'Coche de {name} retirée',
     untickedAnonymous: 'Coche anonyme retirée',
-    offListNotice:
-      'Ce cadeau n’est pas une idée de cadeau de ta liste de cadeaux : {name} l’a ajouté de son côté, et lui seul peut le retirer.',
-    offListNoticeAnonymous:
-      'Ce cadeau n’est pas une idée de cadeau de ta liste de cadeaux : quelqu’un l’a ajouté de son côté, et lui seul peut le retirer.',
-    offList: 'Hors liste de cadeaux : {text}',
     anotherIdea: 'Un autre cadeau…',
     ideaFor: 'Un cadeau pour {name}…',
     ideaLabel: 'Cadeau pour {name}',
@@ -281,7 +276,6 @@ export default {
     sorted:
       'La liste de cadeaux sera alors rangée par personne. Les idées de cadeaux déjà écrites iront à la première.',
     firstIdea: 'Un cadeau…',
-    offListAction: 'J’offre autre chose',
     forGiving: 'Tu l’offres',
     forGivingAnonymous: 'Tu l’offres en anonyme',
     forProposing: 'Tu proposes de partager',
@@ -565,9 +559,35 @@ export default {
     moveTitle: 'Déplacer vers',
     remove: 'Supprimer la ligne',
   },
+  suggestion: {
+    placeholder: 'Une autre idée pour {name}…',
+    placeholderSingle: 'Une autre idée…',
+    by: 'Ajoutée par {name}',
+    byMe: 'Ajoutée par toi',
+    byAnonymous: 'Ajoutée par quelqu’un',
+    notSeen: '{name} ne la voit pas',
+    sees: '{name} voit {what}',
+    what: 'Ce que {name} voit',
+    whatHint: 'Sur sa liste, une fois que tu l’offres.',
+    surprise: 'Une surprise',
+    surprises: '{count} surprises',
+    surpriseText: 'Quelqu’un te prépare quelque chose',
+    seesSurprise: 'une surprise',
+    gift: 'Le cadeau',
+    giftFromNames: 'De {names}',
+    giftFrom: 'De quelqu’un',
+    giftAndName: 'Le cadeau et ton prénom',
+    anonymousLocked: 'Mode anonyme : ton prénom reste caché',
+    seesGift: 'le cadeau',
+    seesGiftAndName: 'le cadeau et ton prénom',
+    cannotDelete: '{name} l’offre : tu ne peux plus la supprimer.',
+    cannotDeleteAnonymous: 'Quelqu’un l’offre : tu ne peux plus la supprimer.',
+    signIn: 'Ton adresse, pour ajouter une idée',
+  },
   visitor: {
     ideaForMe: 'Un cadeau pour toi…',
     anotherForMe: 'Un autre cadeau pour toi…',
+    myOffList: 'Tu offres hors liste de cadeaux : {text}',
     holder: 'La liste de cadeaux de {name}',
     holderOn: '{date} · la liste de cadeaux de {name}',
     occasionOn: '{occasion} · le {date}',
@@ -599,8 +619,6 @@ export default {
     and: 'et',
     join: 'Se joindre',
     joined: 'Tu participes',
-    surprise: 'Un cadeau surprise, hors liste de cadeaux',
-    myOffList: 'Tu offres hors liste de cadeaux : {text}',
     offListAction: 'J’offre autre chose à {name}',
     tick: 'Je l’offre : {idea}',
     untick: 'Je ne l’offre plus : {idea}',
@@ -737,8 +755,6 @@ export default {
   offList: {
     noteHint: 'Note ici ce que tu lui offres',
     edit: 'Modifier',
-    inlineHint:
-      '{name} lira ces mots. Les autres verront seulement « Un cadeau surprise, hors liste de cadeaux ».',
   },
   // The note after the first tick (Correction 30).
   guide: {

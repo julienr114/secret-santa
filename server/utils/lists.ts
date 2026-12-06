@@ -585,10 +585,8 @@ export const sortCards = <
 /** Where a person is on one of my lists, for what deleting them takes. */
 export type MemberPlace = {
   list: { id: string; title: string };
-  /** Their ideas on this list. */
+  /** Their ideas on this list, the suggestions of others included. */
   ideaIds: readonly string[];
-  /** The gifts not on the list that someone plans for them. */
-  offList: number;
 };
 
 /** What deleting a person from « Mes proches » takes, or why it cannot. */
@@ -607,7 +605,7 @@ export type MemberRemoval =
 /**
  * What deleting a person from « Mes proches » takes with them (Correction
  * 24, README 22.20): their places on my lists, their ideas there, and the
- * gifts already planned for them, an idea ticked or a gift off the list.
+ * gifts already planned for them, an idea ticked.
  * Refused for « Moi », and for a person linked to an account that holds
  * one of my lists with me.
  * @param member - Who is deleted.
@@ -629,9 +627,7 @@ export const memberRemoval = (
     allowed: true,
     lists: places.map((place) => place.list),
     ideas: ideaIds.length,
-    planned:
-      ideaIds.filter((id) => claimed.has(id)).length +
-      places.reduce((sum, place) => sum + place.offList, 0),
+    planned: ideaIds.filter((id) => claimed.has(id)).length,
   };
 };
 

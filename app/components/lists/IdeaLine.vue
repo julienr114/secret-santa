@@ -14,6 +14,7 @@ import { AVATAR_SHADES } from '~/utils/avatars';
 import { ideaChips, namesInOne } from '~/utils/givers';
 import { asAddress, ideaName, linkHost, shownAddress } from '~/utils/ideaLink';
 import { splitIdea } from '#server/utils/lists';
+import type { LineAction } from '#server/utils/suggestions';
 
 // One line of a person's ideas, written where it shows (README 22.19 and
 // 22.20, maquettes ListeIdee, ListeIdeeLien, ListeIdeeLienFait): its box,
@@ -65,6 +66,12 @@ const props = defineProps<{
   /** First or last of the person's lines: no « Monter », no « Descendre ». */
   first?: boolean;
   last?: boolean;
+  /**
+   * The empty line of someone else's part (ticket 249, « Une autre idée
+   * pour Inès… »): what is written is a suggestion, and its box is ticked
+   * when I want to offer it.
+   */
+  suggest?: boolean;
 }>();
 const { t } = useT();
 const editing = useListEditing();
@@ -139,9 +146,81 @@ const canMove = computed(
     Boolean(editing.moveTo) &&
     (editing.canMove?.(props.listPersonId) ?? false),
 );
+/**
+ * What the menu offers: the rights the server gave the line (ticket 249),
+ * less what the place of the line on the screen takes away.
+ */
+const menuCan = computed<LineAction[]>(() =>
+  (props.idea?.can ?? []).filter((action) => {
+    switch (action) {
+      case 'up':
+        return Boolean(drag) && !props.first;
+      case 'down':
+        return Boolean(drag) && !props.last;
+      case 'moveTo':
+        return canMove.value;
+      case 'toTitle':
+        return Boolean(props.idea?.title) || !claimed.value;
+      case 'wish':
+        return !props.idea?.title;
+      case 'chooseWhatTheySee':
+        return Boolean(props.idea?.mine && props.idea.suggestion);
+      case 'delete':
+        return true;
+      default:
+        return false;
+    }
+  }),
+);
+/** The text can be written over: a suggestion is its author's alone. */
+const canEdit = computed(() => props.idea?.can.includes('edit') ?? true);
+/** What the person reads of a suggestion offered, on her own list. */
+const seenOne = computed(() => props.idea?.seen ?? null);
+/** « Une surprise », or the gift itself, in the place of the text. */
+const seenName = computed(() =>
+  seenOne.value?.kind === 'surprise'
+    ? seenOne.value.count > 1
+      ? t('lists.suggestion.surprises', { count: seenOne.value.count })
+      : t('lists.suggestion.surprise')
+    : name.value,
+);
+/** Under it: who, as much as the choice of those who offer it says. */
+const seenText = computed(() => {
+  const seen = seenOne.value;
+  if (!seen) return '';
+  if (seen.kind === 'surprise') return t('lists.suggestion.surpriseText');
+  return seen.kind === 'gift'
+    ? t('lists.suggestion.giftFrom')
+    : t('lists.suggestion.giftFromNames', {
+        names: namesInOne(seen.names, t('lists.share.and')),
+      });
+});
+const seeing = ref(false);
+/** What I chose that the person sees, in words, for the menu. */
+const seenChoice = computed(() => {
+  const choice = props.idea?.mine?.whatTheySee;
+  return choice === 'gift'
+    ? t('lists.suggestion.gift')
+    : choice === 'gift_and_name'
+      ? t('lists.suggestion.giftAndName')
+      : t('lists.suggestion.surprise');
+});
+/** Why the author of a suggestion cannot take it off any more. */
+const lockedDelete = computed(() => {
+  const idea = props.idea;
+  if (!idea?.suggestion?.mine || idea.can.includes('delete')) return '';
+  const first = chips.value.givers[0]?.name;
+  return first
+    ? t('lists.suggestion.cannotDelete', { name: first })
+    : t('lists.suggestion.cannotDeleteAnonymous');
+});
 const onMoveTo = () => {
   void closeMenu();
   if (props.idea) editing.moveTo?.(props.idea, props.listPersonId);
+};
+const onSeen = () => {
+  void closeMenu();
+  seeing.value = true;
 };
 const onRemoveLine = async () => {
   void closeMenu();
@@ -167,6 +246,8 @@ const linkFocused = ref(false);
 /** What is written in the field of the link is not an address. */
 const linkError = ref(false);
 const draft = ref('');
+/** The box of the empty line of someone else's part is ticked. */
+const ticking = ref(false);
 /** What is written, on one line: a text pasted may come with line breaks. */
 const written = computed(() => draft.value.replace(/\s+/g, ' ').trim());
 const address = ref('');
@@ -181,6 +262,7 @@ const openGroup = computed(
 );
 const taken = computed(
   () =>
+    Boolean(seenOne.value) ||
     view.value.kind === 'taken' ||
     (view.value.kind === 'group' && view.value.closed),
 );
@@ -193,6 +275,7 @@ const claimed = computed(() => view.value.kind !== 'free');
 const boxActive = computed(
   () =>
     Boolean(props.idea) &&
+    !seenOne.value &&
     (view.value.kind === 'free' || mine.value || openGroup.value),
 );
 /**
@@ -202,6 +285,11 @@ const boxActive = computed(
  * in the message (Correction 30, maquette ListeDecocherCase).
  */
 const onBox = () => {
+  if (!props.idea && props.suggest) {
+    ticking.value = !ticking.value;
+    if (!writing.value) void start();
+    return;
+  }
   if (!props.idea || lockedBy.value) return;
   if (!boxActive.value) {
     if (claims.value.length > 0) editing.untickFor?.(props.idea);
@@ -316,7 +404,10 @@ const liveKey = computed(() =>
 );
 /** Says what I am typing: a new line only once it has a letter. */
 const sayWriting = () => {
-  if (!live || !writing.value) return;
+  // What is typed for a suggestion never travels (ticket 249).
+  if (!live || !writing.value || props.suggest || props.idea?.suggestion) {
+    return;
+  }
   if (props.idea || draft.value.trim()) {
     live.writing(
       liveKey.value,
@@ -353,8 +444,19 @@ const changedSince = computed(
  * Starts writing the line.
  * @returns Once the field has the focus.
  */
+const { loggedIn } = useUserSession();
 const start = async () => {
-  if (lockedBy.value) return;
+  if (lockedBy.value || (props.idea && !canEdit.value)) return;
+  // A suggestion needs an account: the address first, then back here.
+  if (props.suggest && !props.idea && !loggedIn.value) {
+    const route = props.via;
+    if ('token' in route) {
+      await navigateTo(
+        withListFrom(`/l/${route.token}/connexion`, route.from ?? ''),
+      );
+    }
+    return;
+  }
   draft.value = props.idea?.text ?? draft.value;
   address.value = shownAddress(props.idea?.url ?? '') || address.value;
   linkError.value = false;
@@ -430,9 +532,11 @@ const save = async (): Promise<boolean> => {
       ...(url ? { url } : {}),
       after: props.after ?? null,
       tempId: `new-${crypto.randomUUID()}`,
+      ...(props.suggest ? { suggest: { ticked: ticking.value } } : {}),
     });
     draft.value = '';
     address.value = '';
+    ticking.value = false;
   }
   return true;
 };
@@ -633,6 +737,8 @@ const onFocusOut = (event: FocusEvent) => {
     :data-locked="lockedBy ? '' : undefined"
     :class="[
       lockedBy ? 'pointer-events-none -mx-2 rounded-xl px-2' : '',
+      // A line read only keeps its handle in sight, out of the text.
+      idea && !canEdit && menuCan.length > 0 ? 'pr-9' : '',
       // Being written: a white card over the line, which moves neither
       // the box nor the text (ticket 144).
       // The rhythm of the list (ticket 167): a title away from what
@@ -663,35 +769,49 @@ const onFocusOut = (event: FocusEvent) => {
       <span class="size-2.5 rounded-full bg-line-strong ring-4 ring-page" />
     </span>
     <component
-      :is="idea ? 'button' : 'span'"
+      :is="idea || suggest ? 'button' : 'span'"
       v-else
       v-bind="
-        idea
+        !idea && suggest
           ? {
               type: 'button',
               role: 'checkbox',
-              'aria-checked': mine || taken,
-              'aria-label': mine
-                ? t('lists.visitor.untick', { idea: name })
-                : openGroup
-                  ? joinLabel
-                  : taken && claims.length > 0
-                    ? untickForLabel
-                    : t('lists.visitor.tick', { idea: name }),
-              disabled: !boxActive && claims.length === 0,
+              'aria-checked': ticking,
+              'aria-label': t('lists.visitor.tick', {
+                idea: placeholder ?? '',
+              }),
             }
-          : { 'aria-hidden': 'true' }
+          : idea
+            ? {
+                type: 'button',
+                role: 'checkbox',
+                'aria-checked': mine || taken,
+                'aria-label': mine
+                  ? t('lists.visitor.untick', { idea: name })
+                  : openGroup
+                    ? joinLabel
+                    : taken && claims.length > 0
+                      ? untickForLabel
+                      : t('lists.visitor.tick', { idea: name }),
+                disabled: !boxActive && claims.length === 0,
+              }
+            : { 'aria-hidden': 'true' }
       "
       class="-m-2.5 flex size-[42px] shrink-0 items-center justify-center"
       :class="lockedBy ? 'opacity-50' : ''"
       data-testid="holder-box"
+      @pointerdown="!idea && suggest ? $event.preventDefault() : undefined"
       @click="onBox"
     >
       <span
         class="flex size-[22px] items-center justify-center rounded-sm motion-safe:transition-colors motion-safe:duration-200"
         :class="
           !idea
-            ? 'border-[1.5px] border-default bg-default'
+            ? suggest
+              ? ticking
+                ? 'bg-success text-white'
+                : 'border-[1.5px] border-dashed border-accented bg-page'
+              : 'border-[1.5px] border-default bg-default'
             : mine
               ? 'bg-success text-white'
               : openGroup
@@ -704,7 +824,7 @@ const onFocusOut = (event: FocusEvent) => {
       >
         <UIcon v-if="openGroup" name="i-lucide-plus" class="size-3.5" />
         <UIcon
-          v-else-if="mine || taken"
+          v-else-if="(!idea && ticking) || mine || taken"
           name="i-lucide-check"
           class="size-3.5"
         />
@@ -853,7 +973,7 @@ const onFocusOut = (event: FocusEvent) => {
                   aria-hidden="true"
                   data-testid="live-caret"
                 />{{ lockedBy.text.slice(lockedBy.caret) }}</template
-              ><template v-else>{{ name }}</template></span
+              ><template v-else>{{ seenOne ? seenName : name }}</template></span
             >
           </button>
           <!-- Taken from an old list and not changed since (lot 27): a small
@@ -871,6 +991,13 @@ const onFocusOut = (event: FocusEvent) => {
             :class="taken && !mine ? 'opacity-50' : ''"
           />
         </component>
+        <p
+          v-if="seenOne"
+          class="text-[13px] leading-[1.4] text-toned"
+          data-testid="seen-text"
+        >
+          {{ seenText }}
+        </p>
         <ListsIdeaLink v-if="idea.url && host" :url="idea.url" :host="host" />
         <!-- The row of pills: never struck through. -->
         <div
@@ -965,6 +1092,12 @@ const onFocusOut = (event: FocusEvent) => {
             >{{ t('lists.visitor.join') }}</UiChip
           >
         </div>
+        <ListsSuggestionNote
+          v-if="idea.suggestion && !lockedBy"
+          :idea="idea"
+          :for-name="forName"
+          @seen="seeing = true"
+        />
       </template>
       <p
         v-if="lockedBy"
@@ -983,12 +1116,12 @@ const onFocusOut = (event: FocusEvent) => {
     <!-- The handle (ticket 152): in the card of the line being written,
          and on any line a mouse hovers; its stars just before it. -->
     <div
-      v-if="idea"
+      v-if="idea && (canEdit || menuCan.length > 0)"
       class="shrink-0 items-start gap-1"
       :class="
         writing
           ? 'relative -mt-[5px] -mr-1 flex'
-          : menuOpen
+          : menuOpen || !canEdit
             ? 'absolute top-2 right-0 flex'
             : 'absolute top-2 right-0 hidden [@media(hover:hover)]:group-hover:flex'
       "
@@ -1011,18 +1144,19 @@ const onFocusOut = (event: FocusEvent) => {
       </button>
       <ListsLineMenu
         v-if="menuOpen"
+        :can="menuCan"
         :stars="stars"
         :title="idea.title"
-        :can-title="idea.title || !claimed"
-        :can-up="Boolean(drag) && !first"
-        :can-down="Boolean(drag) && !last"
-        :can-move="canMove"
+        :seen="seenChoice"
+        :for-name="forName"
+        :locked="lockedDelete"
         :above="menuAbove"
         @stars="onStars"
         @title="onTitle"
         @up="onStepLine(-1)"
         @down="onStepLine(1)"
         @move="onMoveTo"
+        @seen="onSeen"
         @remove="onRemoveLine"
         @close="closeMenu(true)"
       />
@@ -1065,5 +1199,12 @@ const onFocusOut = (event: FocusEvent) => {
         @understood="guide.understood()"
       />
     </div>
+    <ListsSeenSheet
+      v-if="idea?.suggestion && idea.mine"
+      v-model:open="seeing"
+      :via="via"
+      :idea="idea"
+      :for-name="forName"
+    />
   </li>
 </template>

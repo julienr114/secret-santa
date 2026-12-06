@@ -129,7 +129,7 @@ test('shared, it shows no person by its link, and keeps its shape', async () => 
   await doc.close();
 
   // By the link: the ideas, without a header of person nor their tastes;
-  // « J'offre autre chose » once, at the bottom, without a name.
+  // « Une autre idée… » once, at the bottom, without a name.
   const page = await open('mamie', `/l/${state.token}`);
   // Whose it is (beside its date, when it has one); no sentence under
   // the word (ticket 147).
@@ -142,9 +142,9 @@ test('shared, it shows no person by its link, and keeps its shape', async () => 
   await expect(part.getByRole('heading')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Ses goûts' })).toHaveCount(0);
   await expect(part.getByTestId('visitor-idea')).toHaveCount(2);
-  const other = page.getByTestId('off-list-action');
+  const other = part.getByTestId('idea-field');
   await expect(other).toHaveCount(1);
-  await expect(other).toHaveText('J’offre autre chose');
+  await expect(other).toHaveAttribute('placeholder', 'Une autre idée…');
 
   // Ticking works as on any list; its sheet names nobody.
   const idea = part
@@ -161,12 +161,14 @@ test('shared, it shows no person by its link, and keeps its shape', async () => 
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('claim-sheet')).toHaveCount(0);
 
-  // A gift not on the list, said in place.
+  // A suggestion, written in place (ticket 249).
   await other.click();
-  await page.getByTestId('off-list-field').fill('Une lampe');
+  await part.getByTestId('holder-box').last().click();
+  await other.fill('Une lampe');
   await page.keyboard.press('Enter');
-  await expect(page.getByTestId('off-list')).toContainText(
-    'Tu offres hors liste de cadeaux : Une lampe',
+  const lamp = part.locator('[data-line]').filter({ hasText: 'Une lampe' });
+  await expect(lamp.getByTestId('suggestion-by')).toContainText(
+    'Ajoutée par toi',
   );
   await page.close();
 });
@@ -187,9 +189,12 @@ test('the first person added takes the ideas already written', async () => {
   const camille = page
     .getByTestId('list-person')
     .filter({ has: page.getByRole('heading', { name: 'Camille' }) });
+  // The lamp Mamie suggested and offered is now for Camille, who reads it as
+  // a surprise (ticket 249).
   await expect(camille.getByTestId('idea-text')).toHaveText([
     'Un week-end à la mer',
     'Le robot pâtissier',
+    'Une surprise',
   ]);
   // What was ticked stays ticked, and the list is by person again.
   const doc = await (await api().get(`/api/lists/${state.listId}`)).json();
@@ -204,7 +209,7 @@ test('the first person added takes the ideas already written', async () => {
   );
   const again = await (await api().get(`/api/lists/${state.listId}`)).json();
   expect(again.single).toBe(true);
-  expect(again.people[0].ideas).toHaveLength(2);
+  expect(again.people[0].ideas).toHaveLength(3);
   const other = await (
     await api().post('/api/lists', {
       data: { icon: { emoji: '🎄', color: 'pine' }, title: 'Noël' },

@@ -347,12 +347,14 @@ const holdersOf = async (db: Db, listId: string) =>
  */
 export const tellTicked = (
   db: Db,
-  input: { listId: string; by: string },
+  input: { listId: string; by: string; hideFrom?: string | null },
   now: string,
 ) =>
   quietly(async () => {
+    // Never the person of a suggestion: nothing tells her it was offered
+    // (ticket 249, rule 6).
     const holders = (await holdersOf(db, input.listId)).filter(
-      (id) => id !== input.by,
+      (id) => id !== input.by && id !== (input.hideFrom ?? null),
     );
     await addNews(
       db,
@@ -439,10 +441,16 @@ export const tellNewIdeas = (
     listPersonId: string | null;
     by: string;
     dataKey: CryptoKey;
+    /**
+     * The account of the person a suggestion is for: she is told nothing
+     * of it, by any news (ticket 249, rule 6).
+     */
+    hideFrom?: string | null;
   },
   now: string,
 ) =>
   quietly(async () => {
+    const hidden = input.hideFrom ?? null;
     const [[list], events, holders, claimers, [author]] = await Promise.all([
       db
         .select({ sharedAt: giftLists.sharedAt })
@@ -531,7 +539,7 @@ export const tellNewIdeas = (
     const giverNews: NewNews[] = giverIds.flatMap(({ santa, giver }) => {
       const email = givers.find((row) => row.participationId === giver)?.email;
       const accountId = email ? giverAccounts.get(email.toLowerCase()) : null;
-      return accountId
+      return accountId && accountId !== hidden
         ? [
             {
               accountId,
@@ -545,7 +553,7 @@ export const tellNewIdeas = (
         : [];
     });
     const giverAccountIds = new Set(giverNews.map((one) => one.accountId));
-    const [followers, personName] = await Promise.all([
+    const [allFollowers, personName] = await Promise.all([
       followersOf(db, {
         listId: input.listId,
         happened: { kind: 'idea', listPersonId: input.listPersonId },
@@ -553,6 +561,7 @@ export const tellNewIdeas = (
       }),
       listPersonName(db, input.listPersonId),
     ]);
+    const followers = allFollowers.filter((id) => id !== hidden);
     const told = new Set([
       input.by,
       ...holders.map((holder) => holder.accountId),
@@ -565,7 +574,7 @@ export const tellNewIdeas = (
         events.map((event) => event.partyId),
       )),
       ...claimers.map((row) => row.accountId),
-    ].filter((id) => !told.has(id));
+    ].filter((id) => !told.has(id) && id !== hidden);
     // The one who drew a holder reads the list like any member too, so
     // that its line has its dot as everyone's (ticket 142); their news of
     // the list names nobody, beside « De nouvelles idées t'attendent ».

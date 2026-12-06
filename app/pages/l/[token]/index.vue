@@ -9,7 +9,6 @@ import {
   useJoinByLinkMutation,
   useFollowMutation,
   useLinkQuery,
-  useRemoveOffListMutation,
   useTickMutation,
   useUntickMutation,
 } from '~/composables/queries/useLists';
@@ -88,7 +87,6 @@ watch(
 const via = computed(() => ({ token: token.value, from: from.value }));
 const tick = useTickMutation(via);
 const untick = useUntickMutation(via);
-const removeOffList = useRemoveOffListMutation(token);
 const doc = computed(() => query.data.value);
 // The list opened: its news are seen (ticket 120). What was written
 // since my visit before this one has a dot (NotifListe), kept from the
@@ -409,6 +407,14 @@ onMounted(async () => {
 // The sheets: « Changer » and « Se joindre ».
 const changing = ref<{ idea: IdeaLine; forName: string } | null>(null);
 const joining = ref<{ idea: IdeaLine; forName: string } | null>(null);
+/** « Ce qu'Inès voit » of a suggestion I offer (ticket 249). */
+const seeing = ref<{ idea: IdeaLine; forName: string } | null>(null);
+const seenOpen = computed({
+  get: () => seeing.value !== null,
+  set: (open) => {
+    if (!open) seeing.value = null;
+  },
+});
 const changeOpen = computed({
   get: () => changing.value !== null,
   set: (open) => {
@@ -425,6 +431,10 @@ const joinOpen = computed({
 watch(doc, (current) => {
   const fresh = (id: string) =>
     current?.people.flatMap((p) => p.ideas).find((i) => i.id === id);
+  if (seeing.value) {
+    const idea = fresh(seeing.value.idea.id);
+    seeing.value = idea?.mine ? { ...seeing.value, idea } : null;
+  }
   if (changing.value) {
     const idea = fresh(changing.value.idea.id);
     changing.value = idea?.mine ? { ...changing.value, idea } : null;
@@ -467,24 +477,12 @@ const confirmOpen = computed({
   },
 });
 /** For whom a gift is: nobody on a list without people. */
-/**
- * The lines of a person in the order of the list: the gifts not on it
- * among the ideas, where those who hold it put them (Julien, 24 November
- * 2026); what the order does not name yet comes after.
- */
-type VisitorRow =
-  | { kind: 'idea'; idea: IdeaLine }
-  | { kind: 'gift'; gift: PersonLine['offList'][number] };
-const linesOf = (person: PersonLine): VisitorRow[] => {
+/** The ideas of a person in the order of the list, suggestions included. */
+const linesOf = (person: PersonLine): IdeaLine[] => {
   const ideas = new Map(person.ideas.map((idea) => [idea.id, idea]));
-  const gifts = new Map(person.offList.map((gift) => [gift.id, gift]));
-  return [
-    ...new Set([...person.lines, ...ideas.keys(), ...gifts.keys()]),
-  ].flatMap((id): VisitorRow[] => {
+  return [...new Set([...person.lines, ...ideas.keys()])].flatMap((id) => {
     const idea = ideas.get(id);
-    if (idea) return [{ kind: 'idea', idea }];
-    const gift = gifts.get(id);
-    return gift ? [{ kind: 'gift', gift }] : [];
+    return idea ? [idea] : [];
   });
 };
 const nameOf = (person: PersonLine) =>
@@ -793,69 +791,45 @@ const writes = (person: PersonLine) =>
           class="flex flex-col"
           :class="doc.single ? '' : 'person-lines mt-1.5'"
         >
-          <template
-            v-for="line in linesOf(person)"
-            :key="line.kind === 'idea' ? line.idea.id : line.gift.id"
-          >
-            <ListsVisitorLine
-              v-if="line.kind === 'idea'"
-              :idea="line.idea"
-              :fresh="isFresh(line.idea)"
-              @tick="onTick(line.idea)"
-              @untick="onUntick(line.idea)"
-              @change="changing = { idea: line.idea, forName: nameOf(person) }"
-              @join="onJoin(line.idea, nameOf(person))"
+          <template v-for="idea in linesOf(person)" :key="lineKey(idea.id)">
+            <!-- What I added on this list stays mine to write, delete or
+                 offer (ticket 249). -->
+            <ListsIdeaLine
+              v-if="idea.suggestion?.mine"
+              :via="via"
+              :list-person-id="person.id"
+              :for-name="nameOf(person)"
+              :idea="idea"
+              :line="`${person.id}:${idea.id}`"
             />
-            <li
+            <ListsVisitorLine
               v-else
-              class="list-line relative flex items-start gap-[var(--line-gap,12px)]"
-              data-testid="off-list"
-            >
-              <span
-                class="mt-0.5 flex size-[22px] shrink-0 items-center justify-center rounded-sm"
-                :class="
-                  line.gift.kind === 'mine'
-                    ? 'bg-success text-white'
-                    : 'bg-line-strong text-highlighted'
-                "
-                aria-hidden="true"
-              >
-                <UIcon name="i-lucide-check" class="size-3.5" />
-              </span>
-              <div class="flex min-w-0 grow flex-col text-base leading-[1.45]">
-                <template v-if="line.gift.kind === 'mine'">
-                  <span class="font-semibold">{{
-                    t('lists.visitor.myOffList', { text: line.gift.text })
-                  }}</span>
-                  <button
-                    type="button"
-                    class="flex min-h-11 items-center self-start text-sm font-bold text-toned underline underline-offset-2"
-                    @click="removeOffList.mutate(line.gift.id, { onError })"
-                  >
-                    {{ t('lists.doc.removeLine') }}
-                  </button>
-                </template>
-                <span
-                  v-else-if="line.gift.kind === 'holder'"
-                  class="text-toned line-through"
-                  >{{ t('lists.doc.offList', { text: line.gift.text }) }}
-                  <span class="no-underline"
-                    >· {{ line.gift.by ?? t('lists.doc.anonymous') }}</span
-                  ></span
-                >
-                <span v-else class="text-toned line-through">{{
-                  t('lists.visitor.surprise')
-                }}</span>
-              </div>
-            </li>
+              :idea="idea"
+              :for-name="nameOf(person)"
+              :fresh="isFresh(idea)"
+              @tick="onTick(idea)"
+              @untick="onUntick(idea)"
+              @change="changing = { idea, forName: nameOf(person) }"
+              @join="onJoin(idea, nameOf(person))"
+              @seen="seeing = { idea, forName: nameOf(person) }"
+            />
           </template>
-          <ListsOffListLine
-            key="off-list-new"
-            :token="token"
+          <!-- « Une autre idée pour Inès… » (ticket 249): a suggestion for
+               someone else, an idea of the list for those who hold it. -->
+          <ListsIdeaLine
+            key="suggest-new"
+            :via="via"
             :list-person-id="person.id"
             :for-name="nameOf(person)"
-            :holder-name="holder"
-            :from="from"
+            :idea="null"
+            :after="null"
+            :suggest="!doc.holds"
+            :placeholder="
+              nameOf(person)
+                ? t('lists.suggestion.placeholder', { name: nameOf(person) })
+                : t('lists.suggestion.placeholderSingle')
+            "
+            :line="`${person.id}:new`"
           />
         </TransitionGroup>
       </section>
@@ -914,6 +888,13 @@ const writes = (person: PersonLine) =>
       :for-name="changing.forName"
       :holder-name="holder"
       :anonymous-mode="doc.mode?.anonymous ?? false"
+    />
+    <ListsSeenSheet
+      v-if="seeing"
+      v-model:open="seenOpen"
+      :via="via"
+      :idea="seeing.idea"
+      :for-name="seeing.forName"
     />
     <ListsJoinSheet
       v-if="joining"

@@ -417,9 +417,11 @@ export const TOOL_SPECS = {
     input: z.object({}),
     run: async (ctx) => {
       const held = await listsHeldBy(ctx.db, ctx.account.id);
+      // Only who is on each list; read for this account all the same.
       const people = await peopleOfLists(
         ctx.db,
         held.map((list) => list.id),
+        { accountId: ctx.account.id },
       );
       const events = await Promise.all(
         held.map((list) => sharedEventsOf(ctx.db, list.id)),

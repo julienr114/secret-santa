@@ -610,7 +610,10 @@ INSERT INTO gift_giver_claims (id, list_id, idea_id, giver_id, mode, closed, not
 `);
   const noted = () => ({
     givers: all(db, 'SELECT * FROM gift_list_givers ORDER BY id'),
-    named: all(db, 'SELECT * FROM gift_giver_claims ORDER BY id'),
+    named: all(
+      db,
+      'SELECT id, list_id, idea_id, giver_id, mode, note, closed, noted_by, created_at FROM gift_giver_claims ORDER BY id',
+    ),
     claims: all(
       db,
       'SELECT id, idea_id, account_id, mode, closed, noted_by, giver_name, created_at FROM gift_claims ORDER BY id',
@@ -1318,5 +1321,167 @@ INSERT INTO gift_list_parties (id, list_id, party_id, visibility, giver, created
       'created_at',
       'giver',
     ]);
+  });
+});
+
+describe('0069, « J’offre autre chose » becomes a suggestion (ticket 249)', () => {
+  const FILE = '0069_v3_suggestions.sql';
+  const before = () => {
+    const db = new DatabaseSync(':memory:');
+    db.exec('PRAGMA foreign_keys = ON');
+    files.filter((file) => file < FILE).forEach((file) => apply(db, file));
+    return db;
+  };
+  // Léo has two ideas (places 0 and 1); two gifts not on the list: one
+  // placed between them (place 1, the second idea moves to 2), two with no
+  // place, the older first; one of them anonymous. Zoé has no idea, and one
+  // gift with no place. Lou ticks nothing of it: a gift not on the list
+  // was already ticked by its author.
+  const DATA = `
+INSERT INTO accounts (id, email, first_name, created_at) VALUES
+  ('ac', 'camille@x.fr', 'Camille', '${NOW}'),
+  ('al', 'lou@x.fr', 'Lou', '${NOW}'),
+  ('am', 'marc@x.fr', 'Marc', '${NOW}');
+INSERT INTO parties (id, slug, name, rules, created_by, created_at, category, from_list) VALUES
+  ('p1', 'famille', 'Famille Camille', '{}', 'ac', '${NOW}', 'christmas', 0);
+INSERT INTO gift_lists (id, account_id, icon_emoji, icon_color, title, share_token, party_id, created_at, updated_at) VALUES
+  ('l1', 'ac', '🎄', 'pine', 'Noël', 't1', 'p1', '${NOW}', '${NOW}');
+INSERT INTO family_members (id, account_id, first_name, avatar_emoji, avatar_color, is_self, created_at) VALUES
+  ('fl', 'ac', 'Léo', '🚀', 'pine', 0, '${NOW}'),
+  ('fz', 'ac', 'Zoé', '🦄', 'pine', 0, '${NOW}');
+INSERT INTO gift_list_people (id, list_id, member_id, position) VALUES
+  ('leo', 'l1', 'fl', 0), ('zoe', 'l1', 'fz', 1);
+INSERT INTO gift_list_ideas (id, list_id, list_person_id, text, position, created_at) VALUES
+  ('i0', 'l1', 'leo', 'Un livre', 0, '${NOW}'),
+  ('i2', 'l1', 'leo', 'Un vélo', 2, '${NOW}');
+INSERT INTO gift_claims (id, list_id, idea_id, account_id, mode, created_at) VALUES
+  ('k0', 'l1', 'i0', 'am', 'alone', '${NOW}');
+INSERT INTO gift_off_list (id, list_id, list_person_id, account_id, text, anonymous, position, created_at) VALUES
+  ('o-placed', 'l1', 'leo', 'al', 'Un puzzle', 0, 1, '2026-11-20T09:00:00.000Z'),
+  ('o-late', 'l1', 'leo', 'am', 'Des chaussettes', 1, NULL, '2026-11-20T09:30:00.000Z'),
+  ('o-early', 'l1', 'leo', 'al', 'Un cerf-volant', 0, NULL, '2026-11-20T09:10:00.000Z'),
+  ('o-zoe', 'l1', 'zoe', 'al', 'Une écharpe', 0, NULL, '2026-11-20T09:20:00.000Z');
+`;
+  const migrated = () => {
+    const db = before();
+    db.exec(DATA);
+    apply(db, FILE);
+    return db;
+  };
+
+  it('keeps every gift, as an idea written by its author, at its place', () => {
+    const db = migrated();
+    expect(
+      all(
+        db,
+        'SELECT id, text, position, suggested_by, suggestion_anonymous FROM gift_list_ideas WHERE suggested_by IS NOT NULL ORDER BY list_person_id, position',
+      ),
+    ).toEqual([
+      // Léo: the placed one keeps its place; the others follow all the
+      // ideas and the placed gifts, the older first.
+      {
+        id: 'o-placed',
+        text: 'Un puzzle',
+        position: 1,
+        suggested_by: 'al',
+        suggestion_anonymous: 0,
+      },
+      {
+        id: 'o-early',
+        text: 'Un cerf-volant',
+        position: 3,
+        suggested_by: 'al',
+        suggestion_anonymous: 0,
+      },
+      {
+        id: 'o-late',
+        text: 'Des chaussettes',
+        position: 4,
+        suggested_by: 'am',
+        suggestion_anonymous: 1,
+      },
+      // Zoé: nothing before it.
+      {
+        id: 'o-zoe',
+        text: 'Une écharpe',
+        position: 0,
+        suggested_by: 'al',
+        suggestion_anonymous: 0,
+      },
+    ]);
+    // The ideas of the list did not move.
+    expect(
+      all(
+        db,
+        'SELECT id, position FROM gift_list_ideas WHERE suggested_by IS NULL ORDER BY position',
+      ),
+    ).toEqual([
+      { id: 'i0', position: 0 },
+      { id: 'i2', position: 2 },
+    ]);
+  });
+
+  it('ticks each one for its author, anonymous when it was, and the person sees a surprise', () => {
+    const db = migrated();
+    expect(
+      all(
+        db,
+        "SELECT idea_id, account_id, mode, anonymous, what_they_see FROM gift_claims WHERE idea_id LIKE 'o-%' ORDER BY idea_id",
+      ),
+    ).toEqual([
+      {
+        idea_id: 'o-early',
+        account_id: 'al',
+        mode: 'alone',
+        anonymous: 0,
+        what_they_see: 'surprise',
+      },
+      {
+        idea_id: 'o-late',
+        account_id: 'am',
+        mode: 'alone',
+        anonymous: 1,
+        what_they_see: 'surprise',
+      },
+      {
+        idea_id: 'o-placed',
+        account_id: 'al',
+        mode: 'alone',
+        anonymous: 0,
+        what_they_see: 'surprise',
+      },
+      {
+        idea_id: 'o-zoe',
+        account_id: 'al',
+        mode: 'alone',
+        anonymous: 0,
+        what_they_see: 'surprise',
+      },
+    ]);
+    // The tick that was there stays, with the default.
+    expect(
+      one(db, "SELECT what_they_see FROM gift_claims WHERE id = 'k0'"),
+    ).toEqual({ what_they_see: 'surprise' });
+  });
+
+  it('loses nothing: as many ideas and ticks as ideas, gifts and ticks before', () => {
+    const db = before();
+    db.exec(DATA);
+    const ideas = Number(
+      one(db, 'SELECT COUNT(*) AS n FROM gift_list_ideas').n,
+    );
+    const gifts = Number(one(db, 'SELECT COUNT(*) AS n FROM gift_off_list').n);
+    const claims = Number(one(db, 'SELECT COUNT(*) AS n FROM gift_claims').n);
+    apply(db, FILE);
+    expect(Number(one(db, 'SELECT COUNT(*) AS n FROM gift_list_ideas').n)).toBe(
+      ideas + gifts,
+    );
+    expect(Number(one(db, 'SELECT COUNT(*) AS n FROM gift_claims').n)).toBe(
+      claims + gifts,
+    );
+    expect(
+      all(db, "SELECT name FROM sqlite_master WHERE name = 'gift_off_list'"),
+    ).toEqual([]);
+    expect(all(db, 'PRAGMA foreign_key_check')).toEqual([]);
   });
 });

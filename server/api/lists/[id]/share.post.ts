@@ -23,7 +23,8 @@ export default defineEventHandler(async (event) => {
     if (list.publicStoppedAt) {
       throw createError({ statusCode: 409, statusMessage: 'public_stopped' });
     }
-    const people = (await peopleOfLists(db, [list.id])).get(list.id) ?? [];
+    const people =
+      (await peopleOfLists(db, [list.id], 'all')).get(list.id) ?? [];
     const missing = shareMissing({
       title: list.title,
       peopleCount: people.length,

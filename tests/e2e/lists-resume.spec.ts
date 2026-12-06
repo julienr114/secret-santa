@@ -76,12 +76,12 @@ test.beforeAll(async ({ browser }) => {
   const { token } = await (
     await api().post(`/api/lists/${id}/share`, { data: {} })
   ).json();
-  // Mamie gives the marble run, and a gift off the list.
+  // Mamie gives the marble run, and suggests and offers another gift.
   await mamie.request.post(`/api/l/${token}/claims`, {
     data: { ideaId: circuit },
   });
-  await mamie.request.post(`/api/l/${token}/off-list`, {
-    data: { listPersonId: zoe.id, text: 'Une surprise' },
+  await mamie.request.post(`/api/l/${token}/suggestions`, {
+    data: { listPersonId: zoe.id, text: 'Une surprise', ticked: true },
   });
   await mamie.close();
   state.oldId = id;
@@ -118,9 +118,9 @@ test('a new list is taken from an old one', async () => {
   await expect(person(page, 'Zoé').getByTestId('idea-text')).toHaveText([
     'Poupée en tissu',
   ]);
-  // Neither the gift ticked, nor the one off the list, nor who gave.
+  // Neither the gift ticked, nor the suggestion offered, nor who gave.
   await expect(page.locator('body')).not.toContainText('Circuit de billes');
-  await expect(page.getByTestId('holder-off-list')).toHaveCount(0);
+  await expect(page.locator('body')).not.toContainText('Une surprise');
   await expect(page.getByTestId('idea-who')).toHaveCount(0);
   // Where it comes from, and the mark on each idea taken.
   await expect(page.getByTestId('resumed-from')).toContainText(

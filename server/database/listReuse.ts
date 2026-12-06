@@ -123,9 +123,11 @@ export const reusableListsFor = async (
       }),
     )
   ).flatMap((row) => (row ? [row] : []));
+  // Only who is on each list: no idea goes out of this.
   const people = await peopleOfLists(
     db,
     found.map((row) => row.list.id),
+    'all',
   );
   return found.map(({ list, occasions }) => {
     const there = (people.get(list.id) ?? []).filter(

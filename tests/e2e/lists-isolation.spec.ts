@@ -97,12 +97,20 @@ test.beforeAll(async ({ playwright, baseURL }) => {
   state.anonymous = await playwright.request.newContext({ baseURL });
   const mine = await makeList(state.a, 'Noël muré', 'Léo');
   const other = await makeList(state.a, 'Anniversaire muré', 'Inès');
-  // Someone gives Léo's idea, under their name, and a gift off the list.
+  // Someone gives Léo's idea, under their name; then, in anonymous mode, a
+  // suggestion for Léo that they offer (ticket 249).
   await state.giver.post(`/api/l/${mine.token}/claims`, {
     data: { ideaId: mine.ideaId },
   });
-  await state.giver.post(`/api/l/${mine.token}/off-list`, {
-    data: { listPersonId: mine.personId, text: 'Surprise de Mamie-Secrète' },
+  await state.giver.put(`/api/l/${mine.token}/mode`, {
+    data: { anonymous: true },
+  });
+  await state.giver.post(`/api/l/${mine.token}/suggestions`, {
+    data: {
+      listPersonId: mine.personId,
+      text: 'Surprise pour Léo',
+      ticked: true,
+    },
   });
   // An invitation waiting, to try its routes.
   await state.a.post(`/api/lists/${mine.id}/holders`, {
@@ -199,7 +207,7 @@ test('the link of a list opens nothing of another list', async () => {
     ['delete', `${mine}/ideas/${state.otherIdeaId}`],
     [
       'post',
-      `${mine}/off-list`,
+      `${mine}/suggestions`,
       { listPersonId: state.otherPersonId, text: 'x' },
     ],
   ];
@@ -270,21 +278,4 @@ test('a name that carries a web address is refused, with its reason', async () =
     data: { firstName: 'J. Martin', avatar: { emoji: '🚀', color: 'pine' } },
   });
   expect(fine.status()).toBe(201);
-});
-
-test('what one visitor may add to a list is capped', async () => {
-  // Twenty gifts off the list from one account on one list, no more.
-  const add = () =>
-    ctx('b').post(`/api/l/${state.otherToken}/off-list`, {
-      data: { listPersonId: state.otherPersonId, text: 'encore un' },
-    });
-  // One after the other: each one counts those before it.
-  const statuses = await Array.from({ length: 21 }).reduce<Promise<number[]>>(
-    async (done) => [...(await done), (await add()).status()],
-    Promise.resolve([]),
-  );
-  expect(statuses.slice(0, 20).every((status) => status === 201)).toBe(true);
-  expect(statuses[20]).toBe(409);
-  const last = await add();
-  expect((await last.json()).statusMessage).toBe('limit_off_list');
 });

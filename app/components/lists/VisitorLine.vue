@@ -21,12 +21,15 @@ const props = defineProps<{
    * margin, and « nouveau » for screen readers.
    */
   fresh?: boolean;
+  /** The person the idea is for; nobody on a list without people. */
+  forName?: string;
 }>();
 const emit = defineEmits<{
   tick: [];
   untick: [];
   change: [];
   join: [];
+  seen: [];
 }>();
 const { t } = useT();
 const view = computed(() => props.idea.view);
@@ -225,6 +228,13 @@ onBeforeUnmount(() => {
           >{{ t('lists.visitor.join') }}</UiChip
         >
       </div>
+      <ListsSuggestionNote
+        v-if="idea.suggestion"
+        :idea="idea"
+        :for-name="forName ?? ''"
+        class="pointer-events-auto"
+        @seen="emit('seen')"
+      />
     </div>
     <div
       v-if="guided"

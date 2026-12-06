@@ -5,10 +5,8 @@ import {
   giftClaims,
   giftGiverClaims,
   giftListHolders,
-  giftListIdeas,
   giftListParties,
   giftLists,
-  giftOffList,
   participations,
   parties,
   partyOrganisers,
@@ -19,6 +17,7 @@ import {
   type PartyRow,
 } from './schema';
 import { loadYears, timelineOf, type LoadedYear } from './years';
+import { peopleOfLists } from './lists';
 import { listKey, loadLines } from './lines';
 import { loadForWhom } from './forWhom';
 import { nowIso } from '#server/http/context';
@@ -133,51 +132,36 @@ export const listCounts = async (
   held: ReadonlySet<string>,
 ): Promise<ListCounts> => {
   const mine = [...held];
-  const [claims, offList, heldClaims, giverClaims, heldOffList, ideas] =
-    await Promise.all([
-      db
-        .select({ listId: giftClaims.listId })
-        .from(giftClaims)
-        .where(
-          and(
-            eq(giftClaims.accountId, accountId),
-            inArray(giftClaims.listId, anyOf(listIds)),
-          ),
+  const [claims, heldClaims, giverClaims, readable] = await Promise.all([
+    db
+      .select({ listId: giftClaims.listId })
+      .from(giftClaims)
+      .where(
+        and(
+          eq(giftClaims.accountId, accountId),
+          inArray(giftClaims.listId, anyOf(listIds)),
         ),
-      db
-        .select({ listId: giftOffList.listId })
-        .from(giftOffList)
-        .where(
-          and(
-            eq(giftOffList.accountId, accountId),
-            inArray(giftOffList.listId, anyOf(listIds)),
-          ),
-        ),
-      db
-        .select({ listId: giftClaims.listId, ideaId: giftClaims.ideaId })
-        .from(giftClaims)
-        .where(inArray(giftClaims.listId, anyOf(mine))),
-      db
-        .select({
-          listId: giftGiverClaims.listId,
-          ideaId: giftGiverClaims.ideaId,
-        })
-        .from(giftGiverClaims)
-        .where(inArray(giftGiverClaims.listId, anyOf(mine))),
-      db
-        .select({ listId: giftOffList.listId })
-        .from(giftOffList)
-        .where(inArray(giftOffList.listId, anyOf(mine))),
-      db
-        .select({ listId: giftListIdeas.listId })
-        .from(giftListIdeas)
-        .where(
-          and(
-            inArray(giftListIdeas.listId, anyOf(mine)),
-            eq(giftListIdeas.isTitle, false),
-          ),
-        ),
-    ]);
+      ),
+    db
+      .select({ listId: giftClaims.listId, ideaId: giftClaims.ideaId })
+      .from(giftClaims)
+      .where(inArray(giftClaims.listId, anyOf(mine))),
+    db
+      .select({
+        listId: giftGiverClaims.listId,
+        ideaId: giftGiverClaims.ideaId,
+      })
+      .from(giftGiverClaims)
+      .where(inArray(giftGiverClaims.listId, anyOf(mine))),
+    // The ideas of my lists as I read them (ticket 249): not a suggestion
+    // for me that nobody offers.
+    peopleOfLists(db, mine, { accountId }),
+  ]);
+  const readableIds = new Set(
+    [...readable.values()].flatMap((people) =>
+      people.flatMap((person) => person.ideas.map((idea) => idea.id)),
+    ),
+  );
   const tally = (rows: readonly { listId: string }[]) =>
     rows.reduce(
       (counts, row) =>
@@ -187,15 +171,21 @@ export const listCounts = async (
   // An idea given by several counts once.
   const givenIdeas = [
     ...new Set(
-      [...heldClaims, ...giverClaims].map(
-        (row) => `${row.listId} ${row.ideaId}`,
-      ),
+      [...heldClaims, ...giverClaims]
+        .filter((row) => readableIds.has(row.ideaId))
+        .map((row) => `${row.listId} ${row.ideaId}`),
     ),
   ].map((key) => ({ listId: key.split(' ')[0] ?? '' }));
   return {
-    offered: tally([...claims, ...offList]),
-    received: tally([...givenIdeas, ...heldOffList]),
-    ideas: tally(ideas),
+    offered: tally(claims),
+    received: tally(givenIdeas),
+    ideas: tally(
+      [...readable.entries()].flatMap(([listId, people]) =>
+        people.flatMap((person) =>
+          person.ideas.filter((idea) => !idea.title).map(() => ({ listId })),
+        ),
+      ),
+    ),
   };
 };
 

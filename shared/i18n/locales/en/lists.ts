@@ -60,11 +60,6 @@ export default {
     untickForAnonymous: 'Untick: ticked anonymously',
     unticked: '{name}’s tick removed',
     untickedAnonymous: 'Anonymous tick removed',
-    offListNotice:
-      'This gift is not a gift idea of your gift list: {name} added it on their side, and only they can remove it.',
-    offListNoticeAnonymous:
-      'This gift is not a gift idea of your gift list: someone added it on their side, and only they can remove it.',
-    offList: 'Not on the gift list: {text}',
     anotherIdea: 'Another gift…',
     ideaFor: 'A gift for {name}…',
     ideaLabel: 'Gift for {name}',
@@ -273,7 +268,6 @@ export default {
     sorted:
       'The gift list will then be sorted by person. The gift ideas already written will go to the first one.',
     firstIdea: 'A gift…',
-    offListAction: 'I’m giving something else',
     forGiving: 'You give it',
     forGivingAnonymous: 'You give it anonymously',
     forProposing: 'You offer to share',
@@ -553,9 +547,35 @@ export default {
     moveTitle: 'Move to',
     remove: 'Delete the line',
   },
+  suggestion: {
+    placeholder: 'Another idea for {name}…',
+    placeholderSingle: 'Another idea…',
+    by: 'Added by {name}',
+    byMe: 'Added by you',
+    byAnonymous: 'Added by someone',
+    notSeen: '{name} does not see it',
+    sees: '{name} sees {what}',
+    what: 'What {name} sees',
+    whatHint: 'On their list, once you give it.',
+    surprise: 'A surprise',
+    surprises: '{count} surprises',
+    surpriseText: 'Someone is preparing something for you',
+    seesSurprise: 'a surprise',
+    gift: 'The gift',
+    giftFromNames: 'From {names}',
+    giftFrom: 'From someone',
+    giftAndName: 'The gift and your first name',
+    anonymousLocked: 'Anonymous mode: your first name stays hidden',
+    seesGift: 'the gift',
+    seesGiftAndName: 'the gift and your first name',
+    cannotDelete: '{name} is giving it: you can no longer delete it.',
+    cannotDeleteAnonymous: 'Someone is giving it: you can no longer delete it.',
+    signIn: 'Your address, to add an idea',
+  },
   visitor: {
     ideaForMe: 'A gift for you…',
     anotherForMe: 'Another gift for you…',
+    myOffList: 'You give, not on the gift list: {text}',
     holder: '{name}’s gift list',
     holderOn: '{date} · {name}’s gift list',
     occasionOn: '{occasion} · on {date}',
@@ -586,8 +606,6 @@ export default {
     and: 'and',
     join: 'Join',
     joined: 'You’re in',
-    surprise: 'A surprise gift, not on the gift list',
-    myOffList: 'You give, not on the gift list: {text}',
     offListAction: 'I’m giving {name} something else',
     tick: 'I give it: {idea}',
     untick: 'I no longer give it: {idea}',
@@ -721,8 +739,6 @@ export default {
   offList: {
     noteHint: 'Note here what you give them',
     edit: 'Edit',
-    inlineHint:
-      '{name} will read these words. The others will only see “A surprise gift, not on the gift list”.',
   },
   // The note after the first tick (Correction 30).
   guide: {

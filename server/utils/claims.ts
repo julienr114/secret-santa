@@ -6,6 +6,7 @@
 import { fail, ok, type Result } from './result';
 import type { Avatar } from './avatars';
 import type { ClaimMode } from './lists';
+import type { WhatTheySee } from './suggestions';
 
 /** What is stored of one account giving one idea. */
 export type ClaimRow = {
@@ -45,6 +46,8 @@ export const canTick = (
 export type ClaimChange = {
   mode?: ClaimMode;
   anonymous?: boolean;
+  /** What the person sees of a suggestion this tick offers (ticket 249). */
+  whatTheySee?: WhatTheySee;
   note?: string | null;
   closed?: boolean;
 };
@@ -68,6 +71,13 @@ export const canChange = (
   const others = claims.filter((c) => c.accountId !== accountId);
   if (change.mode && change.mode !== mine.mode && others.length > 0) {
     return fail('conflict');
+  }
+  // The names are for the one who gives under their own: never anonymous.
+  if (
+    change.whatTheySee === 'gift_and_name' &&
+    (change.anonymous ?? mine.anonymous)
+  ) {
+    return fail('forbidden');
   }
   const leads = ordered(claims)[0]?.accountId === accountId;
   if (change.closed !== undefined && !(leads && mine.mode === 'group')) {
@@ -140,43 +150,6 @@ export const removableClaims = (
           at: claim.anonymous ? null : claim.createdAt,
         }))
     : [];
-
-/** A gift not on the list, as a viewer sees it. */
-export type OffListView =
-  | { kind: 'mine'; text: string }
-  | { kind: 'holder'; text: string; by: string | null }
-  | { kind: 'surprise' };
-
-/**
- * What a viewer sees of a gift not on the list (README 22.19): its giver
- * their words, the holder the words and who (« Anonyme » when asked), the
- * others only that a surprise is planned.
- * @param gift - The gift.
- * @param gift.accountId - Who gives it.
- * @param gift.text - Their two words.
- * @param gift.anonymous - Hidden from the holder.
- * @param gift.name - Their first name.
- * @param viewer - Who looks.
- * @param viewer.accountId - Their account, or null.
- * @param viewer.holds - Whether they hold the list.
- * @returns What shows.
- */
-export const offListView = (
-  gift: { accountId: string; text: string; anonymous: boolean; name: string },
-  viewer: { accountId: string | null; holds: boolean },
-): OffListView => {
-  if (gift.accountId === viewer.accountId) {
-    return { kind: 'mine', text: gift.text };
-  }
-  if (viewer.holds) {
-    return {
-      kind: 'holder',
-      text: gift.text,
-      by: gift.anonymous ? null : gift.name,
-    };
-  }
-  return { kind: 'surprise' };
-};
 
 /**
  * The ideas written since a visit: what the badge of a card counts.

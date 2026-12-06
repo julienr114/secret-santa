@@ -7,7 +7,6 @@ import {
   giftListGivers,
   giftListVisits,
   giftLists,
-  giftOffList,
   type AccountRow,
 } from './schema';
 import { newId, nowIso } from '#server/http/context';
@@ -20,6 +19,7 @@ import {
   type GiverKey,
 } from '#server/utils/claims';
 import type { ClaimMode } from '#server/utils/lists';
+import type { WhatTheySee } from '#server/utils/suggestions';
 import { accountName } from '#shared/utils/accountName';
 
 // Who gives what on the gift lists (README 22.19, lot 22).
@@ -65,6 +65,8 @@ export type ClaimWithGiver = {
   notedByName: string | null;
   /** The list it is on. */
   listId: string;
+  /** What the person sees of a suggestion it offers (ticket 249). */
+  whatTheySee: WhatTheySee;
 };
 
 /** The claims of some lists, each with who made it: accounts and names. */
@@ -118,6 +120,7 @@ export const claimsOfLists = async (
         note: claim.note,
         closed: claim.closed,
         createdAt: claim.createdAt,
+        whatTheySee: claim.whatTheySee,
         // Written for an address that became theirs: the name written.
         name: claim.giverName ?? giver.name,
         avatar: giver.avatar,
@@ -135,6 +138,7 @@ export const claimsOfLists = async (
       note: claim.note,
       closed: claim.closed,
       createdAt: claim.createdAt,
+      whatTheySee: claim.whatTheySee,
       name: giver.name,
       avatar: null,
       ...noted(claim.notedBy),
@@ -330,27 +334,6 @@ export const linkWrittenGiversOf = async (
   ]);
 };
 
-/** The gifts not on some lists, each with who gives it. */
-export const offListOfLists = async (db: Db, listIds: readonly string[]) => {
-  if (listIds.length === 0) return [];
-  const rows = await db
-    .select({ gift: giftOffList, account: accounts })
-    .from(giftOffList)
-    .innerJoin(accounts, eq(accounts.id, giftOffList.accountId))
-    .where(inArray(giftOffList.listId, [...listIds]));
-  return rows.map(({ gift, account }) => ({
-    id: gift.id,
-    listId: gift.listId,
-    listPersonId: gift.listPersonId,
-    accountId: gift.accountId,
-    text: gift.text,
-    anonymous: gift.anonymous,
-    position: gift.position,
-    createdAt: gift.createdAt,
-    ...giverOf(account),
-  }));
-};
-
 /**
  * Ticks a free idea, alone: written only if nobody gives it yet, in one
  * statement, so that two accounts never give the same idea alone.
@@ -420,6 +403,9 @@ export const changeClaim = (
         : { anonymous: change.anonymous }),
       ...(change.note === undefined ? {} : { note: change.note || null }),
       ...(change.closed === undefined ? {} : { closed: change.closed }),
+      ...(change.whatTheySee === undefined
+        ? {}
+        : { whatTheySee: change.whatTheySee }),
     })
     .where(
       and(eq(giftClaims.ideaId, ideaId), eq(giftClaims.accountId, accountId)),
@@ -461,25 +447,6 @@ export const removeClaim = (
         ),
       ),
   ]);
-
-/** Says a gift not on the list. */
-export const addOffList = (
-  db: Db,
-  gift: {
-    listId: string;
-    listPersonId: string;
-    accountId: string;
-    text: string;
-    anonymous: boolean;
-  },
-) =>
-  db.insert(giftOffList).values({ id: newId(), ...gift, createdAt: nowIso() });
-
-/** Takes back one's own gift not on the list. */
-export const removeOffList = (db: Db, id: string, accountId: string) =>
-  db
-    .delete(giftOffList)
-    .where(and(eq(giftOffList.id, id), eq(giftOffList.accountId, accountId)));
 
 /**
  * Notes a visit of a list while logged in, and tells when the last one

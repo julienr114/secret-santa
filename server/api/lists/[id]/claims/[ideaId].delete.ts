@@ -4,6 +4,7 @@ import {
   leaveClaim,
   removeClaim,
 } from '#server/database/claims';
+import { refuseThePersonOfASuggestion } from '#server/http/claims';
 import { notFound } from '#server/http/errors';
 import { requireHeldList } from '#server/http/lists';
 import { validatedQuery } from '#server/http/validate';
@@ -24,6 +25,7 @@ export default defineEventHandler(async (event) => {
     await leaveClaim(db, ideaId, user.accountId);
     return { ok: true };
   }
+  await refuseThePersonOfASuggestion(db, list.id, ideaId, user.accountId);
   const claim = (await claimsOfLists(db, [list.id])).find(
     (c) => c.id === claimId && c.ideaId === ideaId,
   );

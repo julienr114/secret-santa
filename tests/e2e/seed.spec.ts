@@ -133,7 +133,7 @@ test('the seed makes its world on an empty base, and goes through it once only',
   // The family has its two years over, and its year to come.
   expect(years.map((row) => row.year)).toEqual([2024, 2025, 2026]);
   expect(first(lists)).toBe(7);
-  expect(first(claims)).toBe(8);
+  expect(first(claims)).toBe(9);
   // « Le grand Noël des cousins » is full.
   expect(first(cousins)).toBe(30);
 

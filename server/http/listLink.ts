@@ -256,7 +256,7 @@ export const requireReach = async (
     (target.ideaId
       ? (await findIdea(db, list.id, target.ideaId))?.listPersonId
       : undefined);
-  const people = (await peopleOfLists(db, [list.id])).get(list.id) ?? [];
+  const people = (await peopleOfLists(db, [list.id], 'all')).get(list.id) ?? [];
   const person = people.find((one) => one.id === personId);
   if (!person?.member.accountId || !only.includes(person.member.accountId)) {
     throw createError({ statusCode: 404, statusMessage: 'not_found' });
@@ -285,5 +285,6 @@ export const requireLinkWriter = async (event: H3Event) => {
       ),
     );
   };
-  return { db, list, user, may };
+  const who = { accountId: user.accountId, holds: role === 'holder' };
+  return { db, list, user, may, who };
 };

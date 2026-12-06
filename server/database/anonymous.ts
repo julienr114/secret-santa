@@ -315,7 +315,7 @@ export const drawnOnList = async (
     (row) => row.edition.status !== 'preparing',
   );
   if (rows.length === 0) return [];
-  const people = (await peopleOfLists(db, [list.id])).get(list.id) ?? [];
+  const people = (await peopleOfLists(db, [list.id], 'all')).get(list.id) ?? [];
   if (people.length === 0) return [];
   const published =
     list.sharedAt !== null || (await sharedEventsOf(db, list.id)).length > 0;

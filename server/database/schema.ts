@@ -12,6 +12,7 @@ import { PARTY_CATEGORIES } from '../../shared/utils/categories';
 import { EMAIL_NEWS, NEWS_KINDS, NEWS_TARGETS } from '../../shared/utils/news';
 import { COUNTER_NAMES } from '../utils/spend';
 import { JOBS } from '../utils/dashboard';
+import { WHAT_THEY_SEE } from '../utils/suggestions';
 
 // Data model from README section 10, in the shape of the V3
 // (docs/spec/v3/modele.md): a party (the group of before), its years, the
@@ -992,6 +993,18 @@ export const giftListIdeas = sqliteTable(
     // A title over the ideas that follow it (ticket 152): no box, never
     // ticked, not counted as an idea.
     isTitle: integer('is_title', { mode: 'boolean' }).notNull().default(false),
+    // « Une idée pour quelqu'un d'autre » (ticket 249): the account that
+    // wrote this idea on the list of someone else, when it is not one of
+    // those who hold the list or the person themself. Such an idea is a
+    // suggestion: the person does not see it until someone ticks it.
+    // No foreign key: when the account goes, the idea stays under 'gone'
+    // while someone offers it (ticket 249), and is not a suggestion of
+    // nobody.
+    suggestedBy: text('suggested_by'),
+    // The author's mode anonyme at the time: « Ajoutée par quelqu'un ».
+    suggestionAnonymous: integer('suggestion_anonymous', { mode: 'boolean' })
+      .notNull()
+      .default(false),
     createdAt: text('created_at').notNull(),
   },
   (t) => [index('gift_list_ideas_list_idx').on(t.listId)],
@@ -1029,6 +1042,11 @@ export const giftClaims = sqliteTable(
     // The first name written for them, kept once a tick noted for an
     // address became theirs: those who hold the list go on reading it.
     giverName: text('giver_name'),
+    // What the person sees of a suggestion this tick offers (ticket 249):
+    // a surprise by default; read for a suggestion only.
+    whatTheySee: text('what_they_see', { enum: WHAT_THEY_SEE })
+      .notNull()
+      .default('surprise'),
   },
   (t) => [
     uniqueIndex('gift_claims_idea_account_idx').on(t.ideaId, t.accountId),
@@ -1081,37 +1099,14 @@ export const giftGiverClaims = sqliteTable(
       .notNull()
       .references(() => accounts.id),
     createdAt: text('created_at').notNull(),
+    whatTheySee: text('what_they_see', { enum: WHAT_THEY_SEE })
+      .notNull()
+      .default('surprise'),
   },
   (t) => [
     uniqueIndex('gift_giver_claims_idea_giver_idx').on(t.ideaId, t.giverId),
     index('gift_giver_claims_list_idx').on(t.listId),
   ],
-);
-
-// « J'offre autre chose à Léo »: a gift not on the list, in two words.
-export const giftOffList = sqliteTable(
-  'gift_off_list',
-  {
-    id: text('id').primaryKey(),
-    listId: text('list_id')
-      .notNull()
-      .references(() => giftLists.id),
-    listPersonId: text('list_person_id')
-      .notNull()
-      .references(() => giftListPeople.id),
-    accountId: text('account_id')
-      .notNull()
-      .references(() => accounts.id),
-    text: text('text').notNull(),
-    anonymous: integer('anonymous', { mode: 'boolean' })
-      .notNull()
-      .default(false),
-    // Its place among the ideas of its person, in the same count as
-    // theirs (Julien, 24 November 2026); none: after them all.
-    position: integer('position'),
-    createdAt: text('created_at').notNull(),
-  },
-  (t) => [index('gift_off_list_list_idx').on(t.listId)],
 );
 
 // « J'offre autre chose à Inès » on the page of the one I drew, with no list

@@ -11,8 +11,6 @@ export const CAPS = {
   people: 60,
   /** The ideas of one list, everyone together. */
   ideas: 600,
-  /** The gifts not on the list one account says, on one list. */
-  off_list: 20,
   /** « Mes proches » of one account. */
   family: 200,
   /** The lines written in the journal of one group, in a day. */

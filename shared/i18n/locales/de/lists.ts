@@ -61,11 +61,6 @@ export default {
     untickForAnonymous: 'Haken entfernen: anonym abgehakt',
     unticked: 'Haken von {name} entfernt',
     untickedAnonymous: 'Anonymer Haken entfernt',
-    offListNotice:
-      'Dieses Geschenk ist keine Geschenkidee deiner Wunschliste: {name} hat es selbst hinzugefügt, und nur diese Person kann es entfernen.',
-    offListNoticeAnonymous:
-      'Dieses Geschenk ist keine Geschenkidee deiner Wunschliste: Jemand hat es selbst hinzugefügt, und nur diese Person kann es entfernen.',
-    offList: 'Nicht auf der Wunschliste: {text}',
     anotherIdea: 'Noch ein Geschenk…',
     ideaFor: 'Ein Geschenk für {name}…',
     ideaLabel: 'Geschenk für {name}',
@@ -277,7 +272,6 @@ export default {
     sorted:
       'Die Wunschliste wird dann nach Personen geordnet. Die schon geschriebenen Geschenkideen gehen an die erste.',
     firstIdea: 'Ein Geschenk…',
-    offListAction: 'Ich schenke etwas anderes',
     forGiving: 'Du schenkst es',
     forGivingAnonymous: 'Du schenkst es anonym',
     forProposing: 'Du schlägst vor, zu teilen',
@@ -565,9 +559,36 @@ export default {
     moveTitle: 'Verschieben zu',
     remove: 'Zeile löschen',
   },
+  suggestion: {
+    placeholder: 'Noch eine Idee für {name}…',
+    placeholderSingle: 'Noch eine Idee…',
+    by: 'Hinzugefügt von {name}',
+    byMe: 'Hinzugefügt von dir',
+    byAnonymous: 'Hinzugefügt von jemandem',
+    notSeen: '{name} sieht sie nicht',
+    sees: '{name} sieht {what}',
+    what: 'Was {name} sieht',
+    whatHint: 'Auf der Liste, sobald du sie verschenkst.',
+    surprise: 'Eine Überraschung',
+    surprises: '{count} Überraschungen',
+    surpriseText: 'Jemand bereitet etwas für dich vor',
+    seesSurprise: 'eine Überraschung',
+    gift: 'Das Geschenk',
+    giftFromNames: 'Von {names}',
+    giftFrom: 'Von jemandem',
+    giftAndName: 'Das Geschenk und dein Vorname',
+    anonymousLocked: 'Anonymer Modus: dein Vorname bleibt verborgen',
+    seesGift: 'das Geschenk',
+    seesGiftAndName: 'das Geschenk und deinen Vornamen',
+    cannotDelete: '{name} verschenkt sie: du kannst sie nicht mehr löschen.',
+    cannotDeleteAnonymous:
+      'Jemand verschenkt sie: du kannst sie nicht mehr löschen.',
+    signIn: 'Deine Adresse, um eine Idee hinzuzufügen',
+  },
   visitor: {
     ideaForMe: 'Ein Geschenk für dich…',
     anotherForMe: 'Noch ein Geschenk für dich…',
+    myOffList: 'Du schenkst, nicht auf der Wunschliste: {text}',
     holder: 'Die Wunschliste von {name}',
     holderOn: '{date} · die Wunschliste von {name}',
     occasionOn: '{occasion} · am {date}',
@@ -598,8 +619,6 @@ export default {
     and: 'und',
     join: 'Mitmachen',
     joined: 'Du machst mit',
-    surprise: 'Ein Überraschungsgeschenk, nicht auf der Wunschliste',
-    myOffList: 'Du schenkst, nicht auf der Wunschliste: {text}',
     offListAction: 'Ich schenke {name} etwas anderes',
     tick: 'Ich schenke es: {idea}',
     untick: 'Ich schenke es nicht mehr: {idea}',
@@ -736,8 +755,6 @@ export default {
   offList: {
     noteHint: 'Notiere hier, was du schenkst',
     edit: 'Ändern',
-    inlineHint:
-      '{name} liest diese Worte. Die anderen sehen nur „Ein Überraschungsgeschenk, nicht auf der Wunschliste“.',
   },
   // The note after the first tick (Correction 30).
   guide: {

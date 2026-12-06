@@ -300,6 +300,11 @@ export type NewIdea = {
   url?: string | null;
   after: string | null;
   tempId?: string;
+  /**
+   * Written on the list of someone else (ticket 249): a suggestion, offered
+   * from the start or not. Only by the link.
+   */
+  suggest?: { ticked: boolean };
 };
 
 /**
@@ -315,21 +320,54 @@ const draftLine = (idea: NewIdea, id: string): IdeaLine => ({
   createdAt: new Date().toISOString(),
   stars: 0,
   title: false,
-  view: { kind: 'free' },
-  mine: null,
+  view: idea.suggest?.ticked
+    ? { kind: 'mine', mode: 'alone', anonymous: false }
+    : { kind: 'free' },
+  mine: idea.suggest?.ticked
+    ? {
+        mode: 'alone',
+        anonymous: false,
+        note: null,
+        leads: true,
+        closed: false,
+        whatTheySee: 'surprise',
+      }
+    : null,
   carried: false,
   claims: [],
   notes: [],
   who: null,
+  // An idea of the list is written by one who writes the list: all of it.
+  can: idea.suggest
+    ? ['edit', 'delete', 'tick']
+    : [
+        'edit',
+        'insertBelow',
+        'up',
+        'down',
+        'moveTo',
+        'wish',
+        'tick',
+        'toTitle',
+        'delete',
+      ],
+  suggestion: idea.suggest ? { by: null, mine: true, theySee: null } : null,
+  seen: null,
   pending: true,
 });
 
 export const useCreateIdeaMutation = (via: Via) =>
   useOptimisticEdit<{ id: string }, NewIdea>(
     via,
-    ({ tempId, ...body }) => {
+    ({ tempId, suggest, ...body }) => {
+      const route = toValue(via);
       const sent = inTurn(tempId ?? body.listPersonId, () =>
-        api<{ id: string }>(ideasUrl(toValue(via)), { method: 'POST', body }),
+        suggest && 'token' in route
+          ? api<{ id: string }>(
+              `/api/l/${route.token}/suggestions${fromOf(route)}`,
+              { method: 'POST', body: { ...body, ticked: suggest.ticked } },
+            )
+          : api<{ id: string }>(ideasUrl(route), { method: 'POST', body }),
       );
       if (tempId) {
         createdIds.set(
@@ -369,10 +407,10 @@ export const useUpdateIdeaMutation = (via: Via) =>
     via,
     ({ ideaId, ...body }) =>
       inTurn(ideaId, async () =>
-        api(`${ideasUrl(toValue(via))}/${await serverIdOf(ideaId)}`, {
-          method: 'PATCH',
-          body,
-        }),
+        api(
+          `${ideasUrl(toValue(via))}/${await serverIdOf(ideaId)}${fromOf(toValue(via))}`,
+          { method: 'PATCH', body },
+        ),
       ),
     (doc, { ideaId, ...patch }) =>
       withIdeaChanged(doc, ideaId, {
@@ -387,9 +425,10 @@ export const useDeleteIdeaMutation = (via: Via) =>
     via,
     (ideaId) =>
       inTurn(ideaId, async () =>
-        api(`${ideasUrl(toValue(via))}/${await serverIdOf(ideaId)}`, {
-          method: 'DELETE',
-        }),
+        api(
+          `${ideasUrl(toValue(via))}/${await serverIdOf(ideaId)}${fromOf(toValue(via))}`,
+          { method: 'DELETE' },
+        ),
       ),
     (doc, ideaId) => withoutIdea(doc, ideaId),
   );
@@ -883,6 +922,8 @@ export const useChangeClaimMutation = (via: Via) =>
       anonymous?: boolean;
       note?: string | null;
       closed?: boolean;
+      /** What the person sees of a suggestion I offer (ticket 249). */
+      whatTheySee?: 'surprise' | 'gift' | 'gift_and_name';
     }
   >(
     ({ ideaId, ...body }) =>
@@ -935,27 +976,4 @@ export const useSetGiversMutation = (id: Id) =>
         body,
       }),
     () => listKeys(toValue(id)),
-  );
-
-export const useAddOffListMutation = (
-  token: Token,
-  from: MaybeRefOrGetter<string> = '',
-) =>
-  useApiMutation<
-    { ok: true },
-    { listPersonId: string; text: string; anonymous?: boolean }
-  >(
-    (body) =>
-      api(`/api/l/${toValue(token)}/off-list${toValue(from)}`, {
-        method: 'POST',
-        body,
-      }),
-    () => linkKeys(toValue(token)),
-  );
-
-export const useRemoveOffListMutation = (token: Token) =>
-  useApiMutation<{ ok: true }, string>(
-    (giftId) =>
-      api(`/api/l/${toValue(token)}/off-list/${giftId}`, { method: 'DELETE' }),
-    () => linkKeys(toValue(token)),
   );

@@ -7,7 +7,6 @@ import {
   claimsOfLists,
   giverOf,
   linkWrittenGiversOf,
-  offListOfLists,
   writtenGiversOf,
   type ClaimWithGiver,
 } from '#server/database/claims';
@@ -29,7 +28,6 @@ import {
 import { giftLists, parties, type GiftListRow } from '#server/database/schema';
 import type { PartyCategory } from '#shared/utils/categories';
 import { listYear, pastBand, type PastBand } from '#shared/utils/years';
-import { mergeLines } from '#shared/utils/reorder';
 import { loadYears, timelineOf } from '#server/database/years';
 import { avatarOf, type Avatar } from '#server/utils/avatars';
 import { findAccountById } from '#server/database/accounts';
@@ -42,18 +40,23 @@ import {
   type Occasion,
 } from '#server/database/listSharing';
 import { listStage, type ListStage } from '#server/utils/listSharing';
+import {
+  lineRights,
+  seenByPerson,
+  type LineAction,
+  type SeenByPerson,
+  type WhatTheySee,
+} from '#server/utils/suggestions';
 import { requireAccount } from '#server/http/auth';
 import { notFound } from '#server/http/errors';
 import { nowIso } from '#server/http/context';
 import {
   ideaWho,
   listCandidates,
-  offListView,
   newIdeasSince,
   removableClaims,
   type Candidate,
   type IdeaWho,
-  type OffListView,
   type RemovableClaim,
 } from '#server/utils/claims';
 import {
@@ -247,6 +250,8 @@ export type MyClaim = {
   note: string | null;
   leads: boolean;
   closed: boolean;
+  /** What the person sees of a suggestion I offer (ticket 249). */
+  whatTheySee: WhatTheySee;
 };
 
 /** An idea as a line shows it. */
@@ -286,6 +291,27 @@ export type IdeaLine = {
    */
   who: IdeaWho | null;
   /**
+   * What the one looking may do to the line (ticket 249): the screens show
+   * these entries and the routes of writing refuse the others.
+   */
+  can: LineAction[];
+  /**
+   * A suggestion written by another than those who hold the list and the
+   * person (ticket 249), for everyone but the person: who wrote it (null
+   * in mode anonyme), whether it is me, and what the person will read of
+   * it once offered.
+   */
+  suggestion: {
+    by: string | null;
+    mine: boolean;
+    theySee: SeenByPerson | null;
+  } | null;
+  /**
+   * On the person's own list, a suggestion someone offers: what she reads
+   * in its place, never who wrote it nor who offers it.
+   */
+  seen: SeenByPerson | null;
+  /**
    * Never sent: ticked or unticked on this screen, the server has not
    * answered yet (shared/utils/optimisticTick.ts).
    */
@@ -297,11 +323,7 @@ export type PersonLine = {
   id: string;
   member: MemberView;
   ideas: IdeaLine[];
-  offList: (OffListView & { id: string })[];
-  /**
-   * The ids of their ideas and of the gifts not on the list, in the order
-   * they show (Julien, 24 November 2026).
-   */
+  /** The ids of their ideas, in the order they show. */
   lines: string[];
   /** Whether the one looking may write, correct and delete these ideas. */
   mine: boolean;
@@ -313,17 +335,17 @@ export type PersonLine = {
 };
 
 /**
- * The people of a list with their ideas, as a viewer sees them.
- * @param people - The people of the list.
+ * The people of a list with their ideas, as a viewer sees them. The people
+ * come already read for the viewer (`peopleOfLists`): the suggestions they
+ * may not read are not there.
+ * @param people - The people of the list, read for the viewer.
  * @param claims - Who gives each idea of the list.
- * @param offList - The gifts not on the list.
  * @param viewer - Who looks.
  * @returns The lines, and how many gifts are planned and mine.
  */
 const linesOf = (
   people: readonly ListPerson[],
   claims: readonly ClaimWithGiver[],
-  offList: Awaited<ReturnType<typeof offListOfLists>>,
   viewer: Viewer,
 ) => {
   const today = todayIso();
@@ -333,73 +355,103 @@ const linesOf = (
     claims
       .filter((c) => c.ideaId === ideaId)
       .toSorted((a, b) => a.createdAt.localeCompare(b.createdAt));
-  const lines: PersonLine[] = people.map((person) => ({
-    id: person.id,
-    member: memberView(person.member, today, viewer),
-    mine: canWriteIdeas(
-      viewer.role,
-      { linkedAccountId: person.member.accountId },
-      viewer.accountId,
-    ),
-    ideas: person.ideas.map((idea) => {
-      const on = claimsOf(idea.id);
-      const mine = on.find((c) => c.accountId === viewer.accountId);
-      return {
-        id: idea.id,
-        text: idea.text,
-        createdAt: idea.createdAt,
-        url: idea.url,
-        stars: idea.stars,
-        title: idea.title,
-        view: ideaView(on, sees),
-        who: ideaWho(on, sees),
-        carried: sees.holds && idea.carried,
-        mine: mine
-          ? {
-              mode: mine.mode,
-              anonymous: mine.anonymous,
-              note: mine.note,
-              leads: on[0]?.accountId === viewer.accountId,
-              closed: on[0]?.closed ?? false,
-            }
-          : null,
-        // What those who hold the list may take off for someone, each
-        // with the line as it would be without it.
-        claims: removableClaims(on, sees).map((claim) => ({
-          ...claim,
-          after: ideaView(
-            on.filter((c) => c.id !== claim.id),
-            sees,
-          ),
-        })),
-        notes:
-          on[0]?.mode === 'group'
-            ? on.map((c) => ({
-                name: c.name,
-                avatar: c.avatar,
-                note: c.note,
-                me: c.accountId === viewer.accountId,
-              }))
-            : [],
-      };
-    }),
-    offList: offList
-      .filter((gift) => gift.listPersonId === person.id)
-      .map((gift) => ({ id: gift.id, ...offListView(gift, sees) })),
-    lines: mergeLines(
-      person.ideas,
-      offList.filter((gift) => gift.listPersonId === person.id),
-    ),
-  }));
+  const lines: PersonLine[] = people.map((person) => {
+    const isPerson =
+      viewer.accountId !== null && person.member.accountId === viewer.accountId;
+    return {
+      id: person.id,
+      member: memberView(person.member, today, viewer),
+      mine: canWriteIdeas(
+        viewer.role,
+        { linkedAccountId: person.member.accountId },
+        viewer.accountId,
+      ),
+      ideas: person.ideas.map((idea) => {
+        const on = claimsOf(idea.id);
+        const mine = on.find((c) => c.accountId === viewer.accountId);
+        // The person's line of a suggestion someone offers: she reads
+        // what was chosen, nothing of who offers it (rule 6).
+        const read = idea.seen !== null;
+        const can = lineRights(
+          { accountId: viewer.accountId, holds: sees.holds, isPerson },
+          {
+            title: idea.title,
+            suggestion: idea.suggestion !== null || read,
+            author: idea.suggestion?.by ?? null,
+            tickedByMe: Boolean(mine),
+            tickedByOthers: on.some((c) => c.accountId !== viewer.accountId),
+          },
+        );
+        return {
+          id: idea.id,
+          text: idea.text,
+          createdAt: idea.createdAt,
+          url: idea.url,
+          stars: idea.stars,
+          title: idea.title,
+          view: read ? { kind: 'free' as const } : ideaView(on, sees),
+          who: read ? null : ideaWho(on, sees),
+          can,
+          suggestion: idea.suggestion
+            ? {
+                by:
+                  idea.suggestion.by === viewer.accountId
+                    ? null
+                    : idea.suggestion.name,
+                mine: idea.suggestion.by === viewer.accountId,
+                theySee: seenByPerson(
+                  on.map((c) => ({
+                    name: c.name,
+                    anonymous: c.anonymous,
+                    whatTheySee: c.whatTheySee,
+                  })),
+                ),
+              }
+            : null,
+          seen: idea.seen,
+          carried: sees.holds && idea.carried,
+          mine:
+            mine && !read
+              ? {
+                  mode: mine.mode,
+                  anonymous: mine.anonymous,
+                  note: mine.note,
+                  leads: on[0]?.accountId === viewer.accountId,
+                  closed: on[0]?.closed ?? false,
+                  whatTheySee: mine.whatTheySee,
+                }
+              : null,
+          // What those who hold the list may take off for someone, each
+          // with the line as it would be without it.
+          claims: read
+            ? []
+            : removableClaims(on, sees).map((claim) => ({
+                ...claim,
+                after: ideaView(
+                  on.filter((c) => c.id !== claim.id),
+                  sees,
+                ),
+              })),
+          notes:
+            !read && on[0]?.mode === 'group'
+              ? on.map((c) => ({
+                  name: c.name,
+                  avatar: c.avatar,
+                  note: c.note,
+                  me: c.accountId === viewer.accountId,
+                }))
+              : [],
+        };
+      }),
+      lines: person.ideas.map((idea) => idea.id),
+    };
+  });
   const ideaIds = new Set(people.flatMap((p) => p.ideas.map((i) => i.id)));
   const onList = claims.filter((c) => ideaIds.has(c.ideaId));
-  const planned = new Set(onList.map((c) => c.ideaId)).size + offList.length;
-  const mine =
-    new Set(
-      onList
-        .filter((c) => c.accountId === viewer.accountId)
-        .map((c) => c.ideaId),
-    ).size + offList.filter((g) => g.accountId === viewer.accountId).length;
+  const planned = new Set(onList.map((c) => c.ideaId)).size;
+  const mine = new Set(
+    onList.filter((c) => c.accountId === viewer.accountId).map((c) => c.ideaId),
+  ).size;
   return { lines, planned, mine };
 };
 
@@ -620,15 +672,17 @@ export const listDocument = async (
   accountId: string,
 ): Promise<ListDocument> => {
   const viewer: Viewer = { accountId, role: 'holder' };
-  const people = (await peopleOfLists(db, [list.id])).get(list.id) ?? [];
+  // The one who holds it, read as who they are: the person of a part reads
+  // what the rules 6 and 7 let her read of it.
+  const people =
+    (await peopleOfLists(db, [list.id], { accountId })).get(list.id) ?? [];
   const onList = new Set(people.map((p) => p.member.id));
   const claims = await claimsOfLists(db, [list.id]);
-  const { lines, planned, mine } = linesOf(
-    people,
-    claims,
-    await offListOfLists(db, [list.id]),
-    viewer,
+  // The ticks she must not learn of: on a suggestion offered to her.
+  const hidden = new Set(
+    people.flatMap((p) => p.ideas.flatMap((i) => (i.seen ? [i.id] : []))),
   );
+  const { lines, planned, mine } = linesOf(people, claims, viewer);
   const today = todayIso();
   const counts = await listCountsOfMembers(db, accountId);
   const holders = (await holdersOfLists(db, [list.id])).get(list.id) ?? [];
@@ -668,7 +722,15 @@ export const listDocument = async (
         ? await resumedFromOf(db, list, list.carriedFrom)
         : null,
     past: await pastBandOf(db, list, accountId),
-    candidates: await candidatesOf(db, list.id, accountId, holders, claims),
+    // What she reads of the ticks only: the lines offered to her as
+    // surprises say nothing of who offers them (ticket 249).
+    candidates: await candidatesOf(
+      db,
+      list.id,
+      accountId,
+      holders,
+      claims.filter((claim) => !hidden.has(claim.ideaId)),
+    ),
     tours: await toursOf(db, accountId),
   };
 };
@@ -738,8 +800,8 @@ export const resumeInTheWay = async (
   source: GiftListRow,
 ): Promise<boolean> => {
   const [there, taken] = await Promise.all([
-    peopleOfLists(db, [list.id]),
-    peopleOfLists(db, [source.id]),
+    peopleOfLists(db, [list.id], 'all'),
+    peopleOfLists(db, [source.id], 'all'),
   ]);
   const onList = new Set((there.get(list.id) ?? []).map((p) => p.member.id));
   const added = (taken.get(source.id) ?? []).filter(
@@ -805,7 +867,8 @@ export const roleOnList = async (
   accountId: string | null,
 ) => {
   const holders = (await holdersOfLists(db, [list.id])).get(list.id) ?? [];
-  const people = (await peopleOfLists(db, [list.id])).get(list.id) ?? [];
+  const people =
+    (await peopleOfLists(db, [list.id], { accountId })).get(list.id) ?? [];
   const role = listRole(
     {
       holderIds: holders.map((holder) => holder.accountId),
@@ -846,12 +909,10 @@ export const visitorDocument = async (
             person.member.accountId !== null &&
             only.includes(person.member.accountId),
         );
-  const { lines } = linesOf(
-    people,
-    await claimsOfLists(db, [list.id]),
-    await offListOfLists(db, [list.id]),
-    { accountId, role },
-  );
+  const { lines } = linesOf(people, await claimsOfLists(db, [list.id]), {
+    accountId,
+    role,
+  });
   const first = holders[0];
   /** Those who hold the list themselves (a parent holds a child's: not). */
   const ownLists = new Set(
@@ -965,20 +1026,17 @@ export const listCards = async (
   );
   const all = [...held, ...others.map((v) => v.list)];
   const ids = all.map((l) => l.id);
-  const people = await peopleOfLists(db, ids);
+  const people = await peopleOfLists(db, ids, { accountId });
   const claims = await claimsOfLists(db, ids);
-  const offList = await offListOfLists(db, ids);
   const holders = await holdersOfLists(db, ids);
   const today = todayIso();
   return all.map((list) => {
     const holds = heldIds.has(list.id);
     const onList = people.get(list.id) ?? [];
-    const { planned, mine } = linesOf(
-      onList,
-      claims,
-      offList.filter((g) => g.listId === list.id),
-      { accountId, role: holds ? 'holder' : 'guest' },
-    );
+    const { planned, mine } = linesOf(onList, claims, {
+      accountId,
+      role: holds ? 'holder' : 'guest',
+    });
     const visit = others.find((v) => v.list.id === list.id);
     const first = holders.get(list.id)?.[0];
     const holder = first ? holderView(first, accountId) : undefined;

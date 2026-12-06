@@ -200,31 +200,34 @@ test('a gift given by several: proposed, joined, closed', async ({ page }) => {
   await expect(puzzle.getByTestId('idea-closed')).toHaveText('Au complet');
 });
 
-test('something else, and what the holder sees', async ({ page }) => {
+test('a suggestion for someone else, and what the holder sees', async ({
+  page,
+}) => {
   await apiLogin(page.request, TONTON);
   await page.goto(`/l/${state.token}`);
   await hydrated(page);
-  // Written in place (README 22.20): a line already ticked, who will read
-  // it, « Supprimer »; no sheet, no page.
-  const other = page.getByRole('button', { name: 'J’offre autre chose à Léo' });
-  await other.click();
-  const line = page.getByTestId('off-list-line');
-  await expect(line).toContainText(
-    'Camille lira ces mots. Les autres verront seulement « Un cadeau surprise, hors liste de cadeaux ».',
-  );
-  await line.getByRole('button', { name: 'Supprimer' }).click();
-  await expect(line).toHaveCount(0);
-  await other.click();
-  await page.getByTestId('off-list-field').fill('un jeu de société');
-  await page.getByTestId('off-list-field').press('Enter');
+  // Written in place on the last line of Léo (ticket 249): its box is
+  // ticked when I offer it; no sheet, no page.
+  const field = page.getByPlaceholder('Une autre idée pour Léo…');
+  await field.click();
+  await page.getByTestId('holder-box').last().click();
+  await field.fill('un jeu de société');
+  await field.press('Enter');
   await expect(page).toHaveURL(new RegExp(`/l/${state.token}$`));
-  await expect(page.getByTestId('off-list')).toContainText(
-    'Tu offres hors liste de cadeaux : un jeu de société',
+  const mine = page
+    .getByTestId('idea-text')
+    .filter({ hasText: 'un jeu de société' });
+  await expect(mine).toBeVisible();
+  const line = page.locator('[data-line]').filter({ has: mine });
+  await expect(line.getByTestId('suggestion-by')).toHaveText('Ajoutée par toi');
+  await expect(line.getByTestId('idea-mine')).toHaveText('Tu l’offres');
+  await expect(line.getByTestId('suggestion-sees')).toHaveText(
+    'Léo voit une surprise',
   );
   // The list is among Tonton's.
   expect(await titlesOf(page.request)).toContain('Noël 2026');
 
-  // The holder sees who gives what.
+  // The holder sees who gives what, and who wrote it.
   await apiLogin(page.request, HOLDER);
   await page.goto(`/listes/${state.listId}`);
   await hydrated(page);
@@ -232,16 +235,13 @@ test('something else, and what the holder sees', async ({ page }) => {
   await expect(page.locator('body')).toContainText(
     '3 cadeaux déjà prévus. Toi seul vois les prénoms.',
   );
-  await expect(page.getByTestId('holder-off-list')).toContainText(
-    'Hors liste de cadeaux : un jeu de société',
+  const seen = page
+    .locator('[data-line]')
+    .filter({ hasText: 'un jeu de société' });
+  await expect(seen.getByTestId('suggestion-by')).toHaveText(
+    'Ajoutée par Tonton',
   );
-  await expect(page.getByTestId('holder-off-list')).toContainText('Tonton');
-  // It cannot be unticked from here: touching it says why.
-  await expect(page.getByTestId('off-list-notice')).toHaveCount(0);
-  await page.getByTestId('holder-off-list').getByRole('button').click();
-  await expect(page.getByTestId('off-list-notice')).toContainText(
-    'Tonton l’a ajouté de son côté, et lui seul peut le retirer.',
-  );
+  await expect(seen.getByTestId('idea-who')).toHaveText(['Tonton']);
 });
 
 test('no longer public: the link says nothing of the list, the ticks stay', async ({
@@ -292,7 +292,7 @@ test('no longer public: the link says nothing of the list, the ticks stay', asyn
   await holder.dispose();
   await page.goto(`/l/${state.token}`);
   await hydrated(page);
-  await expect(page.getByTestId('off-list')).toContainText(
-    'Tu offres hors liste de cadeaux : un jeu de société',
-  );
+  await expect(
+    page.getByTestId('idea-text').filter({ hasText: 'un jeu de société' }),
+  ).toBeVisible();
 });

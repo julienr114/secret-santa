@@ -5,6 +5,7 @@ import { anonymousRefusal } from '#server/utils/anonymous';
 import { changeIdeaClaim } from '#server/http/claims';
 import { listOfLink } from '#server/http/listLink';
 import { validatedBody } from '#server/http/validate';
+import { WHAT_THEY_SEE } from '#server/utils/suggestions';
 import { LIST_NOTE_MAX } from '#server/utils/lists';
 
 // The sheet of what I give (README 22.19, Correction 30, maquettes
@@ -17,6 +18,7 @@ const bodySchema = z
     anonymous: z.boolean(),
     note: z.string().trim().max(LIST_NOTE_MAX).nullable(),
     closed: z.boolean(),
+    whatTheySee: z.enum(WHAT_THEY_SEE),
   })
   .partial()
   .refine((body) => Object.keys(body).length > 0, 'nothing to update');

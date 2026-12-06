@@ -247,13 +247,13 @@ test('by the link, nothing moves', async ({ page }) => {
   expect(refused.status()).toBe(404);
 });
 
-test('a gift not on the list moves among the ideas of its person, never to another', async ({
+test('a suggestion moves among the ideas of its person, never to another', async ({
   page,
   playwright,
   baseURL,
 }) => {
   // A list of its own: Léo with two ideas, Zoé with one, and a pull
-  // knitted by Mamie for Léo, not on the list.
+  // knitted by Mamie for Léo, which she suggests and offers.
   const api = await playwright.request.newContext({ baseURL });
   await apiLogin(api, 'drag-gift-holder@example.com');
   const { id } = await (
@@ -283,8 +283,8 @@ test('a gift not on the list moves among the ideas of its person, never to anoth
   ).json();
   const mamie = await playwright.request.newContext({ baseURL });
   await apiLogin(mamie, 'drag-gift-mamie@example.com');
-  await mamie.post(`/api/l/${token}/off-list`, {
-    data: { listPersonId: leoId, text: 'Un pull tricoté' },
+  await mamie.post(`/api/l/${token}/suggestions`, {
+    data: { listPersonId: leoId, text: 'Un pull tricoté', ticked: true },
   });
   await mamie.dispose();
 
@@ -301,7 +301,7 @@ test('a gift not on the list moves among the ideas of its person, never to anoth
   const touch = await finger(page);
 
   // Over Circuit: the first line of Léo, saved for good.
-  const pull = section(page, 'Léo').getByTestId('holder-off-list');
+  const pull = linesOf('Léo').filter({ hasText: 'Un pull tricoté' });
   await pull.evaluate((el) =>
     window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - 300),
   );
@@ -352,8 +352,8 @@ test('a gift not on the list moves among the ideas of its person, never to anoth
     /Un pull tricoté/,
   ]);
 
-  // Its handle, once touched: « Monter » and « Descendre » only.
-  await pull.locator('button').first().click();
+  // Its handle, once touched: « Monter » and « Supprimer la ligne », for the
+  // one who holds the list; no stars, no title, no « Déplacer vers… ».
   await pull.getByTestId('line-handle').click();
   const menu = page.getByTestId('line-menu');
   await expect(menu).toBeVisible();
@@ -362,7 +362,7 @@ test('a gift not on the list moves among the ideas of its person, never to anoth
   await expect(menu.getByTestId('line-star-1')).toHaveCount(0);
   await expect(menu.getByTestId('line-title')).toHaveCount(0);
   await expect(menu.getByTestId('line-move')).toHaveCount(0);
-  await expect(menu.getByTestId('line-remove')).toHaveCount(0);
+  await expect(menu.getByTestId('line-remove')).toBeVisible();
   await menu.getByTestId('line-up').click();
   await expect(linesOf('Léo')).toHaveText([
     'Circuit',
@@ -373,7 +373,9 @@ test('a gift not on the list moves among the ideas of its person, never to anoth
 
   // Nor by the route.
   const fresh = await (await api.get(`/api/lists/${id}`)).json();
-  const giftId = leo.offList[0].id;
+  const giftId = fresh.people
+    .flatMap((p: { ideas: { id: string; suggestion: unknown }[] }) => p.ideas)
+    .find((idea: { suggestion: unknown }) => idea.suggestion).id;
   const order = fresh.people.map((p: { id: string; lines: string[] }) => ({
     id: p.id,
     ideas:

@@ -4,12 +4,13 @@ import type { H3Event } from 'h3';
 import { eq } from 'drizzle-orm';
 import type { z } from 'zod';
 import type { Db } from '#server/database/client';
-import { deleteClaimsOfIdeas } from '#server/database/claims';
+import { claimsOfLists, deleteClaimsOfIdeas } from '#server/database/claims';
 import {
   claimedIdeas,
   createIdea,
   findIdea,
   findListPerson,
+  personAccountOf,
 } from '#server/database/lists';
 import {
   giftListIdeas,
@@ -22,6 +23,11 @@ import { tellNewIdeas } from '#server/database/newsEvents';
 import { dataKeyOf, nowIso } from '#server/http/context';
 import { validatedBody } from '#server/http/validate';
 import { splitIdea } from '#server/utils/lists';
+import {
+  lineRights,
+  seesLine,
+  type LineAction,
+} from '#server/utils/suggestions';
 import { ideaPatchSchema, newIdeaSchema } from '#server/utils/listSchemas';
 
 // Writing the ideas of a list (README 22.19, 22.20), the same for those
@@ -113,13 +119,76 @@ export const addIdea = async (
   return { id };
 };
 
-const ideaOf = async (event: H3Event, db: Db, list: GiftListRow, may: May) => {
+/** Who writes: their account, and whether they hold the list. */
+export type Who = { accountId: string; holds: boolean };
+
+/**
+ * Refuses what one may not do to a suggestion (docs/spec/v3/listes.md,
+ * règle 5): 404 when they may not even read it (the person, before
+ * someone offers it), 403 when they read it and may not do this to it.
+ * @param db - The database.
+ * @param list - The list.
+ * @param idea - The suggestion.
+ * @param who - Who asks.
+ * @param action - What they ask.
+ * @returns Once checked.
+ */
+export const requireSuggestionRight = async (
+  db: Db,
+  list: GiftListRow,
+  idea: GiftListIdeaRow,
+  who: Who,
+  action: LineAction,
+) => {
+  const [person, claims] = await Promise.all([
+    personAccountOf(db, list.id, idea.listPersonId),
+    claimsOfLists(db, [list.id]),
+  ]);
+  const on = claims.filter((claim) => claim.ideaId === idea.id);
+  const isPerson = person !== null && person === who.accountId;
+  if (
+    !seesLine(
+      { accountId: who.accountId, isPerson },
+      { suggestion: true, offered: on.length > 0 },
+    )
+  ) {
+    throw notFound();
+  }
+  const rights = lineRights(
+    { accountId: who.accountId, holds: who.holds, isPerson },
+    {
+      title: idea.isTitle,
+      suggestion: true,
+      author: idea.suggestedBy,
+      tickedByMe: on.some((claim) => claim.accountId === who.accountId),
+      tickedByOthers: on.some((claim) => claim.accountId !== who.accountId),
+    },
+  );
+  if (!rights.includes(action)) {
+    throw createError({ statusCode: 403, statusMessage: 'forbidden' });
+  }
+};
+
+const ideaOf = async (
+  event: H3Event,
+  db: Db,
+  list: GiftListRow,
+  may: May,
+  who: Who,
+  action: LineAction,
+) => {
   const idea = await findIdea(
     db,
     list.id,
     getRouterParam(event, 'ideaId') ?? '',
   );
-  if (!idea || !(await may(idea.listPersonId))) throw notFound();
+  if (!idea) throw notFound();
+  // A suggestion follows the rights of its line, not the section's.
+  if (idea.suggestedBy !== null) {
+    await requireSuggestionRight(db, list, idea, who, action);
+  } else if (!(await may(idea.listPersonId))) {
+    throw notFound();
+  }
   return idea;
 };
 
@@ -167,6 +236,7 @@ export const changeIdeaFor = async (
  * @param db - The database.
  * @param list - The list.
  * @param may - Who may write for whom.
+ * @param who - Who asks.
  * @returns Once saved.
  */
 export const changeIdea = async (
@@ -174,9 +244,15 @@ export const changeIdea = async (
   db: Db,
   list: GiftListRow,
   may: May,
+  who: Who,
 ) => {
-  const idea = await ideaOf(event, db, list, may);
-  await changeIdeaFor(db, idea, await validatedBody(event, ideaPatchSchema));
+  const idea = await ideaOf(event, db, list, may, who, 'edit');
+  const body = await validatedBody(event, ideaPatchSchema);
+  // A suggestion is for one person: no stars, never a title.
+  if (idea.suggestedBy !== null && (body.stars || body.title)) {
+    throw createError({ statusCode: 400, statusMessage: 'suggestion' });
+  }
+  await changeIdeaFor(db, idea, body);
   return { ok: true };
 };
 
@@ -200,6 +276,7 @@ export const dropIdeaFor = async (db: Db, idea: GiftListIdeaRow) => {
  * @param db - The database.
  * @param list - The list.
  * @param may - Who may write for whom.
+ * @param who - Who asks.
  * @returns Once deleted.
  */
 export const dropIdea = async (
@@ -207,8 +284,9 @@ export const dropIdea = async (
   db: Db,
   list: GiftListRow,
   may: May,
+  who: Who,
 ) => {
-  const idea = await ideaOf(event, db, list, may);
+  const idea = await ideaOf(event, db, list, may, who, 'delete');
   await dropIdeaFor(db, idea);
   return { ok: true };
 };

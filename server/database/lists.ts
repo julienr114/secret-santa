@@ -14,7 +14,6 @@ import {
   giftListInvites,
   giftListVisits,
   giftListFollows,
-  giftOffList,
   giftListPeople,
   giftLists,
   parties,
@@ -30,6 +29,13 @@ import {
   renameOwnParty,
 } from './listParties';
 import { avatarOf, type Avatar } from '#server/utils/avatars';
+import { accountName } from '#shared/utils/accountName';
+import {
+  seenByPerson,
+  seesLine,
+  type Offerer,
+  type SeenByPerson,
+} from '#server/utils/suggestions';
 import type { HolderLevel } from '#server/utils/listAccess';
 import {
   carriedIdeas,
@@ -343,10 +349,6 @@ export const placesOfMember = async (db: Db, memberId: string) => {
     })
     .from(giftListIdeas)
     .where(inArray(giftListIdeas.listPersonId, personIds));
-  const offList = await db
-    .select({ listPersonId: giftOffList.listPersonId })
-    .from(giftOffList)
-    .where(inArray(giftOffList.listPersonId, personIds));
   const ideaIds = ideas.map((idea) => idea.id);
   const claimed = await claimedIdeas(db, ideaIds);
   return {
@@ -356,7 +358,6 @@ export const placesOfMember = async (db: Db, memberId: string) => {
       ideaIds: ideas
         .filter((idea) => idea.listPersonId === person.id)
         .map((idea) => idea.id),
-      offList: offList.filter((gift) => gift.listPersonId === person.id).length,
     })),
     claimed,
   };
@@ -416,7 +417,6 @@ export const deleteMember = (
     forNobody,
     db.delete(giftClaims).where(inArray(giftClaims.ideaId, ideaIds)),
     db.delete(giftGiverClaims).where(inArray(giftGiverClaims.ideaId, ideaIds)),
-    db.delete(giftOffList).where(inArray(giftOffList.listPersonId, personIds)),
     db
       .delete(giftListFollows)
       .where(inArray(giftListFollows.listPersonId, personIds)),
@@ -504,6 +504,15 @@ export const findListByToken = async (
     .where(eq(giftLists.shareToken, token))
     .get()) ?? null;
 
+/** The suggestion an idea is, for those who read it as one. */
+export type SuggestionOf = {
+  /** The account that wrote it. */
+  by: string;
+  /** Its first name; null in mode anonyme. */
+  name: string | null;
+  anonymous: boolean;
+};
+
 /** A person on a list, with who they are and their ideas. */
 export type ListPerson = {
   id: string;
@@ -520,18 +529,44 @@ export type ListPerson = {
     stars: number;
     /** A title over the ideas that follow (ticket 152). */
     title: boolean;
+    /**
+     * Written on this list by another than those who hold it and the
+     * person (ticket 249); null for an idea of the list. Null too on what
+     * the person reads of a ticked suggestion: she is not told it is one.
+     */
+    suggestion: SuggestionOf | null;
+    /**
+     * What the person reads in the place of a suggestion that someone
+     * offers (its text and link are gone when it is a surprise); null on
+     * every other line.
+     */
+    seen: SeenByPerson | null;
   }[];
 };
 
 /**
- * The people of some lists, in their order, each with their ideas.
+ * Who the people of a list are read for. `'all'` is for what reads the
+ * structure and never shows an idea to anyone (who is on the list, order,
+ * counts of those who hold it); an account is for everything that goes to
+ * someone, which must never carry what the rules 6 and 7 keep from them.
+ */
+export type IdeaViewer = 'all' | { accountId: string | null };
+
+/**
+ * The people of some lists, in their order, each with the ideas the
+ * viewer reads: a suggestion is hidden without a session, and from the
+ * person it is for until someone offers it, when she reads what the
+ * offerers chose (a surprise, the gift, the gift and the names), never its
+ * author nor who offers it.
  * @param db - The database.
  * @param listIds - The lists.
+ * @param viewer - Who the lists are read for.
  * @returns The people of each list, by list.
  */
 export const peopleOfLists = async (
   db: Db,
   listIds: readonly string[],
+  viewer: IdeaViewer,
 ): Promise<Map<string, ListPerson[]>> => {
   const byList = new Map<string, ListPerson[]>(listIds.map((id) => [id, []]));
   if (listIds.length === 0) return byList;
@@ -546,25 +581,139 @@ export const peopleOfLists = async (
     .from(giftListIdeas)
     .where(inArray(giftListIdeas.listId, [...listIds]))
     .orderBy(asc(giftListIdeas.position), asc(giftListIdeas.createdAt));
+  const suggested = ideas.filter((idea) => idea.suggestedBy !== null);
+  const [authors, offerers] =
+    suggested.length === 0
+      ? [new Map<string, string>(), new Map<string, Offerer[]>()]
+      : await Promise.all([
+          suggestionAuthors(db, suggested),
+          suggestionOfferers(
+            db,
+            suggested.map((idea) => idea.id),
+          ),
+        ]);
   for (const { person, member } of people) {
+    const asked = viewer === 'all' ? null : viewer.accountId;
+    const isPerson =
+      viewer !== 'all' &&
+      asked !== null &&
+      asked === memberOf(member).accountId;
+    const lines = ideas
+      .filter((idea) => idea.listPersonId === person.id)
+      .flatMap((idea) => {
+        const suggestion = idea.suggestedBy !== null;
+        const on = offerers.get(idea.id) ?? [];
+        if (
+          viewer !== 'all' &&
+          !seesLine(
+            { accountId: asked, isPerson },
+            { suggestion, offered: on.length > 0 },
+          )
+        ) {
+          return [];
+        }
+        const seen = suggestion && isPerson ? seenByPerson(on) : null;
+        // A surprise says nothing of the idea: its words never leave.
+        const hidden = seen?.kind === 'surprise';
+        return [
+          {
+            id: idea.id,
+            text: hidden ? '' : idea.text,
+            url: hidden ? null : idea.url,
+            position: idea.position,
+            createdAt: idea.createdAt,
+            carried: idea.carriedFrom !== null,
+            stars: suggestion ? 0 : idea.stars,
+            title: idea.isTitle,
+            suggestion:
+              suggestion && !isPerson
+                ? {
+                    by: idea.suggestedBy!,
+                    name: idea.suggestionAnonymous
+                      ? null
+                      : (authors.get(idea.suggestedBy!) ?? null),
+                    anonymous: idea.suggestionAnonymous,
+                  }
+                : null,
+            seen,
+          },
+        ];
+      });
     byList.get(person.listId)?.push({
       id: person.id,
       member: memberOf(member),
-      ideas: ideas
-        .filter((idea) => idea.listPersonId === person.id)
-        .map((idea) => ({
-          id: idea.id,
-          text: idea.text,
-          url: idea.url,
-          position: idea.position,
-          createdAt: idea.createdAt,
-          carried: idea.carriedFrom !== null,
-          stars: idea.stars,
-          title: idea.isTitle,
-        })),
+      ideas: lines,
     });
   }
   return byList;
+};
+
+/**
+ * The first names of those who wrote suggestions.
+ * @param db - The database.
+ * @param ideas - The suggestions.
+ * @returns The name of each author, by account.
+ */
+const suggestionAuthors = async (
+  db: Db,
+  ideas: readonly { suggestedBy: string | null }[],
+): Promise<Map<string, string>> => {
+  const ids = [...new Set(ideas.flatMap((idea) => idea.suggestedBy ?? []))];
+  const rows = await db
+    .select()
+    .from(accounts)
+    .where(inArray(accounts.id, ids));
+  return new Map(rows.map((row) => [row.id, accountName(row)]));
+};
+
+/**
+ * Those who offer some suggestions, with what each chose the person
+ * sees: the ticks of accounts and of first names written.
+ * @param db - The database.
+ * @param ideaIds - The suggestions.
+ * @returns The offerers of each, by idea, the one who leads first.
+ */
+const suggestionOfferers = async (
+  db: Db,
+  ideaIds: readonly string[],
+): Promise<Map<string, Offerer[]>> => {
+  const [accountsTicks, namedTicks] = await Promise.all([
+    db
+      .select({ claim: giftClaims, account: accounts })
+      .from(giftClaims)
+      .innerJoin(accounts, eq(accounts.id, giftClaims.accountId))
+      .where(inArray(giftClaims.ideaId, [...ideaIds])),
+    db
+      .select({ claim: giftGiverClaims, giver: giftListGivers })
+      .from(giftGiverClaims)
+      .innerJoin(giftListGivers, eq(giftListGivers.id, giftGiverClaims.giverId))
+      .where(inArray(giftGiverClaims.ideaId, [...ideaIds])),
+  ]);
+  const rows = [
+    ...accountsTicks.map(({ claim, account }) => ({
+      ideaId: claim.ideaId,
+      createdAt: claim.createdAt,
+      offerer: {
+        name: claim.giverName ?? accountName(account),
+        anonymous: claim.anonymous,
+        whatTheySee: claim.whatTheySee,
+      },
+    })),
+    ...namedTicks.map(({ claim, giver }) => ({
+      ideaId: claim.ideaId,
+      createdAt: claim.createdAt,
+      offerer: {
+        name: giver.name,
+        anonymous: false,
+        whatTheySee: claim.whatTheySee,
+      },
+    })),
+  ].toSorted((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const byIdea = new Map<string, Offerer[]>();
+  for (const row of rows) {
+    byIdea.set(row.ideaId, [...(byIdea.get(row.ideaId) ?? []), row.offerer]);
+  }
+  return byIdea;
 };
 
 /** Creates a list, maybe with its first person. */
@@ -765,7 +914,6 @@ export const deleteList = async (
     db.delete(giftClaims).where(eq(giftClaims.listId, id)),
     db.delete(giftGiverClaims).where(eq(giftGiverClaims.listId, id)),
     db.delete(giftListGivers).where(eq(giftListGivers.listId, id)),
-    db.delete(giftOffList).where(eq(giftOffList.listId, id)),
     db.delete(giftListVisits).where(eq(giftListVisits.listId, id)),
     db.delete(giftListFollows).where(eq(giftListFollows.listId, id)),
     deleteNewsOf(db, [id]),
@@ -1024,6 +1172,33 @@ export const findListPerson = async (db: Db, listId: string, id: string) =>
     .where(and(eq(giftListPeople.id, id), eq(giftListPeople.listId, listId)))
     .get()) ?? null;
 
+/**
+ * The account of the person of a place on a list (ticket 249): who must
+ * never read a suggestion until someone offers it.
+ * @param db - The database.
+ * @param listId - The list.
+ * @param listPersonId - The person's place on it.
+ * @returns Their account, or null when they have none.
+ */
+export const personAccountOf = async (
+  db: Db,
+  listId: string,
+  listPersonId: string,
+): Promise<string | null> => {
+  const row = await db
+    .select({ member: familyMembers })
+    .from(giftListPeople)
+    .innerJoin(familyMembers, eq(familyMembers.id, giftListPeople.memberId))
+    .where(
+      and(
+        eq(giftListPeople.id, listPersonId),
+        eq(giftListPeople.listId, listId),
+      ),
+    )
+    .get();
+  return row ? memberOf(row.member).accountId : null;
+};
+
 /** Takes a person off a list, with their ideas there. */
 export const removePersonFromList = async (
   db: Db,
@@ -1049,11 +1224,6 @@ export const removePersonFromList = async (
         ideas.map((idea) => idea.id),
       ),
     ),
-    db
-      .delete(giftOffList)
-      .where(
-        and(eq(giftOffList.listId, listId), eq(giftOffList.listPersonId, id)),
-      ),
     db
       .delete(giftListIdeas)
       .where(
@@ -1091,6 +1261,8 @@ export const findIdea = async (db: Db, listId: string, id: string) =>
  * @param listPersonId - The person's place on it.
  * @param idea - The text and the link.
  * @param after - The idea it follows, or null for the end.
+ * @param suggestion - Who writes it, as a suggestion for someone else, and
+ *   whether they offer it from the start; none for an idea of the list.
  * @returns The new idea's id.
  */
 export const createIdea = async (
@@ -1099,35 +1271,24 @@ export const createIdea = async (
   listPersonId: string,
   idea: { text: string; url: string | null },
   after: string | null,
+  suggestion?: { by: string; anonymous: boolean; ticked: boolean },
 ): Promise<string> => {
-  const [ideas, gifts] = await Promise.all([
-    db
-      .select({
-        id: giftListIdeas.id,
-        position: giftListIdeas.position,
-        createdAt: giftListIdeas.createdAt,
-      })
-      .from(giftListIdeas)
-      .where(
-        and(
-          eq(giftListIdeas.listId, listId),
-          eq(giftListIdeas.listPersonId, listPersonId),
-        ),
+  const ideas = await db
+    .select({
+      id: giftListIdeas.id,
+      position: giftListIdeas.position,
+      createdAt: giftListIdeas.createdAt,
+    })
+    .from(giftListIdeas)
+    .where(
+      and(
+        eq(giftListIdeas.listId, listId),
+        eq(giftListIdeas.listPersonId, listPersonId),
       ),
-    db
-      .select({
-        id: giftOffList.id,
-        position: giftOffList.position,
-        createdAt: giftOffList.createdAt,
-      })
-      .from(giftOffList)
-      .where(eq(giftOffList.listPersonId, listPersonId)),
-  ]);
-  // The gifts not on the list placed among the ideas keep their place in
-  // the count (Julien, 24 November 2026); those not placed stay after.
-  const placed = gifts.filter((gift) => gift.position !== null);
-  const giftIds = new Set(placed.map((gift) => gift.id));
-  const siblings = mergeLines(ideas, placed);
+    );
+  // Every idea of the part, the suggestions the viewer does not see
+  // included: they keep their place under the line they followed.
+  const siblings = mergeLines(ideas, []);
   const at = after ? siblings.indexOf(after) + 1 : 0;
   const order = [
     ...siblings.slice(0, at > 0 ? at : siblings.length),
@@ -1144,21 +1305,32 @@ export const createIdea = async (
       text: idea.text,
       url: idea.url,
       position: order.indexOf(''),
+      suggestedBy: suggestion?.by ?? null,
+      suggestionAnonymous: suggestion?.anonymous ?? false,
       createdAt: now,
     }),
+    // A suggestion ticked as it is written: offered by its author.
+    ...(suggestion?.ticked
+      ? [
+          db.insert(giftClaims).values({
+            id: newId(),
+            listId,
+            ideaId: id,
+            accountId: suggestion.by,
+            mode: 'alone',
+            anonymous: suggestion.anonymous,
+            createdAt: now,
+          }),
+        ]
+      : []),
     ...order
       .map((ideaId, position) => ({ ideaId, position }))
       .filter(({ ideaId }) => ideaId !== '')
       .map(({ ideaId, position }) =>
-        giftIds.has(ideaId)
-          ? db
-              .update(giftOffList)
-              .set({ position })
-              .where(eq(giftOffList.id, ideaId))
-          : db
-              .update(giftListIdeas)
-              .set({ position })
-              .where(eq(giftListIdeas.id, ideaId)),
+        db
+          .update(giftListIdeas)
+          .set({ position })
+          .where(eq(giftListIdeas.id, ideaId)),
       ),
   ]);
   return id;

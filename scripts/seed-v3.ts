@@ -480,9 +480,10 @@ await mamie(
     closed: true,
   },
 );
-await mamie('POST', `/api/l/${camilleToken}/off-list`, {
+await mamie('POST', `/api/l/${camilleToken}/suggestions`, {
   listPersonId: zoe,
   text: 'un pull tricoté',
+  ticked: true,
 });
 await on(ines, { ideaId: zoeIdeas['Poupée en tissu'] });
 // « Cocher pour quelqu'un »: a first name alone, a first name with an

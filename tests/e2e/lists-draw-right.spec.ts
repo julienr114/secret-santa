@@ -375,7 +375,7 @@ test('she ticks once she has an account, by her link, and only for the one she d
   expect(
     (
       await context.request.post(
-        `/api/l/${list.token}/off-list${alicesQuery()}`,
+        `/api/l/${list.token}/suggestions${alicesQuery()}`,
         {
           data: { listPersonId: 'not-a-person', text: 'Un cadeau' },
         },

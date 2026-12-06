@@ -12,7 +12,7 @@ import { singleRefusal } from '#server/utils/lists';
 // Only while it is not shared.
 export default defineEventHandler(async (event) => {
   const { db, list } = await requireHeldList(event);
-  const people = (await peopleOfLists(db, [list.id])).get(list.id) ?? [];
+  const people = (await peopleOfLists(db, [list.id], 'all')).get(list.id) ?? [];
   const refusal = singleRefusal({ sharedAt: list.sharedAt, people });
   if (refusal) throw createError({ statusCode: 409, statusMessage: refusal });
   // Already one: a second tap.

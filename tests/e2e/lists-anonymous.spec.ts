@@ -293,10 +293,16 @@ test('from the draw, the list opens in anonymous mode, on to begin with, with it
   );
   await page.getByTestId('tick-understood').click();
   await expect(page.getByTestId('tick-notice')).toHaveCount(0);
-  await page.getByTestId('off-list-action').click();
-  await page.getByTestId('off-list-field').fill('Une surprise');
+  // A suggestion offered at once (ticket 249): under no name, as the mode
+  // says.
+  const field = page.getByPlaceholder('Une autre idée pour Léo…');
+  await field.click();
+  await page.getByTestId('holder-box').last().click();
+  await field.fill('Une surprise');
   await page.keyboard.press('Enter');
-  await expect(page.getByTestId('off-list')).toContainText('Une surprise');
+  await expect(
+    page.locator('[data-line]').filter({ hasText: 'Une surprise' }),
+  ).toContainText('Ajoutée par toi');
   await page.reload();
   await hydrated(page);
   await expect(page.getByTestId('mode-notice')).toHaveCount(0);
@@ -306,8 +312,16 @@ test('from the draw, the list opens in anonymous mode, on to begin with, with it
   // The one who holds the list reads « Anonyme », and the first name of
   // the one who gives in nothing they are sent.
   const holder = await open(state.receiver, `/listes/${state.listId}`);
-  await expect(holder.getByTestId('idea-who')).toHaveText(['Anonyme']);
-  await expect(holder.getByTestId('holder-off-list')).toContainText('Anonyme');
+  await expect(holder.getByTestId('idea-who')).toHaveText([
+    'Anonyme',
+    'Anonyme',
+  ]);
+  const suggested = holder
+    .locator('[data-line]')
+    .filter({ hasText: 'Une surprise' });
+  await expect(suggested.getByTestId('suggestion-by')).toHaveText(
+    'Ajoutée par quelqu’un',
+  );
   await holder.close();
   expect(await holderView()).not.toContain(state.giver);
 });
@@ -328,7 +342,12 @@ test('the switch is free, after its alert: turned off, the next tick says my nam
     .filter({ hasText: 'Un vélo' })
     .getByTestId('idea-box')
     .click();
-  await expect(page.getByTestId('idea-mine').last()).toHaveText('Tu l’offres');
+  await expect(
+    page
+      .getByTestId('visitor-idea')
+      .filter({ hasText: 'Un vélo' })
+      .getByTestId('idea-mine'),
+  ).toHaveText('Tu l’offres');
   // Opened from a draw, the choice made stays (ticket 233): not turned on
   // again behind my back.
   await page.goto(state.path);

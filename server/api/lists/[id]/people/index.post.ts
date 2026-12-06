@@ -28,7 +28,7 @@ export default defineEventHandler(async (event) => {
   const { db, user, list } = await requireHeldList(event);
   const body = await validatedBody(event, addPersonSchema);
   await requireRoom('people', countPeople(db, list.id));
-  const people = (await peopleOfLists(db, [list.id])).get(list.id) ?? [];
+  const people = (await peopleOfLists(db, [list.id], 'all')).get(list.id) ?? [];
   const refusal = addPersonRefusal({ sharedAt: list.sharedAt, people });
   if (refusal) throw createError({ statusCode: 409, statusMessage: refusal });
   if ('newMember' in body) {

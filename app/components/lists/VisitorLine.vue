@@ -190,7 +190,7 @@ onBeforeUnmount(() => {
           chips.mine ||
           chips.join
         "
-        class="mt-1.5 flex flex-wrap items-center gap-1.5"
+        class="relative z-20 mt-1.5 flex flex-wrap items-center gap-1.5"
         data-testid="idea-group"
       >
         <UiChip

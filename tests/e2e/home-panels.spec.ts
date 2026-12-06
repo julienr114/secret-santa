@@ -804,10 +804,9 @@ const expectScrolls = async (
   await expect
     .poll(() => row.evaluate((el) => getComputedStyle(el).maskImage), label)
     .toMatch(/16%.*100%/);
-  expect(
-    await row.evaluate((el) => getComputedStyle(el).maskImage),
-    label,
-  ).not.toContain('84%');
+  await expect
+    .poll(() => row.evaluate((el) => getComputedStyle(el).maskImage), label)
+    .not.toContain('84%');
   await row.evaluate((el) => el.scrollTo({ left: 0 }));
 };
 

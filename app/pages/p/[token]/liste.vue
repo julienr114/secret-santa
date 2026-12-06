@@ -181,7 +181,7 @@ const onSend = () =>
       </UiSectionTitle>
       <NuxtLink
         :to="empty.self ? `/famille/${empty.self}` : '/famille'"
-        class="relative z-1 mt-2.5 mb-0.5 ml-3 flex items-center gap-2.5 rounded-[14px] bg-taste-box py-2 pr-3 text-left active:bg-box-pressed"
+        class="relative z-1 mt-2.5 mb-0.5 ml-1.5 flex items-center gap-4 rounded-[14px] bg-taste-box py-2 pr-3 text-left active:bg-box-pressed"
         data-testid="say-tastes"
       >
         <span

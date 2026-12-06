@@ -130,7 +130,7 @@ const row = computed(() => (props.airy ? 'py-[11px]' : 'py-2'));
   <NuxtLink
     v-else-if="to"
     :to="to"
-    class="relative z-1 mt-2.5 mb-0.5 ml-3 flex items-center gap-2.5 rounded-[14px] bg-taste-box py-2 pr-3 text-left active:bg-box-pressed"
+    class="relative z-1 mt-2.5 mb-0.5 ml-1.5 flex items-center gap-4 rounded-[14px] bg-taste-box py-2 pr-3 text-left active:bg-box-pressed"
     data-testid="add-tastes"
   >
     <span

@@ -552,6 +552,7 @@ export default {
     star: { one: '{count} Stern', other: '{count} Sterne' },
     stars: 'Wunsch: {count} von 3',
     toTitle: 'Zur Überschrift machen',
+    insertBelow: 'Zeile einfügen',
     toIdea: 'Wieder zur Geschenkidee machen',
     up: 'Nach oben',
     down: 'Nach unten',

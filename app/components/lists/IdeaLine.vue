@@ -72,6 +72,11 @@ const props = defineProps<{
    * when I want to offer it.
    */
   suggest?: boolean;
+  /**
+   * The empty line opened under an idea by « Insérer une ligne » (ticket
+   * 250): it takes the focus at once, saves on return and closes.
+   */
+  inserting?: boolean;
 }>();
 const { t } = useT();
 const editing = useListEditing();
@@ -166,6 +171,7 @@ const menuCan = computed<LineAction[]>(() =>
       case 'chooseWhatTheySee':
         return Boolean(props.idea?.mine && props.idea.suggestion);
       case 'delete':
+      case 'insertBelow':
         return true;
       default:
         return false;
@@ -214,6 +220,16 @@ const lockedDelete = computed(() => {
     ? t('lists.suggestion.cannotDelete', { name: first })
     : t('lists.suggestion.cannotDeleteAnonymous');
 });
+const onInsert = async () => {
+  await closeMenu();
+  if (!props.idea) return;
+  // The line being written is saved and closed: the new one takes the focus.
+  if (writing.value) {
+    await save();
+    leave();
+  }
+  insertAfter.value = props.idea.id;
+};
 const onMoveTo = () => {
   void closeMenu();
   if (props.idea) editing.moveTo?.(props.idea, props.listPersonId);
@@ -432,6 +448,7 @@ onBeforeUnmount(() => {
 // after the list opened).
 const settledOn = ref<string | null>(null);
 onMounted(() => {
+  if (props.inserting) void start();
   window.setTimeout(() => {
     settledOn.value = name.value;
   }, 400);
@@ -469,7 +486,9 @@ const start = async () => {
 defineExpose({ start });
 
 /** Leaves the line: nothing is being written any more. */
+const insertAfter = useLineInsert();
 const leave = () => {
+  if (props.inserting) insertAfter.value = null;
   writing.value = false;
   linkFocused.value = false;
   linkError.value = false;
@@ -548,6 +567,10 @@ const save = async (): Promise<boolean> => {
 const commit = async (next: boolean) => {
   if (linkWritten() === false) toast.failed(t('lists.doc.linkInvalid'));
   await save();
+  if (props.inserting) {
+    leave();
+    return;
+  }
   if (next && !props.idea) return;
   // The return key goes on to the line below.
   const below = next ? neighbour(1) : undefined;
@@ -699,6 +722,14 @@ const onErase = async (event: Event) => {
   if (target) enter(target);
 };
 
+/** Échap on a line being inserted: nothing is created. */
+const onCancelInsert = (event: Event) => {
+  if (!props.inserting) return;
+  event.preventDefault();
+  draft.value = '';
+  address.value = '';
+  leave();
+};
 /**
  * The focus leaves a field of the line: saved, unless it went to another
  * part of the same line (the address, a link under it).
@@ -872,6 +903,7 @@ const onFocusOut = (event: FocusEvent) => {
             @focus="!writing && start()"
             @paste="onPaste"
             @keydown.enter.prevent="commit(true)"
+            @keydown.esc="onCancelInsert"
           />
         </div>
         <!-- The link, always there while one is in the line (maquettes
@@ -1155,6 +1187,7 @@ const onFocusOut = (event: FocusEvent) => {
         @title="onTitle"
         @up="onStepLine(-1)"
         @down="onStepLine(1)"
+        @insert="onInsert"
         @move="onMoveTo"
         @seen="onSeen"
         @remove="onRemoveLine"

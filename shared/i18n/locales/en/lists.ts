@@ -540,6 +540,7 @@ export default {
     star: { one: '{count} star', other: '{count} stars' },
     stars: 'Wish: {count} of 3',
     toTitle: 'Make it a heading',
+    insertBelow: 'Insert a line',
     toIdea: 'Make it a gift idea again',
     up: 'Move up',
     down: 'Move down',

@@ -552,6 +552,7 @@ export default {
     star: { one: '{count} étoile', other: '{count} étoiles' },
     stars: 'Envie : {count} sur 3',
     toTitle: 'En faire un titre',
+    insertBelow: 'Insérer une ligne',
     toIdea: 'En refaire une idée de cadeau',
     up: 'Monter',
     down: 'Descendre',

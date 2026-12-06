@@ -34,6 +34,12 @@ const route = useRoute();
 const router = useRouter();
 const token = computed(() => String(route.params.token));
 const { t, tk, locale } = useT();
+const insertAfter = useLineInsert();
+/** The ideas, and the empty line open under one (« Insérer une ligne »). */
+const withInsert = <T extends { id: string }>(ideas: readonly T[]) =>
+  ideas.flatMap((idea): (T | { after: string })[] =>
+    insertAfter.value === idea.id ? [idea, { after: idea.id }] : [idea],
+  );
 const toast = useMessages();
 const errorMessage = useErrorMessage();
 const { loggedIn } = useUserSession();
@@ -760,15 +766,30 @@ const writes = (person: PersonLine) =>
           name="line"
           class="person-lines mt-1.5 flex flex-col"
         >
-          <ListsIdeaLine
-            v-for="(idea, at) in person.ideas"
-            :key="lineKey(idea.id)"
-            :via="via"
-            :list-person-id="person.id"
-            :for-name="person.member.firstName"
-            :idea="idea"
-            :line="`${person.id}:${at}`"
-          />
+          <template
+            v-for="(row, at) in withInsert(person.ideas)"
+            :key="'after' in row ? `insert-${row.after}` : lineKey(row.id)"
+          >
+            <ListsIdeaLine
+              v-if="'after' in row"
+              inserting
+              :via="via"
+              :list-person-id="person.id"
+              :for-name="person.member.firstName"
+              :idea="null"
+              :after="row.after"
+              :placeholder="t('lists.visitor.anotherForMe')"
+              :line="`${person.id}:insert`"
+            />
+            <ListsIdeaLine
+              v-else
+              :via="via"
+              :list-person-id="person.id"
+              :for-name="person.member.firstName"
+              :idea="row"
+              :line="`${person.id}:${at}`"
+            />
+          </template>
           <ListsIdeaLine
             key="new"
             :via="via"

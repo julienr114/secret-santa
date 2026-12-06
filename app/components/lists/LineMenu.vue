@@ -28,6 +28,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   stars: [count: number];
   title: [];
+  insert: [];
   up: [];
   down: [];
   move: [];
@@ -131,6 +132,21 @@ onBeforeUnmount(() =>
         aria-hidden="true"
       />
       {{ title ? t('lists.line.toIdea') : t('lists.line.toTitle') }}
+    </button>
+    <button
+      v-if="allows('insertBelow')"
+      type="button"
+      role="menuitem"
+      class="flex h-11 items-center gap-2.5 rounded-[10px] px-2.5 text-left text-[15px] font-semibold outline-none hover:bg-muted focus-visible:bg-muted"
+      data-testid="line-insert"
+      @click="emit('insert')"
+    >
+      <UIcon
+        name="i-lucide-plus"
+        class="size-[18px] text-dimmed"
+        aria-hidden="true"
+      />
+      {{ t('lists.line.insertBelow') }}
     </button>
     <button
       v-if="allows('up')"

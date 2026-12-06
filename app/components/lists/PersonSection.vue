@@ -70,7 +70,9 @@ type Line = {
   /** Its place among the lines. */
   at: number;
 };
-type Row = Line | { kind: 'drop' };
+type Row = Line | { kind: 'drop' } | { kind: 'insert'; after: string };
+/** The idea an empty line is open under (« Insérer une ligne », 250). */
+const insertAfter = useLineInsert();
 /** The lines in order (the suggestions are ideas among the others). */
 const lines = computed<Line[]>(() => {
   const ideas = new Map(
@@ -107,6 +109,9 @@ const rows = computed<Row[]>(() => {
             ? [{ kind: 'drop' as const }]
             : []),
           line,
+          ...(insertAfter.value === lineId(line)
+            ? [{ kind: 'insert' as const, after: lineId(line) }]
+            : []),
         ],
         others: acc.others + (isLifted ? 0 : 1),
       };
@@ -446,13 +451,30 @@ const ghostShade = computed(() =>
     >
       <template
         v-for="row in rows"
-        :key="'kind' in row ? 'drop' : lineKey(lineId(row))"
+        :key="
+          'kind' in row
+            ? row.kind === 'drop'
+              ? 'drop'
+              : `insert-${row.after}`
+            : lineKey(lineId(row))
+        "
       >
         <li
-          v-if="'kind' in row"
+          v-if="'kind' in row && row.kind === 'drop'"
           class="my-0.5 h-1 rounded-full bg-peach-300"
           aria-hidden="true"
           data-testid="drop-line"
+        />
+        <ListsIdeaLine
+          v-else-if="'kind' in row"
+          inserting
+          :via="via"
+          :list-person-id="person.id"
+          :for-name="single ? '' : member.firstName"
+          :idea="null"
+          :after="row.after"
+          :placeholder="t('lists.doc.anotherIdea')"
+          :line="`${person.id}:insert`"
         />
         <ListsIdeaLine
           v-else

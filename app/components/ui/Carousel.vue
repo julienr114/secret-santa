@@ -7,7 +7,7 @@ import { CAROUSEL_MIN, fitCut } from '#shared/utils/carousel';
 // items (64 px wide at least, 12 px apart); it goes to the edge of its card
 // or of the screen (`bleed`, the padding it leaves), so the last item shown
 // is cut at the edge, and a gradient wipes the last 16 % while there is more
-// to scroll to (`mask-image`). Their width is widened a little for all, when
+// to scroll to, and the first 16 % once scrolled (`mask-image`). Their width is widened a little for all, when
 // it takes, so that the last one shown is cut about half whatever the width
 // of the phone and of the names (`fitCut`, variable `--carousel-min`). Each
 // item catches at the start edge
@@ -27,11 +27,14 @@ const props = withDefaults(
 const root = ref<HTMLElement | null>(null);
 /** More to scroll to than the width shows, and the end not reached yet. */
 const fading = ref(false);
+/** Already scrolled away from the start: the left edge fades too. */
+const scrolled = ref(false);
 /** Reads where the row stands: the gradient is there while more is to come. */
 const measure = () => {
   const row = root.value;
   if (!row) return;
   fading.value = row.scrollWidth - row.clientWidth - row.scrollLeft > 1;
+  scrolled.value = row.scrollLeft > 1;
 };
 /**
  * Widens the elements a little so that one is cut about half at the edge:
@@ -81,10 +84,16 @@ const onKey = (event: KeyboardEvent) => {
   next.focus();
   next.scrollIntoView({ inline: 'nearest', block: 'nearest' });
 };
-const FADE = 'linear-gradient(90deg, #000 84%, transparent 100%)';
+/** The gradient: 16 % wiped at each edge where more is to scroll to. */
+const fade = computed(() => {
+  if (!fading.value && !scrolled.value) return undefined;
+  const start = scrolled.value ? 'transparent 0%, #000 16%' : '#000 0%';
+  const end = fading.value ? '#000 84%, transparent 100%' : '#000 100%';
+  return `linear-gradient(90deg, ${start}, ${end})`;
+});
 const style = computed(() => ({
-  maskImage: fading.value ? FADE : undefined,
-  WebkitMaskImage: fading.value ? FADE : undefined,
+  maskImage: fade.value,
+  WebkitMaskImage: fade.value,
 }));
 </script>
 

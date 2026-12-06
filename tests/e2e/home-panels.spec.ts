@@ -794,14 +794,20 @@ const expectScrolls = async (
   });
   expect(style.mask).toContain('linear-gradient');
   expect(style.mask).toContain('84%');
+  // At the start, nothing is faded on the left.
+  expect(style.mask).not.toContain('16%');
   expect(style.snap).toContain('x');
   expect(style.bar).toBe('none');
   expect(style.overflow).toBe('auto');
-  // Scrolled to the end, nothing is faded any more: the last one is whole.
+  // Scrolled to the end, only the left edge is faded: the last one is whole.
   await row.evaluate((el) => el.scrollTo({ left: el.scrollWidth }));
   await expect
     .poll(() => row.evaluate((el) => getComputedStyle(el).maskImage), label)
-    .toBe('none');
+    .toMatch(/16%.*100%/);
+  expect(
+    await row.evaluate((el) => getComputedStyle(el).maskImage),
+    label,
+  ).not.toContain('84%');
   await row.evaluate((el) => el.scrollTo({ left: 0 }));
 };
 

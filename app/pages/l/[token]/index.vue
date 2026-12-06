@@ -594,7 +594,8 @@ const writes = (person: PersonLine) =>
              face, their name in big, the budget of the Secret Santa. -->
         <header
           v-if="!doc.single && isHead(person)"
-          class="flex items-center gap-2.5"
+          class="flex gap-2.5"
+          :class="solo ? 'items-start' : 'items-center'"
         >
           <UiAvatar :avatar="person.member.avatar" :px="40" class="shrink-0" />
           <div class="flex min-w-0 flex-col gap-0.5">
@@ -627,7 +628,7 @@ const writes = (person: PersonLine) =>
           </div>
           <ListsFollowBell
             v-if="solo && canFollow"
-            class="ml-auto"
+            class="ml-auto self-center"
             :on="followState.kind !== 'none'"
             :label="
               t(

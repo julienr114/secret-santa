@@ -195,7 +195,7 @@ const BUTTON =
 
 <template>
   <div
-    class="sticky top-[calc(3.5rem+env(safe-area-inset-top)+0.5rem)] z-20 -mt-1"
+    class="sticky top-[calc(3.5rem+env(safe-area-inset-top)+0.5rem)] z-30 -mt-1"
     data-testid="share-bar"
   >
     <div

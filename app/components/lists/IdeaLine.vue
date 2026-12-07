@@ -995,7 +995,11 @@ const onFocusOut = (event: FocusEvent) => {
             type="button"
             class="text-left"
             :class="[
-              taken && !mine ? 'text-toned line-through' : '',
+              taken && !mine
+                ? seenOne
+                  ? 'text-toned'
+                  : 'text-toned line-through'
+                : '',
               mine ? 'font-semibold' : '',
             ]"
             data-testid="idea-text"

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { HOME } from '~/composables/queries/useSession';
 import type { SkeletonPart } from '~/components/ui/Skeleton.vue';
 
 // A screen of a list opened by its link (README 22.19), with or without
@@ -23,10 +22,8 @@ defineProps<{
    */
   signIn?: boolean;
 }>();
-const { t, setLocale } = useT();
+const { t } = useT();
 const { loggedIn } = useUserSession();
-const goBack = useGoBack();
-const NuxtLink = resolveComponent('NuxtLink');
 const route = useRoute();
 /** Which refusal: log in first, not shared, or anything else. */
 const refusal = (error: unknown) => {
@@ -51,47 +48,7 @@ useHead({ title: () => t('common.appName') });
   <div
     class="flex min-h-[100dvh] flex-col pb-[calc(2rem+var(--tab-bar)+env(safe-area-inset-bottom))]"
   >
-    <!-- Stuck on top, as on every screen of the app (AdminScreen): the bar
-         of a list, its mode included, stays under it (Julien, 24 November
-         2026). -->
-    <header
-      class="sticky top-0 z-40 border-b border-default bg-page/90 pt-[env(safe-area-inset-top)] backdrop-blur"
-    >
-      <UContainer
-        class="grid h-14 items-center"
-        :class="
-          signIn && !loggedIn
-            ? 'grid-cols-[2.75rem_1fr_auto]'
-            : 'grid-cols-[1fr_auto_1fr]'
-        "
-      >
-        <div>
-          <UButton
-            v-if="back"
-            variant="ghost"
-            color="neutral"
-            icon="i-lucide-chevron-left"
-            :aria-label="t('common.actions.back')"
-            class="-ml-2"
-            @click="goBack(back)"
-          />
-        </div>
-        <component
-          :is="loggedIn ? NuxtLink : 'span'"
-          :to="loggedIn ? HOME : undefined"
-          class="truncate font-display text-lg font-bold text-primary"
-          :class="signIn && !loggedIn ? 'justify-self-start' : ''"
-          ><UiLogoMark class="mr-1.5" />{{ t('common.appName') }}</component
-        >
-        <AppMenu v-if="loggedIn" class="-mr-2 justify-self-end" />
-        <UiSignInLink v-else-if="signIn" :next="route.fullPath" />
-        <LanguageSwitch
-          v-else
-          class="-mr-2 justify-self-end"
-          @change="setLocale"
-        />
-      </UContainer>
-    </header>
+    <AppHeader :back="back" :sign-in="signIn" />
     <UContainer
       as="main"
       class="flex w-full max-w-md grow flex-col gap-6 pt-4 pb-5"

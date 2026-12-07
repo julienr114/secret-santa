@@ -239,7 +239,16 @@ test('a suggestion for someone else, and what the holder sees', async ({
   // He reads it as Tonton chose, a surprise, not who wrote it (ticket 252).
   const seen = page.locator('[data-line]').filter({ hasText: 'Une surprise' });
   await expect(seen.getByTestId('suggestion-by')).toHaveCount(0);
-  await expect(seen.getByTestId('idea-who')).toHaveText(['Tonton']);
+  // His tick reads « quelqu'un »: he did not choose to give his first name
+  // (Q-116).
+  await expect(seen.getByTestId('idea-who')).not.toHaveText(['Tonton']);
+  const doc = await (
+    await page.request.get(`/api/lists/${state.listId}`)
+  ).json();
+  const seenLine = doc.people[0].ideas.find(
+    (one: { seen: unknown }) => one.seen,
+  );
+  expect(JSON.stringify(seenLine)).not.toContain('Tonton');
 });
 
 test('no longer public: the link says nothing of the list, the ticks stay', async ({

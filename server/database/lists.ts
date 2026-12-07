@@ -1,6 +1,17 @@
 import { sameFirstName } from '#shared/utils/samePerson';
 import { localeOf } from '#shared/i18n';
-import { and, asc, desc, eq, gt, inArray, isNull, ne, or } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  inArray,
+  isNotNull,
+  isNull,
+  ne,
+  or,
+} from 'drizzle-orm';
 import { mergeLines } from '#shared/utils/reorder';
 import type { Db } from './client';
 import {
@@ -670,6 +681,34 @@ export const peopleOfLists = async (
     });
   }
   return byList;
+};
+
+/**
+ * Who wrote each suggestion of some lists, and what they chose: for the
+ * routes that read the ticks of those who hold the list; never sent.
+ * @param db - The database.
+ * @param listIds - The lists.
+ * @returns The author and their choice, by idea.
+ */
+export const suggestionAuthorsOf = async (
+  db: Db,
+  listIds: readonly string[],
+): Promise<Map<string, { id: string; sees: WhatTheySee }>> => {
+  if (listIds.length === 0) return new Map();
+  const rows = await db
+    .select({
+      id: giftListIdeas.id,
+      by: giftListIdeas.suggestedBy,
+      sees: giftListIdeas.suggestionSees,
+    })
+    .from(giftListIdeas)
+    .where(
+      and(
+        inArray(giftListIdeas.listId, [...listIds]),
+        isNotNull(giftListIdeas.suggestedBy),
+      ),
+    );
+  return new Map(rows.map((r) => [r.id, { id: r.by!, sees: r.sees }]));
 };
 
 /**

@@ -344,7 +344,7 @@ test('her page: a surprise line for each suggestion, never the words', async ({
   await expect(page.locator('body')).not.toContainText(SECRET);
   await expect(page.locator('body')).not.toContainText('Un autre secret');
   await expect(page.getByTestId('seen-text').first()).toHaveText(
-    'Quelqu’un te prépare quelque chose',
+    'Quelqu’un a une idée de cadeau pour toi',
   );
   await expect(page.getByTestId('seen-text')).toHaveCount(2);
   await expect(page.locator('body')).not.toContainText('Lou');
@@ -394,7 +394,7 @@ test('one who holds the list without being the person reads it as chosen, and se
   await hydrated(page);
   await expect(page.locator('body')).not.toContainText('Un vélo rouge');
   await expect(
-    page.getByText('Quelqu’un prépare quelque chose pour Léo'),
+    page.getByText('Quelqu’un a une idée de cadeau pour Léo'),
   ).toBeVisible();
 });
 

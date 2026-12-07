@@ -21,6 +21,7 @@ import {
   listsHeldBy,
   listCountsOfMembers,
   peopleOfLists,
+  suggestionAuthorsOf,
   type FamilyMember,
   type ListHolder,
   type ListPerson,
@@ -349,10 +350,30 @@ export type PersonLine = {
  * @param viewer - Who looks.
  * @returns The lines, and how many gifts are planned and mine.
  */
+/**
+ * Whether the one who ticked a suggestion lets their first name be read:
+ * they chose « … et ton prénom », and did not tick in anonymous mode.
+ * @param claim - The tick.
+ * @param claim.accountId - Whose it is.
+ * @param claim.anonymous - Whether it is anonymous.
+ * @param claim.whatTheySee - What they chose.
+ * @param author - Who wrote the suggestion, and what they chose.
+ * @returns True when the name may be read.
+ */
+const namesItself = (
+  claim: { accountId: string; anonymous: boolean; whatTheySee: string },
+  author: { id: string; sees: string } | null,
+): boolean =>
+  !claim.anonymous &&
+  (author !== null && claim.accountId === author.id
+    ? author.sees
+    : claim.whatTheySee) === 'gift_and_name';
+
 const linesOf = (
   people: readonly ListPerson[],
   claims: readonly ClaimWithGiver[],
   viewer: Viewer,
+  authors: ReadonlyMap<string, { id: string; sees: string }> = new Map(),
 ) => {
   const today = todayIso();
   // What the pure rules of the claims ask: whether the names show.
@@ -373,7 +394,17 @@ const linesOf = (
         viewer.accountId,
       ),
       ideas: person.ideas.map((idea) => {
-        const on = claimsOf(idea.id);
+        // On a suggestion, those who hold the list read the first name of
+        // one who offers it only if that one chose « … et ton prénom »;
+        // otherwise the tick reads « quelqu'un », the author's included
+        // (Q-116, ticket 255). Their own tick stays theirs.
+        const on = claimsOf(idea.id).map((c) =>
+          idea.seen !== null &&
+          c.accountId !== viewer.accountId &&
+          !namesItself(c, authors.get(idea.id) ?? null)
+            ? { ...c, anonymous: true, name: '', avatar: null }
+            : c,
+        );
         const mine = on.find((c) => c.accountId === viewer.accountId);
         // A suggestion is read as its author chose (rule 6, ticket 252). The
         // person reads nothing of who ticks it; those who hold the list
@@ -707,7 +738,12 @@ export const listDocument = async (
         : [],
     ),
   );
-  const { lines, planned, mine } = linesOf(people, claims, viewer);
+  const { lines, planned, mine } = linesOf(
+    people,
+    claims,
+    viewer,
+    await suggestionAuthorsOf(db, [list.id]),
+  );
   const today = todayIso();
   const counts = await listCountsOfMembers(db, accountId);
   const holders = (await holdersOfLists(db, [list.id])).get(list.id) ?? [];

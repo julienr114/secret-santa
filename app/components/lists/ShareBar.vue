@@ -195,7 +195,7 @@ const BUTTON =
 
 <template>
   <div
-    class="sticky top-[calc(3.5rem+env(safe-area-inset-top)+0.5rem)] z-30 -mt-1 before:absolute before:-inset-x-4 before:-top-2 before:bottom-1/2 before:-z-10 before:bg-page"
+    class="sticky top-[calc(3.5rem+env(safe-area-inset-top)+0.5rem)] z-30 -mt-1 before:absolute before:-inset-x-4 before:-top-2 before:bottom-1/2 before:-z-10 before:translate-y-px before:bg-page"
     data-testid="share-bar"
   >
     <div

@@ -1,6 +1,8 @@
 # Les migrations à publier
 
-**État du 6 décembre 2026 (nuit) : une migration attend, `0069_v3_suggestions` (ticket 249).** La production est à `0068_v3_participation_joined_by` (code déployé : version `3a727448`, main = `75ea3582`). La 0069 est faite et essayée en local seulement. **Elle n'est pas sûre pour le code d'avant** (elle supprime `gift_off_list`, que l'ancien code lit) : `pnpm db:migrate` puis **tout de suite** `pnpm deploy:prod`. Les sections ci-dessous sont l'historique de ce qui a été publié.
+**État du 7 décembre 2026 : plus rien n'attend.** La production est à `0070_v3_suggestion_sees` (0069 et 0070 appliquées, code déployé : version `d9edfe5a`, main = `b3920306`). Les sections ci-dessous sont l'historique.
+
+*Ancien état (6 décembre, nuit) : une migration attendait, `0069_v3_suggestions` (ticket 249).* La production est à `0068_v3_participation_joined_by` (code déployé : version `3a727448`, main = `75ea3582`). La 0069 est faite et essayée en local seulement. **Elle n'est pas sûre pour le code d'avant** (elle supprime `gift_off_list`, que l'ancien code lit) : `pnpm db:migrate` puis **tout de suite** `pnpm deploy:prod`. Les sections ci-dessous sont l'historique de ce qui a été publié.
 
 ## `0069_v3_suggestions` (ticket 249, une idée pour quelqu'un d'autre)
 

@@ -157,7 +157,7 @@ const noteValue = computed(() =>
 </script>
 
 <template>
-  <AdminScreen v-bind="screen">
+  <AppScreen v-bind="screen">
     <AdminQueryState
       :pending="edition.isPending.value"
       :error="edition.error.value"
@@ -355,5 +355,5 @@ const noteValue = computed(() =>
       :guess="guess"
       :event-date="eventDate"
     />
-  </AdminScreen>
+  </AppScreen>
 </template>

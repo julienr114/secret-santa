@@ -50,7 +50,7 @@ const onDeleted = async () => {
 </script>
 
 <template>
-  <AdminScreen :back="parent">
+  <AppScreen :back="parent">
     <AdminQueryState
       :pending="query.isPending.value"
       :error="query.error.value"
@@ -132,5 +132,5 @@ const onDeleted = async () => {
         />
       </template>
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

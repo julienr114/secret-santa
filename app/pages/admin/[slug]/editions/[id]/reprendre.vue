@@ -48,7 +48,7 @@ const onTake = (personIds: string[]) =>
 </script>
 
 <template>
-  <AdminScreen :back="choosing">
+  <AppScreen :back="choosing">
     <AdminQueryState
       :pending="dashboard.isPending.value || edition.isPending.value"
       :error="dashboard.error.value ?? edition.error.value"
@@ -63,5 +63,5 @@ const onTake = (personIds: string[]) =>
         @take="onTake"
       />
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

@@ -45,7 +45,7 @@ watch(
 </script>
 
 <template>
-  <AdminScreen :back="back">
+  <AppScreen :back="back">
     <div class="flex flex-col gap-1">
       <UiPageContext :parts="parts" :label="t('common.context')" />
       <UiPageTitle>{{ title }}</UiPageTitle>
@@ -85,5 +85,5 @@ watch(
         />
       </UiStickyFooter>
     </template>
-  </AdminScreen>
+  </AppScreen>
 </template>

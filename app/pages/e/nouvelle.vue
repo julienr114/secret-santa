@@ -141,7 +141,7 @@ const submit = () => {
 </script>
 
 <template>
-  <AdminScreen back="/">
+  <AppScreen back="/">
     <UiPageTitle>{{ t('party.create.title') }}</UiPageTitle>
     <PartyCategoryTiles
       :model-value="form.category"
@@ -218,5 +218,5 @@ const submit = () => {
       @take="sheet.take"
       @create="sheet.create"
     />
-  </AdminScreen>
+  </AppScreen>
 </template>

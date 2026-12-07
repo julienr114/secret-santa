@@ -116,7 +116,7 @@ const onRemove = () =>
 </script>
 
 <template>
-  <AdminScreen :back="back">
+  <AppScreen :back="back">
     <AdminQueryState
       :pending="query.isPending.value"
       :error="query.error.value"
@@ -309,5 +309,5 @@ const onRemove = () =>
         }
       "
     />
-  </AdminScreen>
+  </AppScreen>
 </template>

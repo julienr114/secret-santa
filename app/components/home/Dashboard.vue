@@ -62,7 +62,7 @@ const greeting = computed(() =>
 </script>
 
 <template>
-  <AdminScreen>
+  <AppScreen>
     <AdminQueryState
       :pending="home.isPending.value"
       :error="home.error.value"
@@ -175,5 +175,5 @@ const greeting = computed(() =>
         </UiList>
       </template>
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

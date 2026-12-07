@@ -75,7 +75,7 @@ const onSubmit = (event: FormSubmitEvent<Schema>) =>
 </script>
 
 <template>
-  <AdminScreen v-bind="screen">
+  <AppScreen v-bind="screen">
     <div class="flex flex-col gap-1">
       <UiPageTitle>{{ t('adminGroup.newGroup.title') }}</UiPageTitle>
       <p class="text-[15px] text-toned">{{ t('adminGroup.newGroup.intro') }}</p>
@@ -171,5 +171,5 @@ const onSubmit = (event: FormSubmitEvent<Schema>) =>
         "
       />
     </UForm>
-  </AdminScreen>
+  </AppScreen>
 </template>

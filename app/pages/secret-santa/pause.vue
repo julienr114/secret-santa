@@ -12,12 +12,12 @@ useHead({
 </script>
 
 <template>
-  <AdminScreen :back="'/'">
+  <AppScreen :back="'/'">
     <div class="flex flex-col gap-4" data-testid="secret-santa-paused">
       <UiPageTitle>{{ t('party.secretSanta.paused.title') }}</UiPageTitle>
       <p class="text-[15px] leading-[1.45] text-toned">
         {{ t('party.secretSanta.paused.text') }}
       </p>
     </div>
-  </AdminScreen>
+  </AppScreen>
 </template>

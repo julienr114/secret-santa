@@ -1990,7 +1990,7 @@ Demandé par Julien le 19 novembre 2026, **fait** le même soir. Ceux qui gèren
 
 ### 22.21 Fait : la navigation toujours là (19 novembre 2026)
 
-Décidé par Julien le 19 novembre 2026. **Fait** (Correction 19 de `docs/refonte/PLAN.md`). Maquettes : `NavTirage`, `NavListe`, `NavRedaction`. Le menu est `AppMenu`, le même dans tous les cadres d'écran (`AdminScreen`, `ParticipantScreen`, `ListsScreen`, `AuthScreen`) ; la barre `UiTabBar` est posée une fois, dans `app.vue`, et chaque cadre s'arrête au-dessus d'elle (`--tab-bar`). L'onglet « Listes » est actif sur `/listes`, `/l/…` et `/famille/…`, « Tirages » partout ailleurs.
+Décidé par Julien le 19 novembre 2026. **Fait** (Correction 19 de `docs/refonte/PLAN.md`). Maquettes : `NavTirage`, `NavListe`, `NavRedaction`. Le menu est `AppMenu`, le même dans tous les cadres d'écran (`AppScreen`, `ParticipantScreen`, `ListsScreen`, `AuthScreen`) ; la barre `UiTabBar` est posée une fois, dans `app.vue`, et chaque cadre s'arrête au-dessus d'elle (`--tab-bar`). L'onglet « Listes » est actif sur `/listes`, `/l/…` et `/famille/…`, « Tirages » partout ailleurs.
 
 Pour une personne **connectée**, sur tous les écrans, quel que soit le lien par lequel elle est arrivée (son lien personnel de participant compris) :
 

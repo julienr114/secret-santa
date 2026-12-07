@@ -100,7 +100,7 @@ const onWaive = (pair: Pair) =>
 </script>
 
 <template>
-  <AdminScreen v-bind="screen">
+  <AppScreen v-bind="screen">
     <AdminQueryState
       :pending="edition.isPending.value"
       :error="edition.error.value"
@@ -218,5 +218,5 @@ const onWaive = (pair: Pair) =>
         />
       </div>
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

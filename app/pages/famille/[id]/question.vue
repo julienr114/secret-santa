@@ -57,7 +57,7 @@ const onAnswer = (answer: HintAnswer) => {
 </script>
 
 <template>
-  <AdminScreen :back="parent">
+  <AppScreen :back="parent">
     <AdminQueryState
       :pending="query.isPending.value"
       :error="query.error.value"
@@ -113,5 +113,5 @@ const onAnswer = (answer: HintAnswer) => {
         </button>
       </div>
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

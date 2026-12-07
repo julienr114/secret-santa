@@ -289,7 +289,7 @@ const onSent = () => {
 </script>
 
 <template>
-  <AdminScreen v-bind="screen">
+  <AppScreen v-bind="screen">
     <AdminQueryState
       :pending="edition.isPending.value"
       :error="edition.error.value"
@@ -502,5 +502,5 @@ const onSent = () => {
       :loading="revealDraw.isPending.value"
       @confirm="onReveal"
     />
-  </AdminScreen>
+  </AppScreen>
 </template>

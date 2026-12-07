@@ -266,7 +266,7 @@ const reportsAgo = computed(() => {
 </script>
 
 <template>
-  <AdminScreen v-bind="screen">
+  <AppScreen v-bind="screen">
     <UiPageTitle>{{ t('auth.admin.title') }}</UiPageTitle>
     <AdminQueryState
       :pending="!data && query.isPending.value"
@@ -463,5 +463,5 @@ const reportsAgo = computed(() => {
         </UiList>
       </template>
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

@@ -62,7 +62,7 @@ const onCopy = async () => {
 </script>
 
 <template>
-  <AdminScreen v-bind="screen">
+  <AppScreen v-bind="screen">
     <div class="flex flex-col gap-1">
       <UiPageContext
         :parts="[{ label: t('data.eyebrow'), to: '/compte' }]"
@@ -167,5 +167,5 @@ const onCopy = async () => {
       {{ t('ia.more') }}
       <UIcon name="i-lucide-chevron-right" class="size-4" aria-hidden="true" />
     </NuxtLink>
-  </AdminScreen>
+  </AppScreen>
 </template>

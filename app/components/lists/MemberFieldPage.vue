@@ -64,7 +64,7 @@ defineExpose({ save, pending: update.isPending });
 </script>
 
 <template>
-  <AdminScreen :back="parent">
+  <AppScreen :back="parent">
     <AdminQueryState
       :pending="query.isPending.value"
       :error="query.error.value"
@@ -109,5 +109,5 @@ defineExpose({ save, pending: update.isPending });
         </form>
       </template>
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

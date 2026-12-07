@@ -18,7 +18,7 @@ useHead({ title: () => `${title.value} — ${t('common.appName')}` });
 </script>
 
 <template>
-  <AdminScreen :back="'/'">
+  <AppScreen :back="'/'">
     <AdminQueryState
       :pending="query.isPending.value"
       :error="query.error.value"
@@ -50,5 +50,5 @@ useHead({ title: () => `${title.value} — ${t('common.appName')}` });
         />
       </UiList>
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

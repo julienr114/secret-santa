@@ -73,7 +73,7 @@ const PERMISSIONS = ['read', 'write', 'claim', 'organize'] as const;
 </script>
 
 <template>
-  <AdminScreen v-bind="screen">
+  <AppScreen v-bind="screen">
     <template v-if="request.data.value">
       <div class="flex flex-col gap-1">
         <p v-if="who" class="text-sm text-toned">
@@ -195,5 +195,5 @@ const PERMISSIONS = ['read', 'write', 'claim', 'organize'] as const;
         {{ t('assistant.authorize.gone') }}
       </UiNotice>
     </template>
-  </AdminScreen>
+  </AppScreen>
 </template>

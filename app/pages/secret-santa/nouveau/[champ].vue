@@ -98,7 +98,7 @@ const onValidate = () => {
 </script>
 
 <template>
-  <AdminScreen v-bind="screen">
+  <AppScreen v-bind="screen">
     <div class="flex flex-col gap-1">
       <UiPageContext
         :parts="[{ label: titleOf, to: parent }]"
@@ -148,5 +148,5 @@ const onValidate = () => {
         @click="onValidate"
       />
     </UiStickyFooter>
-  </AdminScreen>
+  </AppScreen>
 </template>

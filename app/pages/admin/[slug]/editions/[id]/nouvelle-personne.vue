@@ -64,7 +64,7 @@ const onAdd = async (again: boolean) => {
 </script>
 
 <template>
-  <AdminScreen v-bind="screen">
+  <AppScreen v-bind="screen">
     <AdminPersonHeader
       v-model:avatar="draft.avatar"
       size="md"
@@ -105,5 +105,5 @@ const onAdd = async (again: boolean) => {
     <p class="text-center text-[13px] leading-[1.4] text-toned">
       {{ t('adminGroup.newPerson.randomIcon') }}
     </p>
-  </AdminScreen>
+  </AppScreen>
 </template>

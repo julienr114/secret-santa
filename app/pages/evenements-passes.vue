@@ -15,7 +15,7 @@ const { lineText } = usePastText();
 </script>
 
 <template>
-  <AdminScreen back="/">
+  <AppScreen back="/">
     <AdminQueryState
       :pending="past.isPending.value"
       :error="past.error.value"
@@ -50,5 +50,5 @@ const { lineText } = usePastText();
         </UiListItem>
       </UiList>
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

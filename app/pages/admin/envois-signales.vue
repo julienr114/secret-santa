@@ -51,7 +51,7 @@ const senders = (party: ReportedParty) =>
 </script>
 
 <template>
-  <AdminScreen v-bind="screen">
+  <AppScreen v-bind="screen">
     <UiPageTitle>{{ t('auth.admin.reportedTitle') }}</UiPageTitle>
     <AdminQueryState
       :pending="query.isPending.value"
@@ -90,5 +90,5 @@ const senders = (party: ReportedParty) =>
         />
       </UiList>
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

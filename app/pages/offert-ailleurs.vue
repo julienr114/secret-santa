@@ -38,7 +38,7 @@ const iconOf = (list: ElsewhereList) =>
 </script>
 
 <template>
-  <AdminScreen back="/">
+  <AppScreen back="/">
     <UiPageTitle>{{ t('lists.elsewhere.title') }}</UiPageTitle>
     <AdminQueryState
       :pending="query.isPending.value"
@@ -60,5 +60,5 @@ const iconOf = (list: ElsewhereList) =>
         </UiListItem>
       </UiList>
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

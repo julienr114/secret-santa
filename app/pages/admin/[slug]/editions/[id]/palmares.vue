@@ -49,10 +49,10 @@ watch(
     :first-name="null"
     :answers-path="editionPath"
   />
-  <AdminScreen v-else :back="editionPath">
+  <AppScreen v-else :back="editionPath">
     <AdminQueryState
       :pending="query.isPending.value"
       :error="query.error.value"
     />
-  </AdminScreen>
+  </AppScreen>
 </template>

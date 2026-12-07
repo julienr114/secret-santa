@@ -48,7 +48,7 @@ const steps = computed(() =>
 </script>
 
 <template>
-  <AdminScreen :back="base">
+  <AppScreen :back="base">
     <AdminQueryState
       :pending="edition.isPending.value"
       :error="edition.error.value"
@@ -182,5 +182,5 @@ const steps = computed(() =>
         </div>
       </UiStickyFooter>
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

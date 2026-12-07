@@ -57,7 +57,7 @@ const onValidate = () => {
 </script>
 
 <template>
-  <AdminScreen v-bind="screen">
+  <AppScreen v-bind="screen">
     <AdminQueryState
       :pending="party.isPending.value"
       :error="party.error.value"
@@ -89,5 +89,5 @@ const onValidate = () => {
         />
       </UiStickyFooter>
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

@@ -18,7 +18,7 @@ const parts = computed(() => context.parts.value);
 </script>
 
 <template>
-  <AdminScreen :back="back">
+  <AppScreen :back="back">
     <AdminQueryState
       :pending="party.isPending.value"
       :error="party.error.value"
@@ -30,5 +30,5 @@ const parts = computed(() => context.parts.value);
       </div>
       <PartyOrganizers :slug="slug" />
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

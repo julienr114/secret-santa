@@ -86,7 +86,7 @@ const onCancel = () =>
 </script>
 
 <template>
-  <AdminScreen v-bind="screen">
+  <AppScreen v-bind="screen">
     <AdminQueryState
       :pending="edition.isPending.value"
       :error="edition.error.value"
@@ -166,5 +166,5 @@ const onCancel = () =>
         />
       </div>
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

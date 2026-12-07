@@ -108,7 +108,7 @@ const note = computed(() =>
 </script>
 
 <template>
-  <AdminScreen back="/admin/signalements">
+  <AppScreen back="/admin/signalements">
     <AdminQueryState
       :pending="query.isPending.value"
       :error="query.error.value"
@@ -248,5 +248,5 @@ const note = computed(() =>
         </section>
       </template>
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

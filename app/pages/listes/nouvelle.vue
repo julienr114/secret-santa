@@ -51,7 +51,7 @@ onMounted(() =>
 </script>
 
 <template>
-  <AdminScreen back="/">
+  <AppScreen back="/">
     <p v-if="failure" class="text-sm font-medium text-error" role="alert">
       {{ errorMessage(failure) }}
     </p>
@@ -60,5 +60,5 @@ onMounted(() =>
       :parts="['title', 'card']"
       :label="t('common.loading')"
     />
-  </AdminScreen>
+  </AppScreen>
 </template>

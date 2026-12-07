@@ -109,7 +109,7 @@ const clear = async (which: { ids: string[] } | { all: true }) => {
 </script>
 
 <template>
-  <AdminScreen>
+  <AppScreen>
     <AdminQueryState
       :pending="page.isPending.value"
       :error="page.error.value"
@@ -185,5 +185,5 @@ const clear = async (which: { ids: string[] } | { all: true }) => {
         />
       </ul>
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

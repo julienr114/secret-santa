@@ -232,7 +232,7 @@ const onCreate = async () => {
 </script>
 
 <template>
-  <AdminScreen back="/">
+  <AppScreen back="/">
     <AdminQueryState
       :pending="!draft"
       :error="party.error.value"
@@ -296,5 +296,5 @@ const onCreate = async () => {
         />
       </UiStickyFooter>
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

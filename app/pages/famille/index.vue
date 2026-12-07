@@ -54,7 +54,7 @@ const onNew = (firstName: string) =>
 </script>
 
 <template>
-  <AdminScreen :back="back">
+  <AppScreen :back="back">
     <AdminQueryState
       :pending="query.isPending.value"
       :error="query.error.value"
@@ -90,5 +90,5 @@ const onNew = (firstName: string) =>
       :loading="create.isPending.value"
       @add="onNew"
     />
-  </AdminScreen>
+  </AppScreen>
 </template>

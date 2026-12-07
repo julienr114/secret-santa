@@ -88,7 +88,7 @@ const onLogout = () =>
 </script>
 
 <template>
-  <AdminScreen v-bind="screen">
+  <AppScreen v-bind="screen">
     <AdminQueryState
       :pending="account.isPending.value"
       :error="account.error.value"
@@ -272,5 +272,5 @@ const onLogout = () =>
       :value="shown.language ?? locale"
       @choose="onLanguage"
     />
-  </AdminScreen>
+  </AppScreen>
 </template>

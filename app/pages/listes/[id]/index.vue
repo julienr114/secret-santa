@@ -625,7 +625,7 @@ onBeforeRouteLeave(async (to) => {
 </script>
 
 <template>
-  <AdminScreen :back="back">
+  <AppScreen :back="back">
     <AdminQueryState
       :pending="query.isPending.value"
       :error="query.error.value"
@@ -923,5 +923,5 @@ onBeforeRouteLeave(async (to) => {
         />
       </ul>
     </UiSheet>
-  </AdminScreen>
+  </AppScreen>
 </template>

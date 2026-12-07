@@ -174,7 +174,7 @@ const pastYearsText = computed(() =>
 </script>
 
 <template>
-  <AdminScreen :back="back">
+  <AppScreen :back="back">
     <AdminQueryState
       :pending="page.isPending.value || refused"
       :error="refused ? null : page.error.value"
@@ -408,5 +408,5 @@ const pastYearsText = computed(() =>
         </UiSheet>
       </template>
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

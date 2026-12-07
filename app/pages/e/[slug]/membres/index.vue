@@ -133,7 +133,7 @@ const view = computed(() =>
 </script>
 
 <template>
-  <AdminScreen v-bind="screen">
+  <AppScreen v-bind="screen">
     <div class="flex flex-col gap-1">
       <UiPageContext
         :parts="context.parts.value"
@@ -263,5 +263,5 @@ const view = computed(() =>
       @take="listStart.sheet.take"
       @create="listStart.sheet.create"
     />
-  </AdminScreen>
+  </AppScreen>
 </template>

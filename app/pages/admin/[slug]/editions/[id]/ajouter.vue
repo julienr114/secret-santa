@@ -147,7 +147,7 @@ const onSave = async () => {
 </script>
 
 <template>
-  <AdminScreen v-bind="screen">
+  <AppScreen v-bind="screen">
     <AdminQueryState
       :pending="people.isPending.value || edition.isPending.value"
       :error="people.error.value ?? edition.error.value"
@@ -272,5 +272,5 @@ const onSave = async () => {
         />
       </UiStickyFooter>
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

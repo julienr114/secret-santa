@@ -14,7 +14,7 @@ const screen = computed(() => ({ back: `/e/${slug.value}` }));
 </script>
 
 <template>
-  <AdminScreen v-bind="screen">
+  <AppScreen v-bind="screen">
     <AdminQueryState
       :pending="journal.isPending.value"
       :error="journal.error.value"
@@ -39,5 +39,5 @@ const screen = computed(() => ({ back: `/e/${slug.value}` }));
         "
       />
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

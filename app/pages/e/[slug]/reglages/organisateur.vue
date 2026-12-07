@@ -58,7 +58,7 @@ const onSubmit = (event: FormSubmitEvent<Schema>) =>
 </script>
 
 <template>
-  <AdminScreen v-bind="screen">
+  <AppScreen v-bind="screen">
     <div class="flex flex-col gap-1">
       <UiPageContext :parts="parts" :label="t('common.context')" />
       <UiPageTitle>{{ t('adminGroup.organizers.addTitle') }}</UiPageTitle>
@@ -121,5 +121,5 @@ const onSubmit = (event: FormSubmitEvent<Schema>) =>
         data-testid="organizer-submit"
       />
     </UForm>
-  </AdminScreen>
+  </AppScreen>
 </template>

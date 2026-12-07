@@ -228,7 +228,7 @@ const onResend = (expired: Invite) =>
 </script>
 
 <template>
-  <AdminScreen :back="`/listes/${id}`">
+  <AppScreen :back="`/listes/${id}`">
     <AdminQueryState
       :pending="query.isPending.value"
       :error="query.error.value"
@@ -427,5 +427,5 @@ const onResend = (expired: Invite) =>
       </form>
       <p class="text-sm text-toned">{{ t('lists.holders.seesAll') }}</p>
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

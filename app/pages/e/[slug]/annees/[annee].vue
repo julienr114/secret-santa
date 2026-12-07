@@ -72,7 +72,7 @@ const games = computed(
 </script>
 
 <template>
-  <AdminScreen :back="back">
+  <AppScreen :back="back">
     <AdminQueryState
       :pending="page.isPending.value"
       :error="page.error.value"
@@ -168,5 +168,5 @@ const games = computed(
         </UiList>
       </template>
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

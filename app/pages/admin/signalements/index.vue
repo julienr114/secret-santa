@@ -56,7 +56,7 @@ const whenOf = (line: Line) =>
 </script>
 
 <template>
-  <AdminScreen back="/admin">
+  <AppScreen back="/admin">
     <div class="flex flex-col gap-1.5">
       <UiPageTitle>{{ t('moderation.admin.title') }}</UiPageTitle>
       <p class="text-[15px] leading-[1.45] text-toned">
@@ -112,5 +112,5 @@ const whenOf = (line: Line) =>
         />
       </UiList>
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

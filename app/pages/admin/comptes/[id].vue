@@ -152,7 +152,7 @@ const setDisabled = (disabled: boolean) =>
 </script>
 
 <template>
-  <AdminScreen v-bind="screen">
+  <AppScreen v-bind="screen">
     <AdminQueryState
       :pending="query.isPending.value"
       :error="query.error.value"
@@ -305,5 +305,5 @@ const setDisabled = (disabled: boolean) =>
         </p>
       </template>
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

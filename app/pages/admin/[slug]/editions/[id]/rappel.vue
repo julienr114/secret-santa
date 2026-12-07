@@ -169,7 +169,7 @@ const share = async () => {
 </script>
 
 <template>
-  <AdminScreen v-bind="screen">
+  <AppScreen v-bind="screen">
     <AdminQueryState
       :pending="edition.isPending.value"
       :error="edition.error.value"
@@ -335,5 +335,5 @@ const share = async () => {
         </template>
       </template>
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

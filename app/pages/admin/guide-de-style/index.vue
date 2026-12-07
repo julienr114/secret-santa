@@ -307,7 +307,7 @@ const undone = ref(0);
 </script>
 
 <template>
-  <AdminScreen v-bind="screen">
+  <AppScreen v-bind="screen">
     <UiPageTitle>Guide de style</UiPageTitle>
     <p class="text-sm text-muted">
       Les composants d'interface de l'application (dossier
@@ -1165,5 +1165,5 @@ const undone = ref(0);
         </li>
       </ul>
     </section>
-  </AdminScreen>
+  </AppScreen>
 </template>

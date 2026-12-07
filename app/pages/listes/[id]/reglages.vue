@@ -127,7 +127,7 @@ const onRenew = () =>
 </script>
 
 <template>
-  <AdminScreen :back="back">
+  <AppScreen :back="back">
     <AdminQueryState
       :pending="query.isPending.value"
       :error="query.error.value"
@@ -305,5 +305,5 @@ const onRenew = () =>
       :busy="renew.isPending.value"
       @confirm="onRenew"
     />
-  </AdminScreen>
+  </AppScreen>
 </template>

@@ -98,7 +98,7 @@ const mode = computed({
 </script>
 
 <template>
-  <AdminScreen v-bind="screen">
+  <AppScreen v-bind="screen">
     <AdminQueryState
       :pending="account.isPending.value"
       :error="account.error.value"
@@ -225,5 +225,5 @@ const mode = computed({
         </UiListItem>
       </UiList>
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

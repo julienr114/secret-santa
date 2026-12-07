@@ -50,7 +50,7 @@ const subtitle = computed(() =>
 </script>
 
 <template>
-  <AdminScreen v-bind="screen">
+  <AppScreen v-bind="screen">
     <div class="flex flex-col gap-1">
       <UiPageTitle>{{ title }}</UiPageTitle>
       <p v-if="query.data.value" class="text-[15px] text-toned">
@@ -89,5 +89,5 @@ const subtitle = computed(() =>
         />
       </UiList>
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

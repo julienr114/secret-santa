@@ -69,7 +69,7 @@ const PERMISSIONS = ['read', 'write', 'claim', 'organize'] as const;
 </script>
 
 <template>
-  <AdminScreen v-bind="screen">
+  <AppScreen v-bind="screen">
     <template v-if="key === null">
       <div class="flex flex-col gap-1">
         <p v-if="who" class="text-sm text-toned">
@@ -233,5 +233,5 @@ const PERMISSIONS = ['read', 'write', 'claim', 'organize'] as const;
         data-testid="assistant-finish"
       />
     </template>
-  </AdminScreen>
+  </AppScreen>
 </template>

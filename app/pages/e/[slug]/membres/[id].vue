@@ -157,7 +157,7 @@ const onDelete = () =>
 </script>
 
 <template>
-  <AdminScreen v-bind="screen">
+  <AppScreen v-bind="screen">
     <AdminQueryState
       :pending="people.isPending.value"
       :error="people.error.value"
@@ -348,5 +348,5 @@ const onDelete = () =>
         </UiList>
       </template>
     </AdminQueryState>
-  </AdminScreen>
+  </AppScreen>
 </template>

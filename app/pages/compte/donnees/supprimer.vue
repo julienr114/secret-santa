@@ -44,7 +44,7 @@ const onDelete = () =>
 </script>
 
 <template>
-  <AdminScreen v-bind="screen">
+  <AppScreen v-bind="screen">
     <div class="flex flex-col gap-1">
       <UiPageContext
         :parts="[
@@ -95,5 +95,5 @@ const onDelete = () =>
       data-testid="delete-confirm"
       @click="onDelete"
     />
-  </AdminScreen>
+  </AppScreen>
 </template>

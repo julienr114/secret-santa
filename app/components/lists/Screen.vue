@@ -55,7 +55,7 @@ useHead({ title: () => t('common.appName') });
          of a list, its mode included, stays under it (Julien, 24 November
          2026). -->
     <header
-      class="sticky top-0 z-30 border-b border-default bg-page/90 pt-[env(safe-area-inset-top)] backdrop-blur"
+      class="sticky top-0 z-40 border-b border-default bg-page/90 pt-[env(safe-area-inset-top)] backdrop-blur"
     >
       <UContainer
         class="grid h-14 items-center"

@@ -313,7 +313,9 @@ const onBox = () => {
     if (!writing.value) void start();
     return;
   }
-  if (!props.idea || lockedBy.value) return;
+  // A suggestion read as chosen (a surprise) is not ticked from here: the
+  // gift is a mark, not a box (ticket 252).
+  if (!props.idea || lockedBy.value || seenOne.value) return;
   if (!boxActive.value) {
     if (claims.value.length > 0) editing.untickFor?.(props.idea);
     return;
@@ -807,7 +809,7 @@ const onFocusOut = (event: FocusEvent) => {
       <span class="size-2.5 rounded-full bg-line-strong ring-4 ring-page" />
     </span>
     <component
-      :is="idea || suggest ? 'button' : 'span'"
+      :is="(idea && !seenOne) || suggest ? 'button' : 'span'"
       v-else
       v-bind="
         !idea && suggest
@@ -819,7 +821,7 @@ const onFocusOut = (event: FocusEvent) => {
                 idea: placeholder ?? '',
               }),
             }
-          : idea
+          : idea && !seenOne
             ? {
                 type: 'button',
                 role: 'checkbox',

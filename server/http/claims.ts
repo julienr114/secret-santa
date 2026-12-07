@@ -10,6 +10,7 @@ import {
   writtenGiversOf,
 } from '#server/database/claims';
 import {
+  findHolding,
   findIdea,
   holdersOfLists,
   personAccountOf,
@@ -28,28 +29,30 @@ import {
 } from '#server/utils/claims';
 
 /**
- * A suggestion is out of reach of the person it is for (ticket 249): she
- * neither offers it, nor says who does, nor takes a tick off it; as if it
- * were not there.
+ * A suggestion is out of reach of those who read it as its author chose
+ * (ticket 252): the person it is for and those who hold the list neither
+ * offer it, nor say who does, nor take a tick off it. They read it, so
+ * the answer is a 403.
  * @param db - The database.
  * @param listId - The list.
  * @param ideaId - The idea.
  * @param accountId - Who asks.
  * @returns Once checked.
  */
-export const refuseThePersonOfASuggestion = async (
+export const refuseTicksOnASuggestion = async (
   db: Db,
   listId: string,
   ideaId: string,
   accountId: string,
 ): Promise<void> => {
   const idea = await findIdea(db, listId, ideaId);
-  if (
-    idea &&
-    idea.suggestedBy !== null &&
-    (await personAccountOf(db, listId, idea.listPersonId)) === accountId
-  ) {
-    throw notFound();
+  if (!idea || idea.suggestedBy === null) return;
+  const [person, holding] = await Promise.all([
+    personAccountOf(db, listId, idea.listPersonId),
+    findHolding(db, accountId, listId),
+  ]);
+  if (person === accountId || holding) {
+    throw createError({ statusCode: 403, statusMessage: 'forbidden' });
   }
 };
 
@@ -88,7 +91,7 @@ export const tickIdea = async (
   const idea = await findIdea(db, list.id, how.ideaId);
   // A title is never ticked (ticket 152).
   if (!idea || idea.isTitle) throw notFound();
-  await refuseThePersonOfASuggestion(db, list.id, idea.id, accountId);
+  await refuseTicksOnASuggestion(db, list.id, idea.id, accountId);
   const claims = (await claimsOfLists(db, [list.id])).filter(
     (c) => c.ideaId === idea.id,
   );
@@ -188,7 +191,7 @@ export const setIdeaGivers = async (
 ) => {
   const idea = await findIdea(db, listId, ideaId);
   if (!idea || idea.isTitle) throw notFound();
-  await refuseThePersonOfASuggestion(db, listId, idea.id, accountId);
+  await refuseTicksOnASuggestion(db, listId, idea.id, accountId);
   const all = await claimsOfLists(db, [listId]);
   const current = all.filter((claim) => claim.ideaId === idea.id);
   if (current.some((claim) => claim.anonymous)) {

@@ -1485,3 +1485,57 @@ INSERT INTO gift_off_list (id, list_id, list_person_id, account_id, text, anonym
     expect(all(db, 'PRAGMA foreign_key_check')).toEqual([]);
   });
 });
+
+describe('0070, what a suggestion shows is its author’s choice (ticket 252)', () => {
+  const FILE = '0070_v3_suggestion_sees.sql';
+  const migrated = () => {
+    const db = new DatabaseSync(':memory:');
+    db.exec('PRAGMA foreign_keys = ON');
+    files.filter((file) => file < FILE).forEach((file) => apply(db, file));
+    db.exec(`
+INSERT INTO accounts (id, email, first_name, created_at) VALUES
+  ('ac', 'camille@x.fr', 'Camille', '${NOW}'),
+  ('al', 'lou@x.fr', 'Lou', '${NOW}'),
+  ('am', 'marc@x.fr', 'Marc', '${NOW}');
+INSERT INTO gift_lists (id, account_id, icon_emoji, icon_color, title, share_token, created_at, updated_at) VALUES
+  ('l1', 'ac', '🎄', 'pine', 'Noël', 't1', '${NOW}', '${NOW}');
+INSERT INTO family_members (id, account_id, first_name, avatar_emoji, avatar_color, is_self, created_at) VALUES
+  ('fl', 'ac', 'Léo', '🚀', 'pine', 0, '${NOW}');
+INSERT INTO gift_list_people (id, list_id, member_id, position) VALUES ('leo', 'l1', 'fl', 0);
+INSERT INTO gift_list_ideas (id, list_id, list_person_id, text, position, suggested_by, created_at) VALUES
+  ('idea', 'l1', 'leo', 'Un livre', 0, NULL, '${NOW}'),
+  ('quiet', 'l1', 'leo', 'Un puzzle', 1, 'al', '${NOW}'),
+  ('shown', 'l1', 'leo', 'Un cerf-volant', 2, 'al', '${NOW}'),
+  ('other', 'l1', 'leo', 'Des chaussettes', 3, 'al', '${NOW}');
+INSERT INTO gift_claims (id, list_id, idea_id, account_id, mode, what_they_see, created_at) VALUES
+  ('k1', 'l1', 'shown', 'al', 'alone', 'gift', '${NOW}'),
+  ('k2', 'l1', 'other', 'am', 'alone', 'gift_and_name', '${NOW}');
+`);
+    apply(db, FILE);
+    return db;
+  };
+
+  it('makes every suggestion a surprise, but the one its author ticked with a choice', () => {
+    expect(
+      all(
+        migrated(),
+        'SELECT id, suggestion_sees FROM gift_list_ideas ORDER BY position',
+      ),
+    ).toEqual([
+      { id: 'idea', suggestion_sees: 'surprise' },
+      { id: 'quiet', suggestion_sees: 'surprise' },
+      { id: 'shown', suggestion_sees: 'gift' },
+      // Another's tick is not its author's choice: it stays its own.
+      { id: 'other', suggestion_sees: 'surprise' },
+    ]);
+  });
+
+  it('keeps every tick as it was', () => {
+    expect(
+      all(migrated(), 'SELECT id, what_they_see FROM gift_claims ORDER BY id'),
+    ).toEqual([
+      { id: 'k1', what_they_see: 'gift' },
+      { id: 'k2', what_they_see: 'gift_and_name' },
+    ]);
+  });
+});

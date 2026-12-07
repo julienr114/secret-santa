@@ -4,11 +4,12 @@ import { createIdea, peopleOfLists } from '#server/database/lists';
 import { tellNewIdeas, tellTicked } from '#server/database/newsEvents';
 import { deleteAccount, exportOfAccount } from '#server/database/personalData';
 
-// « Une idée pour quelqu'un d'autre » on a real database (ticket 249): what
-// the person is given of a suggestion, in every way the application gives
-// her something: the list, the export of her data, the news. Never the
-// idea before someone offers it, never the words of a surprise, never a
-// first name she was not given.
+// « Une idée pour quelqu'un d'autre » on a real database (tickets 249 and
+// 252): what the person, and those who hold the list, are given of a
+// suggestion, in every way the application gives them something: the list,
+// the export of their data, the news. Always at least a surprise, as its
+// author chose; never the words of a surprise, never a first name they
+// were not given.
 
 const NOW = '2026-12-06T10:00:00.000Z';
 const SECRET = 'Un cours de poterie pour deux';
@@ -63,6 +64,11 @@ const setup = async () => {
     null,
     { by: 'lou', anonymous: false, ticked: false },
   );
+  /** What its author chose that Léo reads of it (ticket 252). */
+  const choose = (choice: Choice, id = suggestion) =>
+    sqlite
+      .prepare('UPDATE gift_list_ideas SET suggestion_sees = ? WHERE id = ?')
+      .run(choice, id);
   /** Someone offers the suggestion, with what they chose Léo sees. */
   const offer = (
     accountId: string,
@@ -83,14 +89,15 @@ const setup = async () => {
     );
     return JSON.stringify(people);
   };
-  return { db, sqlite, ordinary, suggestion, offer, forLeo };
+  return { db, sqlite, ordinary, suggestion, offer, choose, forLeo };
 };
 
 describe('what Léo reads of a suggestion', () => {
-  it('nothing, as long as nobody offers it', async () => {
-    const { db, forLeo, ordinary } = await setup();
+  it('a surprise from the moment it is written, never nothing, though nobody offers it', async () => {
+    const { db, forLeo, ordinary, suggestion } = await setup();
     const read = await forLeo();
     expect(read).toContain('Un vélo');
+    expect(read).toContain('"kind":"surprise"');
     expect(read).not.toContain(SECRET);
     expect(read).not.toContain(LINK);
     expect(read).not.toContain('Lou');
@@ -98,7 +105,7 @@ describe('what Léo reads of a suggestion', () => {
     const mine = (await peopleOfLists(db, ['l1'], { accountId: 'al' })).get(
       'l1',
     )![0]!;
-    expect(mine.ideas.map((idea) => idea.id)).toEqual([ordinary]);
+    expect(mine.ideas.map((idea) => idea.id)).toEqual([ordinary, suggestion]);
   });
 
   it('is told it to others, and to nobody without a session', async () => {
@@ -107,9 +114,11 @@ describe('what Léo reads of a suggestion', () => {
       'l1',
     )![0]!;
     expect(hugo.ideas.map((idea) => idea.id)).toContain(suggestion);
-    expect(hugo.ideas.find((idea) => idea.id === suggestion)?.text).toBe(
-      SECRET,
-    );
+    const whole = hugo.ideas.find((idea) => idea.id === suggestion);
+    expect(whole?.text).toBe(SECRET);
+    // He reads what Léo reads of it, too.
+    expect(whole?.suggestion?.theySee).toEqual({ kind: 'surprise', count: 1 });
+    expect(whole?.seen).toBeNull();
     const nobody = (await peopleOfLists(db, ['l1'], { accountId: null })).get(
       'l1',
     )![0]!;
@@ -126,18 +135,20 @@ describe('what Léo reads of a suggestion', () => {
     }
   });
 
-  it('two surprises are counted, nobody is named', async () => {
+  it('the surprises are counted, nobody is named', async () => {
     const { offer, forLeo } = await setup();
     offer('marc', 'surprise');
     offer('nina', 'surprise');
     const read = await forLeo();
-    expect(read).toContain('"count":2');
+    // Its author, and the two who offer it.
+    expect(read).toContain('"count":3');
     expect(read).not.toContain('Nina');
     expect(read).not.toContain('Marc');
   });
 
-  it('the gift shows its words, still without a name', async () => {
-    const { offer, forLeo } = await setup();
+  it('the idea shows its words, still without a name', async () => {
+    const { offer, choose, forLeo } = await setup();
+    choose('gift');
     offer('marc', 'gift');
     const read = await forLeo();
     expect(read).toContain(SECRET);
@@ -145,16 +156,46 @@ describe('what Léo reads of a suggestion', () => {
     for (const name of ['Lou', 'Marc']) expect(read).not.toContain(name);
   });
 
-  it('the gift and the name gives the name of who offers it, not of who wrote it', async () => {
-    const { offer, forLeo } = await setup();
+  it('the idea alone from its author, before anyone offers it', async () => {
+    const { choose, forLeo } = await setup();
+    choose('gift');
+    const read = await forLeo();
+    expect(read).toContain(SECRET);
+    expect(read).toContain('"kind":"gift"');
+    expect(read).not.toContain('Lou');
+  });
+
+  it('the idea and the name gives the name of its author, and of those who offer it', async () => {
+    const { offer, choose, forLeo } = await setup();
+    choose('gift_and_name');
     offer('marc', 'gift_and_name');
     const read = await forLeo();
-    expect(read).toContain('"names":["Marc"]');
+    expect(read).toContain('"names":["Lou","Marc"]');
+  });
+
+  it('one who offers it can be more discreet than its author, never less', async () => {
+    const { offer, choose, forLeo } = await setup();
+    choose('gift_and_name');
+    offer('marc', 'surprise');
+    expect(await forLeo()).toContain('"kind":"surprise"');
+    expect(await forLeo()).not.toContain(SECRET);
+    choose('surprise');
+    offer('nina', 'gift_and_name');
+    expect(await forLeo()).toContain('"kind":"surprise"');
+  });
+
+  it('the name of an author in mode anonyme is never given', async () => {
+    const { sqlite, choose, forLeo } = await setup();
+    sqlite.exec('UPDATE gift_list_ideas SET suggestion_anonymous = 1');
+    choose('gift_and_name');
+    const read = await forLeo();
+    expect(read).toContain('"kind":"gift"');
     expect(read).not.toContain('Lou');
   });
 
   it('the most discreet choice wins, and an anonymous offerer gives no name', async () => {
-    const { offer, forLeo } = await setup();
+    const { offer, choose, forLeo } = await setup();
+    choose('gift_and_name');
     offer('marc', 'gift_and_name');
     offer('nina', 'gift_and_name', true);
     const read = await forLeo();
@@ -181,11 +222,53 @@ describe('what Léo reads of a suggestion', () => {
   });
 });
 
+describe('one who holds the list but is not the person (ticket 252)', () => {
+  it('reads a suggestion for someone of the list as its author chose, though that person is linked to no account', async () => {
+    const { db, sqlite } = await setup();
+    sqlite.exec(`
+INSERT INTO family_members (id, account_id, first_name, avatar_emoji, avatar_color, is_self, placeholder, created_at) VALUES
+  ('fz', 'al', 'Zoé', '🦄', 'pine', 0, 0, '${NOW}');
+INSERT INTO gift_list_people (id, list_id, member_id, position) VALUES ('zoe', 'l1', 'fz', 1);`);
+    const written = await createIdea(
+      db,
+      'l1',
+      'zoe',
+      { text: SECRET, url: LINK },
+      null,
+      { by: 'lou', anonymous: false, ticked: false },
+    );
+    const holder = (await peopleOfLists(db, ['l1'], { accountId: 'al' })).get(
+      'l1',
+    )![1]!;
+    const line = holder.ideas.find((idea) => idea.id === written)!;
+    // Never nothing, never more than a surprise by default.
+    expect(line.seen).toEqual({ kind: 'surprise', count: 1 });
+    expect(line.text).toBe('');
+    expect(line.suggestion).toBeNull();
+    // Another member reads it whole, with who wrote it.
+    const hugo = (await peopleOfLists(db, ['l1'], { accountId: 'hugo' })).get(
+      'l1',
+    )![1]!;
+    expect(hugo.ideas.find((idea) => idea.id === written)?.text).toBe(SECRET);
+    // The author's choice shows the words to the holder, still not its author.
+    sqlite
+      .prepare('UPDATE gift_list_ideas SET suggestion_sees = ? WHERE id = ?')
+      .run('gift', written);
+    const shown = (await peopleOfLists(db, ['l1'], { accountId: 'al' })).get(
+      'l1',
+    )![1]!;
+    const read = shown.ideas.find((idea) => idea.id === written)!;
+    expect(read.text).toBe(SECRET);
+    expect(JSON.stringify(read)).not.toContain('lou');
+  });
+});
+
 describe('the export of Léo’s data', () => {
-  it('has no suggestion before it is offered, and a surprise without its words after', async () => {
+  it('has a surprise without its words, before and after it is offered', async () => {
     const { db, offer } = await setup();
     const before = JSON.stringify(await exportOfAccount(db, 'al'));
     expect(before).toContain('Un vélo');
+    expect(before).toContain('"offeredAs":"surprise"');
     for (const secret of [SECRET, LINK, 'Lou']) {
       expect(before).not.toContain(secret);
     }
@@ -218,25 +301,7 @@ describe('the news', () => {
       rows.filter((row) => row.account_id === accountId).map((row) => row.kind);
   };
 
-  it('a new suggestion tells the members but never Léo', async () => {
-    const { db, sqlite } = await setup();
-    await tellNewIdeas(
-      db,
-      {
-        listId: 'l1',
-        listPersonId: 'leo',
-        by: 'lou',
-        dataKey: await key(),
-        hideFrom: 'al',
-      },
-      NOW,
-    );
-    const of = newsOf(sqlite);
-    expect(of('al')).toEqual([]);
-    expect(of('hugo')).toEqual(['new_ideas']);
-  });
-
-  it('an idea of the list still tells the members, Léo’s holders aside', async () => {
+  it('a new suggestion counts as a new idea for the members, as for an idea of the list', async () => {
     const { db, sqlite } = await setup();
     await tellNewIdeas(
       db,

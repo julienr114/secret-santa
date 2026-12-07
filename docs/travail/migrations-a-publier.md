@@ -61,3 +61,9 @@ Fait par Julien (27 novembre 2026) : le webhook de Resend vers `https://under-th
 - **Ce qu'elle change** : une colonne, `participations.joined_by` (texte, vide par défaut) : `link` (inscrit par le lien d'invitation), `organiser` (ajouté par un organisateur), vide pour l'existant. **Pas de remplissage** : on ne sait pas d'où venaient les participations d'avant.
 - **Sûre pour le code d'avant** : colonne ajoutée, rien de supprimé ; l'ancien code l'ignore. Retour en arrière possible.
 - **Ordre** : `pnpm db:migrate`, puis `pnpm deploy:prod`. Essayée en local.
+
+## `0070_v3_suggestion_sees` (ticket 252, une suggestion n'est jamais complètement cachée)
+
+- **Ce qu'elle change** : une colonne, `gift_list_ideas.suggestion_sees` (`surprise` par défaut, `gift`, `gift_and_name`) : ce que l'auteur d'une suggestion laisse lire à ceux qui tiennent la liste. Remplissage : pour une suggestion existante, ce que son auteur avait choisi sur sa propre case (`what_they_see`), sinon `surprise`.
+- **Pas sûre pour le code d'avant** : l'ancien code cache la suggestion tant que personne ne l'offre ; avec la colonne, le nouveau code la montre. À publier avec la 0069, migration puis déploiement ensemble.
+- **Ordre** : `pnpm db:migrate`, puis `pnpm deploy:prod`. Essayée en local.

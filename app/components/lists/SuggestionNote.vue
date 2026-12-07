@@ -2,10 +2,9 @@
 import type { IdeaLine } from '#server/http/lists';
 
 // What a suggestion says of itself under its text (ticket 249,
-// V3ListeIdeeAutreAjoutee): who added it, and that the person does not
-// read it yet; once I offer it, what she reads of it, touched to change.
-// On the person's own list, nothing: she reads the line itself, not who
-// wrote or offers it.
+// V3ListeIdeeAutreAjoutee, ticket 252): who added it, and what the person
+// reads of it, touched to change by one who may. Those who hold the list
+// and the person read the line itself as its author chose, not this.
 const props = defineProps<{
   idea: IdeaLine;
   /** Which pill: who added it, or what the person reads of it. */
@@ -27,11 +26,10 @@ const by = computed(() => {
 });
 /** The author who offers it knows it is theirs: « Tu l'offres » says it. */
 const showBy = computed(() => !(suggestion.value?.mine && props.idea.mine));
-const offered = computed(() => Boolean(suggestion.value?.theySee));
-/** « Inès voit une surprise », for the one who offers it. */
+/** « Inès voit une surprise »: what the person reads of it, for everyone who reads it whole. */
 const sees = computed(() => {
   const seen = suggestion.value?.theySee;
-  if (!seen || !props.idea.mine) return '';
+  if (!seen) return '';
   const what =
     seen.kind === 'surprise'
       ? t('lists.suggestion.seesSurprise')
@@ -40,25 +38,24 @@ const sees = computed(() => {
         : t('lists.suggestion.seesGiftAndName');
   return t('lists.suggestion.sees', { name: props.forName, what });
 });
+/** I may change it: I wrote it, or I offer it. */
+const mayChoose = computed(() => props.idea.can.includes('chooseWhatTheySee'));
 </script>
 
 <template>
   <!-- Pills of the row under the text (V3ListeIdeeAutreAjoutee): who
        added it, then what the person reads of it. -->
-  <UiChip v-if="part === 'by' && showBy" data-testid="suggestion-by">
-    {{ by
-    }}<template v-if="!offered && forName">
-      · {{ t('lists.suggestion.notSeen', { name: forName }) }}</template
-    >
-  </UiChip>
+  <UiChip v-if="part === 'by' && showBy" data-testid="suggestion-by">{{
+    by
+  }}</UiChip>
   <UiChip
     v-else-if="part === 'sees' && sees"
     kind="seen"
     icon="i-lucide-gift"
-    button
-    data-no-drag
+    :button="mayChoose"
+    :data-no-drag="mayChoose ? '' : undefined"
     data-testid="suggestion-sees"
-    @click="emit('seen')"
+    @click="mayChoose && emit('seen')"
   >
     {{ sees }}
   </UiChip>

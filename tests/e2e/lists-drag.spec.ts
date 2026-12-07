@@ -293,15 +293,11 @@ test('a suggestion moves among the ideas of its person, never to another', async
   await hydrated(page);
   const linesOf = (name: string) =>
     section(page, name).locator('[data-drag="idea"]');
-  await expect(linesOf('Léo')).toHaveText([
-    'Circuit',
-    'Vélo',
-    /Un pull tricoté/,
-  ]);
+  await expect(linesOf('Léo')).toHaveText(['Circuit', 'Vélo', /Une surprise/]);
   const touch = await finger(page);
 
   // Over Circuit: the first line of Léo, saved for good.
-  const pull = linesOf('Léo').filter({ hasText: 'Un pull tricoté' });
+  const pull = linesOf('Léo').filter({ hasText: 'Une surprise' });
   await pull.evaluate((el) =>
     window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - 300),
   );
@@ -314,18 +310,10 @@ test('a suggestion moves among the ideas of its person, never to another', async
   const from = { x: box.x + box.width / 2, y: box.y + 14 };
   const top = await centre(ideasOf(page, 'Léo').nth(0));
   await touch.drag(from, { x: top.x, y: top.y - 14 });
-  await expect(linesOf('Léo')).toHaveText([
-    /Un pull tricoté/,
-    'Circuit',
-    'Vélo',
-  ]);
+  await expect(linesOf('Léo')).toHaveText([/Une surprise/, 'Circuit', 'Vélo']);
   await page.reload();
   await hydrated(page);
-  await expect(linesOf('Léo')).toHaveText([
-    /Un pull tricoté/,
-    'Circuit',
-    'Vélo',
-  ]);
+  await expect(linesOf('Léo')).toHaveText([/Une surprise/, 'Circuit', 'Vélo']);
 
   // Towards Zoé: it stays at Léo's, at the end of his part.
   await pull.evaluate((el) =>
@@ -335,11 +323,7 @@ test('a suggestion moves among the ideas of its person, never to another', async
   const poupee = await centre(ideasOf(page, 'Zoé').nth(0));
   await touch.drag(again, { x: poupee.x, y: poupee.y + 14 });
   await expect(linesOf('Zoé')).toHaveText(['Poupée']);
-  await expect(linesOf('Léo')).toHaveText([
-    'Circuit',
-    'Vélo',
-    /Un pull tricoté/,
-  ]);
+  await expect(linesOf('Léo')).toHaveText(['Circuit', 'Vélo', /Une surprise/]);
 
   // An idea written after Circuit leaves the pull where it is.
   const doc = await (await api.get(`/api/lists/${id}`)).json();
@@ -355,7 +339,7 @@ test('a suggestion moves among the ideas of its person, never to another', async
     'Circuit',
     'Livre',
     'Vélo',
-    /Un pull tricoté/,
+    /Une surprise/,
   ]);
 
   // Its handle, once touched: « Monter » and « Supprimer la ligne », for the
@@ -373,15 +357,15 @@ test('a suggestion moves among the ideas of its person, never to another', async
   await expect(linesOf('Léo')).toHaveText([
     'Circuit',
     'Livre',
-    /Un pull tricoté/,
+    /Une surprise/,
     'Vélo',
   ]);
 
   // Nor by the route.
   const fresh = await (await api.get(`/api/lists/${id}`)).json();
   const giftId = fresh.people
-    .flatMap((p: { ideas: { id: string; suggestion: unknown }[] }) => p.ideas)
-    .find((idea: { suggestion: unknown }) => idea.suggestion).id;
+    .flatMap((p: { ideas: { id: string; seen: unknown }[] }) => p.ideas)
+    .find((idea: { seen: unknown }) => idea.seen).id;
   const order = fresh.people.map((p: { id: string; lines: string[] }) => ({
     id: p.id,
     ideas:

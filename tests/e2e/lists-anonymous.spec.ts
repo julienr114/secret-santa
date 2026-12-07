@@ -319,9 +319,10 @@ test('from the draw, the list opens in anonymous mode, on to begin with, with it
   const suggested = holder
     .locator('[data-line]')
     .filter({ hasText: 'Une surprise' });
-  await expect(suggested.getByTestId('suggestion-by')).toHaveText(
-    'Ajoutée par quelqu’un',
-  );
+  // The suggestion is read as its author chose, a surprise: nothing of who
+  // wrote it (ticket 252).
+  await expect(suggested.getByTestId('seen-text')).toBeVisible();
+  await expect(suggested.getByTestId('suggestion-by')).toHaveCount(0);
   await holder.close();
   expect(await holderView()).not.toContain(state.giver);
 });

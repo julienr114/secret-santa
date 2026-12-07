@@ -352,7 +352,7 @@ export const tellTicked = (
 ) =>
   quietly(async () => {
     // Never the person of a suggestion: nothing tells her it was offered
-    // (ticket 249, rule 6).
+    // (ticket 249, rule 4 of ticket 252).
     const holders = (await holdersOf(db, input.listId)).filter(
       (id) => id !== input.by && id !== (input.hideFrom ?? null),
     );
@@ -441,16 +441,10 @@ export const tellNewIdeas = (
     listPersonId: string | null;
     by: string;
     dataKey: CryptoKey;
-    /**
-     * The account of the person a suggestion is for: she is told nothing
-     * of it, by any news (ticket 249, rule 6).
-     */
-    hideFrom?: string | null;
   },
   now: string,
 ) =>
   quietly(async () => {
-    const hidden = input.hideFrom ?? null;
     const [[list], events, holders, claimers, [author]] = await Promise.all([
       db
         .select({ sharedAt: giftLists.sharedAt })
@@ -539,7 +533,7 @@ export const tellNewIdeas = (
     const giverNews: NewNews[] = giverIds.flatMap(({ santa, giver }) => {
       const email = givers.find((row) => row.participationId === giver)?.email;
       const accountId = email ? giverAccounts.get(email.toLowerCase()) : null;
-      return accountId && accountId !== hidden
+      return accountId
         ? [
             {
               accountId,
@@ -561,12 +555,11 @@ export const tellNewIdeas = (
       }),
       listPersonName(db, input.listPersonId),
     ]);
-    const followers = allFollowers.filter((id) => id !== hidden);
     const told = new Set([
       input.by,
       ...holders.map((holder) => holder.accountId),
       // A follower has the news of what they follow, not this one too.
-      ...followers,
+      ...allFollowers,
     ]);
     const readers = [
       ...(await memberAccounts(
@@ -574,7 +567,7 @@ export const tellNewIdeas = (
         events.map((event) => event.partyId),
       )),
       ...claimers.map((row) => row.accountId),
-    ].filter((id) => !told.has(id) && id !== hidden);
+    ].filter((id) => !told.has(id));
     // The one who drew a holder reads the list like any member too, so
     // that its line has its dot as everyone's (ticket 142); their news of
     // the list names nobody, beside « De nouvelles idées t'attendent ».
@@ -594,7 +587,7 @@ export const tellNewIdeas = (
           readers.filter((id) => giverAccountIds.has(id)),
           { kind: 'new_ideas', targetId: input.listId, partyId: null },
         ),
-        ...newsFor(followers, {
+        ...newsFor(allFollowers, {
           kind: 'followed_ideas',
           targetId: input.listId,
           partyId: null,

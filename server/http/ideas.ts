@@ -124,8 +124,8 @@ export type Who = { accountId: string; holds: boolean };
 
 /**
  * Refuses what one may not do to a suggestion (docs/spec/v3/listes.md,
- * règle 5): 404 when they may not even read it (the person, before
- * someone offers it), 403 when they read it and may not do this to it.
+ * règle 5; ticket 252): 404 when they may not even read it (without a
+ * session), 403 when they read it and may not do this to it.
  * @param db - The database.
  * @param list - The list.
  * @param idea - The suggestion.
@@ -146,12 +146,8 @@ export const requireSuggestionRight = async (
   ]);
   const on = claims.filter((claim) => claim.ideaId === idea.id);
   const isPerson = person !== null && person === who.accountId;
-  if (
-    !seesLine(
-      { accountId: who.accountId, isPerson },
-      { suggestion: true, offered: on.length > 0 },
-    )
-  ) {
+  // Without a session, one cannot tell who holds the list (ticket 252).
+  if (!seesLine({ accountId: who.accountId }, { suggestion: true })) {
     throw notFound();
   }
   const rights = lineRights(
@@ -224,6 +220,9 @@ export const changeIdeaFor = async (
           : {}),
       ...(body.stars === undefined ? {} : { stars: body.stars }),
       ...(body.title === undefined ? {} : { isTitle: body.title }),
+      ...(body.whatTheySee === undefined
+        ? {}
+        : { suggestionSees: body.whatTheySee }),
       // A title has neither link nor stars.
       ...(title ? { url: null, stars: 0 } : {}),
     })
@@ -246,11 +245,28 @@ export const changeIdea = async (
   may: May,
   who: Who,
 ) => {
-  const idea = await ideaOf(event, db, list, may, who, 'edit');
   const body = await validatedBody(event, ideaPatchSchema);
+  // What those who hold the list read of a suggestion is its author's to
+  // choose, from the start; the rest is the right to write it.
+  const choosing = Object.keys(body).every((key) => key === 'whatTheySee');
+  const idea = await ideaOf(
+    event,
+    db,
+    list,
+    may,
+    who,
+    choosing ? 'chooseWhatTheySee' : 'edit',
+  );
   // A suggestion is for one person: no stars, never a title.
   if (idea.suggestedBy !== null && (body.stars || body.title)) {
     throw createError({ statusCode: 400, statusMessage: 'suggestion' });
+  }
+  if (idea.suggestedBy === null && body.whatTheySee !== undefined) {
+    throw createError({ statusCode: 400, statusMessage: 'not_a_suggestion' });
+  }
+  // The name of one in mode anonyme stays hidden.
+  if (idea.suggestionAnonymous && body.whatTheySee === 'gift_and_name') {
+    throw createError({ statusCode: 409, statusMessage: 'anonymous_mode' });
   }
   await changeIdeaFor(db, idea, body);
   return { ok: true };

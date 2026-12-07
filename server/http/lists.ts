@@ -42,7 +42,6 @@ import {
 import { listStage, type ListStage } from '#server/utils/listSharing';
 import {
   lineRights,
-  seenByPerson,
   type LineAction,
   type SeenByPerson,
   type WhatTheySee,
@@ -297,20 +296,27 @@ export type IdeaLine = {
   can: LineAction[];
   /**
    * A suggestion written by another than those who hold the list and the
-   * person (ticket 249), for everyone but the person: who wrote it (null
-   * in mode anonyme), whether it is me, and what the person will read of
-   * it once offered.
+   * person (ticket 249), for everyone but those two: who wrote it (null in
+   * mode anonyme), whether it is me, what its author chose they read of
+   * it, and what they read of it, the offerers counted (ticket 252).
    */
   suggestion: {
     by: string | null;
     mine: boolean;
-    theySee: SeenByPerson | null;
+    /** What its author chose (its own choice, before the others'). */
+    sees: WhatTheySee;
+    /** My mode anonyme when I wrote it: my name stays hidden. */
+    anonymous: boolean;
+    theySee: SeenByPerson;
   } | null;
   /**
-   * On the person's own list, a suggestion someone offers: what she reads
-   * in its place, never who wrote it nor who offers it.
+   * For those who hold the list and the person, a suggestion: what they
+   * read in its place as its author chose, never who wrote it nor who
+   * offers it (ticket 252).
    */
   seen: SeenByPerson | null;
+  /** Whether that is read by the person it is for, not by one who holds. */
+  seenToPerson: boolean;
   /**
    * Never sent: ticked or unticked on this screen, the server has not
    * answered yet (shared/utils/optimisticTick.ts).
@@ -369,9 +375,11 @@ const linesOf = (
       ideas: person.ideas.map((idea) => {
         const on = claimsOf(idea.id);
         const mine = on.find((c) => c.accountId === viewer.accountId);
-        // The person's line of a suggestion someone offers: she reads
-        // what was chosen, nothing of who offers it (rule 6).
+        // A suggestion is read as its author chose (rule 6, ticket 252). The
+        // person reads nothing of who ticks it; those who hold the list
+        // read the ticks as on any idea (rule 4).
         const read = idea.seen !== null;
+        const quiet = read && isPerson;
         const can = lineRights(
           { accountId: viewer.accountId, holds: sees.holds, isPerson },
           {
@@ -389,8 +397,8 @@ const linesOf = (
           url: idea.url,
           stars: idea.stars,
           title: idea.title,
-          view: read ? { kind: 'free' as const } : ideaView(on, sees),
-          who: read ? null : ideaWho(on, sees),
+          view: quiet ? { kind: 'free' as const } : ideaView(on, sees),
+          who: quiet ? null : ideaWho(on, sees),
           can,
           suggestion: idea.suggestion
             ? {
@@ -399,19 +407,18 @@ const linesOf = (
                     ? null
                     : idea.suggestion.name,
                 mine: idea.suggestion.by === viewer.accountId,
-                theySee: seenByPerson(
-                  on.map((c) => ({
-                    name: c.name,
-                    anonymous: c.anonymous,
-                    whatTheySee: c.whatTheySee,
-                  })),
-                ),
+                sees: idea.suggestion.sees,
+                anonymous:
+                  idea.suggestion.by === viewer.accountId &&
+                  idea.suggestion.anonymous,
+                theySee: idea.suggestion.theySee,
               }
             : null,
           seen: idea.seen,
+          seenToPerson: quiet,
           carried: sees.holds && idea.carried,
           mine:
-            mine && !read
+            mine && !quiet
               ? {
                   mode: mine.mode,
                   anonymous: mine.anonymous,
@@ -423,7 +430,7 @@ const linesOf = (
               : null,
           // What those who hold the list may take off for someone, each
           // with the line as it would be without it.
-          claims: read
+          claims: quiet
             ? []
             : removableClaims(on, sees).map((claim) => ({
                 ...claim,
@@ -433,7 +440,7 @@ const linesOf = (
                 ),
               })),
           notes:
-            !read && on[0]?.mode === 'group'
+            !quiet && on[0]?.mode === 'group'
               ? on.map((c) => ({
                   name: c.name,
                   avatar: c.avatar,
@@ -446,7 +453,21 @@ const linesOf = (
       lines: person.ideas.map((idea) => idea.id),
     };
   });
-  const ideaIds = new Set(people.flatMap((p) => p.ideas.map((i) => i.id)));
+  // What the person reads of a suggestion says nothing of who ticks it.
+  const ideaIds = new Set(
+    people.flatMap((p) =>
+      p.ideas
+        .filter(
+          (i) =>
+            !(
+              i.seen &&
+              viewer.accountId !== null &&
+              p.member.accountId === viewer.accountId
+            ),
+        )
+        .map((i) => i.id),
+    ),
+  );
   const onList = claims.filter((c) => ideaIds.has(c.ideaId));
   const planned = new Set(onList.map((c) => c.ideaId)).size;
   const mine = new Set(
@@ -678,9 +699,13 @@ export const listDocument = async (
     (await peopleOfLists(db, [list.id], { accountId })).get(list.id) ?? [];
   const onList = new Set(people.map((p) => p.member.id));
   const claims = await claimsOfLists(db, [list.id]);
-  // The ticks she must not learn of: on a suggestion offered to her.
+  // The ticks she must not learn of: on a suggestion read to her.
   const hidden = new Set(
-    people.flatMap((p) => p.ideas.flatMap((i) => (i.seen ? [i.id] : []))),
+    people.flatMap((p) =>
+      p.member.accountId === accountId
+        ? p.ideas.flatMap((i) => (i.seen ? [i.id] : []))
+        : [],
+    ),
   );
   const { lines, planned, mine } = linesOf(people, claims, viewer);
   const today = todayIso();

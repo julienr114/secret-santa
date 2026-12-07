@@ -228,7 +228,7 @@ test('a suggestion for someone else, and what the holder sees', async ({
   // The list is among Tonton's.
   expect(await titlesOf(page.request)).toContain('Noël 2026');
 
-  // The holder sees who gives what, and who wrote it.
+  // The holder sees who gives what.
   await apiLogin(page.request, HOLDER);
   await page.goto(`/listes/${state.listId}`);
   await hydrated(page);
@@ -236,12 +236,9 @@ test('a suggestion for someone else, and what the holder sees', async ({
   await expect(page.locator('body')).toContainText(
     '3 cadeaux déjà prévus. Toi seul vois les prénoms.',
   );
-  const seen = page
-    .locator('[data-line]')
-    .filter({ hasText: 'un jeu de société' });
-  await expect(seen.getByTestId('suggestion-by')).toHaveText(
-    'Ajoutée par Tonton',
-  );
+  // He reads it as Tonton chose, a surprise, not who wrote it (ticket 252).
+  const seen = page.locator('[data-line]').filter({ hasText: 'Une surprise' });
+  await expect(seen.getByTestId('suggestion-by')).toHaveCount(0);
   await expect(seen.getByTestId('idea-who')).toHaveText(['Tonton']);
 });
 

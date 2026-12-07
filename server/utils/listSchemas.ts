@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { avatarColorSchema, avatarEmojiSchema } from './avatars';
 import { isPlainName, WEB_ADDRESS_REFUSED } from './limits';
 import { emailSchema } from './people';
+import { WHAT_THEY_SEE } from './suggestions';
 import {
   HINT_ANSWERS,
   HINT_QUESTIONS,
@@ -96,6 +97,8 @@ export const ideaPatchSchema = z
     stars: z.number().int().min(0).max(3),
     /** « En faire un titre », « En refaire une idée » (ticket 152). */
     title: z.boolean(),
+    /** What those who hold the list read of my suggestion (ticket 252). */
+    whatTheySee: z.enum(WHAT_THEY_SEE),
   })
   .partial()
   .refine((body) => Object.keys(body).length > 0, 'nothing to update');

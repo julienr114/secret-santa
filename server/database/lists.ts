@@ -511,6 +511,13 @@ export type SuggestionOf = {
   /** Its first name; null in mode anonyme. */
   name: string | null;
   anonymous: boolean;
+  /** What its author chose that those who hold the list read of it. */
+  sees: WhatTheySee;
+  /**
+   * What they read of it, all the offerers counted (the author, and those
+   * who tick it): the most discreet choice wins (ticket 252).
+   */
+  theySee: SeenByPerson;
 };
 
 /** A person on a list, with who they are and their ideas. */
@@ -531,14 +538,15 @@ export type ListPerson = {
     title: boolean;
     /**
      * Written on this list by another than those who hold it and the
-     * person (ticket 249); null for an idea of the list. Null too on what
-     * the person reads of a ticked suggestion: she is not told it is one.
+     * person (ticket 249); null for an idea of the list. Null too for
+     * those who hold the list and the person: they are not told it is one
+     * (ticket 252).
      */
     suggestion: SuggestionOf | null;
     /**
-     * What the person reads in the place of a suggestion that someone
-     * offers (its text and link are gone when it is a surprise); null on
-     * every other line.
+     * What those who hold the list and the person read in the place of a
+     * suggestion, as its author chose (its text and link are gone when it
+     * is a surprise); null on every other line.
      */
     seen: SeenByPerson | null;
   }[];
@@ -554,10 +562,11 @@ export type IdeaViewer = 'all' | { accountId: string | null };
 
 /**
  * The people of some lists, in their order, each with the ideas the
- * viewer reads: a suggestion is hidden without a session, and from the
- * person it is for until someone offers it, when she reads what the
- * offerers chose (a surprise, the gift, the gift and the names), never its
- * author nor who offers it.
+ * viewer reads: a suggestion is hidden without a session; those who hold
+ * the list and the person it is for read it as its author chose (a
+ * surprise, the idea, the idea and their name), the most discreet choice
+ * of those who offer it winning, never who wrote it nor who offers it
+ * (ticket 252); anyone else reads it whole.
  * @param db - The database.
  * @param listIds - The lists.
  * @param viewer - Who the lists are read for.
@@ -582,37 +591,52 @@ export const peopleOfLists = async (
     .where(inArray(giftListIdeas.listId, [...listIds]))
     .orderBy(asc(giftListIdeas.position), asc(giftListIdeas.createdAt));
   const suggested = ideas.filter((idea) => idea.suggestedBy !== null);
-  const [authors, offerers] =
+  const asked = viewer === 'all' ? null : viewer.accountId;
+  const [authors, offerers, holding] =
     suggested.length === 0
-      ? [new Map<string, string>(), new Map<string, Offerer[]>()]
+      ? [
+          new Map<string, string>(),
+          new Map<string, Offerer[]>(),
+          new Set<string>(),
+        ]
       : await Promise.all([
           suggestionAuthors(db, suggested),
-          suggestionOfferers(
-            db,
-            suggested.map((idea) => idea.id),
-          ),
+          suggestionOfferers(db, suggested),
+          listsHeldAmong(db, listIds, asked),
         ]);
   for (const { person, member } of people) {
-    const asked = viewer === 'all' ? null : viewer.accountId;
     const isPerson =
       viewer !== 'all' &&
       asked !== null &&
       asked === memberOf(member).accountId;
+    // Those who hold the list, and the person, read a suggestion as its
+    // author chose: never nothing, never more.
+    const readsAsChosen = isPerson || holding.has(person.listId);
     const lines = ideas
       .filter((idea) => idea.listPersonId === person.id)
       .flatMap((idea) => {
         const suggestion = idea.suggestedBy !== null;
-        const on = offerers.get(idea.id) ?? [];
         if (
           viewer !== 'all' &&
-          !seesLine(
-            { accountId: asked, isPerson },
-            { suggestion, offered: on.length > 0 },
-          )
+          !seesLine({ accountId: asked }, { suggestion })
         ) {
           return [];
         }
-        const seen = suggestion && isPerson ? seenByPerson(on) : null;
+        const authorName = suggestion
+          ? (authors.get(idea.suggestedBy!) ?? null)
+          : null;
+        const theySee = suggestion
+          ? seenByPerson([
+              {
+                name: authorName ?? '',
+                anonymous: idea.suggestionAnonymous || authorName === null,
+                whatTheySee: idea.suggestionSees,
+              },
+              ...(offerers.get(idea.id) ?? []),
+            ])
+          : null;
+        const seen =
+          suggestion && viewer !== 'all' && readsAsChosen ? theySee : null;
         // A surprise says nothing of the idea: its words never leave.
         const hidden = seen?.kind === 'surprise';
         return [
@@ -626,13 +650,13 @@ export const peopleOfLists = async (
             stars: suggestion ? 0 : idea.stars,
             title: idea.isTitle,
             suggestion:
-              suggestion && !isPerson
+              suggestion && theySee && !seen
                 ? {
                     by: idea.suggestedBy!,
-                    name: idea.suggestionAnonymous
-                      ? null
-                      : (authors.get(idea.suggestedBy!) ?? null),
+                    name: idea.suggestionAnonymous ? null : authorName,
                     anonymous: idea.suggestionAnonymous,
+                    sees: idea.suggestionSees,
+                    theySee,
                   }
                 : null,
             seen,
@@ -646,6 +670,31 @@ export const peopleOfLists = async (
     });
   }
   return byList;
+};
+
+/**
+ * The lists, among some, that an account holds.
+ * @param db - The database.
+ * @param listIds - The lists.
+ * @param accountId - The account, or null without a session.
+ * @returns The ids of the lists it holds.
+ */
+const listsHeldAmong = async (
+  db: Db,
+  listIds: readonly string[],
+  accountId: string | null,
+): Promise<Set<string>> => {
+  if (accountId === null) return new Set();
+  const rows = await db
+    .select({ listId: giftListHolders.listId })
+    .from(giftListHolders)
+    .where(
+      and(
+        eq(giftListHolders.accountId, accountId),
+        inArray(giftListHolders.listId, [...listIds]),
+      ),
+    );
+  return new Set(rows.map((row) => row.listId));
 };
 
 /**
@@ -667,16 +716,21 @@ const suggestionAuthors = async (
 };
 
 /**
- * Those who offer some suggestions, with what each chose the person
- * sees: the ticks of accounts and of first names written.
+ * Those who offer some suggestions besides their author, with what each
+ * chose the person sees: the ticks of accounts and of first names
+ * written. The author's own choice is the suggestion's (ticket 252).
  * @param db - The database.
- * @param ideaIds - The suggestions.
+ * @param suggestions - The suggestions.
  * @returns The offerers of each, by idea, the one who leads first.
  */
 const suggestionOfferers = async (
   db: Db,
-  ideaIds: readonly string[],
+  suggestions: readonly { id: string; suggestedBy: string | null }[],
 ): Promise<Map<string, Offerer[]>> => {
+  const ideaIds = suggestions.map((idea) => idea.id);
+  const authorOf = new Map(
+    suggestions.map((idea) => [idea.id, idea.suggestedBy]),
+  );
   const [accountsTicks, namedTicks] = await Promise.all([
     db
       .select({ claim: giftClaims, account: accounts })
@@ -690,15 +744,17 @@ const suggestionOfferers = async (
       .where(inArray(giftGiverClaims.ideaId, [...ideaIds])),
   ]);
   const rows = [
-    ...accountsTicks.map(({ claim, account }) => ({
-      ideaId: claim.ideaId,
-      createdAt: claim.createdAt,
-      offerer: {
-        name: claim.giverName ?? accountName(account),
-        anonymous: claim.anonymous,
-        whatTheySee: claim.whatTheySee,
-      },
-    })),
+    ...accountsTicks
+      .filter(({ claim }) => claim.accountId !== authorOf.get(claim.ideaId))
+      .map(({ claim, account }) => ({
+        ideaId: claim.ideaId,
+        createdAt: claim.createdAt,
+        offerer: {
+          name: claim.giverName ?? accountName(account),
+          anonymous: claim.anonymous,
+          whatTheySee: claim.whatTheySee,
+        },
+      })),
     ...namedTicks.map(({ claim, giver }) => ({
       ideaId: claim.ideaId,
       createdAt: claim.createdAt,
@@ -968,7 +1024,7 @@ export const addPersonToList = async (
       text: idea.text,
       url: idea.url,
       position: idea.position,
-      planned: plannedIdeaIds.has(idea.id),
+      planned: plannedIdeaIds.has(idea.id) || idea.suggestedBy !== null,
       stars: idea.stars,
       title: idea.isTitle,
     })),
@@ -1046,7 +1102,9 @@ export const resumableOfLists = async (
           text: idea.text,
           url: idea.url,
           position: idea.position,
-          planned: planned.has(idea.id),
+          // A suggestion is never carried to a new list: it stays on the
+          // one it was written for (ticket 252).
+          planned: planned.has(idea.id) || idea.suggestedBy !== null,
           stars: idea.stars,
           title: idea.isTitle,
         })),

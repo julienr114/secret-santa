@@ -1005,6 +1005,12 @@ export const giftListIdeas = sqliteTable(
     suggestionAnonymous: integer('suggestion_anonymous', { mode: 'boolean' })
       .notNull()
       .default(false),
+    // What those who hold the list and the person read of this suggestion
+    // (ticket 252), chosen by its author from the start: a surprise by
+    // default. Read for a suggestion only.
+    suggestionSees: text('suggestion_sees', { enum: WHAT_THEY_SEE })
+      .notNull()
+      .default('surprise'),
     createdAt: text('created_at').notNull(),
   },
   (t) => [index('gift_list_ideas_list_idx').on(t.listId)],

@@ -21,7 +21,6 @@ import { unseenNews, type UnseenNews } from './news';
 import { guessesOpen } from '#server/utils/guesses';
 import { listStage } from '#server/utils/listSharing';
 import { seesLine } from '#server/utils/suggestions';
-import { claimedIdeas } from './lists';
 import {
   gameLine,
   gameState,
@@ -373,26 +372,11 @@ const listLines = async (
           ),
         ),
     ]);
-  // The ideas the one looking reads (ticket 249): a suggestion is not the
-  // person's to read, nor counted for them, until someone offers it.
-  const offered = await claimedIdeas(
-    db,
-    ideas.filter((one) => one.suggestedBy !== null).map((one) => one.id),
-  );
-  const mineAsPerson = new Set(
-    people
-      .filter(
-        (one) =>
-          (one.isSelf && one.ownerId === accountId) ||
-          one.linkedAccountId === accountId,
-      )
-      .map((one) => one.personId),
-  );
+  // The ideas the one looking reads (ticket 252): a suggestion counts as
+  // an idea for everyone with a session, those who hold the list and the
+  // person included (a surprise counts like any other).
   const readIdeas = ideas.filter((one) =>
-    seesLine(
-      { accountId, isPerson: mineAsPerson.has(one.listPersonId) },
-      { suggestion: one.suggestedBy !== null, offered: offered.has(one.id) },
-    ),
+    seesLine({ accountId }, { suggestion: one.suggestedBy !== null }),
   );
   return new Map(
     asked.map((list) => {

@@ -198,7 +198,9 @@ test('the first person added takes the ideas already written', async () => {
   // What was ticked stays ticked, and the list is by person again.
   const doc = await (await api().get(`/api/lists/${state.listId}`)).json();
   expect(doc.single).toBe(false);
-  expect(doc.planned).toBe(2);
+  // The lamp is a surprise for Camille, now the person: its tick is not hers
+  // to count.
+  expect(doc.planned).toBe(1);
   await expect(block.getByTestId('single-add-person')).toHaveCount(0);
   await page.close();
 

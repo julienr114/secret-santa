@@ -351,8 +351,17 @@ const draftLine = (idea: NewIdea, id: string): IdeaLine => ({
         'toTitle',
         'delete',
       ],
-  suggestion: idea.suggest ? { by: null, mine: true, theySee: null } : null,
+  suggestion: idea.suggest
+    ? {
+        by: null,
+        mine: true,
+        sees: 'surprise',
+        anonymous: false,
+        theySee: { kind: 'surprise', count: 1 },
+      }
+    : null,
   seen: null,
+  seenToPerson: false,
   pending: true,
 });
 
@@ -418,6 +427,20 @@ export const useUpdateIdeaMutation = (via: Via) =>
         // A title has neither link nor stars (ticket 152).
         ...(patch.title ? { url: null, stars: 0 } : {}),
       }),
+  );
+
+/** What those who hold the list read of my suggestion (ticket 252). */
+export const useChooseSeenMutation = (via: Via) =>
+  useApiMutation<
+    { ok: true },
+    { ideaId: string; whatTheySee: 'surprise' | 'gift' | 'gift_and_name' }
+  >(
+    ({ ideaId, ...body }) =>
+      api(`${ideasUrl(toValue(via))}/${ideaId}${fromOf(toValue(via))}`, {
+        method: 'PATCH',
+        body,
+      }),
+    () => claimKeys(toValue(via)),
   );
 
 export const useDeleteIdeaMutation = (via: Via) =>

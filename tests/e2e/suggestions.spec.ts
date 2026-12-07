@@ -6,12 +6,12 @@ import {
 } from '@playwright/test';
 import { apiLogin, hydrated } from './helpers';
 
-// « Une idée pour quelqu'un d'autre » (ticket 249): what the API says to
-// each one of a suggestion, in every case of the rules 5, 6 and 7 of
+// « Une idée pour quelqu'un d'autre » (tickets 249 and 252): what the API
+// says to each one of a suggestion, in every case of the rules 4 to 7 of
 // docs/spec/v3/listes.md. Inès holds her own list, and is its person: she
-// never reads a suggestion before someone offers it, never the words of a
-// surprise, never a first name she was not given. Lou writes it, Marc and
-// Nina offer it.
+// reads a suggestion as its author chose from the moment it is written (a
+// surprise unless he says more), never the words of a surprise, never a
+// first name she was not given. Lou writes it, Marc and Nina offer it.
 test.describe.configure({ mode: 'serial' });
 
 const INES = 'ines-suggestions@example.com';
@@ -124,15 +124,26 @@ test('a suggestion is written by someone else, never by the person', async () =>
   state.suggestionId = (await written.json()).id;
 });
 
-test('Inès reads nothing of it, nor does anyone without a session', async () => {
+const lineOf = (doc: { people: { ideas: { id: string }[] }[] }, id: string) =>
+  doc.people[0]?.ideas.find((one) => one.id === id);
+
+test('Inès reads a surprise at once, nothing of its words, and nobody without a session reads it', async () => {
   const read = await readByInes();
   expect(read).toContain('Un couteau de cuisine');
   for (const secret of [SECRET, 'Lou', 'lou-suggestions']) {
     expect(read).not.toContain(secret);
   }
   const doc = await ok(await api('ines').get(`/api/l/${state.token}`));
-  expect(doc.people[0].ideas).toHaveLength(1);
-  // No session: the link reads the idea of the list, not the suggestion.
+  expect(doc.people[0].ideas).toHaveLength(2);
+  const line = lineOf(doc, state.suggestionId);
+  expect(line).toMatchObject({
+    text: '',
+    url: null,
+    suggestion: null,
+    seen: { kind: 'surprise', count: 1 },
+    seenToPerson: true,
+  });
+  // No session: one cannot tell who holds the list, so nothing.
   const guest = await (
     await api('anonymous').get(`/api/l/${state.token}`)
   ).text();
@@ -141,131 +152,149 @@ test('Inès reads nothing of it, nor does anyone without a session', async () =>
   expect(guest).not.toContain('Lou');
 });
 
-test('the others read it, with who added it', async () => {
-  const seenByNina = await ok(await api('nina').get(`/api/l/${state.token}`));
-  const idea = seenByNina.people[0].ideas.find(
-    (one: { id: string }) => one.id === state.suggestionId,
+test('the others read it whole, with who added it and what Inès reads of it', async () => {
+  const idea = lineOf(
+    await ok(await api('nina').get(`/api/l/${state.token}`)),
+    state.suggestionId,
   );
   expect(idea.text).toBe(SECRET);
-  expect(idea.suggestion).toMatchObject({ by: 'Lou', mine: false });
-  // Nina may offer it, nothing more.
+  expect(idea.suggestion).toMatchObject({
+    by: 'Lou',
+    mine: false,
+    sees: 'surprise',
+    theySee: { kind: 'surprise', count: 1 },
+  });
+  // Nina may offer it, nothing more: the choice is its author's.
   expect(idea.can).toEqual(['tick']);
   const mine = await suggestionOf('lou');
   expect(mine.suggestion).toMatchObject({ by: null, mine: true });
-  expect(mine.can).toEqual(expect.arrayContaining(['edit', 'delete', 'tick']));
+  expect(mine.can).toEqual(['edit', 'delete', 'tick', 'chooseWhatTheySee']);
 });
 
-test('Inès cannot reach it: not to change it, nor to take it off, nor to offer it', async () => {
+test('Inès reads it and cannot do more than move it: not change it, take it off, offer it, nor choose for Lou', async () => {
   const route = `/api/l/${state.token}/ideas/${state.suggestionId}`;
   const ines = api('ines');
   expect((await ines.patch(route, { data: { text: 'Mien' } })).status()).toBe(
-    404,
+    403,
   );
-  expect((await ines.delete(route)).status()).toBe(404);
   expect(
-    (
-      await ines.post(`/api/lists/${state.listId}/claims`, {
-        data: { ideaId: state.suggestionId },
-      })
-    ).status(),
-  ).toBe(404);
+    (await ines.patch(route, { data: { whatTheySee: 'gift' } })).status(),
+  ).toBe(403);
+  // She does not hold the list apart from being its person: she may take
+  // it off, as those who hold the list do (rule 5).
   expect(
-    (
-      await ines.post(`/api/l/${state.token}/claims`, {
-        data: { ideaId: state.suggestionId },
-      })
-    ).status(),
-  ).toBe(404);
+    lineOf(
+      await ok(await ines.get(`/api/lists/${state.listId}`)),
+      state.suggestionId,
+    ).can,
+  ).toEqual(['insertBelow', 'up', 'down', 'delete']);
+  for (const path of [
+    `/api/lists/${state.listId}/claims`,
+    `/api/l/${state.token}/claims`,
+  ]) {
+    const refused = await ines.post(path, {
+      data: { ideaId: state.suggestionId },
+    });
+    expect(refused.status()).toBe(403);
+  }
   expect(await readByInes()).not.toContain(SECRET);
-  // Nobody but its author changes the words; Nina cannot take it off.
+  // Nobody but its author changes the words or the choice; Nina cannot
+  // take it off.
   expect(
     (await api('nina').patch(route, { data: { text: 'Volé' } })).status(),
+  ).toBe(403);
+  expect(
+    (
+      await api('nina').patch(route, { data: { whatTheySee: 'gift' } })
+    ).status(),
   ).toBe(403);
   expect((await api('nina').delete(route)).status()).toBe(403);
 });
 
-test('offered, it is a surprise: no words, no name, a line she may only move', async () => {
+test('its author chooses what Inès reads from the start: the idea, then the idea and his name', async () => {
+  const route = `/api/l/${state.token}/ideas/${state.suggestionId}`;
+  await ok(await api('lou').patch(route, { data: { whatTheySee: 'gift' } }));
+  const gift = await readByInes();
+  expect(gift).toContain(SECRET);
+  expect(gift).not.toContain('Lou');
+  await ok(
+    await api('lou').patch(route, { data: { whatTheySee: 'gift_and_name' } }),
+  );
+  const named = await ok(await api('ines').get(`/api/l/${state.token}`));
+  expect(lineOf(named, state.suggestionId)).toMatchObject({
+    text: SECRET,
+    seen: { kind: 'gift_and_name', names: ['Lou'] },
+  });
+  // An idea of the list has no such choice.
+  expect(
+    (
+      await api('ines').patch(`/api/l/${state.token}/ideas/${state.ideaId}`, {
+        data: { whatTheySee: 'gift' },
+      })
+    ).status(),
+  ).toBe(400);
+  // Back to the surprise, the default, for what follows.
+  await ok(
+    await api('lou').patch(route, { data: { whatTheySee: 'surprise' } }),
+  );
+});
+
+test('offered, nothing more shows of who offers it, and the most discreet choice wins', async () => {
+  const route = `/api/l/${state.token}/ideas/${state.suggestionId}`;
+  await ok(await api('lou').patch(route, { data: { whatTheySee: 'gift' } }));
   await ok(
     await api('marc').post(`/api/l/${state.token}/claims`, {
       data: { ideaId: state.suggestionId },
     }),
   );
+  // Marc's tick is a surprise, Lou's idea is the idea: the surprise wins.
   const read = await readByInes();
   for (const secret of [SECRET, 'Lou', 'Marc', 'marc-suggestions']) {
     expect(read).not.toContain(secret);
   }
-  const doc = await ok(await api('ines').get(`/api/l/${state.token}`));
-  const line = doc.people[0].ideas.find(
-    (one: { id: string }) => one.id === state.suggestionId,
-  );
-  expect(line.seen).toEqual({ kind: 'surprise', count: 1 });
-  expect(line.text).toBe('');
-  expect(line.url).toBeNull();
-  expect(line.suggestion).toBeNull();
-  expect(line.can).toEqual(['insertBelow', 'up', 'down']);
-  // She still cannot change it, take it off, or untick it.
-  const route = `/api/l/${state.token}/ideas/${state.suggestionId}`;
-  expect(
-    (await api('ines').patch(route, { data: { text: 'Mien' } })).status(),
-  ).toBe(403);
-  expect((await api('ines').delete(route)).status()).toBe(403);
-  // Marc, who offers it, may not take it off; Lou may no longer, now that
-  // another offers it, but still changes his words.
-  expect((await api('marc').delete(route)).status()).toBe(403);
-  expect((await api('lou').delete(route)).status()).toBe(403);
-  expect(
-    (await api('lou').patch(route, { data: { text: `${SECRET} !` } })).ok(),
-  ).toBe(true);
-  await ok(await api('lou').patch(route, { data: { text: SECRET } }));
-});
-
-test('the gift shows its words, without a name; the gift and the name gives his', async () => {
   const claim = `/api/l/${state.token}/claims/${state.suggestionId}`;
   await ok(await api('marc').patch(claim, { data: { whatTheySee: 'gift' } }));
   const gift = await readByInes();
   expect(gift).toContain(SECRET);
   for (const name of ['Lou', 'Marc']) expect(gift).not.toContain(name);
   await ok(
+    await api('lou').patch(route, { data: { whatTheySee: 'gift_and_name' } }),
+  );
+  await ok(
     await api('marc').patch(claim, { data: { whatTheySee: 'gift_and_name' } }),
   );
-  const named = await readByInes();
-  expect(named).toContain('Marc');
-  expect(named).not.toContain('Lou');
-  const doc = await ok(await api('ines').get(`/api/l/${state.token}`));
-  const line = doc.people[0].ideas.find(
-    (one: { id: string }) => one.id === state.suggestionId,
-  );
-  expect(line.seen).toEqual({ kind: 'gift_and_name', names: ['Marc'] });
-});
-
-test('the most discreet choice wins when several offer it', async () => {
+  const named = await ok(await api('ines').get(`/api/l/${state.token}`));
+  expect(lineOf(named, state.suggestionId).seen).toEqual({
+    kind: 'gift_and_name',
+    names: ['Lou', 'Marc'],
+  });
+  // Marc, who offers it, may not take it off; nor may Lou now that another
+  // offers it, but he still changes his words.
+  expect((await api('marc').delete(route)).status()).toBe(403);
+  expect((await api('lou').delete(route)).status()).toBe(403);
+  await ok(await api('lou').patch(route, { data: { text: `${SECRET} !` } }));
+  await ok(await api('lou').patch(route, { data: { text: SECRET } }));
   // Marc gives it with others; Nina joins, with the default: a surprise.
-  await ok(
-    await api('marc').patch(
-      `/api/l/${state.token}/claims/${state.suggestionId}`,
-      { data: { mode: 'group' } },
-    ),
-  );
+  await ok(await api('marc').patch(claim, { data: { mode: 'group' } }));
   await ok(
     await api('nina').post(`/api/l/${state.token}/claims`, {
       data: { ideaId: state.suggestionId, mode: 'group' },
     }),
   );
-  const read = await readByInes();
-  for (const secret of [SECRET, 'Marc', 'Nina']) {
-    expect(read).not.toContain(secret);
+  const joined = await readByInes();
+  for (const secret of [SECRET, 'Lou', 'Marc', 'Nina']) {
+    expect(joined).not.toContain(secret);
   }
-  const doc = await ok(await api('ines').get(`/api/l/${state.token}`));
   expect(
-    doc.people[0].ideas.find(
-      (one: { id: string }) => one.id === state.suggestionId,
+    lineOf(
+      await ok(await api('ines').get(`/api/l/${state.token}`)),
+      state.suggestionId,
     ).seen,
-  ).toEqual({ kind: 'surprise', count: 2 });
+  ).toEqual({ kind: 'surprise', count: 3 });
   // The name is closed to who gives in anonymous mode.
-  const refused = await api('nina').patch(
-    `/api/l/${state.token}/claims/${state.suggestionId}`,
-    { data: { anonymous: true, whatTheySee: 'gift_and_name' } },
-  );
+  const refused = await api('nina').patch(claim, {
+    data: { anonymous: true, whatTheySee: 'gift_and_name' },
+  });
   expect(refused.status()).toBe(403);
 });
 
@@ -279,15 +308,13 @@ test('the export of her data, and the news, say nothing of it either', async () 
   // Lou's own export keeps what he wrote for others.
   const lou = JSON.stringify(await ok(await api('lou').get('/api/auth/data')));
   expect(lou).toContain(SECRET);
-  // The news of Inès: no new idea, nobody ticked.
   const news = await (await api('ines').get('/api/news')).text();
   expect(news).not.toContain(SECRET);
   expect(news).not.toContain('Lou');
   expect(news).not.toContain('Marc');
 });
 
-test('the order she saves keeps the hidden line where it was', async () => {
-  // A second suggestion, not offered, then her order without it.
+test('the order she saves keeps every line, the surprises too', async () => {
   const second = await ok(
     await api('lou').post(`/api/l/${state.token}/suggestions`, {
       data: { listPersonId: state.personId, text: 'Un autre secret' },
@@ -296,19 +323,19 @@ test('the order she saves keeps the hidden line where it was', async () => {
   const doc = await ok(await api('ines').get(`/api/lists/${state.listId}`));
   expect(JSON.stringify(doc)).not.toContain('Un autre secret');
   const lines = doc.people[0].lines as string[];
-  const reversed = [...lines].reverse();
+  expect(lines).toContain(second.id);
   await ok(
     await api('ines').put(`/api/lists/${state.listId}/order`, {
-      data: { order: [{ id: state.personId, ideas: reversed }] },
+      data: { order: [{ id: state.personId, ideas: [...lines].reverse() }] },
     }),
   );
   const lou = await ok(await api('lou').get(`/api/l/${state.token}`));
-  expect(lou.people[0].ideas.map((one: { id: string }) => one.id)).toContain(
-    second.id,
+  expect(lou.people[0].ideas.map((one: { id: string }) => one.id)).toEqual(
+    [...lines].reverse(),
   );
 });
 
-test('her page: a surprise line only once offered, never the words', async ({
+test('her page: a surprise line for each suggestion, never the words', async ({
   page,
 }) => {
   await apiLogin(page.request, INES);
@@ -319,8 +346,56 @@ test('her page: a surprise line only once offered, never the words', async ({
   await expect(page.getByTestId('seen-text').first()).toHaveText(
     'Quelqu’un te prépare quelque chose',
   );
+  await expect(page.getByTestId('seen-text')).toHaveCount(2);
   await expect(page.locator('body')).not.toContainText('Lou');
   await expectNoNote(page);
+});
+
+test('one who holds the list without being the person reads it as chosen, and sees who offers it', async ({
+  page,
+}) => {
+  const ines = api('ines');
+  // Léo is a child of her family, on her list, linked to no account.
+  const { id: childId } = await ok(
+    await ines.post('/api/family', {
+      data: { firstName: 'Léo', avatar: { emoji: '🚀', color: 'pine' } },
+    }),
+  );
+  const person = await ok(
+    await ines.post(`/api/lists/${state.listId}/people`, {
+      data: { memberId: childId },
+    }),
+  );
+  const written = await ok(
+    await api('lou').post(`/api/l/${state.token}/suggestions`, {
+      data: { listPersonId: person.id, text: 'Un vélo rouge' },
+    }),
+  );
+  await ok(
+    await api('marc').post(`/api/l/${state.token}/claims`, {
+      data: { ideaId: written.id },
+    }),
+  );
+  const doc = await ok(await ines.get(`/api/lists/${state.listId}`));
+  const line = doc.people[1].ideas.find(
+    (one: { id: string }) => one.id === written.id,
+  );
+  // She reads a surprise, and, holding the list, who ticked it.
+  expect(line).toMatchObject({
+    text: '',
+    seen: { kind: 'surprise', count: 2 },
+    seenToPerson: false,
+    view: { kind: 'taken' },
+  });
+  expect(line.can).toEqual(['insertBelow', 'up', 'down', 'delete']);
+  expect(JSON.stringify(doc)).not.toContain('Un vélo rouge');
+  await apiLogin(page.request, INES);
+  await page.goto(`/listes/${state.listId}`);
+  await hydrated(page);
+  await expect(page.locator('body')).not.toContainText('Un vélo rouge');
+  await expect(
+    page.getByText('Quelqu’un prépare quelque chose pour Léo'),
+  ).toBeVisible();
 });
 
 /** Nothing on her page tells who wrote or who offers. */

@@ -75,8 +75,9 @@ export const suggestIdea = async (
     { by, anonymous, ticked: body.ticked },
   );
   const now = nowIso();
-  // The news go through the same grouping as an idea of the list, and
-  // never to the person (rule 6).
+  // The news go through the same grouping as an idea of the list, text
+  // never told: a suggestion counts as a new idea for those who read it
+  // (ticket 252). The person is told nothing of who ticks it (rule 4).
   await tellNewIdeas(
     db,
     {
@@ -84,7 +85,6 @@ export const suggestIdea = async (
       listPersonId: body.listPersonId,
       by,
       dataKey: await dataKeyOf(event),
-      hideFrom: person,
     },
     now,
   );

@@ -90,12 +90,14 @@ export type LineFacts = {
 
 /**
  * What one may do to a line (docs/spec/v3/listes.md, « Une idée pour
- * quelqu'un d'autre », règle 5): the screens show the entries present
- * here, and the routes of writing refuse the others. An idea of the list
- * follows the old rule: those who hold the list, and the person in their
- * own part, write it; anyone ticks it. A suggestion is its author's to
- * change; those who hold the list, who are not the person, move and take
- * it off; the person, who sees it only once ticked, can only move it.
+ * quelqu'un d'autre », règle 5; ticket 252): the screens show the entries
+ * present here, and the routes of writing refuse the others. An idea of
+ * the list follows the old rule: those who hold the list, and the person
+ * in their own part, write it; anyone ticks it. A suggestion is its
+ * author's to change, and to take off while nobody else ticked it; those
+ * who hold the list and the person read it as its author chose (a
+ * surprise, the idea): they move it, those who hold the list take it off,
+ * nobody of them ticks it. The others tick it.
  * @param viewer - Who looks.
  * @param line - The line.
  * @returns The actions allowed, in the order of the menu.
@@ -121,37 +123,36 @@ export const lineRights = (
           'delete',
         ];
   }
+  // Those who read it as its author chose: they never tick it.
+  if (writes) {
+    return [
+      'insertBelow',
+      'up',
+      'down',
+      ...(viewer.holds ? (['delete'] as const) : []),
+    ];
+  }
   const mine = viewer.accountId !== null && viewer.accountId === line.author;
-  // The person: only moves it, and writes under it, in their own part.
-  if (viewer.isPerson) return ['insertBelow', 'up', 'down'];
   return [
-    ...(viewer.holds ? (['insertBelow', 'up', 'down'] as const) : []),
     ...(mine ? (['edit'] as const) : []),
-    ...(viewer.holds || (mine && !line.tickedByOthers)
-      ? (['delete'] as const)
-      : []),
+    ...(mine && !line.tickedByOthers ? (['delete'] as const) : []),
     'tick',
-    ...(line.tickedByMe ? (['chooseWhatTheySee'] as const) : []),
+    ...(mine || line.tickedByMe ? (['chooseWhatTheySee'] as const) : []),
   ];
 };
 
 /**
- * Whether one reads a line at all (docs/spec/v3/listes.md, règles 6 et 7):
- * an idea of the list, everyone; a suggestion, never without a session
- * (one cannot tell whether it is the person), never the person until
- * someone offers it, anyone else always.
- * @param viewer - Who looks: their account, and whether they are the
- *   person of the part.
+ * Whether one reads a line at all (docs/spec/v3/listes.md, règles 6 et 7;
+ * ticket 252): an idea of the list, everyone; a suggestion, anyone with a
+ * session. Without one, one cannot tell whether they hold the list, and
+ * those who hold it only read it as its author chose.
+ * @param viewer - Who looks.
  * @param viewer.accountId - Their account, or null without a session.
- * @param viewer.isPerson - Whether they are the person of this part.
  * @param line - The line.
  * @param line.suggestion - Whether it is a suggestion.
- * @param line.offered - Whether someone offers it (ticked).
  * @returns True when the line is part of what they read.
  */
 export const seesLine = (
-  viewer: { accountId: string | null; isPerson: boolean },
-  line: { suggestion: boolean; offered: boolean },
-): boolean =>
-  !line.suggestion ||
-  (viewer.accountId !== null && (!viewer.isPerson || line.offered));
+  viewer: { accountId: string | null },
+  line: { suggestion: boolean },
+): boolean => !line.suggestion || viewer.accountId !== null;

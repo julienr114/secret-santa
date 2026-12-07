@@ -8,9 +8,9 @@ import {
   type Offerer,
 } from './suggestions';
 
-// « Une idée pour quelqu'un d'autre » (ticket 249): the table of rights of
-// the rule 5, line by line, and what the person sees of a ticked suggestion
-// (rule 6).
+// « Une idée pour quelqu'un d'autre » (tickets 249 and 252): the table of
+// rights of the rule 5, line by line, and what those who hold the list and
+// the person read of a suggestion (rule 6).
 
 const lou = 'lou';
 const author: LineViewer = { accountId: lou, holds: false, isPerson: false };
@@ -45,15 +45,9 @@ describe('lineRights, a suggestion (rule 5)', () => {
     expect(rights).toContain('edit');
   });
 
-  it('lets those who hold the list move it, write under it and take it off, never change it', () => {
+  it('lets those who hold the list move it, write under it and take it off, never change it nor tick it', () => {
     const rights = lineRights(holder, suggestion);
-    expect(rights).toEqual(
-      expect.arrayContaining(['insertBelow', 'up', 'down', 'delete', 'tick']),
-    );
-    expect(rights).not.toContain('edit');
-    expect(rights).not.toContain('moveTo');
-    expect(rights).not.toContain('toTitle');
-    expect(rights).not.toContain('wish');
+    expect(rights).toEqual(['insertBelow', 'up', 'down', 'delete']);
     // Even ticked by others.
     expect(
       lineRights(holder, { ...suggestion, tickedByOthers: true }),
@@ -64,26 +58,26 @@ describe('lineRights, a suggestion (rule 5)', () => {
     expect(lineRights(other, suggestion)).toEqual(['tick']);
   });
 
-  it('lets one who ticked it choose what the person sees', () => {
+  it('lets its author choose what the person sees from the start, and another once they tick it', () => {
+    expect(lineRights(author, suggestion)).toContain('chooseWhatTheySee');
     expect(lineRights(other, { ...suggestion, tickedByMe: true })).toContain(
       'chooseWhatTheySee',
     );
     expect(lineRights(other, suggestion)).not.toContain('chooseWhatTheySee');
-    expect(lineRights(author, { ...suggestion, tickedByMe: true })).toContain(
-      'chooseWhatTheySee',
-    );
   });
 
-  it('lets the person only move it and write under it, even when she holds her list', () => {
+  it('lets the person only move it and write under it', () => {
     expect(lineRights(person, suggestion)).toEqual([
       'insertBelow',
       'up',
       'down',
     ]);
+    // Holding her own list, she may take it off like the others who hold it.
     expect(lineRights(personHolds, suggestion)).toEqual([
       'insertBelow',
       'up',
       'down',
+      'delete',
     ]);
   });
 });
@@ -130,7 +124,7 @@ const offer = (
 ): Offerer => ({ name, whatTheySee, anonymous });
 
 describe('seenByPerson (rule 6)', () => {
-  it('says nothing while nobody offers it', () => {
+  it('says nothing only when nobody writes it, which never happens to a suggestion', () => {
     expect(seenByPerson([])).toBeNull();
   });
 
@@ -168,30 +162,20 @@ describe('seenByPerson (rule 6)', () => {
 });
 
 describe('seesLine (rules 6 and 7)', () => {
-  const quiet = { suggestion: true, offered: false };
-  const offered = { suggestion: true, offered: true };
-  const plain = { suggestion: false, offered: false };
+  const quiet = { suggestion: true };
+  const plain = { suggestion: false };
 
   it('shows an idea of the list to everyone, session or not', () => {
-    expect(seesLine({ accountId: null, isPerson: false }, plain)).toBe(true);
-    expect(seesLine({ accountId: 'ines', isPerson: true }, plain)).toBe(true);
+    expect(seesLine({ accountId: null }, plain)).toBe(true);
+    expect(seesLine({ accountId: 'ines' }, plain)).toBe(true);
   });
 
-  it('shows no suggestion without a session, ticked or not', () => {
-    const guest = { accountId: null, isPerson: false };
-    expect(seesLine(guest, quiet)).toBe(false);
-    expect(seesLine(guest, offered)).toBe(false);
+  it('shows no suggestion without a session (one cannot tell who holds the list)', () => {
+    expect(seesLine({ accountId: null }, quiet)).toBe(false);
   });
 
-  it('hides a suggestion from the person until someone offers it', () => {
-    const ines = { accountId: 'ines', isPerson: true };
-    expect(seesLine(ines, quiet)).toBe(false);
-    expect(seesLine(ines, offered)).toBe(true);
-  });
-
-  it('shows it to anyone else with a session, ticked or not', () => {
-    const marc = { accountId: 'marc', isPerson: false };
-    expect(seesLine(marc, quiet)).toBe(true);
-    expect(seesLine(marc, offered)).toBe(true);
+  it('shows it to anyone with a session, ticked or not', () => {
+    expect(seesLine({ accountId: 'ines' }, quiet)).toBe(true);
+    expect(seesLine({ accountId: 'marc' }, quiet)).toBe(true);
   });
 });

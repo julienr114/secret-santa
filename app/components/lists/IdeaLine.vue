@@ -169,7 +169,7 @@ const menuCan = computed<LineAction[]>(() =>
       case 'wish':
         return !props.idea?.title;
       case 'chooseWhatTheySee':
-        return Boolean(props.idea?.mine && props.idea.suggestion);
+        return Boolean(props.idea?.suggestion);
       case 'delete':
       case 'insertBelow':
         return true;
@@ -180,7 +180,7 @@ const menuCan = computed<LineAction[]>(() =>
 );
 /** The text can be written over: a suggestion is its author's alone. */
 const canEdit = computed(() => props.idea?.can.includes('edit') ?? true);
-/** What the person reads of a suggestion offered, on her own list. */
+/** What the person, or one who holds the list, reads of a suggestion. */
 const seenOne = computed(() => props.idea?.seen ?? null);
 /** « Une surprise », or the gift itself, in the place of the text. */
 const seenName = computed(() =>
@@ -194,7 +194,12 @@ const seenName = computed(() =>
 const seenText = computed(() => {
   const seen = seenOne.value;
   if (!seen) return '';
-  if (seen.kind === 'surprise') return t('lists.suggestion.surpriseText');
+  if (seen.kind === 'surprise') {
+    if (props.idea?.seenToPerson) return t('lists.suggestion.surpriseText');
+    return props.forName
+      ? t('lists.suggestion.surpriseTextFor', { name: props.forName })
+      : t('lists.suggestion.surpriseTextOther');
+  }
   return seen.kind === 'gift'
     ? t('lists.suggestion.giftFrom')
     : t('lists.suggestion.giftFromNames', {
@@ -202,9 +207,12 @@ const seenText = computed(() => {
       });
 });
 const seeing = ref(false);
-/** What I chose that the person sees, in words, for the menu. */
+/** What I chose that they read of it, in words, for the menu. */
 const seenChoice = computed(() => {
-  const choice = props.idea?.mine?.whatTheySee;
+  const suggestion = props.idea?.suggestion;
+  const choice = suggestion?.mine
+    ? suggestion.sees
+    : props.idea?.mine?.whatTheySee;
   return choice === 'gift'
     ? t('lists.suggestion.gift')
     : choice === 'gift_and_name'
@@ -278,7 +286,6 @@ const openGroup = computed(
 );
 const taken = computed(
   () =>
-    Boolean(seenOne.value) ||
     view.value.kind === 'taken' ||
     (view.value.kind === 'group' && view.value.closed),
 );
@@ -843,17 +850,20 @@ const onFocusOut = (event: FocusEvent) => {
                 ? 'bg-success text-white'
                 : 'border-[1.5px] border-dashed border-accented bg-page'
               : 'border-[1.5px] border-default bg-default'
-            : mine
-              ? 'bg-success text-white'
-              : openGroup
-                ? 'bg-warning-fill text-highlighted'
-                : taken
-                  ? 'bg-line-strong text-highlighted'
-                  : 'border-[1.5px] border-accented bg-default'
+            : seenOne
+              ? 'bg-lilac-100 text-lilac-700'
+              : mine
+                ? 'bg-success text-white'
+                : openGroup
+                  ? 'bg-warning-fill text-highlighted'
+                  : taken
+                    ? 'bg-line-strong text-highlighted'
+                    : 'border-[1.5px] border-accented bg-default'
         "
         aria-hidden="true"
       >
-        <UIcon v-if="openGroup" name="i-lucide-plus" class="size-3.5" />
+        <UIcon v-if="seenOne" name="i-lucide-gift" class="size-3.5" />
+        <UIcon v-else-if="openGroup" name="i-lucide-plus" class="size-3.5" />
         <UIcon
           v-else-if="(!idea && ticking) || mine || taken"
           name="i-lucide-check"
@@ -1241,7 +1251,7 @@ const onFocusOut = (event: FocusEvent) => {
       />
     </div>
     <ListsSeenSheet
-      v-if="idea?.suggestion && idea.mine"
+      v-if="idea?.suggestion && (idea.suggestion.mine || idea.mine)"
       v-model:open="seeing"
       :via="via"
       :idea="idea"

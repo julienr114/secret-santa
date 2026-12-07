@@ -167,9 +167,8 @@ test('shared, it shows no person by its link, and keeps its shape', async () => 
   await other.fill('Une lampe');
   await page.keyboard.press('Enter');
   const lamp = part.locator('[data-line]').filter({ hasText: 'Une lampe' });
-  await expect(lamp.getByTestId('suggestion-by')).toContainText(
-    'Ajoutée par toi',
-  );
+  await expect(lamp.getByTestId('idea-mine')).toBeVisible();
+  await expect(lamp.getByTestId('suggestion-by')).toHaveCount(0);
   await page.close();
 });
 

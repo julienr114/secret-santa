@@ -52,7 +52,7 @@ const centre = async (locator: Locator) => {
   await locator.scrollIntoViewIfNeeded();
   const box = await locator.boundingBox();
   if (!box) throw new Error('not on the screen');
-  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  return { x: box.x + box.width / 2, y: box.y + 14 };
 };
 
 /** A finger, driven through the browser's own touch events. */
@@ -305,7 +305,13 @@ test('a suggestion moves among the ideas of its person, never to another', async
   await pull.evaluate((el) =>
     window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - 300),
   );
-  const from = await centre(pull);
+  // The scroll above is smooth: the press must start on a line at rest.
+  await page.waitForTimeout(500);
+  // The press is on the first row of the line, where the text is: its
+  // pills under it are touched, not lifted.
+  const box = await pull.boundingBox();
+  if (!box) throw new Error('not on the screen');
+  const from = { x: box.x + box.width / 2, y: box.y + 14 };
   const top = await centre(ideasOf(page, 'Léo').nth(0));
   await touch.drag(from, { x: top.x, y: top.y - 14 });
   await expect(linesOf('Léo')).toHaveText([

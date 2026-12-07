@@ -191,11 +191,18 @@ onBeforeUnmount(() => {
           chips.crowd ||
           chips.closed ||
           chips.mine ||
-          chips.join
+          chips.join ||
+          idea.suggestion
         "
         class="relative z-20 mt-1.5 flex flex-wrap items-center gap-1.5"
         data-testid="idea-group"
       >
+        <ListsSuggestionNote
+          v-if="idea.suggestion"
+          part="by"
+          :idea="idea"
+          :for-name="forName ?? ''"
+        />
         <UiChip
           v-for="(pill, index) in chips.givers"
           :key="index"
@@ -227,14 +234,15 @@ onBeforeUnmount(() => {
           @click="emit('join')"
           >{{ t('lists.visitor.join') }}</UiChip
         >
+        <ListsSuggestionNote
+          v-if="idea.suggestion"
+          part="sees"
+          :idea="idea"
+          :for-name="forName ?? ''"
+          class="pointer-events-auto"
+          @seen="emit('seen')"
+        />
       </div>
-      <ListsSuggestionNote
-        v-if="idea.suggestion"
-        :idea="idea"
-        :for-name="forName ?? ''"
-        class="pointer-events-auto"
-        @seen="emit('seen')"
-      />
     </div>
     <div
       v-if="guided"

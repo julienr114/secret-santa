@@ -6,6 +6,8 @@
 // - `mine` and `anonymous`: my own state, mint (« Tu l'offres », « Tu
 //   participes ») or dark aubergine (« Tu l'offres en anonyme »), as the
 //   bar of the anonymous mode;
+// - `seen`: what the person reads of a suggestion (« Inès voit une
+//   surprise »), lilac;
 // - `action`: something to touch (« Se joindre »), white with a line
 //   around it. It is the only family with a line: a pill with a line is
 //   touched, a full pill informs.
@@ -20,7 +22,7 @@
 // invisible padding. Its icon is decorative.
 withDefaults(
   defineProps<{
-    kind?: 'info' | 'mine' | 'anonymous' | 'action' | 'selected';
+    kind?: 'info' | 'mine' | 'anonymous' | 'seen' | 'action' | 'selected';
     /** A Lucide icon, before the text. */
     icon?: string;
     /** Touched: a button, with its target of 44 px. */
@@ -42,6 +44,7 @@ const KINDS = {
   info: 'bg-muted text-toned',
   mine: 'bg-success-soft text-success-ink',
   anonymous: 'bg-incognito text-white',
+  seen: 'bg-lilac-100 text-lilac-700',
   action: 'bg-default text-default ring-[1.5px] ring-accented ring-inset',
   selected: 'bg-inverted text-inverted',
 };

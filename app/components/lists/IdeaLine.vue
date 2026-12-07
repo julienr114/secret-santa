@@ -1039,12 +1039,19 @@ const onFocusOut = (event: FocusEvent) => {
               chips.crowd ||
               chips.closed ||
               chips.mine ||
-              chips.join)
+              chips.join ||
+              idea.suggestion)
           "
           class="relative z-20 mt-1.5 flex flex-wrap items-center gap-1.5"
           data-testid="idea-pills"
         >
           <span v-if="givenBy && !whoOpens" class="sr-only">{{ givenBy }}</span>
+          <ListsSuggestionNote
+            v-if="idea.suggestion"
+            part="by"
+            :idea="idea"
+            :for-name="forName"
+          />
           <!-- For those who hold the list, the first names are touched
                together: a line around each, the arrow on the last
                (maquette ListeCocherPourLigne). -->
@@ -1123,13 +1130,14 @@ const onFocusOut = (event: FocusEvent) => {
             @click="editing.join(idea, forName)"
             >{{ t('lists.visitor.join') }}</UiChip
           >
+          <ListsSuggestionNote
+            v-if="idea.suggestion"
+            part="sees"
+            :idea="idea"
+            :for-name="forName"
+            @seen="seeing = true"
+          />
         </div>
-        <ListsSuggestionNote
-          v-if="idea.suggestion && !lockedBy"
-          :idea="idea"
-          :for-name="forName"
-          @seen="seeing = true"
-        />
       </template>
       <p
         v-if="lockedBy"

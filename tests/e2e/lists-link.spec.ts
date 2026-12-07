@@ -219,7 +219,8 @@ test('a suggestion for someone else, and what the holder sees', async ({
     .filter({ hasText: 'un jeu de société' });
   await expect(mine).toBeVisible();
   const line = page.locator('[data-line]').filter({ has: mine });
-  await expect(line.getByTestId('suggestion-by')).toHaveText('Ajoutée par toi');
+  // The author who offers it reads « Tu l'offres », not who added it.
+  await expect(line.getByTestId('suggestion-by')).toHaveCount(0);
   await expect(line.getByTestId('idea-mine')).toHaveText('Tu l’offres');
   await expect(line.getByTestId('suggestion-sees')).toHaveText(
     'Léo voit une surprise',

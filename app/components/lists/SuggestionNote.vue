@@ -8,6 +8,8 @@ import type { IdeaLine } from '#server/http/lists';
 // wrote or offers it.
 const props = defineProps<{
   idea: IdeaLine;
+  /** Which pill: who added it, or what the person reads of it. */
+  part: 'by' | 'sees';
   /** The person the idea is for; nobody on a list without people. */
   forName: string;
 }>();
@@ -23,6 +25,8 @@ const by = computed(() => {
     ? t('lists.suggestion.by', { name: one.by })
     : t('lists.suggestion.byAnonymous');
 });
+/** The author who offers it knows it is theirs: « Tu l'offres » says it. */
+const showBy = computed(() => !(suggestion.value?.mine && props.idea.mine));
 const offered = computed(() => Boolean(suggestion.value?.theySee));
 /** « Inès voit une surprise », for the one who offers it. */
 const sees = computed(() => {
@@ -39,31 +43,23 @@ const sees = computed(() => {
 </script>
 
 <template>
-  <div
-    v-if="suggestion"
-    class="mt-1 flex flex-col items-start gap-0.5 text-[13px] leading-[1.4] text-toned"
-    data-testid="suggestion-note"
-  >
-    <p data-testid="suggestion-by">
-      {{ by
-      }}<template v-if="!offered && forName">
-        · {{ t('lists.suggestion.notSeen', { name: forName }) }}</template
-      >
-    </p>
-    <button
-      v-if="sees"
-      type="button"
-      class="relative flex min-h-6 items-center gap-1.5 text-left after:absolute after:inset-x-0 after:-inset-y-[10px]"
-      data-no-drag
-      data-testid="suggestion-sees"
-      @click="emit('seen')"
+  <!-- Pills of the row under the text (V3ListeIdeeAutreAjoutee): who
+       added it, then what the person reads of it. -->
+  <UiChip v-if="part === 'by' && showBy" data-testid="suggestion-by">
+    {{ by
+    }}<template v-if="!offered && forName">
+      · {{ t('lists.suggestion.notSeen', { name: forName }) }}</template
     >
-      <UIcon
-        name="i-lucide-gift"
-        class="size-3.5 shrink-0"
-        aria-hidden="true"
-      />
-      {{ sees }}
-    </button>
-  </div>
+  </UiChip>
+  <UiChip
+    v-else-if="part === 'sees' && sees"
+    kind="seen"
+    icon="i-lucide-gift"
+    button
+    data-no-drag
+    data-testid="suggestion-sees"
+    @click="emit('seen')"
+  >
+    {{ sees }}
+  </UiChip>
 </template>

@@ -325,5 +325,5 @@ test('her page: a surprise line only once offered, never the words', async ({
 
 /** Nothing on her page tells who wrote or who offers. */
 const expectNoNote = async (page: Page) => {
-  await expect(page.getByTestId('suggestion-note')).toHaveCount(0);
+  await expect(page.getByTestId('suggestion-by')).toHaveCount(0);
 };

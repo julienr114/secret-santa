@@ -302,7 +302,7 @@ test('from the draw, the list opens in anonymous mode, on to begin with, with it
   await page.keyboard.press('Enter');
   await expect(
     page.locator('[data-line]').filter({ hasText: 'Une surprise' }),
-  ).toContainText('Ajoutée par toi');
+  ).toContainText('Tu l’offres en anonyme');
   await page.reload();
   await hydrated(page);
   await expect(page.getByTestId('mode-notice')).toHaveCount(0);

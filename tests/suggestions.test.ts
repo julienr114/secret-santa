@@ -170,7 +170,7 @@ describe('what Léo reads of a suggestion', () => {
     choose('gift_and_name');
     offer('marc', 'gift_and_name');
     const read = await forLeo();
-    expect(read).toContain('"names":["Lou","Marc"]');
+    expect(read).toContain('"by":"Lou","offeredBy":["Marc"]');
   });
 
   it('one who offers it can be more discreet than its author, never less', async () => {
@@ -193,14 +193,13 @@ describe('what Léo reads of a suggestion', () => {
     expect(read).not.toContain('Lou');
   });
 
-  it('the most discreet choice wins, and an anonymous offerer gives no name', async () => {
+  it('each one decides for their own name, and an anonymous offerer gives none', async () => {
     const { offer, choose, forLeo } = await setup();
     choose('gift_and_name');
     offer('marc', 'gift_and_name');
     offer('nina', 'gift_and_name', true);
     const read = await forLeo();
-    expect(read).toContain('"kind":"gift"');
-    expect(read).not.toContain('Marc');
+    expect(read).toContain('"by":"Lou","offeredBy":["Marc"]');
     expect(read).not.toContain('Nina');
   });
 

@@ -358,6 +358,8 @@ const draftLine = (idea: NewIdea, id: string): IdeaLine => ({
         sees: 'surprise',
         anonymous: false,
         theySee: { kind: 'surprise', count: 1 },
+        hiddenTo: [],
+        heldBy: [],
       }
     : null,
   seen: null,

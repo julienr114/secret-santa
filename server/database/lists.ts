@@ -642,6 +642,7 @@ export const peopleOfLists = async (
                 name: authorName ?? '',
                 anonymous: idea.suggestionAnonymous || authorName === null,
                 whatTheySee: idea.suggestionSees,
+                author: true,
               },
               ...(offerers.get(idea.id) ?? []),
             ])

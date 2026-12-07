@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { IdeaLine } from '#server/http/lists';
 import type { WhatTheySee } from '#server/utils/suggestions';
+import { namesPart } from '#shared/utils/lines';
+import { choiceKey } from '#shared/utils/suggestionPills';
 import {
   type ClaimRoute,
   useChangeClaimMutation,
@@ -20,7 +22,7 @@ const props = defineProps<{
   forName: string;
 }>();
 const open = defineModel<boolean>('open', { required: true });
-const { t } = useT();
+const { t, tk } = useT();
 const toast = useMessages();
 const errorMessage = useErrorMessage();
 const change = useChangeClaimMutation(() => props.via);
@@ -37,26 +39,31 @@ const anonymous = computed(() =>
     : (props.idea.mine?.anonymous ?? false),
 );
 const busy = computed(() => change.isPending.value || choose.isPending.value);
-const choices = computed(() => [
-  {
-    value: 'surprise' as const,
-    label: t('lists.suggestion.surprise'),
-    hint: t('lists.suggestion.surpriseText'),
-  },
-  {
-    value: 'gift' as const,
-    label: t('lists.suggestion.gift'),
-    hint: `${ideaName(props.idea)} · ${t('lists.suggestion.giftFrom')}`,
-  },
-  {
-    value: 'gift_and_name' as const,
-    label: t('lists.suggestion.giftAndName'),
-    hint: anonymous.value
-      ? t('lists.suggestion.anonymousLocked')
-      : ideaName(props.idea),
-    disabled: anonymous.value,
-  },
-]);
+/** « Comme Camille et Hugo, qui tiennent sa liste » when several hold it. */
+const description = computed(() => {
+  const held = props.idea.suggestion?.heldBy ?? [];
+  if (held.length < 2) return t('lists.suggestion.whatHint');
+  const part = namesPart('lists.suggestion.names', held);
+  return tk('lists.suggestion.whatHintWith', {
+    names: tk(part.key, part.params),
+    count: held.length,
+  });
+});
+const offered = computed(() => props.idea.mine !== null);
+const choices = computed(() =>
+  (['surprise', 'gift', 'gift_and_name'] as const).map((value) => {
+    const key = choiceKey(value, offered.value);
+    const locked = value === 'gift_and_name' && anonymous.value;
+    return {
+      value,
+      label: t(`lists.suggestion.choice.${key}`),
+      hint: locked
+        ? t('lists.suggestion.anonymousLocked')
+        : t(`lists.suggestion.hint.${key}`, { name: props.forName }),
+      disabled: locked,
+    };
+  }),
+);
 const pick = computed<WhatTheySee>({
   get: () => chosen.value,
   set: (value) => {
@@ -80,7 +87,7 @@ const pick = computed<WhatTheySee>({
   <UiSheet
     v-model:open="open"
     :title="t('lists.suggestion.what', { name: forName })"
-    :description="t('lists.suggestion.whatHint')"
+    :description="description"
     :busy="busy"
   >
     <div class="flex flex-col gap-4 py-1" data-testid="seen-sheet">

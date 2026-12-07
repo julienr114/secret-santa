@@ -121,7 +121,8 @@ const offer = (
   name: string,
   whatTheySee: Offerer['whatTheySee'],
   anonymous = false,
-): Offerer => ({ name, whatTheySee, anonymous });
+  author = false,
+): Offerer => ({ name, whatTheySee, anonymous, author });
 
 describe('seenByPerson (rule 6)', () => {
   it('says nothing only when nobody writes it, which never happens to a suggestion', () => {
@@ -138,25 +139,47 @@ describe('seenByPerson (rule 6)', () => {
     ).toEqual({ kind: 'surprise', count: 2 });
   });
 
-  it('shows the gift without a name, the gift winning over the names', () => {
-    expect(seenByPerson([offer('Lou', 'gift')])).toEqual({ kind: 'gift' });
-    expect(
-      seenByPerson([offer('Lou', 'gift_and_name'), offer('Marc', 'gift')]),
-    ).toEqual({ kind: 'gift' });
-  });
-
-  it('shows the names only when every one chose them', () => {
+  it('shows the gift, and the names of those who chose to give theirs, each for themselves', () => {
+    expect(seenByPerson([offer('Lou', 'gift', false, true)])).toEqual({
+      kind: 'gift',
+      by: null,
+      offeredBy: [],
+    });
+    // Lou wrote it and gives his name; Marc offers it and does not.
     expect(
       seenByPerson([
-        offer('Lou', 'gift_and_name'),
+        offer('Lou', 'gift_and_name', false, true),
+        offer('Marc', 'gift'),
+      ]),
+    ).toEqual({ kind: 'gift', by: 'Lou', offeredBy: [] });
+    expect(
+      seenByPerson([
+        offer('Lou', 'gift_and_name', false, true),
         offer('Marc', 'gift_and_name'),
       ]),
-    ).toEqual({ kind: 'gift_and_name', names: ['Lou', 'Marc'] });
+    ).toEqual({ kind: 'gift', by: 'Lou', offeredBy: ['Marc'] });
+    expect(
+      seenByPerson([
+        offer('Lou', 'gift', false, true),
+        offer('Marc', 'gift_and_name'),
+      ]),
+    ).toEqual({ kind: 'gift', by: null, offeredBy: ['Marc'] });
+  });
+
+  it('the most discreet wins for what is read: a surprise hides the names', () => {
+    expect(
+      seenByPerson([
+        offer('Lou', 'gift_and_name', false, true),
+        offer('Marc', 'surprise'),
+      ]),
+    ).toEqual({ kind: 'surprise', count: 2 });
   });
 
   it('never gives the name of an anonymous one', () => {
-    expect(seenByPerson([offer('Lou', 'gift_and_name', true)])).toEqual({
+    expect(seenByPerson([offer('Lou', 'gift_and_name', true, true)])).toEqual({
       kind: 'gift',
+      by: null,
+      offeredBy: [],
     });
   });
 });

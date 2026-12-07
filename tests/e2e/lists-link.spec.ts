@@ -222,9 +222,17 @@ test('a suggestion for someone else, and what the holder sees', async ({
   // The author who offers it reads « Tu l'offres », not who added it.
   await expect(line.getByTestId('suggestion-by')).toHaveCount(0);
   await expect(line.getByTestId('idea-mine')).toHaveText('Tu l’offres');
-  await expect(line.getByTestId('suggestion-sees')).toHaveText(
-    'Léo voit une surprise',
-  );
+  // Hidden from who holds the list (ticket 255), the gift being ticked.
+  const sees = line.getByTestId('suggestion-sees');
+  await expect(sees).toHaveText('Cadeau caché à Camille');
+  // Touched, it opens the choice, which names the gift, not the proposal.
+  await sees.click();
+  await page
+    .getByTestId('seen-choices')
+    .getByText('Le cadeau', { exact: true })
+    .click();
+  await expect(page.getByTestId('seen-sheet')).toHaveCount(0);
+  await expect(sees).toHaveText('Camille voit ton cadeau');
   // The list is among Tonton's.
   expect(await titlesOf(page.request)).toContain('Noël 2026');
 

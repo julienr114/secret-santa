@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import type { IdeaLine } from '#server/http/lists';
+import { namesPart } from '#shared/utils/lines';
+import { seesPill } from '#shared/utils/suggestionPills';
+import { namesInOne } from '~/utils/givers';
 
 // What a suggestion says of itself under its text (ticket 249,
 // V3ListeIdeeAutreAjoutee, ticket 252): who added it, and what the person
@@ -13,9 +16,9 @@ const props = defineProps<{
   forName: string;
 }>();
 const emit = defineEmits<{ seen: [] }>();
-const { t } = useT();
+const { t, tk } = useT();
 const suggestion = computed(() => props.idea.suggestion);
-/** « Ajoutée par Lou », « Ajoutée par toi », « Ajoutée par quelqu'un ». */
+/** « Proposée par Lou », « Proposée par toi », « Proposée par quelqu'un ». */
 const by = computed(() => {
   const one = suggestion.value;
   if (!one) return '';
@@ -26,17 +29,30 @@ const by = computed(() => {
 });
 /** The author who offers it knows it is theirs: « Tu l'offres » says it. */
 const showBy = computed(() => !(suggestion.value?.mine && props.idea.mine));
-/** « Inès voit une surprise »: what the person reads of it, for everyone who reads it whole. */
+/** What I chose that they read of it, when I wrote it or I offer it. */
+const mineChoice = computed(() =>
+  suggestion.value?.mine
+    ? suggestion.value.sees
+    : (props.idea.mine?.whatTheySee ?? null),
+);
+/** « Camille et Hugo voient ta proposition »: the words of the pill. */
 const sees = computed(() => {
-  const seen = suggestion.value?.theySee;
-  if (!seen) return '';
-  const what =
-    seen.kind === 'surprise'
-      ? t('lists.suggestion.seesSurprise')
-      : seen.kind === 'gift'
-        ? t('lists.suggestion.seesGift')
-        : t('lists.suggestion.seesGiftAndName');
-  return t('lists.suggestion.sees', { name: props.forName, what });
+  const one = suggestion.value;
+  if (!one || one.hiddenTo.length === 0) return null;
+  const pill = seesPill({
+    seen: one.theySee,
+    mine: mineChoice.value,
+    offered: props.idea.mine !== null || props.idea.view.kind !== 'free',
+  });
+  const names = namesPart('lists.suggestion.names', one.hiddenTo);
+  return {
+    icon: pill.icon === 'hidden' ? 'i-lucide-gift' : 'i-lucide-eye',
+    text: tk(`lists.suggestion.pill.${pill.key}`, {
+      names: tk(names.key, names.params),
+      who: namesInOne(pill.who, t('lists.share.and')),
+      count: one.hiddenTo.length,
+    }),
+  };
 });
 /** I may change it: I wrote it, or I offer it. */
 const mayChoose = computed(() => props.idea.can.includes('chooseWhatTheySee'));
@@ -51,12 +67,13 @@ const mayChoose = computed(() => props.idea.can.includes('chooseWhatTheySee'));
   <UiChip
     v-else-if="part === 'sees' && sees"
     kind="seen"
-    icon="i-lucide-gift"
+    :icon="sees.icon"
     :button="mayChoose"
+    :opens="mayChoose"
     :data-no-drag="mayChoose ? '' : undefined"
     data-testid="suggestion-sees"
     @click="mayChoose && emit('seen')"
   >
-    {{ sees }}
+    {{ sees.text }}
   </UiChip>
 </template>

@@ -309,6 +309,13 @@ export type IdeaLine = {
     /** My mode anonyme when I wrote it: my name stays hidden. */
     anonymous: boolean;
     theySee: SeenByPerson;
+    /**
+     * Who it is hidden from or shown to as chosen: the person, if she is
+     * known to the server, then those who hold the list (ticket 255).
+     */
+    hiddenTo: string[];
+    /** Those who hold the list, by their first name. */
+    heldBy: string[];
   } | null;
   /**
    * For those who hold the list and the person, a suggestion: what they
@@ -374,6 +381,7 @@ const linesOf = (
   claims: readonly ClaimWithGiver[],
   viewer: Viewer,
   authors: ReadonlyMap<string, { id: string; sees: string }> = new Map(),
+  holders: readonly { accountId: string; firstName: string | null }[] = [],
 ) => {
   const today = todayIso();
   // What the pure rules of the claims ask: whether the names show.
@@ -443,6 +451,16 @@ const linesOf = (
                   idea.suggestion.by === viewer.accountId &&
                   idea.suggestion.anonymous,
                 theySee: idea.suggestion.theySee,
+                heldBy: holders.flatMap((h) =>
+                  h.firstName ? [h.firstName] : [],
+                ),
+                hiddenTo: [
+                  ...(person.member.accountId !== null &&
+                  !holders.some((h) => h.accountId === person.member.accountId)
+                    ? [person.member.firstName]
+                    : []),
+                  ...holders.flatMap((h) => (h.firstName ? [h.firstName] : [])),
+                ],
               }
             : null,
           seen: idea.seen,
@@ -970,10 +988,13 @@ export const visitorDocument = async (
             person.member.accountId !== null &&
             only.includes(person.member.accountId),
         );
-  const { lines } = linesOf(people, await claimsOfLists(db, [list.id]), {
-    accountId,
-    role,
-  });
+  const { lines } = linesOf(
+    people,
+    await claimsOfLists(db, [list.id]),
+    { accountId, role },
+    new Map(),
+    holders,
+  );
   const first = holders[0];
   /** Those who hold the list themselves (a parent holds a child's: not). */
   const ownLists = new Set(

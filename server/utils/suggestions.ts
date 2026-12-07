@@ -17,19 +17,26 @@ export type Offerer = {
   /** Anonymous: the name never shows, so it is never given. */
   anonymous: boolean;
   whatTheySee: WhatTheySee;
+  /** The one who wrote it; the others only tick it. */
+  author?: boolean;
 };
 
-/** What the person reads in the place of a ticked suggestion. */
+/**
+ * What the person reads in the place of a suggestion: a surprise, or the
+ * gift itself, with the first names of those who chose to give theirs
+ * (each for themselves): who proposed it, and who offers it.
+ */
 export type SeenByPerson =
   | { kind: 'surprise'; count: number }
-  | { kind: 'gift' }
-  | { kind: 'gift_and_name'; names: string[] };
+  | { kind: 'gift'; by: string | null; offeredBy: string[] };
 
 /**
  * What the person sees of a suggestion: the most discreet choice of those
- * who offer it wins (a surprise before the gift, the gift before the
- * names); the names only when every one chose them, and none is anonymous.
- * @param offerers - Those who offer it, the one who leads first.
+ * who offer it wins for what is read (a surprise before the gift); the
+ * first names, each one decides for their own (ticket 255), and never an
+ * anonymous one.
+ * @param offerers - The author, then those who tick it, the one who leads
+ * first.
  * @returns What the person reads, or null when nobody offers it.
  */
 export const seenByPerson = (
@@ -46,8 +53,15 @@ export const seenByPerson = (
     DISCRETION.indexOf(choice) < DISCRETION.indexOf(most) ? choice : most,
   );
   if (wins === 'surprise') return { kind: 'surprise', count: offerers.length };
-  if (wins === 'gift') return { kind: 'gift' };
-  return { kind: 'gift_and_name', names: offerers.map((one) => one.name) };
+  const names = (one: Offerer) =>
+    !one.anonymous && one.whatTheySee === 'gift_and_name';
+  return {
+    kind: 'gift',
+    by: offerers.find((one) => one.author && names(one))?.name ?? null,
+    offeredBy: offerers
+      .filter((one) => !one.author && names(one))
+      .map((one) => one.name),
+  };
 };
 
 /** What a line of a person's part can be, for rights. */

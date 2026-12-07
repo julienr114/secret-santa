@@ -2,7 +2,7 @@
 // the emoji-datasource-apple package into public/emoji, and only those:
 // run it again after changing AVATAR_EMOJIS (lot 15 of the redesign) or
 // LIST_EMOJIS (lot 21), the tiles of the presentation page (ticket 125) or
-// the icons of the home (ticket 209). `pnpm emoji:copy`.
+// the icons of the home (ticket 209) or the marks of a suggestion (ticket 255). `pnpm emoji:copy`.
 import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { AVATAR_EMOJIS } from '../server/utils/avatars.ts';
@@ -10,6 +10,7 @@ import { LIST_EMOJIS } from '../server/utils/lists.ts';
 import { emojiFileName } from '../shared/utils/emojiImage.ts';
 import { HOME_EMOJIS } from '../shared/utils/homeEmojis.ts';
 import { LANDING_EMOJIS } from '../shared/utils/landingEmojis.ts';
+import { SUGGESTION_EMOJI } from '../shared/utils/suggestionPills.ts';
 
 const SOURCE = join(
   'node_modules',
@@ -27,6 +28,7 @@ const EMOJIS = [
     ...LIST_EMOJIS,
     ...LANDING_EMOJIS,
     ...HOME_EMOJIS,
+    ...Object.values(SUGGESTION_EMOJI),
   ]),
 ];
 const missing = EMOJIS.filter((emoji) => {

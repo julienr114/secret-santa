@@ -11,6 +11,7 @@ import {
   type ClaimRoute,
 } from '~/composables/queries/useLists';
 import { AVATAR_SHADES } from '~/utils/avatars';
+import { choiceKey, SUGGESTION_EMOJI } from '#shared/utils/suggestionPills';
 import { ideaChips, namesInOne } from '~/utils/givers';
 import { asAddress, ideaName, linkHost, shownAddress } from '~/utils/ideaLink';
 import { splitIdea } from '#server/utils/lists';
@@ -200,24 +201,25 @@ const seenText = computed(() => {
       ? t('lists.suggestion.surpriseTextFor', { name: props.forName })
       : t('lists.suggestion.surpriseTextOther');
   }
-  return seen.kind === 'gift'
-    ? t('lists.suggestion.giftFrom')
-    : t('lists.suggestion.giftFromNames', {
-        names: namesInOne(seen.names, t('lists.share.and')),
-      });
+  const by = seen.by
+    ? t('lists.suggestion.by', { name: seen.by })
+    : t('lists.suggestion.byAnonymous');
+  return seen.offeredBy.length > 0
+    ? `${by}${t('lists.suggestion.offeredBy', {
+        names: namesInOne(seen.offeredBy, t('lists.share.and')),
+      })}`
+    : by;
 });
 const seeing = ref(false);
 /** What I chose that they read of it, in words, for the menu. */
 const seenChoice = computed(() => {
   const suggestion = props.idea?.suggestion;
-  const choice = suggestion?.mine
-    ? suggestion.sees
-    : props.idea?.mine?.whatTheySee;
-  return choice === 'gift'
-    ? t('lists.suggestion.gift')
-    : choice === 'gift_and_name'
-      ? t('lists.suggestion.giftAndName')
-      : t('lists.suggestion.surprise');
+  const choice =
+    (suggestion?.mine ? suggestion.sees : props.idea?.mine?.whatTheySee) ??
+    'surprise';
+  return t(
+    `lists.suggestion.choice.${choiceKey(choice, (props.idea?.mine ?? null) !== null)}`,
+  );
 });
 /** Why the author of a suggestion cannot take it off any more. */
 const lockedDelete = computed(() => {
@@ -864,8 +866,20 @@ const onFocusOut = (event: FocusEvent) => {
         "
         aria-hidden="true"
       >
-        <UIcon v-if="seenOne" name="i-lucide-gift" class="size-3.5" />
+        <span v-if="seenOne" class="text-xs leading-none"
+          ><UiEmoji
+            :emoji="
+              seenOne.kind === 'surprise'
+                ? SUGGESTION_EMOJI.surprise
+                : SUGGESTION_EMOJI.gift
+            "
+        /></span>
         <UIcon v-else-if="openGroup" name="i-lucide-plus" class="size-3.5" />
+        <UIcon
+          v-else-if="!idea && suggest && !ticking"
+          name="i-lucide-plus"
+          class="size-3.5 text-primary"
+        />
         <UIcon
           v-else-if="(!idea && ticking) || mine || taken"
           name="i-lucide-check"

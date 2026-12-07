@@ -53,6 +53,7 @@ const OPENS_RING: Partial<Record<keyof typeof KINDS, string>> = {
   mine: 'ring-[1.5px] ring-success-ring ring-inset',
   anonymous: 'ring-[1.5px] ring-incognito-ring ring-inset',
   info: 'ring-[1.5px] ring-accented ring-inset',
+  seen: 'ring-[1.5px] ring-lilac-300 ring-inset',
 };
 </script>
 

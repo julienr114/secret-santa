@@ -223,7 +223,7 @@ test('its author chooses what Inès reads from the start: the idea, then the ide
   const named = await ok(await api('ines').get(`/api/l/${state.token}`));
   expect(lineOf(named, state.suggestionId)).toMatchObject({
     text: SECRET,
-    seen: { kind: 'gift_and_name', names: ['Lou'] },
+    seen: { kind: 'gift', by: 'Lou', offeredBy: [] },
   });
   // An idea of the list has no such choice.
   expect(
@@ -265,8 +265,9 @@ test('offered, nothing more shows of who offers it, and the most discreet choice
   );
   const named = await ok(await api('ines').get(`/api/l/${state.token}`));
   expect(lineOf(named, state.suggestionId).seen).toEqual({
-    kind: 'gift_and_name',
-    names: ['Lou', 'Marc'],
+    kind: 'gift',
+    by: 'Lou',
+    offeredBy: ['Marc'],
   });
   // Marc, who offers it, may not take it off; nor may Lou now that another
   // offers it, but he still changes his words.
@@ -402,3 +403,14 @@ test('one who holds the list without being the person reads it as chosen, and se
 const expectNoNote = async (page: Page) => {
   await expect(page.getByTestId('suggestion-by')).toHaveCount(0);
 };
+
+test('the author reads to whom it is hidden: the person if known, then those who hold the list', async () => {
+  const doc = await ok(await api('lou').get(`/api/l/${state.token}`));
+  const one = lineOf(doc, state.suggestionId).suggestion;
+  // Inès is the person and holds the list: named once. Nobody else.
+  const holders = (
+    await ok(await api('ines').get(`/api/lists/${state.listId}`))
+  ).holders.map((holder: { name: string }) => holder.name);
+  expect(one.heldBy).toEqual(holders);
+  expect(one.hiddenTo).toEqual(holders);
+});

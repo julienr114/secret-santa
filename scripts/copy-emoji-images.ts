@@ -2,7 +2,9 @@
 // the emoji-datasource-apple package into public/emoji, and only those:
 // run it again after changing AVATAR_EMOJIS (lot 15 of the redesign) or
 // LIST_EMOJIS (lot 21), the tiles of the presentation page (ticket 125) or
-// the icons of the home (ticket 209) or the marks of a suggestion (ticket 255). `pnpm emoji:copy`.
+// the icons of the home (ticket 209) or the marks of a suggestion (ticket
+// 255). `pnpm emoji:copy`, run by `tsx` with the aliases of Nuxt
+// (`.nuxt/tsconfig.server.json`: `pnpm prepare` makes it).
 import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { AVATAR_EMOJIS } from '../server/utils/avatars.ts';
